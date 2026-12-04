@@ -27,6 +27,7 @@ export default function Error({
       <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', justifyContent: 'center' }}>
         <button
           onClick={reset}
+          className="squircle"
           style={{
             background: 'var(--purple)', color: '#fff',
             padding: '0.75rem 2rem', borderRadius: '50px',
@@ -38,6 +39,7 @@ export default function Error({
         </button>
         <Link
           href="/"
+          className="squircle"
           style={{
             border: '1.5px solid var(--border-color)', color: 'var(--text-color)',
             padding: '0.75rem 2rem', borderRadius: '50px',

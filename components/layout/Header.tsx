@@ -3,8 +3,19 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useAuth } from '@/lib/auth-context';
-import GradientAvatar from '@/components/ui/GradientAvatar';
+import { useAuth, isLocalDev } from '@/lib/auth-context';
+import VitaliaAvatar from '@/components/ui/VitaliaAvatar';
+import {
+  UisHouseUser,
+  UisDocumentLayoutLeft,
+  UisApps,
+  UisSignout,
+  UisMultiply,
+  UisBars,
+  UisStar,
+  UisFavorite,
+} from '@iconscout/react-unicons-solid';
+import { UilUser } from '@iconscout/react-unicons';
 
 export default function Header() {
   const { user, loading, logout } = useAuth();
@@ -86,7 +97,7 @@ export default function Header() {
   if (isAuthPage) return null;
 
   const handleEspacioClick = (e: React.MouseEvent) => {
-    if (!user) {
+    if (!user && !isLocalDev()) {
       e.preventDefault();
       setInterstitialOpen(true);
       setMobileOpen(false);
@@ -111,11 +122,11 @@ export default function Header() {
           {/* Nav desktop */}
           <nav className="header-nav" aria-label="Navegación principal">
             <Link className={`header-nav-link${isActive('/') ? ' active' : ''}`} href="/">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden width={18} height={18}><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+              <UisHouseUser size={18} aria-hidden />
               Inicio
             </Link>
             <Link className={`header-nav-link${isActive('/blog') ? ' active' : ''}`} href="/blog">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden width={18} height={18}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1={16} y1={13} x2={8} y2={13}/><line x1={16} y1={17} x2={8} y2={17}/></svg>
+              <UisDocumentLayoutLeft size={18} aria-hidden />
               Blog
             </Link>
             <Link
@@ -123,7 +134,7 @@ export default function Header() {
               href="/mi-espacio"
               onClick={handleEspacioClick}
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden width={18} height={18} className="espacio-icon"><rect x={3} y={3} width={7} height={7} rx={1}/><rect x={14} y={3} width={7} height={7} rx={1}/><rect x={14} y={14} width={7} height={7} rx={1}/><rect x={3} y={14} width={7} height={7} rx={1}/></svg>
+              <UisApps size={18} aria-hidden className="espacio-icon" />
               Mi espacio
             </Link>
           </nav>
@@ -146,11 +157,11 @@ export default function Header() {
                       aria-label="Menú de usuario"
                       onClick={() => setDropdownOpen((o) => !o)}
                     >
-                      <GradientAvatar uid={user.uid} size={34} />
+                      <VitaliaAvatar seed={user.uid} size={44} style={{ borderRadius: '50%' }} />
                     </button>
                     <div className={`nav-user-dropdown${dropdownOpen ? ' is-open' : ''}`} role="menu">
                       <div className="nav-dropdown-header">
-                        <GradientAvatar uid={user.uid} size={36} />
+                        <VitaliaAvatar seed={user.uid} size={44} style={{ borderRadius: '50%' }} />
                         <div className="nav-dropdown-info">
                           <span className="nav-dropdown-name">{shortName || user.email}</span>
                           <span className="nav-dropdown-email">{user.email}</span>
@@ -158,16 +169,16 @@ export default function Header() {
                       </div>
                       <div className="nav-dropdown-divider" />
                       <Link className="nav-dropdown-item" href="/perfil" role="menuitem" onClick={() => setDropdownOpen(false)}>
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx={12} cy={7} r={4}/></svg>
+                        <UilUser size={18} aria-hidden />
                         Configuración
                       </Link>
                       <Link className="nav-dropdown-item nav-dropdown-item--plan" href="/#premium" role="menuitem" onClick={() => setDropdownOpen(false)}>
-                        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden className="nav-plan-icon"><path d="M2 19l2-7 4 4 4-7 4 7 4-4 2 7H2z"/></svg>
+                        <UisStar size={18} aria-hidden className="nav-plan-icon" />
                         Mejorar plan
                       </Link>
                       <div className="nav-dropdown-divider" />
                       <button className="nav-dropdown-item nav-dropdown-item--danger" role="menuitem" onClick={async () => { await logout(); router.push('/'); router.refresh(); }}>
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1={21} y1={12} x2={9} y2={12}/></svg>
+                        <UisSignout size={18} aria-hidden />
                         Cerrar sesión
                       </button>
                     </div>
@@ -212,7 +223,7 @@ export default function Header() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/assets/images/ui/vitalia-logo.svg" alt="Vitalia" className="nav-mobile-logo" width={110} height={28} />
           <button className="nav-mobile-close" aria-label="Cerrar menú" onClick={() => setMobileOpen(false)}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" aria-hidden><line x1={18} y1={6} x2={6} y2={18}/><line x1={6} y1={6} x2={18} y2={18}/></svg>
+            <UisMultiply size={20} aria-hidden />
           </button>
         </div>
 
@@ -220,7 +231,7 @@ export default function Header() {
           <div className="nav-mobile-user-block" style={{ display: 'block' }}>
             <div className="nav-mobile-user-inner">
               <div className="nav-mobile-avatar-wrap">
-                <GradientAvatar uid={user.uid} size={42} />
+                <VitaliaAvatar seed={user.uid} size={42} style={{ borderRadius: '50%' }} />
               </div>
               <div className="nav-mobile-user-info">
                 <span className="nav-mobile-user-name">{shortName || user.email}</span>
@@ -239,11 +250,11 @@ export default function Header() {
 
         <nav className="nav-mobile-nav" aria-label="Navegación móvil">
           <Link className={`nav-mobile-link${isActive('/') ? ' active' : ''}`} href="/">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <UisHouseUser size={20} aria-hidden />
             Inicio
           </Link>
           <Link className={`nav-mobile-link${isActive('/blog') ? ' active' : ''}`} href="/blog">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1={16} y1={13} x2={8} y2={13}/><line x1={16} y1={17} x2={8} y2={17}/></svg>
+            <UisDocumentLayoutLeft size={20} aria-hidden />
             Blog
           </Link>
           <Link
@@ -251,7 +262,7 @@ export default function Header() {
             href="/mi-espacio"
             onClick={handleEspacioClick}
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden className="espacio-icon"><rect x={3} y={3} width={7} height={7} rx={1}/><rect x={14} y={3} width={7} height={7} rx={1}/><rect x={14} y={14} width={7} height={7} rx={1}/><rect x={3} y={14} width={7} height={7} rx={1}/></svg>
+            <UisApps size={20} aria-hidden className="espacio-icon" />
             Mi espacio
           </Link>
         </nav>
@@ -260,11 +271,11 @@ export default function Header() {
           <div className="nav-mobile-user-actions" style={{ display: 'flex' }}>
             <div className="nav-mobile-divider" />
             <Link className="nav-mobile-link" href="/perfil">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx={12} cy={7} r={4}/></svg>
+              <UilUser size={20} aria-hidden />
               Configuración
             </Link>
             <button className="nav-mobile-link nav-mobile-link--danger" onClick={async () => { await logout(); router.push('/'); router.refresh(); }}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1={21} y1={12} x2={9} y2={12}/></svg>
+              <UisSignout size={20} aria-hidden />
               Cerrar sesión
             </button>
           </div>
@@ -286,10 +297,10 @@ export default function Header() {
               aria-label="Cerrar"
               onClick={() => setInterstitialOpen(false)}
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" aria-hidden><line x1={18} y1={6} x2={6} y2={18}/><line x1={6} y1={6} x2={18} y2={18}/></svg>
+              <UisMultiply size={20} aria-hidden />
             </button>
             <div className="espacio-interstitial-icon" aria-hidden>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              <UisFavorite size={24} />
             </div>
             <h2 className="espacio-interstitial-title" id="espacio-interstitial-title">Tu espacio personalizado te espera</h2>
             <p className="espacio-interstitial-desc">Accede a lecturas, rutinas de ejercicio, meditaciones y planes de alimentación diseñados especialmente para ti.</p>

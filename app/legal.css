@@ -68,6 +68,7 @@
     letter-spacing: 0.12em;
     padding: 0.4rem 1rem;
     border-radius: 50px;
+    corner-shape: squircle;
     margin-bottom: 1.5rem;
 }
 
@@ -110,6 +111,7 @@
     height: 3px;
     background: linear-gradient(90deg, var(--purple), var(--cyan));
     border-radius: 99px;
+    corner-shape: squircle;
 }
 
 /* ── Article wrapper ── */
@@ -129,6 +131,7 @@
     padding: 1.25rem 1.5rem;
     background: rgba(181, 113, 222, 0.05);
     border-radius: 12px;
+    corner-shape: squircle;
     border: 1px solid rgba(181, 113, 222, 0.18);
     border-left: 3px solid var(--purple-light);
 }
@@ -138,6 +141,7 @@
     background: var(--bg-color);
     border: 1px solid rgba(0,0,0,0.07);
     border-radius: 16px;
+    corner-shape: squircle;
     padding: 2rem;
     margin-bottom: 4rem;
     box-shadow: 0 4px 20px rgba(0,0,0,0.03);
@@ -305,6 +309,7 @@
     border-left: 3px solid var(--cyan);
     padding: 1.125rem 1.5rem;
     border-radius: 12px;
+    corner-shape: squircle;
     margin: 2rem 0;
 }
 
@@ -327,6 +332,7 @@
     overflow-x: auto;
     margin: 2rem 0;
     border-radius: 14px;
+    corner-shape: squircle;
     border: 1px solid rgba(181, 113, 222, 0.18);
     box-shadow: 0 4px 20px rgba(0,0,0,0.04);
     background: var(--white);
@@ -384,6 +390,7 @@
     color: var(--white);
     padding: 0.875rem 2rem;
     border-radius: 50px;
+    corner-shape: squircle;
     text-decoration: none;
     font-weight: 600;
     font-size: 0.9rem;

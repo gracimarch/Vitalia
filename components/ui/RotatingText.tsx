@@ -51,9 +51,9 @@ export default function RotatingText() {
         position: 'relative',
         verticalAlign: 'middle',
         overflow: 'hidden',
-        padding: '0 10px',
+        padding: '0 4px',
         boxSizing: 'content-box',
-        height: '1.2em',
+        height: '1.16em',
       }}
     >
       <span
@@ -67,6 +67,7 @@ export default function RotatingText() {
           fontFamily: 'var(--font-secondary)',
           fontWeight: 600,
           fontStyle: 'italic',
+          letterSpacing: '-0.02em',
           lineHeight: 1,
         }}
       >
@@ -92,8 +93,9 @@ export default function RotatingText() {
             fontFamily: 'var(--font-secondary)',
             fontWeight: 600,
             fontStyle: 'italic',
+            letterSpacing: '-0.02em',
             lineHeight: 1,
-            marginTop: '-6px',
+            marginTop: '-0.05em',
           }}
           className="rotating-word"
         >

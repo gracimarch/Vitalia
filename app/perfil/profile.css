@@ -21,6 +21,7 @@
         radial-gradient(circle at 100% 0%, var(--soft-orange) 0%, transparent 60%),
         linear-gradient(130deg, var(--purple) 0%, var(--cyan) 75%);
     border-radius: 24px;
+    corner-shape: squircle;
     padding: 2.25rem 2.5rem;
     color: var(--white);
     margin-bottom: 1.75rem;
@@ -38,6 +39,7 @@
     mix-blend-mode: overlay;
     pointer-events: none;
     border-radius: 24px;
+    corner-shape: squircle;
 }
 
 .profile-hero-avatar {
@@ -91,6 +93,7 @@
     background: rgba(255,255,255,0.18);
     border: 1px solid rgba(255,255,255,0.32);
     border-radius: 50px;
+    corner-shape: squircle;
     padding: 4px 12px;
     font-size: 0.72rem;
     font-weight: 600;
@@ -109,6 +112,7 @@
 .profile-stat-card {
     background: var(--white);
     border-radius: 18px;
+    corner-shape: squircle;
     padding: 1.2rem 1rem;
     text-align: center;
     border: 1px solid rgba(0,0,0,0.07);
@@ -130,6 +134,7 @@
 .profile-stat-icon {
     width: 40px; height: 40px;
     border-radius: 12px;
+    corner-shape: squircle;
     margin: 0 auto 0.5rem;
     display: flex;
     align-items: center;
@@ -170,6 +175,7 @@
 .profile-card {
     background: var(--white);
     border-radius: 20px;
+    corner-shape: squircle;
     border: 1px solid rgba(0,0,0,0.07);
     padding: 1.75rem 2rem;
     margin-bottom: 1.25rem;
@@ -205,6 +211,7 @@
 .profile-card-title-icon {
     width: 26px; height: 26px;
     border-radius: 8px;
+    corner-shape: squircle;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -242,6 +249,7 @@
 .profile-field:hover {
     background: rgba(0,0,0,0.012);
     border-radius: 10px;
+    corner-shape: squircle;
     margin: 0 -8px;
     padding-left: 8px;
     padding-right: 8px;
@@ -251,6 +259,7 @@
     width: 38px;
     height: 38px;
     border-radius: 11px;
+    corner-shape: squircle;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -294,6 +303,7 @@
 .profile-skeleton {
     height: 16px;
     border-radius: 6px;
+    corner-shape: squircle;
     background: linear-gradient(90deg, #f0eff8 25%, #e8e5f4 50%, #f0eff8 75%);
     background-size: 200% 100%;
     animation: skeleton-shimmer 1.5s ease-in-out infinite;
@@ -323,6 +333,7 @@
     gap: 4px;
     padding: 5px 12px;
     border-radius: 50px;
+    corner-shape: squircle;
     font-size: 0.75rem;
     font-weight: 600;
     transition: transform 0.15s ease;
@@ -358,6 +369,7 @@
     gap: 8px;
     padding: 11px 22px;
     border-radius: 50px;
+    corner-shape: squircle;
     font-size: 0.875rem;
     font-weight: 600;
     cursor: pointer;

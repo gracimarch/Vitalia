@@ -83,6 +83,7 @@
   background: #fff;
   border: 1px solid rgba(181, 113, 222, 0.15);
   border-radius: var(--radius-xl, 20px);
+  corner-shape: squircle;
   margin-bottom: 18px;
   box-shadow: 0 4px 16px rgba(181, 113, 222, 0.04);
   transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease, padding 0.3s ease, gap 0.3s ease;
@@ -161,6 +162,7 @@
   gap: 12px;
   padding: 12px 16px;
   border-radius: var(--radius-lg, 14px);
+  corner-shape: squircle;
   background: transparent;
   border: 1px solid transparent;
   cursor: pointer;
@@ -193,6 +195,7 @@
   transition: opacity 0.3s ease;
   z-index: -1;
   border-radius: inherit;
+  corner-shape: inherit;
 }
 
 .espacio-nav-btn:hover {
@@ -243,6 +246,7 @@
   gap: 10px;
   padding: 12px 16px;
   border-radius: var(--radius-lg, 14px);
+  corner-shape: squircle;
   background: #fff;
   border: 1px solid rgba(229, 62, 90, 0.2);
   cursor: pointer;
@@ -324,6 +328,7 @@
   background: linear-gradient(135deg, rgba(181, 113, 222, 0.09), rgba(128, 202, 205, 0.07));
   border: 1px solid rgba(181, 113, 222, 0.14);
   border-radius: var(--radius-xl, 20px);
+  corner-shape: squircle;
   padding: 20px;
   display: flex;
   gap: 14px;
@@ -358,6 +363,7 @@
   background: var(--white, #fff);
   border: 1px solid rgba(181, 113, 222, 0.1);
   border-radius: var(--radius-xl, 20px);
+  corner-shape: squircle;
   padding: 20px;
   box-shadow: 0 2px 14px rgba(181, 113, 222, 0.04);
   margin-bottom: 6px;
@@ -387,6 +393,7 @@
   padding: 9px 12px;
   background: rgba(181, 113, 222, 0.03);
   border-radius: var(--radius-md, 12px);
+  corner-shape: squircle;
   cursor: pointer;
   transition: background 0.2s ease, transform 0.2s ease;
   font-size: 0.82rem;
@@ -460,6 +467,7 @@
   background: linear-gradient(135deg, rgba(181, 113, 222, 0.06), rgba(128, 202, 205, 0.04));
   border: 1px solid rgba(181, 113, 222, 0.1);
   border-radius: var(--radius-xl, 20px);
+  corner-shape: squircle;
 }
 
 .espacio-blog-link {
@@ -492,6 +500,7 @@
   background: var(--white, #fff);
   border: 1.5px solid rgba(181, 113, 222, 0.1);
   border-radius: var(--radius-lg, 20px);
+  corner-shape: squircle;
   text-decoration: none;
   position: relative;
   transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
@@ -508,6 +517,7 @@
   width: 3px;
   background: var(--daily-accent, var(--purple));
   border-radius: 3px 0 0 3px;
+  corner-shape: squircle;
   transition: width 0.2s ease;
 }
 
@@ -589,6 +599,7 @@
   background: var(--white, #fff);
   border: 1px solid rgba(181, 113, 222, 0.1);
   border-radius: var(--radius-md, 12px);
+  corner-shape: squircle;
   text-decoration: none;
   transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
   box-shadow: 0 1px 6px rgba(0, 0, 0, 0.04);
@@ -655,6 +666,7 @@
   background: var(--white, #fff);
   border: 1.5px dashed rgba(181, 113, 222, 0.2);
   border-radius: var(--radius-xl, 20px);
+  corner-shape: squircle;
   margin-bottom: 28px;
 }
 
@@ -691,6 +703,7 @@
   gap: 8px;
   padding: 10px 22px;
   border-radius: var(--radius-full, 50px);
+  corner-shape: squircle;
   background: var(--purple);
   color: #fff;
   font-size: 0.85rem;
@@ -752,6 +765,7 @@
   background: var(--white, #fff);
   border: 1px solid rgba(181, 113, 222, 0.08);
   border-radius: var(--radius-md, 12px);
+  corner-shape: squircle;
 }
 
 .espacio-skeleton-icon,
@@ -760,6 +774,7 @@
   background-size: 600px 100%;
   animation: shimmer 1.4s ease-in-out infinite;
   border-radius: 6px;
+  corner-shape: squircle;
 }
 
 .espacio-skeleton-icon {
@@ -819,6 +834,7 @@
   background: var(--white, #fff);
   border: 1px solid rgba(181, 113, 222, 0.1);
   border-radius: var(--radius-xl, 20px);
+  corner-shape: squircle;
   margin-bottom: 24px;
   box-shadow: 0 2px 12px rgba(181, 113, 222, 0.05);
 }
@@ -854,6 +870,7 @@
   background: var(--white, #fff);
   border: 1px solid rgba(181, 113, 222, 0.1);
   border-radius: var(--radius-md, 12px);
+  corner-shape: squircle;
   padding: 20px 16px;
   text-align: center;
   display: flex;
@@ -975,6 +992,7 @@
   background: linear-gradient(135deg, rgba(181, 113, 222, 0.07) 0%, rgba(128, 202, 205, 0.06) 100%);
   border: 1px solid rgba(181, 113, 222, 0.14);
   border-radius: var(--radius-xl, 28px);
+  corner-shape: squircle;
   padding: 22px 24px;
   margin-bottom: 16px;
   transition: box-shadow 0.2s ease;
@@ -1031,6 +1049,7 @@
   gap: 6px;
   padding: 12px 16px;
   border-radius: var(--radius-lg, 20px);
+  corner-shape: squircle;
   background: var(--white, #fff);
   border: 1.5px solid rgba(181, 113, 222, 0.12);
   cursor: pointer;
@@ -1089,6 +1108,7 @@
   padding: 10px 14px;
   background: rgba(181, 113, 222, 0.06);
   border-radius: var(--radius-md, 12px);
+  corner-shape: squircle;
   border-left: 3px solid var(--purple);
   animation: feedbackSlide 0.3s ease;
 }
@@ -1112,6 +1132,7 @@
   background: linear-gradient(135deg, rgba(225, 148, 127, 0.08), rgba(181, 113, 222, 0.05));
   border: 1px solid rgba(225, 148, 127, 0.18);
   border-radius: var(--radius-xl, 28px);
+  corner-shape: squircle;
   padding: 20px;
   display: flex;
   gap: 14px;
@@ -1221,6 +1242,7 @@
   background: var(--white, #fff);
   border: 1px solid rgba(128, 202, 205, 0.2);
   border-radius: var(--radius-xl, 28px);
+  corner-shape: squircle;
   padding: 24px;
   margin: 24px 0 16px;
   box-shadow: 0 2px 16px rgba(128, 202, 205, 0.07);
@@ -1267,6 +1289,7 @@
   font-weight: 600;
   padding: 3px 9px;
   border-radius: var(--radius-full);
+  corner-shape: squircle;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -1342,6 +1365,7 @@
   min-height: 70px;
   padding: 5px 4px;
   border-radius: var(--radius-sm, 8px);
+  corner-shape: squircle;
   border: 1px solid transparent;
   transition: background 0.15s ease, border-color 0.15s ease;
   overflow: hidden;
@@ -1386,6 +1410,7 @@
   font-weight: 600;
   padding: 2px 5px;
   border-radius: 4px;
+  corner-shape: squircle;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
