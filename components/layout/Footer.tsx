@@ -20,7 +20,7 @@ export default function Footer() {
     <footer className="footer">
       <div className="container">
         <div className="row">
-          <div className="col-lg-4 col-md-6 mb-3">
+          <div className="col-12 col-lg-4 col-md-6 mb-3 footer-brand">
             <Link href="/" className="d-flex align-items-center mb-3 link-body-emphasis text-decoration-none">
               <Image src="/assets/images/ui/vitalia-logo.svg" alt="Logo de Vitalia" className="footer-logo" width={160} height={37} />
             </Link>
@@ -44,7 +44,7 @@ export default function Footer() {
           <div className="col-lg-1 d-none d-lg-block"></div>
 
           {/* Vitalia */}
-          <div className="col-lg-2 col-md-6 mb-3 div-space">
+          <div className="col-6 col-lg-2 col-md-6 mb-3 div-space">
             <h3 className="footer-heading">Vitalia</h3>
             <ul className="footer-nav-list">
               <li className="footer-nav-item"><Link href="/#que-es-vitalia" className="footer-nav-link">¿Qué es Vitalia?</Link></li>
@@ -54,7 +54,7 @@ export default function Footer() {
           </div>
 
           {/* Blog */}
-          <div className="col-lg-2 col-md-6 mb-3">
+          <div className="col-6 col-lg-2 col-md-6 mb-3">
             <h3 className="footer-heading">Blog</h3>
             <ul className="footer-nav-list">
               <li className="footer-nav-item"><Link href="/blog?categoria=Productividad" className="footer-nav-link">Productividad</Link></li>
@@ -65,7 +65,7 @@ export default function Footer() {
           </div>
 
           {/* Mi espacio */}
-          <div className="col-lg-2 col-md-6 mb-3">
+          <div className="col-6 col-lg-2 col-md-6 mb-3">
             <h3 className="footer-heading">Mi espacio</h3>
             <ul className="footer-nav-list">
               <li className="footer-nav-item"><Link href="/mi-espacio?tab=lecturas" className="footer-nav-link" onClick={handleEspacioClick}>Artículos</Link></li>

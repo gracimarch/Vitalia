@@ -213,24 +213,17 @@ button {
   margin-inline: -0.75rem;
 }
 
-.col-12 {
+.col-12,
+.col-lg-2,
+.col-lg-4,
+.col-lg-5,
+.col-lg-7 {
   width: 100%;
   padding-inline: 0.75rem;
 }
 
-.col-lg-2 {
-  padding-inline: 0.75rem;
-}
-
-.col-lg-4 {
-  padding-inline: 0.75rem;
-}
-
-.col-lg-5 {
-  padding-inline: 0.75rem;
-}
-
-.col-lg-7 {
+.col-6 {
+  width: 50%;
   padding-inline: 0.75rem;
 }
 
@@ -1104,8 +1097,16 @@ button {
   color: var(--white);
 }
 
-.div-space {
-  padding-left: 2rem;
+@media (max-width: 767px) {
+  .footer-brand {
+    margin-bottom: 2rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .div-space {
+    padding-left: 2rem;
+  }
 }
 
 .footer-bottom {
@@ -1413,7 +1414,7 @@ main {
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  padding: 1.1rem 1.25rem;
+  padding: 1.25rem;
   background: transparent;
   border: none;
   cursor: pointer;
@@ -1443,12 +1444,8 @@ main {
 }
 
 @media (max-width: 768px) {
-  .question {
-    padding: 1rem 0.5rem;
-  }
-
   .question::after {
-    margin-left: 0.5rem;
+    margin-left: 0.75rem;
   }
 }
 
