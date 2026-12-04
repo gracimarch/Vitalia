@@ -1,51 +1,59 @@
 'use client';
 
-import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import React, { useEffect, useRef, useState } from 'react';
 
-const words = [
-  { text: 'buscas' },
-  { text: 'necesitas' },
-  { text: 'mereces' },
-];
+const WORDS = ['buscas', 'necesitas', 'mereces'] as const;
 
 export default function RotatingText() {
   const [index, setIndex] = useState(0);
-  const [isFirst, setIsFirst] = useState(true);
-  const [width, setWidth] = useState<number | 'auto'>('auto');
-  const measureRef = useRef<HTMLSpanElement>(null);
-
-  // useLayoutEffect: mide el ancho ANTES del primer paint, evitando el efecto "expand"
-  useLayoutEffect(() => {
-    if (measureRef.current) {
-      setWidth(measureRef.current.offsetWidth);
-    }
-  }, [index]);
+  const [prevIndex, setPrevIndex] = useState<number | null>(null);
+  const [widths, setWidths] = useState<number[] | null>(null);
+  const sizerRefs = useRef<Array<HTMLSpanElement | null>>([]);
+  const indexRef = useRef(0);
 
   useEffect(() => {
-    const handleResize = () => {
-      if (measureRef.current) {
-        setWidth(measureRef.current.offsetWidth);
+    let cancelled = false;
+
+    const measureAll = () => {
+      if (cancelled) return;
+      const measured = WORDS.map((_, i) => sizerRefs.current[i]?.offsetWidth ?? 0);
+      if (measured.every((w) => w > 0)) {
+        setWidths(measured);
       }
     };
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+
+    measureAll();
+    if (typeof document !== 'undefined' && document.fonts?.ready) {
+      document.fonts.ready.then(measureAll).catch(() => {});
+    }
+
+    window.addEventListener('resize', measureAll, { passive: true });
+    return () => {
+      cancelled = true;
+      window.removeEventListener('resize', measureAll);
+    };
   }, []);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setIsFirst(false);
-      setIndex((prev) => (prev + 1) % words.length);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const interval = window.setInterval(() => {
+      if (document.hidden) return;
+      const current = indexRef.current;
+      const next = (current + 1) % WORDS.length;
+      indexRef.current = next;
+      setPrevIndex(current);
+      setIndex(next);
     }, 1500);
-    return () => clearInterval(interval);
+
+    return () => window.clearInterval(interval);
   }, []);
 
+  const activeWidth = widths ? `${widths[index]}px` : undefined;
+
   return (
-    <motion.span
+    <span
       className="words-wrapper"
-      animate={{ width }}
-      // Sin animación de ancho en la carga inicial
-      transition={isFirst ? { duration: 0 } : { duration: 0.8, ease: 'easeOut' }}
       style={{
         display: 'inline-block',
         position: 'relative',
@@ -54,54 +62,45 @@ export default function RotatingText() {
         padding: '0 4px',
         boxSizing: 'content-box',
         height: '1.16em',
+        width: activeWidth,
+        transition: prevIndex !== null ? 'width 0.8s ease-out' : 'none',
       }}
     >
-      <span
-        ref={measureRef}
-        className="rotating-word"
-        aria-hidden="true"
-        style={{
-          visibility: 'hidden',
-          position: 'absolute',
-          whiteSpace: 'nowrap',
-          fontFamily: 'var(--font-secondary)',
-          fontWeight: 600,
-          fontStyle: 'italic',
-          letterSpacing: '-0.02em',
-          lineHeight: 1,
-        }}
-      >
-        {words[index].text}
-      </span>
-
-      <AnimatePresence mode="popLayout">
-        <motion.span
-          key={index}
-          // Primera palabra: aparece directamente en posición, sin animación de entrada
-          initial={{ y: isFirst ? '0%' : '100%', x: '-50%', opacity: isFirst ? 1 : 0 }}
-          animate={{ y: '0%', x: '-50%', opacity: 1 }}
-          exit={{ y: '-100%', x: '-50%', opacity: 0 }}
-          transition={{
-            y: { duration: 0.7, ease: [0.25, 0.1, 0.25, 1] },
-            opacity: { duration: 0.25, delay: 0.25, ease: 'linear' },
+      {/* Hidden off-flow sizers for one-time width measurement; first word keeps SSR width */}
+      {WORDS.map((word, i) => (
+        <span
+          key={`measure-${word}`}
+          ref={(el) => {
+            sizerRefs.current[i] = el;
           }}
-          style={{
-            display: 'inline-block',
-            position: 'absolute',
-            left: '50%',
-            whiteSpace: 'nowrap',
-            fontFamily: 'var(--font-secondary)',
-            fontWeight: 600,
-            fontStyle: 'italic',
-            letterSpacing: '-0.02em',
-            lineHeight: 1,
-            marginTop: '-0.05em',
-          }}
-          className="rotating-word"
+          aria-hidden="true"
+          className="rotating-word rotating-word--measure"
+          style={
+            i === 0 && !widths
+              ? { position: 'relative', visibility: 'hidden', display: 'inline-block' }
+              : undefined
+          }
         >
-          {words[index].text}
-        </motion.span>
-      </AnimatePresence>
-    </motion.span>
+          {word}
+        </span>
+      ))}
+
+      {prevIndex !== null && (
+        <span
+          key={`exit-${prevIndex}-${index}`}
+          aria-hidden="true"
+          className="rotating-word rotating-word--layer rotating-word--exit"
+        >
+          {WORDS[prevIndex]}
+        </span>
+      )}
+
+      <span
+        key={`enter-${index}`}
+        className={`rotating-word rotating-word--layer${prevIndex !== null ? ' rotating-word--enter' : ' rotating-word--static'}`}
+      >
+        {WORDS[index]}
+      </span>
+    </span>
   );
 }

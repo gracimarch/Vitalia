@@ -23,6 +23,7 @@ export default function Header() {
   const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileMounted, setMobileMounted] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [interstitialOpen, setInterstitialOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -194,7 +195,14 @@ export default function Header() {
             aria-expanded={mobileOpen}
             aria-controls="nav-mobile-panel"
             aria-label={mobileOpen ? 'Cerrar menú' : 'Abrir menú'}
-            onClick={() => setMobileOpen((o) => !o)}
+            onClick={() => {
+              if (!mobileMounted) {
+                setMobileMounted(true);
+                requestAnimationFrame(() => setMobileOpen(true));
+              } else {
+                setMobileOpen((o) => !o);
+              }
+            }}
           >
             <span className="hamburger-bar" />
             <span className="hamburger-bar" />
@@ -212,13 +220,14 @@ export default function Header() {
         />
       )}
 
-      {/* Mobile panel */}
-      <aside
-        className={`nav-mobile-panel${mobileOpen ? ' is-open' : ''}`}
-        id="nav-mobile-panel"
-        aria-label="Menú de navegación móvil"
-        aria-hidden={!mobileOpen}
-      >
+      {/* Mobile panel (mounted on demand so desktop initial render skips duplicate DOM & avatars) */}
+      {mobileMounted && (
+        <aside
+          className={`nav-mobile-panel${mobileOpen ? ' is-open' : ''}`}
+          id="nav-mobile-panel"
+          aria-label="Menú de navegación móvil"
+          aria-hidden={!mobileOpen}
+        >
         <div className="nav-mobile-panel-header">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/assets/images/ui/vitalia-logo.svg" alt="Vitalia" className="nav-mobile-logo" width={110} height={28} />
@@ -280,7 +289,8 @@ export default function Header() {
             </button>
           </div>
         )}
-      </aside>
+        </aside>
+      )}
 
       {/* Intersticial Mi Espacio */}
       {interstitialOpen && (
