@@ -1254,7 +1254,10 @@ main {
   background: #ffffff;
   font-weight: 300;
   overflow: hidden;
-  transition: box-shadow 0.3s ease, background-color 0.3s ease;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease,
+    background-color 0.3s ease;
   --glow-x: 50%;
   --glow-y: 50%;
   --glow-intensity: 0;
