@@ -47,7 +47,7 @@
 .blog-hero-inner {
   position: relative;
   z-index: 2;
-  max-width: 1120px;
+  max-width: 1152px;
   margin: 0 auto;
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -66,7 +66,7 @@
 .blog-hero-pills {
   position: relative;
   z-index: 2;
-  max-width: 1120px;
+  max-width: 1152px;
   margin: 0 auto;
   padding: 32px 0 40px;
 }
@@ -370,7 +370,7 @@
 
 /* Label text */
 .pill-text {
-  font-size: 1.05rem;
+  font-size: 0.9rem;
   font-weight: 600;
   color: var(--text-color, #2b2b2b);
   letter-spacing: -0.01em;
@@ -448,7 +448,7 @@
     font-size: 1rem;
   }
   .pill-text {
-    font-size: 0.95rem;
+    font-size: 0.84rem;
   }
 }
 
@@ -499,6 +499,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+  min-height: 48px;
   margin-bottom: 24px;
   padding-bottom: 12px;
   border-bottom: 1px solid rgba(0, 0, 0, 0.05);
@@ -524,6 +525,7 @@
   border: 1px solid rgba(181, 113, 222, 0.25);
   color: var(--purple-hover, #9e5bc4);
   font-size: 0.82rem;
+  line-height: 1.4;
   font-family: var(--font-primary);
   font-weight: 500;
   padding: 6px 14px;
