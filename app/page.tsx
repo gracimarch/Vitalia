@@ -1,13 +1,16 @@
 import React from 'react';
+import { preload } from 'react-dom';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import type { Metadata } from 'next';
 import { UilArrowRight } from '@iconscout/react-unicons';
 import RotatingText from '@/components/ui/RotatingText';
-import MagicBento from '@/components/ui/MagicBento';
-import FaqList from '@/components/ui/FaqList';
-import PricingList from '@/components/ui/PricingList';
 import HeroBotanicalLandscape from '@/components/ui/HeroBotanicalLandscape';
 import './landing.css';
+
+const MagicBento = dynamic(() => import('@/components/ui/MagicBento'));
+const FaqList = dynamic(() => import('@/components/ui/FaqList'));
+const PricingList = dynamic(() => import('@/components/ui/PricingList'));
 
 export const metadata: Metadata = {
   alternates: {
@@ -16,15 +19,18 @@ export const metadata: Metadata = {
 };
 
 export default function Home() {
+  preload('/assets/images/hero/baked/land_v1.webp', { as: 'image', type: 'image/webp' });
+  preload('/assets/images/hero/baked/land_v2.webp', { as: 'image', type: 'image/webp' });
+  preload('/assets/images/hero/baked/bell-flower_v1.webp', { as: 'image', type: 'image/webp' });
+  preload('/assets/images/hero/baked/tulip_v1.webp', { as: 'image', type: 'image/webp' });
+  preload('/assets/images/hero/baked/asset9.webp', { as: 'image', type: 'image/webp' });
+
   return (
     <div className="page-landing">
-      {/* Background Decorations */}
-      <div className="decoration-container"></div>
-
       {/* Hero section */}
       <div className="container-fluid p-0">
         <div className="text-center bg-image welcome hero-composition">
-          {/* Interactive SVG Botanical Landscape Background */}
+          {/* Interactive Botanical Landscape Background */}
           <HeroBotanicalLandscape />
 
           <div className="hero-content d-flex justify-content-center align-items-center">
@@ -88,8 +94,8 @@ export default function Home() {
           </div>
         </div>
       </section>
-      
-      <section>
+
+      <section className="pricing-section">
         <PricingList />
       </section>
     </div>

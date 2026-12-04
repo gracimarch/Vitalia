@@ -7,7 +7,7 @@ import {
   stepSpring,
   WindSample,
 } from './springPhysics';
-import { PLANT_ATLASES, PlantAtlas, SpriteFrame } from './spriteAtlas';
+import { HERO_BAKED_ATLASES, PLANT_ATLASES, PlantAtlas, SpriteFrame } from './spriteAtlas';
 
 export type BotanicalPlantId =
   | 'bell-flower-left'
@@ -26,6 +26,19 @@ export const LAND_ASSETS = {
   },
   right: {
     src: '/assets/images/hero/webp/land_v2.webp?v=2',
+    width: 1600,
+    height: 1052,
+  },
+} as const;
+
+export const HERO_BAKED_LAND_ASSETS = {
+  left: {
+    src: '/assets/images/hero/baked/land_v1.webp',
+    width: 1400,
+    height: 920,
+  },
+  right: {
+    src: '/assets/images/hero/baked/land_v2.webp',
     width: 1600,
     height: 1052,
   },
@@ -988,9 +1001,13 @@ export interface PlantSim {
 
 const DEG_TO_RAD = Math.PI / 180;
 
-export function createPlantSim(id: BotanicalPlantId, options: PlantAnimOptions): PlantSim {
+export function createPlantSim(
+  id: BotanicalPlantId,
+  options: PlantAnimOptions,
+  useHeroBaked = false
+): PlantSim {
   const spec = RIG_SPECS[id];
-  const atlas = PLANT_ATLASES[id];
+  const atlas = useHeroBaked ? HERO_BAKED_ATLASES[id] : PLANT_ATLASES[id];
   return {
     id,
     spec,
@@ -1359,9 +1376,10 @@ function drawBone(
 ): void {
   const bone = sim.spec.bones[boneIndex];
   const rad = sim.boneAnglesRad[boneIndex];
+  const hasRot = Math.abs(rad) > 0.0001;
 
-  ctx.save();
-  if (Math.abs(rad) > 0.0001) {
+  if (hasRot) {
+    ctx.save();
     ctx.translate(bone.pivot.x, bone.pivot.y);
     ctx.rotate(rad);
     ctx.translate(-bone.pivot.x, -bone.pivot.y);
@@ -1373,32 +1391,37 @@ function drawBone(
     }
   }
 
-  const frame = sim.atlas.sprites[bone.stemSprite];
-  if (frame) {
-    const hasCaps = Boolean(bone.proximalCap || bone.distalCap);
-    const hasAlign = Boolean(bone.spriteAlign);
-    if (hasCaps || hasAlign) {
-      ctx.save();
-      if (hasCaps) {
-        const bounds: [number, number, number, number] = [
-          bone.slice[0] - 20,
-          bone.slice[1] - 20,
-          bone.slice[2] + 20,
-          bone.slice[3] + 20,
-        ];
-        if (bone.proximalCap) applyJointCapClip(ctx, bone.proximalCap, true, bounds);
-        if (bone.distalCap) applyJointCapClip(ctx, bone.distalCap, false, bounds);
+  const bakedFrame = sim.atlas.sprites[`bone${boneIndex}`];
+  if (bakedFrame) {
+    drawSpriteFull(ctx, img, bakedFrame);
+  } else {
+    const frame = sim.atlas.sprites[bone.stemSprite];
+    if (frame) {
+      const hasCaps = Boolean(bone.proximalCap || bone.distalCap);
+      const hasAlign = Boolean(bone.spriteAlign);
+      if (hasCaps || hasAlign) {
+        ctx.save();
+        if (hasCaps) {
+          const bounds: [number, number, number, number] = [
+            bone.slice[0] - 20,
+            bone.slice[1] - 20,
+            bone.slice[2] + 20,
+            bone.slice[3] + 20,
+          ];
+          if (bone.proximalCap) applyJointCapClip(ctx, bone.proximalCap, true, bounds);
+          if (bone.distalCap) applyJointCapClip(ctx, bone.distalCap, false, bounds);
+        }
+        if (bone.spriteAlign) {
+          const a = bone.spriteAlign;
+          ctx.translate(a.cx, a.cy);
+          ctx.rotate(a.rad);
+          ctx.translate(-a.cx, -a.cy);
+        }
+        drawSpriteSlice(ctx, img, frame, bone.slice);
+        ctx.restore();
+      } else {
+        drawSpriteSlice(ctx, img, frame, bone.slice);
       }
-      if (bone.spriteAlign) {
-        const a = bone.spriteAlign;
-        ctx.translate(a.cx, a.cy);
-        ctx.rotate(a.rad);
-        ctx.translate(-a.cx, -a.cy);
-      }
-      drawSpriteSlice(ctx, img, frame, bone.slice);
-      ctx.restore();
-    } else {
-      drawSpriteSlice(ctx, img, frame, bone.slice);
     }
   }
 
@@ -1408,7 +1431,9 @@ function drawBone(
     }
   }
 
-  ctx.restore();
+  if (hasRot) {
+    ctx.restore();
+  }
 }
 
 /**

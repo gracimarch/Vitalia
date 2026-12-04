@@ -1,12 +1,21 @@
 'use client';
 
 import React, { useRef, useEffect, useCallback, useState, ReactNode } from 'react';
-import gsap from 'gsap';
 
 const DEFAULT_PARTICLE_COUNT = 12;
 const DEFAULT_SPOTLIGHT_RADIUS = 300;
 const DEFAULT_GLOW_COLOR = '132, 0, 255';
 const MOBILE_BREAKPOINT = 768;
+
+type GsapInstance = typeof import('gsap').default;
+
+let gsapPromise: Promise<GsapInstance> | null = null;
+function loadGsap(): Promise<GsapInstance> {
+  if (!gsapPromise) {
+    gsapPromise = import('gsap').then((m) => m.default);
+  }
+  return gsapPromise;
+}
 
 export interface CardData {
   color?: string;
@@ -89,8 +98,14 @@ const calculateSpotlightValues = (radius: number) => ({
   fadeDistance: radius * 0.75,
 });
 
-const updateCardGlowProperties = (card: HTMLElement, mouseX: number, mouseY: number, glow: number, radius: number) => {
-  const rect = card.getBoundingClientRect();
+const updateCardGlowProperties = (
+  card: HTMLElement,
+  rect: DOMRect,
+  mouseX: number,
+  mouseY: number,
+  glow: number,
+  radius: number
+) => {
   const relativeX = ((mouseX - rect.left) / rect.width) * 100;
   const relativeY = ((mouseY - rect.top) / rect.height) * 100;
 
@@ -121,11 +136,19 @@ export const ParticleCard = ({
 }: any) => {
   const cardRef = useRef<HTMLDivElement>(null);
   const particlesRef = useRef<HTMLElement[]>([]);
-  const timeoutsRef = useRef<NodeJS.Timeout[]>([]);
+  const timeoutsRef = useRef<ReturnType<typeof setTimeout>[]>([]);
   const isHoveredRef = useRef(false);
   const memoizedParticles = useRef<HTMLElement[]>([]);
   const particlesInitialized = useRef(false);
   const magnetismAnimationRef = useRef<any>(null);
+  const gsapRef = useRef<GsapInstance | null>(null);
+  const onMouseMoveRef = useRef(onMouseMove);
+  const onMouseLeaveRef = useRef(onMouseLeave);
+
+  useEffect(() => {
+    onMouseMoveRef.current = onMouseMove;
+    onMouseLeaveRef.current = onMouseLeave;
+  });
 
   const initializeParticles = useCallback(() => {
     if (particlesInitialized.current || !cardRef.current) return;
@@ -141,23 +164,31 @@ export const ParticleCard = ({
     timeoutsRef.current = [];
     magnetismAnimationRef.current?.kill();
 
+    const gsap = gsapRef.current;
     particlesRef.current.forEach((particle) => {
-      gsap.to(particle, {
-        scale: 0,
-        opacity: 0,
-        duration: 0.3,
-        ease: 'back.in(1.7)',
-        onComplete: () => {
-          particle.parentNode?.removeChild(particle);
-        },
-      });
+      if (gsap) {
+        gsap.to(particle, {
+          scale: 0,
+          opacity: 0,
+          duration: 0.3,
+          ease: 'back.in(1.7)',
+          onComplete: () => {
+            particle.parentNode?.removeChild(particle);
+          },
+        });
+      } else {
+        particle.parentNode?.removeChild(particle);
+      }
     });
     particlesRef.current = [];
   }, []);
 
-  const animateParticles = useCallback(() => {
+  const animateParticles = useCallback(async () => {
     if (!cardRef.current || !isHoveredRef.current) return;
     if (!particlesInitialized.current) initializeParticles();
+    const gsap = gsapRef.current ?? (await loadGsap());
+    gsapRef.current = gsap;
+    if (!cardRef.current || !isHoveredRef.current) return;
 
     memoizedParticles.current.forEach((particle, index) => {
       const timeoutId = setTimeout(() => {
@@ -195,12 +226,25 @@ export const ParticleCard = ({
   useEffect(() => {
     if (disableAnimations || !cardRef.current) return;
     const element = cardRef.current;
+    let cancelled = false;
+    let cachedRect: DOMRect | null = null;
+    let moveRaf = 0;
+    let lastEvent: MouseEvent | null = null;
+
+    loadGsap().then((g) => {
+      if (!cancelled) gsapRef.current = g;
+    });
+
+    const invalidateRect = () => {
+      cachedRect = null;
+    };
 
     const handleMouseEnter = () => {
       isHoveredRef.current = true;
+      cachedRect = element.getBoundingClientRect();
       animateParticles();
-      if (enableTilt) {
-        gsap.to(element, {
+      if (enableTilt && gsapRef.current) {
+        gsapRef.current.to(element, {
           rotateX: tiltMaxAngle / 2,
           rotateY: tiltMaxAngle / 2,
           duration: 0.3,
@@ -212,29 +256,43 @@ export const ParticleCard = ({
 
     const handleMouseLeaveInner = (e: MouseEvent) => {
       isHoveredRef.current = false;
+      cachedRect = null;
+      if (moveRaf) {
+        cancelAnimationFrame(moveRaf);
+        moveRaf = 0;
+      }
       clearAllParticles();
-      if (enableTilt) {
-        gsap.to(element, {
-          rotateX: 0,
-          rotateY: 0,
-          duration: tiltDuration,
-          ease: 'power2.out',
-          onComplete: () => {
-            gsap.set(element, { clearProps: 'rotateX,rotateY,transformPerspective,transform' });
-          },
-        });
+      const gsap = gsapRef.current;
+      if (gsap) {
+        if (enableTilt) {
+          gsap.to(element, {
+            rotateX: 0,
+            rotateY: 0,
+            duration: tiltDuration,
+            ease: 'power2.out',
+            onComplete: () => {
+              gsap.set(element, { clearProps: 'rotateX,rotateY,transformPerspective,transform' });
+            },
+          });
+        }
+        if (enableMagnetism) {
+          gsap.to(element, { x: 0, y: 0, duration: 0.3, ease: 'power2.out' });
+        }
       }
-      if (enableMagnetism) {
-        gsap.to(element, { x: 0, y: 0, duration: 0.3, ease: 'power2.out' });
-      }
-      if (onMouseLeave) onMouseLeave(e as any);
+      if (onMouseLeaveRef.current) onMouseLeaveRef.current(e as any, element);
     };
 
-    const handleMouseMoveInner = (e: MouseEvent) => {
-      if (onMouseMove) onMouseMove(e as any);
-      if (!enableTilt && !enableMagnetism) return;
+    const processMouseMove = () => {
+      moveRaf = 0;
+      const e = lastEvent;
+      if (!e || !isHoveredRef.current) return;
+      if (!cachedRect) cachedRect = element.getBoundingClientRect();
+      const rect = cachedRect;
 
-      const rect = element.getBoundingClientRect();
+      if (onMouseMoveRef.current) onMouseMoveRef.current(e as any, rect, element);
+      const gsap = gsapRef.current;
+      if (!gsap || (!enableTilt && !enableMagnetism)) return;
+
       const x = e.clientX - rect.left;
       const y = e.clientY - rect.top;
       const centerX = rect.width / 2;
@@ -255,13 +313,27 @@ export const ParticleCard = ({
       if (enableMagnetism) {
         const magnetX = (x - centerX) * 0.05;
         const magnetY = (y - centerY) * 0.05;
-        magnetismAnimationRef.current = gsap.to(element, { x: magnetX, y: magnetY, duration: 0.3, ease: 'power2.out' });
+        magnetismAnimationRef.current = gsap.to(element, {
+          x: magnetX,
+          y: magnetY,
+          duration: 0.3,
+          ease: 'power2.out',
+        });
       }
     };
 
-    const handleClick = (e: MouseEvent) => {
+    const handleMouseMoveInner = (e: MouseEvent) => {
+      lastEvent = e;
+      if (!moveRaf) {
+        moveRaf = requestAnimationFrame(processMouseMove);
+      }
+    };
+
+    const handleClick = async (e: MouseEvent) => {
       if (!clickEffect) return;
-      const rect = element.getBoundingClientRect();
+      const gsap = gsapRef.current ?? (await loadGsap());
+      gsapRef.current = gsap;
+      const rect = cachedRect ?? element.getBoundingClientRect();
       const x = e.clientX - rect.left;
       const y = e.clientY - rect.top;
 
@@ -295,15 +367,21 @@ export const ParticleCard = ({
 
     element.addEventListener('mouseenter', handleMouseEnter);
     element.addEventListener('mouseleave', handleMouseLeaveInner);
-    element.addEventListener('mousemove', handleMouseMoveInner);
+    element.addEventListener('mousemove', handleMouseMoveInner, { passive: true });
     element.addEventListener('click', handleClick);
+    window.addEventListener('scroll', invalidateRect, { passive: true });
+    window.addEventListener('resize', invalidateRect, { passive: true });
 
     return () => {
+      cancelled = true;
       isHoveredRef.current = false;
+      if (moveRaf) cancelAnimationFrame(moveRaf);
       element.removeEventListener('mouseenter', handleMouseEnter);
       element.removeEventListener('mouseleave', handleMouseLeaveInner);
       element.removeEventListener('mousemove', handleMouseMoveInner);
       element.removeEventListener('click', handleClick);
+      window.removeEventListener('scroll', invalidateRect);
+      window.removeEventListener('resize', invalidateRect);
       clearAllParticles();
     };
   }, [
@@ -316,8 +394,6 @@ export const ParticleCard = ({
     glowColor,
     tiltMaxAngle,
     tiltDuration,
-    onMouseMove,
-    onMouseLeave,
   ]);
 
   return (
@@ -340,15 +416,27 @@ const GlobalSpotlight = ({
   glowColor = DEFAULT_GLOW_COLOR,
 }: any) => {
   const spotlightRef = useRef<HTMLDivElement | null>(null);
-  const isInsideSection = useRef(false);
 
   useEffect(() => {
     if (disableAnimations || !gridRef?.current || !enabled) return;
+    const section = gridRef.current.closest('.bento-section') as HTMLElement | null;
+    if (!section) return;
+
+    let cancelled = false;
+    let gsapInst: GsapInstance | null = null;
+    loadGsap().then((g) => {
+      if (!cancelled) {
+        gsapInst = g;
+        g.set(spotlight, { xPercent: -50, yPercent: -50 });
+      }
+    });
 
     const spotlight = document.createElement('div');
     spotlight.className = 'global-spotlight';
     spotlight.style.cssText = `
       position: fixed;
+      left: 0;
+      top: 0;
       width: 800px;
       height: 800px;
       border-radius: 50%;
@@ -369,34 +457,40 @@ const GlobalSpotlight = ({
     document.body.appendChild(spotlight);
     spotlightRef.current = spotlight;
 
-    const handleMouseMove = (e: MouseEvent) => {
-      if (!spotlightRef.current || !gridRef.current) return;
+    let cards: HTMLElement[] = [];
+    let cardRects: DOMRect[] = [];
+    let moveRaf = 0;
+    let pendingClientX = 0;
+    let pendingClientY = 0;
+    let isInside = false;
 
-      const section = gridRef.current.closest('.bento-section');
-      const rect = section?.getBoundingClientRect();
-      const mouseInside =
-        rect && e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom;
+    const refreshRects = () => {
+      cards = Array.from(gridRef.current?.querySelectorAll('.magic-bento-card') ?? []);
+      cardRects = cards.map((c) => c.getBoundingClientRect());
+    };
 
-      isInsideSection.current = mouseInside || false;
-      const cards = gridRef.current.querySelectorAll('.magic-bento-card');
+    const invalidateRects = () => {
+      cardRects = [];
+    };
 
-      if (!mouseInside) {
-        gsap.to(spotlightRef.current, { opacity: 0, duration: 0.3, ease: 'power2.out' });
-        cards.forEach((card: HTMLElement) => {
-          card.style.setProperty('--glow-intensity', '0');
-        });
-        return;
+    const flushMove = () => {
+      moveRaf = 0;
+      if (!isInside || !spotlightRef.current) return;
+      if (cardRects.length !== cards.length || cardRects.length === 0) {
+        refreshRects();
       }
 
       const { proximity, fadeDistance } = calculateSpotlightValues(spotlightRadius);
       let minDistance = Infinity;
 
-      cards.forEach((cardElement: HTMLElement) => {
-        const cardRect = cardElement.getBoundingClientRect();
+      for (let i = 0; i < cards.length; i++) {
+        const cardElement = cards[i];
+        const cardRect = cardRects[i];
         const centerX = cardRect.left + cardRect.width / 2;
         const centerY = cardRect.top + cardRect.height / 2;
         const distance =
-          Math.hypot(e.clientX - centerX, e.clientY - centerY) - Math.max(cardRect.width, cardRect.height) / 2;
+          Math.hypot(pendingClientX - centerX, pendingClientY - centerY) -
+          Math.max(cardRect.width, cardRect.height) / 2;
         const effectiveDistance = Math.max(0, distance);
 
         minDistance = Math.min(minDistance, effectiveDistance);
@@ -408,10 +502,15 @@ const GlobalSpotlight = ({
           glowIntensity = (fadeDistance - effectiveDistance) / (fadeDistance - proximity);
         }
 
-        updateCardGlowProperties(cardElement, e.clientX, e.clientY, glowIntensity, spotlightRadius);
-      });
-
-      gsap.to(spotlightRef.current, { left: e.clientX, top: e.clientY, duration: 0.1, ease: 'power2.out' });
+        updateCardGlowProperties(
+          cardElement,
+          cardRect,
+          pendingClientX,
+          pendingClientY,
+          glowIntensity,
+          spotlightRadius
+        );
+      }
 
       const targetOpacity =
         minDistance <= proximity
@@ -420,29 +519,65 @@ const GlobalSpotlight = ({
           ? ((fadeDistance - minDistance) / (fadeDistance - proximity)) * 0.8
           : 0;
 
-      gsap.to(spotlightRef.current, {
-        opacity: targetOpacity,
-        duration: targetOpacity > 0 ? 0.2 : 0.5,
-        ease: 'power2.out',
-      });
-    };
-
-    const handleMouseLeave = () => {
-      isInsideSection.current = false;
-      gridRef.current?.querySelectorAll('.magic-bento-card').forEach((card: HTMLElement) => {
-        card.style.setProperty('--glow-intensity', '0');
-      });
-      if (spotlightRef.current) {
-        gsap.to(spotlightRef.current, { opacity: 0, duration: 0.3, ease: 'power2.out' });
+      if (gsapInst) {
+        gsapInst.to(spotlightRef.current, {
+          x: pendingClientX,
+          y: pendingClientY,
+          xPercent: -50,
+          yPercent: -50,
+          duration: 0.1,
+          ease: 'power2.out',
+        });
+        gsapInst.to(spotlightRef.current, {
+          opacity: targetOpacity,
+          duration: targetOpacity > 0 ? 0.2 : 0.5,
+          ease: 'power2.out',
+        });
       }
     };
 
-    document.addEventListener('mousemove', handleMouseMove);
-    document.addEventListener('mouseleave', handleMouseLeave);
+    const handleMouseEnter = () => {
+      isInside = true;
+      refreshRects();
+    };
+
+    const handleMouseMove = (e: MouseEvent) => {
+      isInside = true;
+      pendingClientX = e.clientX;
+      pendingClientY = e.clientY;
+      if (!moveRaf) {
+        moveRaf = requestAnimationFrame(flushMove);
+      }
+    };
+
+    const handleMouseLeave = () => {
+      isInside = false;
+      if (moveRaf) {
+        cancelAnimationFrame(moveRaf);
+        moveRaf = 0;
+      }
+      for (let i = 0; i < cards.length; i++) {
+        cards[i].style.setProperty('--glow-intensity', '0');
+      }
+      if (spotlightRef.current && gsapInst) {
+        gsapInst.to(spotlightRef.current, { opacity: 0, duration: 0.3, ease: 'power2.out' });
+      }
+    };
+
+    section.addEventListener('mouseenter', handleMouseEnter);
+    section.addEventListener('mousemove', handleMouseMove, { passive: true });
+    section.addEventListener('mouseleave', handleMouseLeave);
+    window.addEventListener('scroll', invalidateRects, { passive: true });
+    window.addEventListener('resize', invalidateRects, { passive: true });
 
     return () => {
-      document.removeEventListener('mousemove', handleMouseMove);
-      document.removeEventListener('mouseleave', handleMouseLeave);
+      cancelled = true;
+      if (moveRaf) cancelAnimationFrame(moveRaf);
+      section.removeEventListener('mouseenter', handleMouseEnter);
+      section.removeEventListener('mousemove', handleMouseMove);
+      section.removeEventListener('mouseleave', handleMouseLeave);
+      window.removeEventListener('scroll', invalidateRects);
+      window.removeEventListener('resize', invalidateRects);
       spotlightRef.current?.parentNode?.removeChild(spotlightRef.current);
     };
   }, [gridRef, disableAnimations, enabled, spotlightRadius, glowColor]);
@@ -457,13 +592,14 @@ const BentoCardGrid = ({ children, gridRef }: { children: ReactNode; gridRef: Re
 );
 
 const useMobileDetection = () => {
-  const [isMobile, setIsMobile] = useState(false);
+  const [isMobile, setIsMobile] = useState(true);
 
   useEffect(() => {
-    const checkMobile = () => setIsMobile(window.innerWidth <= MOBILE_BREAKPOINT);
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
+    const mq = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT}px)`);
+    const update = () => setIsMobile(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
   }, []);
 
   return isMobile;

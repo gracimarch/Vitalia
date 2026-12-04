@@ -1,6 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@300;400;500;600;700&display=swap');
-
 :root {
   --purple: #5b408c;
   --purple-hover: #9e5bc4;
@@ -34,8 +31,8 @@
   --bg-cream: #fefbf3;
   --bg-login: #f0eef8;
   --bg-input: #faf9fc;
-  --font-primary: 'Poppins', Calibri, sans-serif;
-  --font-secondary: 'Zilla Slab', Times New Roman, serif;
+  --font-primary: var(--font-poppins), 'Poppins', Calibri, sans-serif;
+  --font-secondary: var(--font-zilla-slab), 'Zilla Slab', Times New Roman, serif;
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 20px;
@@ -1028,7 +1025,8 @@ button {
   content: '';
   position: absolute;
   inset: 0;
-  background: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background: url('/assets/images/hero/webp/noise.webp') repeat;
+  background-size: 256px 256px;
   opacity: 0.15;
   mix-blend-mode: overlay;
   pointer-events: none;
@@ -1203,6 +1201,22 @@ button {
   animation: wobble 6s ease-in-out infinite;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .wobble {
+    animation: none;
+  }
+}
+
+/* Defer rendering work for below-the-fold landing sections */
+#magic-bento-root,
+#preguntas-frecuentes,
+#premium,
+.pricing-section,
+.footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 600px;
+}
+
 /* ── Main content padding for fixed header ── */
 main {
   padding-top: 64px;
@@ -1240,7 +1254,7 @@ main {
   background: #ffffff;
   font-weight: 300;
   overflow: hidden;
-  transition: all 0.3s ease;
+  transition: box-shadow 0.3s ease, background-color 0.3s ease;
   --glow-x: 50%;
   --glow-y: 50%;
   --glow-intensity: 0;

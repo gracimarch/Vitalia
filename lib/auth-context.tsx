@@ -2,13 +2,14 @@
 
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
+  useMemo,
   useState,
   ReactNode,
 } from 'react';
-import { onAuthStateChanged, signOut, User } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
+import type { User } from 'firebase/auth';
 
 /**
  * Returns true if running in local development mode and dev bypass is enabled.
@@ -80,45 +81,66 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     }
 
-    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
-      if (firebaseUser) {
-        setUser(firebaseUser);
-      } else if (isDev) {
-        const loggedOut = typeof window !== 'undefined' && sessionStorage.getItem('vitalia_dev_logged_out') === 'true';
-        if (!loggedOut) {
-          setUser(DEV_USER);
-        } else {
-          setUser(null);
-        }
-      } else {
-        setUser(null);
-      }
-      setLoading(false);
-    });
-    return unsubscribe;
+    let cancelled = false;
+    let unsubscribe: (() => void) | undefined;
+
+    Promise.all([import('firebase/auth'), import('@/lib/firebase-auth')])
+      .then(([{ onAuthStateChanged }, { auth }]) => {
+        if (cancelled) return;
+        unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+          if (firebaseUser) {
+            setUser(firebaseUser);
+          } else if (isDev) {
+            const loggedOut =
+              typeof window !== 'undefined' &&
+              sessionStorage.getItem('vitalia_dev_logged_out') === 'true';
+            setUser(loggedOut ? null : DEV_USER);
+          } else {
+            setUser(null);
+          }
+          setLoading(false);
+        });
+      })
+      .catch(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+      unsubscribe?.();
+    };
   }, [isDev]);
 
-  const logout = async () => {
+  const logout = useCallback(async () => {
     if (isDev && typeof window !== 'undefined') {
       sessionStorage.setItem('vitalia_dev_logged_out', 'true');
     }
     setUser(null);
     try {
+      const [{ signOut }, { auth }] = await Promise.all([
+        import('firebase/auth'),
+        import('@/lib/firebase-auth'),
+      ]);
       await signOut(auth);
     } catch {
       // ignore
     }
-  };
+  }, [isDev]);
 
-  const loginAsDev = () => {
+  const loginAsDev = useCallback(() => {
     if (typeof window !== 'undefined') {
       sessionStorage.removeItem('vitalia_dev_logged_out');
     }
     setUser(DEV_USER);
-  };
+  }, []);
+
+  const value = useMemo(
+    () => ({ user, loading, logout, loginAsDev, isDev }),
+    [user, loading, logout, loginAsDev, isDev]
+  );
 
   return (
-    <AuthContext.Provider value={{ user, loading, logout, loginAsDev, isDev }}>
+    <AuthContext.Provider value={value}>
       {children}
     </AuthContext.Provider>
   );
