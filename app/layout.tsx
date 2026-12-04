@@ -1,10 +1,27 @@
 import type { Metadata } from 'next';
+import { Poppins, Zilla_Slab } from 'next/font/google';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { AuthProvider } from '@/lib/auth-context';
 import Header from '@/components/layout/Header';
 import FooterWrapper from '@/components/layout/FooterWrapper';
 import MainWrapper from '@/components/layout/MainWrapper';
+import FontAwesomeLoader from '@/components/layout/FontAwesomeLoader';
 import '@/styles/globals.css';
+
+const poppins = Poppins({
+  subsets: ['latin'],
+  weight: ['300', '400', '500', '600', '700'],
+  variable: '--font-poppins',
+  display: 'swap',
+});
+
+const zillaSlab = Zilla_Slab({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  style: ['normal', 'italic'],
+  variable: '--font-zilla-slab',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   title: 'Vitalia | Tu Web de Bienestar',
@@ -42,10 +59,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" style={{ scrollBehavior: 'smooth' }}>
+    <html lang="es" className={`${poppins.variable} ${zillaSlab.variable}`} style={{ scrollBehavior: 'smooth' }}>
       <head>
         <meta name="theme-color" content="#B571DE" />
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
+        <FontAwesomeLoader />
       </head>
       <body>
         <AuthProvider>

@@ -433,3 +433,67 @@ export const PLANT_ATLASES = {
     }
   }
 } as const;
+
+/**
+ * Pre-baked Hero sprite atlases with paper-grain, color grading, depth blur,
+ * and pre-clipped/aligned bell-flower bone segments so runtime rendering uses
+ * zero ctx.filter, zero CSS filter, and zero ctx.clip() calls.
+ */
+export const HERO_BAKED_ATLASES: Record<keyof typeof PLANT_ATLASES, PlantAtlas> = {
+  "bell-flower-left": {
+    "src": "/assets/images/hero/baked/bell-flower_v1.webp",
+    "width": 1007,
+    "height": 811,
+    "sprites": {
+      "bone3": { "ax": 4, "ay": 4, "aw": 74, "ah": 435, "svgX": 109, "svgY": 435, "svgW": 74, "svgH": 435 },
+      "bone0": { "ax": 82, "ay": 4, "aw": 34, "ah": 282, "svgX": 100, "svgY": 840, "svgW": 34, "svgH": 282 },
+      "leaf": { "ax": 120, "ay": 4, "aw": 130, "ah": 274, "svgX": 0, "svgY": 595, "svgW": 130, "svgH": 274 },
+      "midInner": { "ax": 254, "ay": 4, "aw": 264, "ah": 257, "svgX": 372, "svgY": 219, "svgW": 264, "svgH": 257 },
+      "bone6": { "ax": 522, "ay": 4, "aw": 89, "ah": 255, "svgX": 156, "svgY": 210, "svgW": 89, "svgH": 255 },
+      "midOuter": { "ax": 615, "ay": 4, "aw": 274, "ah": 235, "svgX": 360, "svgY": 216, "svgW": 274, "svgH": 235 },
+      "bone1": { "ax": 893, "ay": 4, "aw": 89, "ah": 226, "svgX": 107, "svgY": 650, "svgW": 89, "svgH": 226 },
+      "bone7": { "ax": 4, "ay": 443, "aw": 146, "ah": 209, "svgX": 215, "svgY": 31, "svgW": 146, "svgH": 209 },
+      "botInner": { "ax": 154, "ay": 443, "aw": 206, "ah": 197, "svgX": 435, "svgY": 514, "svgW": 206, "svgH": 197 },
+      "bone4": { "ax": 364, "ay": 443, "aw": 92, "ah": 183, "svgX": 155, "svgY": 278, "svgW": 92, "svgH": 183 },
+      "botOuter": { "ax": 460, "ay": 443, "aw": 210, "ah": 175, "svgX": 429, "svgY": 512, "svgW": 210, "svgH": 175 },
+      "topInner": { "ax": 674, "ay": 443, "aw": 173, "ah": 169, "svgX": 562, "svgY": 57, "svgW": 173, "svgH": 169 },
+      "bone2": { "ax": 851, "ay": 443, "aw": 139, "ah": 161, "svgX": 165, "svgY": 522, "svgW": 139, "svgH": 161 },
+      "topOuter": { "ax": 4, "ay": 656, "aw": 180, "ah": 151, "svgX": 555, "svgY": 56, "svgW": 180, "svgH": 151 },
+      "bone5": { "ax": 188, "ay": 656, "aw": 264, "ah": 116, "svgX": 215, "svgY": 194, "svgW": 264, "svgH": 116 },
+      "bone8": { "ax": 456, "ay": 656, "aw": 302, "ah": 91, "svgX": 329, "svgY": 0, "svgW": 302, "svgH": 91 },
+      "bone9": { "ax": 762, "ay": 656, "aw": 241, "ah": 59, "svgX": 271, "svgY": 505, "svgW": 241, "svgH": 59 }
+    }
+  },
+  "bell-flower-right": {
+    "src": "/assets/images/hero/baked/bell-flower_v2.webp",
+    "width": 909,
+    "height": 734,
+    "sprites": {
+      "bone2": { "ax": 4, "ay": 4, "aw": 140, "ah": 398, "svgX": 550, "svgY": 305, "svgW": 140, "svgH": 398 },
+      "bone5": { "ax": 148, "ay": 4, "aw": 121, "ah": 340, "svgX": 545, "svgY": 225, "svgW": 121, "svgH": 340 },
+      "bone1": { "ax": 273, "ay": 4, "aw": 75, "ah": 320, "svgX": 637, "svgY": 535, "svgW": 75, "svgH": 320 },
+      "bone0": { "ax": 352, "ay": 4, "aw": 53, "ah": 293, "svgX": 684, "svgY": 825, "svgW": 53, "svgH": 293 },
+      "lowInner": { "ax": 409, "ay": 4, "aw": 281, "ah": 268, "svgX": 153, "svgY": 224, "svgW": 281, "svgH": 268 },
+      "bone6": { "ax": 694, "ay": 4, "aw": 177, "ah": 232, "svgX": 399, "svgY": 23, "svgW": 177, "svgH": 232 },
+      "lowOuter": { "ax": 4, "ay": 406, "aw": 280, "ah": 223, "svgX": 155, "svgY": 224, "svgW": 280, "svgH": 223 },
+      "topInner": { "ax": 288, "ay": 406, "aw": 206, "ah": 202, "svgX": 0, "svgY": 66, "svgW": 206, "svgH": 202 },
+      "topOuter": { "ax": 498, "ay": 406, "aw": 215, "ah": 185, "svgX": 0, "svgY": 63, "svgW": 215, "svgH": 185 },
+      "bone3": { "ax": 717, "ay": 406, "aw": 188, "ah": 135, "svgX": 395, "svgY": 200, "svgW": 188, "svgH": 135 },
+      "bone8": { "ax": 4, "ay": 633, "aw": 147, "ah": 97, "svgX": 129, "svgY": 7, "svgW": 147, "svgH": 97 },
+      "bone4": { "ax": 155, "ay": 633, "aw": 127, "ah": 90, "svgX": 298, "svgY": 200, "svgW": 127, "svgH": 90 },
+      "bone7": { "ax": 286, "ay": 633, "aw": 187, "ah": 57, "svgX": 244, "svgY": 0, "svgW": 187, "svgH": 57 }
+    }
+  },
+  "tulip-large": {
+    ...PLANT_ATLASES["tulip-large"],
+    src: "/assets/images/hero/baked/tulip_v1.webp",
+  },
+  "tulip-small": {
+    ...PLANT_ATLASES["tulip-small"],
+    src: "/assets/images/hero/baked/tulip_v2.webp",
+  },
+  "daisy-center": {
+    ...PLANT_ATLASES["daisy-center"],
+    src: "/assets/images/hero/baked/asset9.webp",
+  },
+};

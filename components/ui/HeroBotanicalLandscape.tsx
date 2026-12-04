@@ -6,15 +6,14 @@ import {
   computeHeroLayout,
   createPlantSim,
   drawPlantOnCanvas,
-  HERO_NOISE_ASSET_SRC,
+  HERO_BAKED_LAND_ASSETS,
   HeroLayoutRects,
-  LAND_ASSETS,
-  loadBakedCanvasTexture,
+  loadCanvasTexture,
   PlantSim,
   PointerFieldState,
   stepPlantSim,
 } from '@/lib/botanical/canvasRenderer';
-import { PLANT_ATLASES } from '@/lib/botanical/spriteAtlas';
+import { HERO_BAKED_ATLASES } from '@/lib/botanical/spriteAtlas';
 import { clamp, SpringState, stepSpring } from '@/lib/botanical/springPhysics';
 import HeroClouds from '@/components/ui/HeroClouds';
 
@@ -83,13 +82,17 @@ export default function HeroBotanicalLandscape({
     const plantTextures = new Map<BotanicalPlantId, CanvasImageSource>();
 
     const sims: PlantSim[] = PLANT_CONFIGS.map((cfg) =>
-      createPlantSim(cfg.id, {
-        meadowX: cfg.meadowX,
-        phaseSeed: cfg.phaseSeed,
-        windStrength,
-        maxWindDeg: cfg.maxWindDeg,
-        maxPointerDeg: cfg.maxPointerDeg,
-      })
+      createPlantSim(
+        cfg.id,
+        {
+          meadowX: cfg.meadowX,
+          phaseSeed: cfg.phaseSeed,
+          windStrength,
+          maxWindDeg: cfg.maxWindDeg,
+          maxPointerDeg: cfg.maxPointerDeg,
+        },
+        true
+      )
     );
 
     const landSprings: {
@@ -110,6 +113,27 @@ export default function HeroBotanicalLandscape({
     let dpr = 1;
     let layout: HeroLayoutRects = computeHeroLayout(1440, 900);
 
+    const pendingLoads = new Set<BotanicalPlantId>();
+    const ensureVisiblePlantTextures = () => {
+      if (!texturesReady) return;
+      for (const cfg of PLANT_CONFIGS) {
+        if (layout.plants[cfg.id].hidden || plantTextures.has(cfg.id) || pendingLoads.has(cfg.id)) {
+          continue;
+        }
+        pendingLoads.add(cfg.id);
+        loadCanvasTexture(HERO_BAKED_ATLASES[cfg.id].src)
+          .then((tex) => {
+            pendingLoads.delete(cfg.id);
+            if (cancelled) return;
+            plantTextures.set(cfg.id, tex);
+          })
+          .catch((err) => {
+            pendingLoads.delete(cfg.id);
+            if (!cancelled) console.error('[HeroBotanicalLandscape]', err);
+          });
+      }
+    };
+
     const syncSizeAndLayout = () => {
       const cr = container.getBoundingClientRect();
       viewportOffset.x = cr.left;
@@ -126,11 +150,13 @@ export default function HeroBotanicalLandscape({
         canvas.width = Math.round(cssW * dpr);
         canvas.height = Math.round(cssH * dpr);
         layout = computeHeroLayout(cssW, cssH);
+        ensureVisiblePlantTextures();
       }
     };
     syncSizeAndLayout();
 
     const syncViewportOffsetOnly = () => {
+      if (!isVisible) return;
       const cr = container.getBoundingClientRect();
       viewportOffset.x = cr.left;
       viewportOffset.y = cr.top;
@@ -189,15 +215,7 @@ export default function HeroBotanicalLandscape({
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, cssW, cssH);
 
-      const hasFilterSupport = 'filter' in ctx;
-
-      // Z1 & Z2: Furthest background elements (land_v1 and tulip-small) with subtle soft-focus depth
-      if (hasFilterSupport) {
-        ctx.save();
-        ctx.filter = 'blur(1px) contrast(0.94) brightness(1.02)';
-      }
-
-      // Z1: Left teal hill (land_v1)
+      // Z1: Left teal hill (pre-baked depth blur + grain + color grade)
       if (landLeftTex) {
         const l = layout.landLeft;
         ctx.drawImage(
@@ -209,15 +227,11 @@ export default function HeroBotanicalLandscape({
         );
       }
 
-      // Z2: Small upright tulip tucked behind terracotta hill
+      // Z2: Small upright tulip tucked behind terracotta hill (pre-baked depth blur)
       const tulipSmallTex = plantTextures.get('tulip-small');
       const tulipSmallRect = layout.plants['tulip-small'];
       if (tulipSmallTex && !tulipSmallRect.hidden) {
         drawPlantOnCanvas(ctx, sims[0], tulipSmallTex, tulipSmallRect);
-      }
-
-      if (hasFilterSupport) {
-        ctx.restore();
       }
 
       // Z3: Right terracotta hill
@@ -246,6 +260,7 @@ export default function HeroBotanicalLandscape({
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let lastFrameTime = performance.now();
+    let lastDrawTime = 0;
     let simTime = 0;
 
     const tick = (now: number) => {
@@ -253,6 +268,13 @@ export default function HeroBotanicalLandscape({
         rafId = 0;
         return;
       }
+
+      // Cap canvas redraws at ~60fps on 120Hz/144Hz displays while keeping dt accurate
+      if (now - lastDrawTime < 15.5) {
+        rafId = window.requestAnimationFrame(tick);
+        return;
+      }
+      lastDrawTime = now;
 
       const dt = Math.min(0.045, Math.max(0.001, (now - lastFrameTime) / 1000));
       lastFrameTime = now;
@@ -314,19 +336,14 @@ export default function HeroBotanicalLandscape({
     );
     intersectionObs.observe(container);
 
-    const rawNoiseOpacity = parseFloat(
-      getComputedStyle(container).getPropertyValue('--hero-noise-opacity').trim()
-    );
-    const noiseOpacity = Number.isFinite(rawNoiseOpacity) ? clamp(rawNoiseOpacity, 0, 1) : 0.25;
+    // Load only visible pre-baked WebP textures (skip hidden mobile plants until needed)
+    const initialPlantConfigs = PLANT_CONFIGS.filter((cfg) => !layout.plants[cfg.id].hidden);
 
-    // Load all 7 lightweight WebP textures + noise.webp in parallel and bake grain once per asset
     Promise.all([
-      loadBakedCanvasTexture(LAND_ASSETS.left.src, HERO_NOISE_ASSET_SRC, noiseOpacity),
-      loadBakedCanvasTexture(LAND_ASSETS.right.src, HERO_NOISE_ASSET_SRC, noiseOpacity),
-      ...PLANT_CONFIGS.map((cfg) =>
-        loadBakedCanvasTexture(PLANT_ATLASES[cfg.id].src, HERO_NOISE_ASSET_SRC, noiseOpacity).then(
-          (tex) => [cfg.id, tex] as const
-        )
+      loadCanvasTexture(HERO_BAKED_LAND_ASSETS.left.src),
+      loadCanvasTexture(HERO_BAKED_LAND_ASSETS.right.src),
+      ...initialPlantConfigs.map((cfg) =>
+        loadCanvasTexture(HERO_BAKED_ATLASES[cfg.id].src).then((tex) => [cfg.id, tex] as const)
       ),
     ])
       .then(([leftTex, rightTex, ...plantEntries]) => {

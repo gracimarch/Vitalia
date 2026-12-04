@@ -213,7 +213,7 @@ export default function HeroClouds({
       depth: false,
       stencil: false,
       powerPreference: "low-power",
-      preserveDrawingBuffer: true,
+      preserveDrawingBuffer: false,
     };
 
     let isWebGL2 = true;
@@ -324,6 +324,7 @@ export default function HeroClouds({
     let rafId = 0;
     let simTime = 0;
     let lastNow = performance.now();
+    let lastDrawTime = 0;
     const reducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
@@ -361,7 +362,13 @@ export default function HeroClouds({
         rafId = 0;
         return;
       }
-      const dt = Math.min(0.05, Math.max(0.001, (now - lastNow) / 1000));
+      // Clouds drift slowly; 30fps is visually identical while halving GPU shader cost
+      if (now - lastDrawTime < 32) {
+        rafId = window.requestAnimationFrame(tick);
+        return;
+      }
+      lastDrawTime = now;
+      const dt = Math.min(0.08, Math.max(0.001, (now - lastNow) / 1000));
       lastNow = now;
       simTime += dt;
       renderFrame();
