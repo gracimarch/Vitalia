@@ -211,8 +211,9 @@ export default function HeroBotanicalLandscape({
 
       // Z2: Small upright tulip tucked behind terracotta hill
       const tulipSmallTex = plantTextures.get('tulip-small');
-      if (tulipSmallTex) {
-        drawPlantOnCanvas(ctx, sims[0], tulipSmallTex, layout.plants['tulip-small']);
+      const tulipSmallRect = layout.plants['tulip-small'];
+      if (tulipSmallTex && !tulipSmallRect.hidden) {
+        drawPlantOnCanvas(ctx, sims[0], tulipSmallTex, tulipSmallRect);
       }
 
       if (hasFilterSupport) {
@@ -234,9 +235,11 @@ export default function HeroBotanicalLandscape({
       // Z4: Foreground plants (bell-flower-left, daisy-center, tulip-large, bell-flower-right)
       for (let i = 1; i < sims.length; i++) {
         const sim = sims[i];
+        const plantRect = layout.plants[sim.id];
+        if (plantRect.hidden) continue;
         const tex = plantTextures.get(sim.id);
         if (tex) {
-          drawPlantOnCanvas(ctx, sim, tex, layout.plants[sim.id]);
+          drawPlantOnCanvas(ctx, sim, tex, plantRect);
         }
       }
     };
@@ -274,7 +277,9 @@ export default function HeroBotanicalLandscape({
 
       for (let i = 0; i < sims.length; i++) {
         const sim = sims[i];
-        stepPlantSim(sim, layout.plants[sim.id], viewportOffset, ptr, simTime, dt);
+        const plantRect = layout.plants[sim.id];
+        if (plantRect.hidden) continue;
+        stepPlantSim(sim, plantRect, viewportOffset, ptr, simTime, dt);
       }
 
       drawScene();
