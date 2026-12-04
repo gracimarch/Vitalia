@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useAuth } from '@/lib/auth-context';
+import { useAuth, isLocalDev } from '@/lib/auth-context';
 import { db } from '@/lib/firebase';
 import { doc, getDoc } from 'firebase/firestore';
 import AuthGuard from '@/components/auth/AuthGuard';
-import GradientAvatar from '@/components/ui/GradientAvatar';
+import VitaliaAvatar from '@/components/ui/VitaliaAvatar';
 import './profile.css';
 
 const ACTIVITY_LABELS: Record<string, string> = {
@@ -77,9 +77,24 @@ function ProfileContent() {
         const userSnap = await getDoc(userRef);
         if (userSnap.exists()) {
           setData(userSnap.data());
+        } else if (isLocalDev()) {
+          setData({
+            firstName: 'Dev',
+            lastName: 'Vitalia',
+            wellbeingGoals: ['Mejorar sueño', 'Reducir estrés', 'Actividad física diaria'],
+            createdAt: new Date('2024-01-01').toISOString(),
+          });
         }
       } catch (error) {
         console.error('Error fetching profile:', error);
+        if (isLocalDev()) {
+          setData({
+            firstName: 'Dev',
+            lastName: 'Vitalia',
+            wellbeingGoals: ['Mejorar sueño', 'Reducir estrés', 'Actividad física diaria'],
+            createdAt: new Date('2024-01-01').toISOString(),
+          });
+        }
       } finally {
         setLoadingData(false);
       }
@@ -117,7 +132,7 @@ function ProfileContent() {
         {/* HERO */}
         <section className="profile-hero">
           <div className="profile-hero-avatar">
-            <GradientAvatar uid={user.uid} size={84} />
+            <VitaliaAvatar seed={user.uid} size={84} style={{ borderRadius: '50%' }} />
           </div>
           <div className="profile-hero-info">
             <h1>{fullName}</h1>

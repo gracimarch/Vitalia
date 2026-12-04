@@ -1,14 +1,13 @@
 import React from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { UilArrowRight } from '@iconscout/react-unicons';
 import RotatingText from '@/components/ui/RotatingText';
 import MagicBento from '@/components/ui/MagicBento';
 import FaqList from '@/components/ui/FaqList';
 import PricingList from '@/components/ui/PricingList';
+import HeroBotanicalLandscape from '@/components/ui/HeroBotanicalLandscape';
 import './landing.css';
-
-import LiquidBackground from '@/components/ui/LiquidBackgroundWrapper';
 
 export const metadata: Metadata = {
   alternates: {
@@ -25,12 +24,8 @@ export default function Home() {
       {/* Hero section */}
       <div className="container-fluid p-0">
         <div className="text-center bg-image welcome hero-composition">
-          {/* Hero Composition Elements */}
-          <Image src="/assets/images/hero/fondo.webp" className="hero-bg" alt="" aria-hidden="true" width={1920} height={1080} priority />
-          <Image src="/assets/images/hero/flor.webp" className="hero-flower flower-left" alt="" aria-hidden="true" width={500} height={800} priority />
-          <Image src="/assets/images/hero/flores.webp" className="hero-flower flower-right" alt="" aria-hidden="true" width={500} height={800} priority />
-
-          <LiquidBackground />
+          {/* Interactive SVG Botanical Landscape Background */}
+          <HeroBotanicalLandscape />
 
           <div className="hero-content d-flex justify-content-center align-items-center">
             <div className="text-white text-main px-3">
@@ -39,10 +34,8 @@ export default function Home() {
               </h1>
               <h4 className="mb-3">Planes de bienestar personalizados para cuidar tu salud</h4>
               <Link href="/crear-cuenta" className="btn-hero">
-                <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
-                  <path fillRule="evenodd" d="M14 2.5a.5.5 0 0 0-.5-.5h-6a.5.5 0 0 0 0 1h4.793L2.146 13.146a.5.5 0 0 0 .708.708L13 3.707V8.5a.5.5 0 0 0 1 0z" />
-                </svg>
                 Crear mi plan gratis
+                <UilArrowRight size={20} className="btn-hero-arrow" aria-hidden="true" />
               </Link>
             </div>
           </div>

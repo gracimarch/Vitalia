@@ -2,15 +2,15 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { useAuth } from '@/lib/auth-context';
+import { useAuth, isLocalDev } from '@/lib/auth-context';
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
   const { user } = useAuth();
 
-  /** Si no está logueado, abre el modal en vez de navegar */
+  /** Si no está logueado y no está en modo dev local, abre el modal en vez de navegar */
   const handleEspacioClick = (e: React.MouseEvent) => {
-    if (!user) {
+    if (!user && !isLocalDev()) {
       e.preventDefault();
       window.dispatchEvent(new CustomEvent('vitalia:open-interstitial'));
     }

@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import AuthGuard from '@/components/auth/AuthGuard';
+import { UilFrown } from '@iconscout/react-unicons';
 import '@/app/blog/blog.css'; // Reusing the magic bento grid cards styles
 import './meditaciones.css'; // specific styles for audio
 import { logSession } from '@/lib/progress';
@@ -125,7 +126,7 @@ export default function MeditacionClient({ meditations }: Props) {
           </Suspense>
         ) : (
           <div className="blog-empty">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1} width={48} height={48}><circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-2-4-2-4 2-4 2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+            <UilFrown size={48} aria-hidden />
             <h2>No se encontraron meditaciones</h2>
             <p>Vuelve más tarde para ver nuevo contenido.</p>
           </div>

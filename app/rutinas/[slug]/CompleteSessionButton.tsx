@@ -16,7 +16,7 @@ export default function CompleteSessionButton({ durationStr }: { durationStr: st
   return (
     <div style={{ textAlign: 'center', marginTop: '40px' }}>
       <button 
-        className="espacio-generate-btn" 
+        className="espacio-generate-btn squircle" 
         style={{ 
           maxWidth: '300px', 
           margin: '0 auto', 

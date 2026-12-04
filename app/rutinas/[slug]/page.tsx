@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { UisClock } from '@iconscout/react-unicons-solid';
 import rutinaData from '@/public/data/rutina.json';
 import ejerciciosData from '@/public/data/ejercicios.json';
 import '@/app/blog/[slug]/article.css';
@@ -65,7 +66,7 @@ export default async function RutinaPage({ params }: Props) {
               {rutina.level}
             </span>
             <span className="article-meta-item">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} width={14} height={14} aria-hidden><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <UisClock size={14} aria-hidden />
               {rutina.duration}
             </span>
           </div>

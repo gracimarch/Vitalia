@@ -2,6 +2,15 @@
 
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
+import {
+  UisCalendar,
+  UisBookmark,
+  UisClock,
+  UisAngleRight,
+  UisAngleDown,
+  UisMultiply,
+} from '@iconscout/react-unicons-solid';
+import { UilSlidersV } from '@iconscout/react-unicons';
 
 interface Recipe {
   id: string;
@@ -96,14 +105,14 @@ export default function DietaViewer({ dieta, globalRecipes }: DietaViewerProps) 
             className={`diet-tab ${activeTab === 'plan' ? 'active' : ''}`}
             onClick={() => setActiveTab('plan')}
           >
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg> 
+            <UisCalendar size={16} aria-hidden /> 
             Plan
           </button>
           <button 
             className={`diet-tab ${activeTab === 'recetas' ? 'active' : ''}`}
             onClick={() => setActiveTab('recetas')}
           >
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg> 
+            <UisBookmark size={16} aria-hidden /> 
             Recetas
           </button>
         </div>
@@ -171,13 +180,13 @@ export default function DietaViewer({ dieta, globalRecipes }: DietaViewerProps) 
                                   <h4 className="meal-item__title">{title}</h4>
                                   {recipe.time && (
                                     <div className="meal-item__time">
-                                      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                                      <UisClock size={12} aria-hidden />
                                       <span>{recipe.time}</span>
                                     </div>
                                   )}
                                 </div>
                                 <div className="meal-item__arrow">
-                                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                                  <UisAngleRight size={20} aria-hidden />
                                 </div>
                               </div>
                             );
@@ -202,9 +211,9 @@ export default function DietaViewer({ dieta, globalRecipes }: DietaViewerProps) 
               {dieta.variations && dieta.variations.length > 0 && (
                 <details className="diet-filter">
                   <summary className="diet-filter__toggle">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>
+                    <UilSlidersV size={16} aria-hidden />
                     <span>Adaptar plan</span>
-                    <svg className="diet-filter__chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    <UisAngleDown className="diet-filter__chevron" size={16} aria-hidden />
                   </summary>
                   <div className="diet-filter__menu">
                     {dieta.variations.map((v: any, i: number) => (
@@ -231,7 +240,7 @@ export default function DietaViewer({ dieta, globalRecipes }: DietaViewerProps) 
                       <h4 className="recipe-grid-card__title">{title}</h4>
                       {recipe.time && (
                         <div className="recipe-grid-card__time">
-                          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                          <UisClock size={14} aria-hidden />
                           <span>{recipe.time}</span>
                         </div>
                       )}
@@ -253,7 +262,7 @@ export default function DietaViewer({ dieta, globalRecipes }: DietaViewerProps) 
           <div className={`diet-modal-wrapper ${isClosing ? 'closing' : 'active'}`}>
             <div className="diet-modal">
               <button className="diet-modal__close" onClick={handleCloseRecipe}>
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                <UisMultiply size={18} aria-hidden />
               </button>
               
               <div className="diet-modal__img-wrap">
@@ -271,7 +280,7 @@ export default function DietaViewer({ dieta, globalRecipes }: DietaViewerProps) 
                 
                 {selectedRecipe.time && (
                   <div className="diet-modal__time">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                    <UisClock size={16} aria-hidden />
                     <span>{selectedRecipe.time}</span>
                   </div>
                 )}

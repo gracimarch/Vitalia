@@ -9,7 +9,13 @@ import {
 } from 'firebase/auth';
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
+import { useAuth, isLocalDev } from '@/lib/auth-context';
 import AuthGuard from '@/components/auth/AuthGuard';
+import {
+  UisExclamationCircle,
+  UisMultiply,
+} from '@iconscout/react-unicons-solid';
+import { UilEye, UilEyeSlash } from '@iconscout/react-unicons';
 import '../auth.css';
 
 /* ── Types ──────────────────────────────────────────────────── */
@@ -58,17 +64,8 @@ function mapError(code: string): string {
 }
 
 /* ── Eye icon ───────────────────────────────────────────────── */
-const EyeOpen = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
-  </svg>
-);
-const EyeClosed = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
-    <line x1="1" y1="1" x2="23" y2="23"/>
-  </svg>
-);
+const EyeOpen = () => <UilEye size={20} aria-hidden />;
+const EyeClosed = () => <UilEyeSlash size={20} aria-hidden />;
 
 /* ── Checkbox helper ────────────────────────────────────────── */
 function toggleArr(arr: string[], val: string): string[] {
@@ -94,6 +91,7 @@ function Choice({ type, name, id, value, label, checked, onChange }: {
    ══════════════════════════════════════════════════════════════ */
 function RegisterForm() {
   const router   = useRouter();
+  const { loginAsDev } = useAuth();
   const [step, setStep]   = useState(0);   // 0-indexed: 0..4
   const [data, setData]   = useState<FormData>(INITIAL);
   const [showPw, setShowPw]   = useState(false);
@@ -491,14 +489,10 @@ function RegisterForm() {
 
             {error && (
               <div className="auth-error" role="alert" style={{ display: 'flex', alignItems: 'center', gap: '8px', lineHeight: 1.4 }}>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" style={{ width: '18px', height: '18px', flexShrink: 0 }}>
-                  <circle cx="12" cy="12" r="10"></circle>
-                  <line x1="12" y1="8" x2="12" y2="12"></line>
-                  <line x1="12" y1="16" x2="12.01" y2="16"></line>
-                </svg>
+                <UisExclamationCircle size={18} style={{ flexShrink: 0 }} />
                 <span style={{ flex: 1 }}>{error}</span>
                 <button type="button" onClick={() => setError('')} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'none', border: 'none', cursor: 'pointer', color: 'inherit', opacity: 0.7, padding: '4px' }}>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} style={{ width: '16px', height: '16px' }}><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                  <UisMultiply size={16} />
                 </button>
               </div>
             )}
@@ -527,6 +521,26 @@ function RegisterForm() {
                   </button>
                 )}
               </nav>
+
+              {isLocalDev() && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    loginAsDev();
+                    router.push('/mi-espacio');
+                  }}
+                  className="auth-btn"
+                  style={{
+                    marginTop: '16px',
+                    background: 'rgba(181, 113, 222, 0.12)',
+                    color: '#B571DE',
+                    border: '1px dashed #B571DE',
+                    fontWeight: 600,
+                  }}
+                >
+                  ⚡ Omitir registro y entrar como Dev (Modo Local)
+                </button>
+              )}
 
               <p className="reg-login-row">
                 ¿Ya tenés una cuenta? <Link href="/iniciar-sesion">Iniciar sesión</Link>

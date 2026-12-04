@@ -1,0 +1,377 @@
+'use client';
+
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  BotanicalPlantId,
+  computeHeroLayout,
+  createPlantSim,
+  drawPlantOnCanvas,
+  HERO_NOISE_ASSET_SRC,
+  HeroLayoutRects,
+  LAND_ASSETS,
+  loadBakedCanvasTexture,
+  PlantSim,
+  PointerFieldState,
+  stepPlantSim,
+} from '@/lib/botanical/canvasRenderer';
+import { PLANT_ATLASES } from '@/lib/botanical/spriteAtlas';
+import { clamp, SpringState, stepSpring } from '@/lib/botanical/springPhysics';
+import HeroClouds from '@/components/ui/HeroClouds';
+
+export interface HeroBotanicalLandscapeProps {
+  /** Whether plants lean away ('repel') or toward ('attract') the cursor. */
+  cursorMode?: 'repel' | 'attract';
+  /** Overall ambient wind intensity (default 1). */
+  windStrength?: number;
+  className?: string;
+}
+
+const MAX_DPR = 1.5;
+
+const PLANT_CONFIGS: Array<{
+  id: BotanicalPlantId;
+  meadowX: number;
+  phaseSeed: number;
+  maxWindDeg: number;
+  maxPointerDeg: number;
+}> = [
+  { id: 'tulip-small', meadowX: 0.37, phaseSeed: 0.95, maxWindDeg: 3.5, maxPointerDeg: 6.2 },
+  { id: 'bell-flower-left', meadowX: 0.14, phaseSeed: 0.15, maxWindDeg: 2.9, maxPointerDeg: 5.0 },
+  { id: 'daisy-center', meadowX: 0.52, phaseSeed: 1.85, maxWindDeg: 3.4, maxPointerDeg: 6.0 },
+  { id: 'tulip-large', meadowX: 0.73, phaseSeed: 2.55, maxWindDeg: 3.1, maxPointerDeg: 5.5 },
+  { id: 'bell-flower-right', meadowX: 0.915, phaseSeed: 3.25, maxWindDeg: 2.8, maxPointerDeg: 4.8 },
+];
+
+export default function HeroBotanicalLandscape({
+  cursorMode = 'repel',
+  windStrength = 1,
+  className = '',
+}: HeroBotanicalLandscapeProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [ready, setReady] = useState(false);
+
+  const pointerRef = useRef<PointerFieldState>({
+    active: false,
+    x: 0,
+    y: 0,
+    vx: 0,
+    vy: 0,
+    mode: cursorMode,
+    strength: 1,
+  });
+
+  useEffect(() => {
+    pointerRef.current.mode = cursorMode;
+  }, [cursorMode]);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    const canvas = canvasRef.current;
+    if (!container || !canvas) return;
+
+    const ctx = canvas.getContext('2d', { alpha: true });
+    if (!ctx) return;
+
+    let cancelled = false;
+    let rafId = 0;
+    let isVisible = true;
+    let texturesReady = false;
+
+    let landLeftTex: CanvasImageSource | null = null;
+    let landRightTex: CanvasImageSource | null = null;
+    const plantTextures = new Map<BotanicalPlantId, CanvasImageSource>();
+
+    const sims: PlantSim[] = PLANT_CONFIGS.map((cfg) =>
+      createPlantSim(cfg.id, {
+        meadowX: cfg.meadowX,
+        phaseSeed: cfg.phaseSeed,
+        windStrength,
+        maxWindDeg: cfg.maxWindDeg,
+        maxPointerDeg: cfg.maxPointerDeg,
+      })
+    );
+
+    const landSprings: {
+      lx: SpringState;
+      ly: SpringState;
+      rx: SpringState;
+      ry: SpringState;
+    } = {
+      lx: { value: 0, velocity: 0 },
+      ly: { value: 0, velocity: 0 },
+      rx: { value: 0, velocity: 0 },
+      ry: { value: 0, velocity: 0 },
+    };
+
+    const viewportOffset = { x: 0, y: 0 };
+    let cssW = 0;
+    let cssH = 0;
+    let dpr = 1;
+    let layout: HeroLayoutRects = computeHeroLayout(1440, 900);
+
+    const syncSizeAndLayout = () => {
+      const cr = container.getBoundingClientRect();
+      viewportOffset.x = cr.left;
+      viewportOffset.y = cr.top;
+
+      const nextW = Math.max(1, Math.round(cr.width));
+      const nextH = Math.max(1, Math.round(cr.height));
+      const nextDpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+
+      if (nextW !== cssW || nextH !== cssH || nextDpr !== dpr) {
+        cssW = nextW;
+        cssH = nextH;
+        dpr = nextDpr;
+        canvas.width = Math.round(cssW * dpr);
+        canvas.height = Math.round(cssH * dpr);
+        layout = computeHeroLayout(cssW, cssH);
+      }
+    };
+    syncSizeAndLayout();
+
+    const syncViewportOffsetOnly = () => {
+      const cr = container.getBoundingClientRect();
+      viewportOffset.x = cr.left;
+      viewportOffset.y = cr.top;
+    };
+
+    let lastPtrTime = 0;
+    const onPointerMove = (e: PointerEvent) => {
+      if (e.clientY > viewportOffset.y + cssH + 120) {
+        pointerRef.current.active = false;
+        return;
+      }
+
+      const now = performance.now();
+      const ptr = pointerRef.current;
+      const dtPtr = Math.max(0.008, (now - lastPtrTime) / 1000);
+      if (lastPtrTime > 0 && ptr.active) {
+        const rawVx = (e.clientX - ptr.x) / dtPtr;
+        const rawVy = (e.clientY - ptr.y) / dtPtr;
+        ptr.vx = ptr.vx * 0.4 + rawVx * 0.6;
+        ptr.vy = ptr.vy * 0.4 + rawVy * 0.6;
+      }
+      ptr.x = e.clientX;
+      ptr.y = e.clientY;
+      ptr.active = true;
+      ptr.strength = e.pointerType === 'touch' ? 0.68 : 1;
+      lastPtrTime = now;
+    };
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.pointerType !== 'touch') return;
+      if (e.clientY > viewportOffset.y + cssH) return;
+      const ptr = pointerRef.current;
+      ptr.x = e.clientX;
+      ptr.y = e.clientY;
+      ptr.vx = 0;
+      ptr.vy = 0;
+      ptr.active = true;
+      ptr.strength = 0.72;
+      lastPtrTime = performance.now();
+    };
+
+    const onPointerReset = () => {
+      pointerRef.current.active = false;
+      pointerRef.current.vx = 0;
+      pointerRef.current.vy = 0;
+    };
+
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('pointerdown', onPointerDown, { passive: true });
+    window.addEventListener('pointerup', onPointerReset, { passive: true });
+    window.addEventListener('pointercancel', onPointerReset, { passive: true });
+    document.addEventListener('mouseleave', onPointerReset, { passive: true });
+
+    const drawScene = () => {
+      if (!texturesReady || cssW <= 0 || cssH <= 0) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, cssW, cssH);
+
+      const hasFilterSupport = 'filter' in ctx;
+
+      // Z1 & Z2: Furthest background elements (land_v1 and tulip-small) with subtle soft-focus depth
+      if (hasFilterSupport) {
+        ctx.save();
+        ctx.filter = 'blur(1px) contrast(0.94) brightness(1.02)';
+      }
+
+      // Z1: Left teal hill (land_v1)
+      if (landLeftTex) {
+        const l = layout.landLeft;
+        ctx.drawImage(
+          landLeftTex,
+          l.x + landSprings.lx.value,
+          l.y + landSprings.ly.value,
+          l.width,
+          l.height
+        );
+      }
+
+      // Z2: Small upright tulip tucked behind terracotta hill
+      const tulipSmallTex = plantTextures.get('tulip-small');
+      if (tulipSmallTex) {
+        drawPlantOnCanvas(ctx, sims[0], tulipSmallTex, layout.plants['tulip-small']);
+      }
+
+      if (hasFilterSupport) {
+        ctx.restore();
+      }
+
+      // Z3: Right terracotta hill
+      if (landRightTex) {
+        const r = layout.landRight;
+        ctx.drawImage(
+          landRightTex,
+          r.x + landSprings.rx.value,
+          r.y + landSprings.ry.value,
+          r.width,
+          r.height
+        );
+      }
+
+      // Z4: Foreground plants (bell-flower-left, daisy-center, tulip-large, bell-flower-right)
+      for (let i = 1; i < sims.length; i++) {
+        const sim = sims[i];
+        const tex = plantTextures.get(sim.id);
+        if (tex) {
+          drawPlantOnCanvas(ctx, sim, tex, layout.plants[sim.id]);
+        }
+      }
+    };
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let lastFrameTime = performance.now();
+    let simTime = 0;
+
+    const tick = (now: number) => {
+      if (cancelled || !isVisible || document.hidden || !texturesReady) {
+        rafId = 0;
+        return;
+      }
+
+      const dt = Math.min(0.045, Math.max(0.001, (now - lastFrameTime) / 1000));
+      lastFrameTime = now;
+      simTime += dt;
+
+      const ptr = pointerRef.current;
+      ptr.vx *= 0.88;
+      ptr.vy *= 0.88;
+
+      let normPtrX = 0;
+      let normPtrY = 0;
+      if (ptr.active) {
+        normPtrX = clamp(((ptr.x - viewportOffset.x) / cssW - 0.5) * 2, -1, 1);
+        normPtrY = clamp(((ptr.y - viewportOffset.y) / cssH - 0.5) * 2, -1, 1);
+      }
+
+      const breezeDriftX = Math.sin(simTime * 0.28) * 1.4 * windStrength;
+      stepSpring(landSprings.lx, normPtrX * -7 + breezeDriftX * 0.6, 26, 7, dt);
+      stepSpring(landSprings.ly, normPtrY * -3.5, 26, 7, dt);
+      stepSpring(landSprings.rx, normPtrX * -12 + breezeDriftX, 24, 6.8, dt);
+      stepSpring(landSprings.ry, normPtrY * -5.5, 24, 6.8, dt);
+
+      for (let i = 0; i < sims.length; i++) {
+        const sim = sims[i];
+        stepPlantSim(sim, layout.plants[sim.id], viewportOffset, ptr, simTime, dt);
+      }
+
+      drawScene();
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    const startLoop = () => {
+      if (!reducedMotion && !rafId && isVisible && !document.hidden && texturesReady && !cancelled) {
+        lastFrameTime = performance.now();
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    const resizeObs = new ResizeObserver(() => {
+      syncSizeAndLayout();
+      if (reducedMotion) drawScene();
+    });
+    resizeObs.observe(container);
+    window.addEventListener('scroll', syncViewportOffsetOnly, { passive: true });
+
+    const onVisChange = () => {
+      if (!document.hidden) startLoop();
+    };
+    document.addEventListener('visibilitychange', onVisChange);
+
+    const intersectionObs = new IntersectionObserver(
+      (entries) => {
+        isVisible = entries[0]?.isIntersecting ?? true;
+        if (isVisible) startLoop();
+      },
+      { threshold: 0.01 }
+    );
+    intersectionObs.observe(container);
+
+    const rawNoiseOpacity = parseFloat(
+      getComputedStyle(container).getPropertyValue('--hero-noise-opacity').trim()
+    );
+    const noiseOpacity = Number.isFinite(rawNoiseOpacity) ? clamp(rawNoiseOpacity, 0, 1) : 0.25;
+
+    // Load all 7 lightweight WebP textures + noise.webp in parallel and bake grain once per asset
+    Promise.all([
+      loadBakedCanvasTexture(LAND_ASSETS.left.src, HERO_NOISE_ASSET_SRC, noiseOpacity),
+      loadBakedCanvasTexture(LAND_ASSETS.right.src, HERO_NOISE_ASSET_SRC, noiseOpacity),
+      ...PLANT_CONFIGS.map((cfg) =>
+        loadBakedCanvasTexture(PLANT_ATLASES[cfg.id].src, HERO_NOISE_ASSET_SRC, noiseOpacity).then(
+          (tex) => [cfg.id, tex] as const
+        )
+      ),
+    ])
+      .then(([leftTex, rightTex, ...plantEntries]) => {
+        if (cancelled) return;
+        landLeftTex = leftTex;
+        landRightTex = rightTex;
+        for (const [id, tex] of plantEntries) {
+          plantTextures.set(id, tex);
+        }
+        texturesReady = true;
+        syncSizeAndLayout();
+        drawScene();
+        setReady(true);
+        startLoop();
+      })
+      .catch((err) => {
+        if (!cancelled) console.error('[HeroBotanicalLandscape]', err);
+      });
+
+    return () => {
+      cancelled = true;
+      if (rafId) window.cancelAnimationFrame(rafId);
+      intersectionObs.disconnect();
+      resizeObs.disconnect();
+      window.removeEventListener('scroll', syncViewportOffsetOnly);
+      document.removeEventListener('visibilitychange', onVisChange);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('pointerup', onPointerReset);
+      window.removeEventListener('pointercancel', onPointerReset);
+      document.removeEventListener('mouseleave', onPointerReset);
+    };
+  }, [windStrength]);
+
+  return (
+    <div ref={containerRef} className={`hero-botanical ${className}`.trim()} aria-hidden="true">
+      {/* Soft, painterly drifting-cloud WebGL sky backdrop */}
+      <HeroClouds
+        anchor="top"
+        wind={0.25}
+        billow={0.45}
+        resolution={0.18}
+        interactive={false}
+      />
+
+      {/* Single DPR-capped (<= 1.5) 2D Canvas rendering hills & skeletal-rigged plants */}
+      <canvas
+        ref={canvasRef}
+        className={`hero-botanical-canvas${ready ? ' is-ready' : ''}`}
+      />
+    </div>
+  );
+}

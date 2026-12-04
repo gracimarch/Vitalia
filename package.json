@@ -5,11 +5,14 @@
   "packageManager": "pnpm@11.14.0",
   "scripts": {
     "dev": "next dev",
+    "dev:both": "./start-both.sh",
     "build": "next build",
     "start": "next start",
     "lint": "eslint"
   },
   "dependencies": {
+    "@iconscout/react-unicons": "^2.2.5",
+    "@iconscout/react-unicons-solid": "^1.1.3",
     "@types/three": "^0.184.1",
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.0.0",

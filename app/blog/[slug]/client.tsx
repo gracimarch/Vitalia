@@ -2,6 +2,9 @@
 
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
+import { getCategoryColor } from '@/lib/blog-categories';
+import { UisClock, UisFavorite } from '@iconscout/react-unicons-solid';
+import { UilArrowLeft } from '@iconscout/react-unicons';
 import './article.css';
 
 /* ── Types ──────────────────────────────────────────────────── */
@@ -27,13 +30,7 @@ function normalizeImg(raw: string): string {
 }
 
 /* ── Category color ─────────────────────────────────────────── */
-const CAT_COLORS: Record<string, string> = {
-  'Productividad':              '#B571DE',
-  'Salud mental y bienestar':  '#80CACD',
-  'Hábitos alimenticios':       '#E1947F',
-  'Actividad física y movilidad': '#7c3aed',
-};
-function catColor(cat: string) { return CAT_COLORS[cat] ?? '#B571DE'; }
+function catColor(cat: string) { return getCategoryColor(cat); }
 
 /* ── Reading progress hook ──────────────────────────────────── */
 function useReadingProgress() {
@@ -120,7 +117,7 @@ export default function ArticleClient({ article }: { article: Article }) {
             <div className="article-hero-meta">
               <span className="article-cat-badge" style={{ background: color }}>{article.category}</span>
               <span className="article-meta-item">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} width={14} height={14} aria-hidden><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <UisClock size={14} aria-hidden />
                 {article.readingTime}
               </span>
             </div>
@@ -160,7 +157,7 @@ export default function ArticleClient({ article }: { article: Article }) {
 
             {/* Back to blog CTA */}
             <Link href="/blog" className="article-toc-back">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} width={14} height={14} aria-hidden><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+              <UilArrowLeft size={14} aria-hidden />
               Volver al blog
             </Link>
           </aside>
@@ -202,7 +199,7 @@ export default function ArticleClient({ article }: { article: Article }) {
             {/* CTA */}
             <div className="article-cta">
               <div className="article-cta-icon" style={{ background: `linear-gradient(135deg, ${color}, #80CACD)` }}>
-                <svg viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth={2} width={22} height={22} aria-hidden><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                <UisFavorite size={22} color="white" aria-hidden />
               </div>
               <div>
                 <p className="article-cta-title">¿Querés un plan personalizado?</p>
