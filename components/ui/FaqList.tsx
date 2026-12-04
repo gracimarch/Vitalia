@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { ParticleCard } from './MagicBento';
 
 const faqData = [
@@ -22,23 +22,35 @@ const faqData = [
   }
 ];
 
-const FAQItem = ({ item, isOpen, onClick }: { item: any, isOpen: boolean, onClick: () => void }) => {
-  const colors = ['128, 202, 205', '157, 96, 207', '225, 148, 127'];
-  const glowColor = colors[Math.abs(item.question.length) % 3];
+const GLOW_COLORS = ['128, 202, 205', '157, 96, 207', '225, 148, 127'];
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const target = e.currentTarget;
-    const rect = target.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * 100;
-    const y = ((e.clientY - rect.top) / rect.height) * 100;
+const FAQItem = React.memo(function FAQItem({
+  index,
+  item,
+  isOpen,
+  onToggle,
+}: {
+  index: number;
+  item: typeof faqData[0];
+  isOpen: boolean;
+  onToggle: (idx: number) => void;
+}) {
+  const glowColor = GLOW_COLORS[Math.abs(item.question.length) % 3];
+
+  const handleMouseMove = useCallback((e: MouseEvent, rect?: DOMRect, targetEl?: HTMLElement) => {
+    const target = targetEl ?? (e.currentTarget as HTMLElement | null);
+    if (!target) return;
+    const r = rect ?? target.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width) * 100;
+    const y = ((e.clientY - r.top) / r.height) * 100;
     target.style.setProperty('--glow-x', `${x}%`);
     target.style.setProperty('--glow-y', `${y}%`);
     target.style.setProperty('--glow-intensity', '1');
-  };
+  }, []);
 
-  const handleMouseLeave = (e: React.MouseEvent<HTMLDivElement>) => {
-    e.currentTarget.style.setProperty('--glow-intensity', '0');
-  };
+  const handleMouseLeave = useCallback((e: MouseEvent, targetEl?: HTMLElement) => {
+    (targetEl ?? (e.currentTarget as HTMLElement | null))?.style.setProperty('--glow-intensity', '0');
+  }, []);
 
   return (
     <div style={{ marginBottom: '15px' }}>
@@ -71,7 +83,7 @@ const FAQItem = ({ item, isOpen, onClick }: { item: any, isOpen: boolean, onClic
       >
         <button
           className={`question ${isOpen ? 'active' : ''}`}
-          onClick={onClick}
+          onClick={() => onToggle(index)}
           style={{
             margin: 0,
             backgroundColor: 'transparent',
@@ -92,39 +104,42 @@ const FAQItem = ({ item, isOpen, onClick }: { item: any, isOpen: boolean, onClic
         <div
           className="answercont"
           style={{
-            maxHeight: isOpen ? '500px' : '0',
+            display: 'grid',
+            gridTemplateRows: isOpen ? '1fr' : '0fr',
             opacity: isOpen ? 1 : 0,
-            transition: 'all 0.3s ease',
+            transition: 'grid-template-rows 0.3s ease, opacity 0.3s ease',
             position: 'relative',
             zIndex: 2,
-            overflow: 'hidden'
           }}
           aria-hidden={!isOpen}
         >
-          <div className="answer" style={{ color: '#000', padding: '0 2.5rem 1.25rem 1.25rem', lineHeight: '1.6', fontSize: '1.05rem', fontFamily: 'var(--font-secondary)' }}>
-            {item.answer}
+          <div style={{ overflow: 'hidden', minHeight: 0 }}>
+            <div className="answer" style={{ color: '#000', padding: '0 2.5rem 1.25rem 1.25rem', lineHeight: '1.6', fontSize: '1.05rem', fontFamily: 'var(--font-secondary)' }}>
+              {item.answer}
+            </div>
           </div>
         </div>
       </ParticleCard>
     </div>
   );
-};
+});
 
 export default function FaqList() {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
-  const toggleFAQ = (index: number) => {
-    setOpenIndex(openIndex === index ? null : index);
-  };
+  const toggleFAQ = useCallback((index: number) => {
+    setOpenIndex((prev) => (prev === index ? null : index));
+  }, []);
 
   return (
     <div className="faq-list">
       {faqData.map((item, index) => (
         <FAQItem
           key={index}
+          index={index}
           item={item}
           isOpen={openIndex === index}
-          onClick={() => toggleFAQ(index)}
+          onToggle={toggleFAQ}
         />
       ))}
     </div>

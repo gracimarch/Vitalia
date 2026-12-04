@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useCallback } from 'react';
 import { ParticleCard } from './MagicBento';
 
 const pricingData = [
@@ -55,19 +55,20 @@ const PricingCard = ({ plan }: { plan: typeof pricingData[0] }) => {
   };
   const glowColor = colorMap[plan.title] || '157, 96, 207';
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const target = e.currentTarget;
-    const rect = target.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * 100;
-    const y = ((e.clientY - rect.top) / rect.height) * 100;
+  const handleMouseMove = useCallback((e: MouseEvent, rect?: DOMRect, targetEl?: HTMLElement) => {
+    const target = targetEl ?? (e.currentTarget as HTMLElement | null);
+    if (!target) return;
+    const r = rect ?? target.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width) * 100;
+    const y = ((e.clientY - r.top) / r.height) * 100;
     target.style.setProperty('--glow-x', `${x}%`);
     target.style.setProperty('--glow-y', `${y}%`);
     target.style.setProperty('--glow-intensity', '1');
-  };
+  }, []);
 
-  const handleMouseLeave = (e: React.MouseEvent<HTMLDivElement>) => {
-    e.currentTarget.style.setProperty('--glow-intensity', '0');
-  };
+  const handleMouseLeave = useCallback((e: MouseEvent, targetEl?: HTMLElement) => {
+    (targetEl ?? (e.currentTarget as HTMLElement | null))?.style.setProperty('--glow-intensity', '0');
+  }, []);
 
   return (
     <ParticleCard

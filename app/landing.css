@@ -42,7 +42,6 @@
   display: block;
   pointer-events: none;
   opacity: 0;
-  filter: brightness(1.06) contrast(0.9) saturate(1.7);
   transition: opacity 0.35s ease-out;
 }
 
@@ -84,6 +83,56 @@
 .text-main h1 .rotating-word {
   font-size: 1.04em;
   letter-spacing: -0.02em;
+  font-family: var(--font-secondary);
+  font-weight: 600;
+  font-style: italic;
+  line-height: 1;
+  white-space: nowrap;
+}
+.rotating-word--measure {
+  visibility: hidden;
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+.rotating-word--layer {
+  display: inline-block;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  margin-top: -0.05em;
+  will-change: transform, opacity;
+}
+.rotating-word--static {
+  transform: translate3d(-50%, 0%, 0);
+  opacity: 1;
+}
+.rotating-word--enter {
+  animation:
+    rotatingWordInY 0.7s cubic-bezier(0.25, 0.1, 0.25, 1) forwards,
+    rotatingWordInOpacity 0.25s linear 0.25s both;
+}
+.rotating-word--exit {
+  animation:
+    rotatingWordOutY 0.7s cubic-bezier(0.25, 0.1, 0.25, 1) forwards,
+    rotatingWordOutOpacity 0.25s linear 0.25s both;
+}
+@keyframes rotatingWordInY {
+  from { transform: translate3d(-50%, 100%, 0); }
+  to { transform: translate3d(-50%, 0%, 0); }
+}
+@keyframes rotatingWordInOpacity {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes rotatingWordOutY {
+  from { transform: translate3d(-50%, 0%, 0); }
+  to { transform: translate3d(-50%, -100%, 0); }
+}
+@keyframes rotatingWordOutOpacity {
+  from { opacity: 1; }
+  to { opacity: 0; }
 }
 .text-main h4 {
   position: relative;
