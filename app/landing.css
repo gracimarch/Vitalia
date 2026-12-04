@@ -52,10 +52,6 @@
 
 .hero-content {
   position: relative;
-  padding-bottom: clamp(4rem, 18svh, 11rem);
-  transform: translateY(-20px);
-  text-shadow: 0 2px 18px rgba(90, 40, 70, 0.12);
-  position: relative;
   z-index: 10;
   padding-bottom: clamp(4rem, 18svh, 11rem);
   transform: translateY(-20px);
@@ -70,7 +66,8 @@
 
 @media (max-width: 768px) {
   .hero-content {
-    padding-bottom: clamp(5.5rem, 22svh, 11.5rem);
+    padding-bottom: clamp(6rem, 24svh, 12.5rem);
+    transform: translateY(-20px);
   }
 }
 
@@ -117,6 +114,7 @@
     font-size: 45px;
   }
   .text-main h4 {
+    margin-top: 18px;
     font-size: 18px;
   }
 }
@@ -174,6 +172,7 @@
 
 @media (max-width: 768px) {
   .btn-hero {
+    margin-top: 24px;
     padding: 0.65rem 1.5rem;
     font-size: 16px;
   }

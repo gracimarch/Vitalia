@@ -44,6 +44,7 @@ export interface Rect2D {
   y: number;
   width: number;
   height: number;
+  hidden?: boolean;
 }
 
 export interface HeroLayoutRects {
@@ -60,61 +61,56 @@ export function computeHeroLayout(width: number, height: number): HeroLayoutRect
   const safeH = Math.max(height, 480);
 
   if (width <= 480) {
-    const landLeftH = 0.36 * safeH;
-    const landLeftW = 0.84 * width;
-    const landRightH = 0.44 * safeH;
-    const landRightW = 1.12 * width;
+    // Cap effective height by width so narrow phones (320-375px) don't crowd horizontally
+    const refH = Math.min(safeH, width * 2.15);
+    const landLeftH = 0.38 * safeH;
+    const landLeftW = 0.88 * width;
+    const landRightH = 0.46 * safeH;
+    const landRightW = 1.15 * width;
 
-    const bellLeftH = 0.38 * safeH;
+    const bellLeftH = 0.44 * refH;
     const bellLeftW = bellLeftH * (734.1 / 1121.67);
-    const tulipSmallH = 0.2 * safeH;
-    const tulipSmallW = tulipSmallH * (191.03 / 635.98);
-    const daisyH = 0.2 * safeH;
+    const daisyH = 0.24 * refH;
     const daisyW = daisyH * (349.48 / 605.54);
-    const tulipLargeH = 0.24 * safeH;
+    const tulipLargeH = 0.4 * refH;
     const tulipLargeW = tulipLargeH * (611.9 / 865.37);
-    const bellRightH = 0.44 * safeH;
-    const bellRightW = bellRightH * (736.94 / 1117.13);
 
     return {
-      landLeft: { x: -0.2 * width, y: safeH - landLeftH + 0.22 * safeH, width: landLeftW, height: landLeftH },
-      landRight: { x: width - landRightW + 0.22 * width, y: safeH - landRightH + 0.24 * safeH, width: landRightW, height: landRightH },
+      landLeft: { x: -0.2 * width, y: safeH - landLeftH + 0.18 * safeH, width: landLeftW, height: landLeftH },
+      landRight: { x: width - landRightW + 0.22 * width, y: safeH - landRightH + 0.2 * safeH, width: landRightW, height: landRightH },
       plants: {
-        'bell-flower-left': { x: -0.1 * width, y: safeH - bellLeftH + 0.01 * safeH, width: bellLeftW, height: bellLeftH },
-        'tulip-small': { x: 0.34 * width, y: safeH - tulipSmallH - 0.13 * safeH, width: tulipSmallW, height: tulipSmallH },
-        'daisy-center': { x: 0.48 * width, y: safeH - daisyH + 0.01 * safeH, width: daisyW, height: daisyH },
-        'tulip-large': { x: width - tulipLargeW - 0.07 * width, y: safeH - tulipLargeH + 0.01 * safeH, width: tulipLargeW, height: tulipLargeH },
-        'bell-flower-right': { x: width - bellRightW + 0.125 * width, y: safeH - bellRightH + 0.01 * safeH, width: bellRightW, height: bellRightH },
+        'bell-flower-left': { x: -0.14 * width, y: safeH - bellLeftH - 0.04 * safeH, width: bellLeftW, height: bellLeftH },
+        'tulip-small': { x: 0, y: safeH, width: 0, height: 0, hidden: true },
+        'daisy-center': { x: (width - daisyW) * 0.5, y: safeH - daisyH + 0.01 * safeH, width: daisyW, height: daisyH },
+        'tulip-large': { x: width - tulipLargeW + 0.12 * width, y: safeH - tulipLargeH - 0.04 * safeH, width: tulipLargeW, height: tulipLargeH },
+        'bell-flower-right': { x: 0, y: safeH, width: 0, height: 0, hidden: true },
       },
     };
   }
 
   if (width <= 768) {
-    const landLeftH = 0.36 * safeH;
-    const landLeftW = 0.84 * width;
-    const landRightH = 0.44 * safeH;
-    const landRightW = 1.12 * width;
+    const refH = Math.min(safeH, width * 1.65);
+    const landLeftH = 0.38 * safeH;
+    const landLeftW = 0.86 * width;
+    const landRightH = 0.46 * safeH;
+    const landRightW = 1.14 * width;
 
-    const bellLeftH = 0.4 * safeH;
+    const bellLeftH = 0.46 * refH;
     const bellLeftW = bellLeftH * (734.1 / 1121.67);
-    const tulipSmallH = 0.21 * safeH;
-    const tulipSmallW = tulipSmallH * (191.03 / 635.98);
-    const daisyH = 0.22 * safeH;
+    const daisyH = 0.25 * refH;
     const daisyW = daisyH * (349.48 / 605.54);
-    const tulipLargeH = 0.27 * safeH;
+    const tulipLargeH = 0.41 * refH;
     const tulipLargeW = tulipLargeH * (611.9 / 865.37);
-    const bellRightH = 0.48 * safeH;
-    const bellRightW = bellRightH * (736.94 / 1117.13);
 
     return {
-      landLeft: { x: -0.2 * width, y: safeH - landLeftH + 0.22 * safeH, width: landLeftW, height: landLeftH },
-      landRight: { x: width - landRightW + 0.22 * width, y: safeH - landRightH + 0.24 * safeH, width: landRightW, height: landRightH },
+      landLeft: { x: -0.18 * width, y: safeH - landLeftH + 0.18 * safeH, width: landLeftW, height: landLeftH },
+      landRight: { x: width - landRightW + 0.2 * width, y: safeH - landRightH + 0.2 * safeH, width: landRightW, height: landRightH },
       plants: {
-        'bell-flower-left': { x: -0.07 * width, y: safeH - bellLeftH + 0.01 * safeH, width: bellLeftW, height: bellLeftH },
-        'tulip-small': { x: 0.34 * width, y: safeH - tulipSmallH - 0.13 * safeH, width: tulipSmallW, height: tulipSmallH },
-        'daisy-center': { x: 0.48 * width, y: safeH - daisyH + 0.01 * safeH, width: daisyW, height: daisyH },
-        'tulip-large': { x: width - tulipLargeW - 0.08 * width, y: safeH - tulipLargeH + 0.01 * safeH, width: tulipLargeW, height: tulipLargeH },
-        'bell-flower-right': { x: width - bellRightW + 0.105 * width, y: safeH - bellRightH + 0.01 * safeH, width: bellRightW, height: bellRightH },
+        'bell-flower-left': { x: -0.11 * width, y: safeH - bellLeftH - 0.04 * safeH, width: bellLeftW, height: bellLeftH },
+        'tulip-small': { x: 0, y: safeH, width: 0, height: 0, hidden: true },
+        'daisy-center': { x: (width - daisyW) * 0.5, y: safeH - daisyH + 0.01 * safeH, width: daisyW, height: daisyH },
+        'tulip-large': { x: width - tulipLargeW + 0.1 * width, y: safeH - tulipLargeH - 0.04 * safeH, width: tulipLargeW, height: tulipLargeH },
+        'bell-flower-right': { x: 0, y: safeH, width: 0, height: 0, hidden: true },
       },
     };
   }
