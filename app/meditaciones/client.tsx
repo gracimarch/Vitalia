@@ -116,7 +116,7 @@ export default function MeditacionClient({ meditations }: Props) {
       <header className="blog-hero">
         <div className="blog-hero-inner">
           <h1 className="blog-hero-title">Meditación y Mindfulness</h1>
-          <p className="blog-hero-subtitle">Encuentra un espacio de silencio y calma. Escucha nuestras meditaciones guiadas para reconectar contigo mismo.</p>
+          <p className="blog-hero-subtitle">Un espacio de calma para pausar, respirar y reconectar contigo.</p>
         </div>
       </header>
       <main className="blog-grid-wrap">
@@ -127,8 +127,8 @@ export default function MeditacionClient({ meditations }: Props) {
         ) : (
           <div className="blog-empty">
             <UilFrown size={48} aria-hidden />
-            <h2>No se encontraron meditaciones</h2>
-            <p>Vuelve más tarde para ver nuevo contenido.</p>
+            <h2>Aún no hay meditaciones disponibles</h2>
+            <p>Estamos preparando nuevas sesiones para ti. Vuelve pronto.</p>
           </div>
         )}
       </main>

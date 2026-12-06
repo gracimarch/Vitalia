@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   BotanicalPlantId,
+  computeAuthLayout,
   computeHeroLayout,
   createPlantSim,
   drawPlantOnCanvas,
@@ -17,7 +18,11 @@ import { HERO_BAKED_ATLASES } from '@/lib/botanical/spriteAtlas';
 import { clamp, SpringState, stepSpring } from '@/lib/botanical/springPhysics';
 import HeroClouds from '@/components/ui/HeroClouds';
 
+export type HeroBotanicalVariant = 'hero' | 'auth';
+
 export interface HeroBotanicalLandscapeProps {
+  /** Composition tuned for the landing Hero or the auth visual panel. */
+  variant?: HeroBotanicalVariant;
   /** Whether plants lean away ('repel') or toward ('attract') the cursor. */
   cursorMode?: 'repel' | 'attract';
   /** Overall ambient wind intensity (default 1). */
@@ -27,13 +32,15 @@ export interface HeroBotanicalLandscapeProps {
 
 const MAX_DPR = 1.5;
 
-const PLANT_CONFIGS: Array<{
+interface PlantConfig {
   id: BotanicalPlantId;
   meadowX: number;
   phaseSeed: number;
   maxWindDeg: number;
   maxPointerDeg: number;
-}> = [
+}
+
+const HERO_PLANT_CONFIGS: PlantConfig[] = [
   { id: 'tulip-small', meadowX: 0.37, phaseSeed: 0.95, maxWindDeg: 3.5, maxPointerDeg: 6.2 },
   { id: 'bell-flower-left', meadowX: 0.14, phaseSeed: 0.15, maxWindDeg: 2.9, maxPointerDeg: 5.0 },
   { id: 'daisy-center', meadowX: 0.52, phaseSeed: 1.85, maxWindDeg: 3.4, maxPointerDeg: 6.0 },
@@ -41,7 +48,20 @@ const PLANT_CONFIGS: Array<{
   { id: 'bell-flower-right', meadowX: 0.915, phaseSeed: 3.25, maxWindDeg: 2.8, maxPointerDeg: 4.8 },
 ];
 
+/**
+ * Auth scene: one bell flower and one water lily (Asset 9) reusing the Hero
+ * rigs, wind physics, pointer interaction and baked sprite atlases.
+ */
+const AUTH_PLANT_CONFIGS: PlantConfig[] = [
+  { id: 'bell-flower-left', meadowX: 0.24, phaseSeed: 0.15, maxWindDeg: 2.9, maxPointerDeg: 5.0 },
+  { id: 'daisy-center', meadowX: 0.74, phaseSeed: 1.85, maxWindDeg: 3.4, maxPointerDeg: 6.0 },
+];
+
+/** Plants drawn behind the right hill in the Hero composition. */
+const BEHIND_LAND_IDS = new Set<BotanicalPlantId>(['tulip-small']);
+
 export default function HeroBotanicalLandscape({
+  variant = 'hero',
   cursorMode = 'repel',
   windStrength = 1,
   className = '',
@@ -81,7 +101,10 @@ export default function HeroBotanicalLandscape({
     let landRightTex: CanvasImageSource | null = null;
     const plantTextures = new Map<BotanicalPlantId, CanvasImageSource>();
 
-    const sims: PlantSim[] = PLANT_CONFIGS.map((cfg) =>
+    const plantConfigs = variant === 'auth' ? AUTH_PLANT_CONFIGS : HERO_PLANT_CONFIGS;
+    const computeLayout = variant === 'auth' ? computeAuthLayout : computeHeroLayout;
+
+    const sims: PlantSim[] = plantConfigs.map((cfg) =>
       createPlantSim(
         cfg.id,
         {
@@ -94,6 +117,8 @@ export default function HeroBotanicalLandscape({
         true
       )
     );
+    const behindLandSims = sims.filter((sim) => BEHIND_LAND_IDS.has(sim.id));
+    const foregroundSims = sims.filter((sim) => !BEHIND_LAND_IDS.has(sim.id));
 
     const landSprings: {
       lx: SpringState;
@@ -111,12 +136,12 @@ export default function HeroBotanicalLandscape({
     let cssW = 0;
     let cssH = 0;
     let dpr = 1;
-    let layout: HeroLayoutRects = computeHeroLayout(1440, 900);
+    let layout: HeroLayoutRects = computeLayout(1440, 900);
 
     const pendingLoads = new Set<BotanicalPlantId>();
     const ensureVisiblePlantTextures = () => {
       if (!texturesReady) return;
-      for (const cfg of PLANT_CONFIGS) {
+      for (const cfg of plantConfigs) {
         if (layout.plants[cfg.id].hidden || plantTextures.has(cfg.id) || pendingLoads.has(cfg.id)) {
           continue;
         }
@@ -149,7 +174,7 @@ export default function HeroBotanicalLandscape({
         dpr = nextDpr;
         canvas.width = Math.round(cssW * dpr);
         canvas.height = Math.round(cssH * dpr);
-        layout = computeHeroLayout(cssW, cssH);
+        layout = computeLayout(cssW, cssH);
         ensureVisiblePlantTextures();
       }
     };
@@ -227,11 +252,14 @@ export default function HeroBotanicalLandscape({
         );
       }
 
-      // Z2: Small upright tulip tucked behind terracotta hill (pre-baked depth blur)
-      const tulipSmallTex = plantTextures.get('tulip-small');
-      const tulipSmallRect = layout.plants['tulip-small'];
-      if (tulipSmallTex && !tulipSmallRect.hidden) {
-        drawPlantOnCanvas(ctx, sims[0], tulipSmallTex, tulipSmallRect);
+      // Z2: Plants tucked behind the terracotta hill (Hero tulip only)
+      for (const sim of behindLandSims) {
+        const plantRect = layout.plants[sim.id];
+        if (plantRect.hidden) continue;
+        const tex = plantTextures.get(sim.id);
+        if (tex) {
+          drawPlantOnCanvas(ctx, sim, tex, plantRect);
+        }
       }
 
       // Z3: Right terracotta hill
@@ -246,9 +274,8 @@ export default function HeroBotanicalLandscape({
         );
       }
 
-      // Z4: Foreground plants (bell-flower-left, daisy-center, tulip-large, bell-flower-right)
-      for (let i = 1; i < sims.length; i++) {
-        const sim = sims[i];
+      // Z4: Foreground plants (Hero meadow, or bell + lily in the auth panel)
+      for (const sim of foregroundSims) {
         const plantRect = layout.plants[sim.id];
         if (plantRect.hidden) continue;
         const tex = plantTextures.get(sim.id);
@@ -337,7 +364,7 @@ export default function HeroBotanicalLandscape({
     intersectionObs.observe(container);
 
     // Load only visible pre-baked WebP textures (skip hidden mobile plants until needed)
-    const initialPlantConfigs = PLANT_CONFIGS.filter((cfg) => !layout.plants[cfg.id].hidden);
+    const initialPlantConfigs = plantConfigs.filter((cfg) => !layout.plants[cfg.id].hidden);
 
     Promise.all([
       loadCanvasTexture(HERO_BAKED_LAND_ASSETS.left.src),
@@ -376,7 +403,7 @@ export default function HeroBotanicalLandscape({
       window.removeEventListener('pointercancel', onPointerReset);
       document.removeEventListener('mouseleave', onPointerReset);
     };
-  }, [windStrength]);
+  }, [variant, windStrength]);
 
   return (
     <div ref={containerRef} className={`hero-botanical ${className}`.trim()} aria-hidden="true">

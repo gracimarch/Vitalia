@@ -4,7 +4,7 @@ import '../legal.css';
 
 export const metadata = {
   title: 'Vitalia | Política de Privacidad',
-  description: 'Conocé cómo Vitalia recopila, usa y protege tu información personal. Tu privacidad es nuestra prioridad.',
+  description: 'Conoce cómo Vitalia recopila, usa y protege tu información personal. Tu privacidad es nuestra prioridad.',
   robots: { index: false, follow: true },
 };
 
@@ -26,7 +26,7 @@ export default function PrivacidadPage() {
 
       <article className="legal-article">
         <p className="legal-intro">
-          Utilizamos tus datos personales para proporcionar y mejorar el servicio. Al utilizar Vitalia, aceptás la
+          Utilizamos tus datos personales para proporcionar y mejorar el servicio. Al utilizar Vitalia, aceptas la
           recopilación y el uso de información de acuerdo con esta Política de Privacidad.
         </p>
 
@@ -74,7 +74,7 @@ export default function PrivacidadPage() {
             <li><strong>Servicio</strong> — el sitio web Vitalia.</li>
             <li><strong>Proveedor de servicios</strong> — cualquier persona natural o jurídica que procese los datos en nombre de la Compañía.</li>
             <li><strong>Datos de uso</strong> — datos recopilados automáticamente, generados por el uso del servicio o de la infraestructura del mismo.</li>
-            <li><strong>Vos / Usted</strong> — la persona que accede o utiliza el servicio.</li>
+            <li><strong>Tú / Usted</strong> — la persona que accede o utiliza el servicio.</li>
           </ul>
         </section>
 
@@ -85,7 +85,7 @@ export default function PrivacidadPage() {
           </h2>
           <h3 className="legal-subsection-title">Datos Personales</h3>
           <p>
-            Mientras usás nuestro servicio, es posible que te pidamos que nos proporciones cierta información de
+            Mientras usas nuestro servicio, es posible que te pidamos que nos proporciones cierta información de
             identificación personal. La información puede incluir, pero no está limitada a:
           </p>
           <ul className="legal-list">
@@ -97,11 +97,11 @@ export default function PrivacidadPage() {
           <p>
             Los datos de uso se recopilan automáticamente cuando se utiliza el servicio. Pueden incluir
             información como la dirección IP de tu dispositivo, tipo y versión de navegador, las páginas que
-            visitás, la fecha y hora de tu visita, el tiempo dedicado a esas páginas e identificadores únicos de
+            visitas, la fecha y hora de tu visita, el tiempo dedicado a esas páginas e identificadores únicos de
             dispositivos.
           </p>
           <p>
-            Cuando accedés al servicio desde un dispositivo móvil, podemos recopilar cierta información
+            Cuando accedes al servicio desde un dispositivo móvil, podemos recopilar cierta información
             automáticamente, incluyendo el tipo de dispositivo, ID único del dispositivo, dirección IP, sistema
             operativo y tipo de navegador móvil.
           </p>
@@ -111,7 +111,7 @@ export default function PrivacidadPage() {
             y almacenar cierta información. Las tecnologías pueden incluir:
           </p>
           <ul className="legal-list">
-            <li><strong>Cookies del Navegador.</strong> Un pequeño archivo colocado en tu dispositivo. Podés indicar a tu navegador que rechace todas las cookies; si no las aceptás, es posible que no puedas utilizar algunas partes de nuestro servicio.</li>
+            <li><strong>Cookies del Navegador.</strong> Un pequeño archivo colocado en tu dispositivo. Puedes indicar a tu navegador que rechace todas las cookies; si no las aceptas, es posible que no puedas utilizar algunas partes de nuestro servicio.</li>
             <li><strong>Balizas Web.</strong> Pequeños archivos electrónicos que permiten a la Compañía contar usuarios que visitaron esas páginas o abrieron un correo electrónico, y obtener estadísticas relacionadas con el sitio web.</li>
           </ul>
           <div className="legal-table-wrapper">
@@ -160,7 +160,7 @@ export default function PrivacidadPage() {
             <li><strong>Para transferencias comerciales</strong> en relación con una fusión, venta de activos o adquisición.</li>
             <li><strong>Con Afiliados,</strong> quienes deberán respetar esta Política de Privacidad.</li>
             <li><strong>Con socios comerciales</strong> para ofrecerte ciertos productos, servicios o promociones.</li>
-            <li><strong>Con otros usuarios:</strong> cuando compartís información en áreas públicas del servicio, puede ser vista por todos.</li>
+            <li><strong>Con otras personas usuarias:</strong> cuando compartes información en áreas públicas del servicio, puede ser vista por quienes accedan a ellas.</li>
             <li><strong>Con tu consentimiento</strong> para cualquier otro propósito que hayas autorizado.</li>
           </ul>
         </section>
@@ -205,8 +205,8 @@ export default function PrivacidadPage() {
             Eliminación de tus Datos Personales
           </h2>
           <p>
-            Tenés el derecho de eliminar o solicitar que te ayudemos a eliminar los Datos Personales que hemos
-            recopilado sobre vos. Podés hacerlo iniciando sesión en tu cuenta y visitando la sección de
+            Tienes el derecho de eliminar o solicitar que te ayudemos a eliminar los Datos Personales que hemos
+            recopilado sobre ti. Puedes hacerlo iniciando sesión en tu cuenta y visitando la sección de
             configuración, o contactándonos directamente.
           </p>
           <p>
@@ -250,7 +250,7 @@ export default function PrivacidadPage() {
             Seguridad de tus Datos Personales
           </h2>
           <p>
-            La seguridad de tus Datos Personales es importante para Nosotros. Recordá que ningún método de
+            La seguridad de tus Datos Personales es importante para Nosotros. Recuerda que ningún método de
             transmisión a través de Internet ni de almacenamiento electrónico es 100% seguro. Nos esforzamos por
             utilizar medios comercialmente aceptables para proteger tu información, pero no podemos garantizar
             su seguridad absoluta.
@@ -264,8 +264,8 @@ export default function PrivacidadPage() {
           </h2>
           <p>
             Nuestro Servicio no está dirigido a menores de 13 años. No recopilamos conscientemente información de
-            identificación personal de personas menores de 13 años. Si sos padre, madre o tutor y sabés que tu
-            hijo nos proporcionó Datos Personales, por favor contactanos.
+            identificación personal de personas menores de 13 años. Si eres padre, madre o persona tutora y sabes que
+            un menor a tu cargo nos proporcionó Datos Personales, por favor contáctanos.
           </p>
           <p>
             Si nos damos cuenta de que recopilamos Datos Personales de cualquier persona menor de 13 años sin
@@ -280,9 +280,9 @@ export default function PrivacidadPage() {
             Enlaces a Otros Sitios Web
           </h2>
           <p>
-            Nuestro Servicio puede contener enlaces a otros sitios web que no son operados por Nosotros. Si hacés
-            clic en un enlace de un tercero, serás dirigido al sitio de ese tercero. Te recomendamos que revises
-            la Política de Privacidad de cada sitio que visitás.
+            Nuestro Servicio puede contener enlaces a otros sitios web que no son operados por Nosotros. Si haces
+            clic en un enlace de un tercero, irás al sitio de ese tercero. Te recomendamos que revises
+            la Política de Privacidad de cada sitio que visitas.
           </p>
           <p>
             No tenemos control ni asumimos responsabilidad alguna por el contenido, las políticas de privacidad o
@@ -304,7 +304,7 @@ export default function PrivacidadPage() {
           <div className="legal-callout">
             <i className="fa-solid fa-circle-info"></i>
             <p>
-              Al completar los formularios en Vitalia, aceptás que los datos proporcionados pueden ser
+              Al completar los formularios en Vitalia, aceptas que los datos proporcionados pueden ser
               anonimizados y utilizados para fines de análisis y mejora del servicio. Estos datos no incluirán
               ninguna información que pueda identificarte personalmente.
             </p>
@@ -332,7 +332,7 @@ export default function PrivacidadPage() {
             <span className="legal-section-number">12</span>
             Contacto
           </h2>
-          <p>Si tenés alguna pregunta sobre esta Política de Privacidad, podés contactarnos:</p>
+          <p>Si tienes alguna pregunta sobre esta Política de Privacidad, puedes contactarnos:</p>
           <a href="mailto:vitalia.selfcare@gmail.com?subject=Consulta%20-%20Política%20de%20Privacidad" className="legal-contact-btn">
             <i className="fa-solid fa-envelope"></i>
             vitalia.selfcare@gmail.com

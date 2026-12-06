@@ -80,9 +80,6 @@ export default function CategoryPills({
             } as React.CSSProperties
           }
         >
-          <div className="pill-icon" aria-hidden="true">
-            <i className="fa-solid fa-layer-group" />
-          </div>
           <span className="pill-text">Todos</span>
         </button>
       )}

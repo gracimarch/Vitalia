@@ -30,9 +30,8 @@ export default function NotFound() {
 
         {/* Description */}
         <p className="nf-description">
-          La página que estás buscando no existe o fue movida a otra
-          dirección. No te preocupes, podés volver a donde estabas o ir
-          al inicio.
+          La página que buscas no existe o cambió de dirección. No te
+          preocupes, puedes volver a donde estabas o ir al inicio.
         </p>
 
         {/* Actions */}

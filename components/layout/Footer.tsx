@@ -41,8 +41,8 @@ export default function Footer() {
                 </svg>
               </a>
             </div>
-            <p style={{ color: 'rgba(255,255,255,0.5)', fontSize: '0.85rem', marginTop: '1rem' }}>
-              Transformando tu bienestar diario con pequeños cambios significativos.
+            <p style={{ color: 'rgba(255,255,255,0.75)', fontSize: '0.85rem', marginTop: '1rem' }}>
+              Acompañando tu bienestar diario con pequeños pasos a tu ritmo.
             </p>
           </div>
 

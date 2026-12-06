@@ -10,13 +10,13 @@ import VitaliaAvatar from '@/components/ui/VitaliaAvatar';
 import './profile.css';
 
 const ACTIVITY_LABELS: Record<string, string> = {
-  'sedentario': 'Sedentario (sin actividad física)',
-  'ligero': 'Ligero (1-2 veces/semana)',
-  'moderado': 'Moderado (3-5 veces/semana)',
-  'activo': 'Activo (6-7 veces/semana)',
-  'muy-activo': 'Muy activo (varias veces al día)',
+  'sedentario': 'Muy poca o ninguna actividad física',
+  'ligero': 'Actividad ligera (1-2 veces por semana)',
+  'moderado': 'Actividad moderada (3-5 veces por semana)',
+  'activo': 'Actividad frecuente (6-7 veces por semana)',
+  'muy-activo': 'Muy alta actividad (varias veces al día)',
   'ninguna': 'Sin actividad física regular',
-  'muy activo': 'Muy activo',
+  'muy activo': 'Muy alta actividad',
 };
 
 const DIET_LABELS: Record<string, string> = {
@@ -121,7 +121,7 @@ function ProfileContent() {
   const lastName = data?.lastName || '';
   const fullName = [firstName, lastName].filter(Boolean).join(' ') || displayName;
 
-  const creationDate = formatDate(data?.createdAt) || formatDate(user.metadata?.creationTime) || 'No especificado';
+  const creationDate = formatDate(data?.createdAt) || formatDate(user.metadata?.creationTime) || 'Sin especificar';
   
   const wellbeingGoals = data?.wellbeingGoals || [];
 
@@ -172,7 +172,7 @@ function ProfileContent() {
             <div className="profile-field-icon"><i className="fa-solid fa-id-card"></i></div>
             <div className="profile-field-content">
               <div className="profile-field-label">Nombre Completo</div>
-              <div className={`profile-field-value ${!fullName ? 'text-muted' : ''}`}>{fullName || 'No especificado'}</div>
+              <div className={`profile-field-value ${!fullName ? 'text-muted' : ''}`}>{fullName || 'Sin especificar'}</div>
             </div>
           </div>
           <div className="profile-field">
@@ -186,7 +186,7 @@ function ProfileContent() {
             <div className="profile-field-icon"><i className="fa-solid fa-earth-americas"></i></div>
             <div className="profile-field-content">
               <div className="profile-field-label">País</div>
-              <div className={`profile-field-value ${!data?.country ? 'text-muted' : ''}`}>{data?.country || 'No especificado'}</div>
+              <div className={`profile-field-value ${!data?.country ? 'text-muted' : ''}`}>{data?.country || 'Sin especificar'}</div>
             </div>
           </div>
           <div className="profile-field">
@@ -207,16 +207,16 @@ function ProfileContent() {
             <div className="profile-field-content">
               <div className="profile-field-label">Actividad Física</div>
               <div className={`profile-field-value ${!data?.physicalActivity ? 'text-muted' : ''}`}>
-                {loadingData ? <div className="profile-skeleton"></div> : (labelOf(ACTIVITY_LABELS, data?.physicalActivity) || 'No especificado')}
+                {loadingData ? <div className="profile-skeleton"></div> : (labelOf(ACTIVITY_LABELS, data?.physicalActivity) || 'Sin especificar')}
               </div>
             </div>
           </div>
           <div className="profile-field">
             <div className="profile-field-icon"><i className="fa-solid fa-leaf"></i></div>
             <div className="profile-field-content">
-              <div className="profile-field-label">Dieta preferida</div>
+              <div className="profile-field-label">Alimentación preferida</div>
               <div className={`profile-field-value ${!data?.diet ? 'text-muted' : ''}`}>
-                {loadingData ? <div className="profile-skeleton wide"></div> : (labelOf(DIET_LABELS, data?.diet) || 'No especificado')}
+                {loadingData ? <div className="profile-skeleton wide"></div> : (labelOf(DIET_LABELS, data?.diet) || 'Sin especificar')}
               </div>
             </div>
           </div>
@@ -225,7 +225,7 @@ function ProfileContent() {
             <div className="profile-field-content">
               <div className="profile-field-label">Calidad de sueño</div>
               <div className={`profile-field-value ${!data?.sleepQuality ? 'text-muted' : ''}`}>
-                {loadingData ? <div className="profile-skeleton"></div> : (labelOf(SLEEP_LABELS, data?.sleepQuality) || 'No especificado')}
+                {loadingData ? <div className="profile-skeleton"></div> : (labelOf(SLEEP_LABELS, data?.sleepQuality) || 'Sin especificar')}
               </div>
             </div>
           </div>
@@ -234,7 +234,7 @@ function ProfileContent() {
             <div className="profile-field-content">
               <div className="profile-field-label">Nivel de estrés</div>
               <div className={`profile-field-value ${!data?.stressLevel ? 'text-muted' : ''}`}>
-                {loadingData ? <div className="profile-skeleton"></div> : (labelOf(STRESS_LABELS, data?.stressLevel) || 'No especificado')}
+                {loadingData ? <div className="profile-skeleton"></div> : (labelOf(STRESS_LABELS, data?.stressLevel) || 'Sin especificar')}
               </div>
             </div>
           </div>
@@ -253,7 +253,7 @@ function ProfileContent() {
                   <span key={i} className="profile-tag">{g}</span>
                 ))
               ) : (
-                <span className="text-muted" style={{fontSize: '0.9rem'}}>No especificados</span>
+                <span className="text-muted" style={{fontSize: '0.9rem'}}>Aún sin definir</span>
               )}
             </div>
           )}

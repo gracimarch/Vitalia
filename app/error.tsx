@@ -22,7 +22,7 @@ export default function Error({
         Se produjo un error inesperado
       </h2>
       <p style={{ fontSize: '1rem', color: 'var(--text-muted)', maxWidth: '480px', marginBottom: '2rem', lineHeight: 1.6 }}>
-        Podés intentar recargar la página o volver al inicio.
+        Puedes intentar recargar la página o volver al inicio.
       </p>
       <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', justifyContent: 'center' }}>
         <button

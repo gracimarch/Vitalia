@@ -102,8 +102,8 @@ export default function RutinasClient({ rutinas }: Props) {
         ) : (
           <div className="blog-empty">
             <UilFrown size={48} aria-hidden />
-            <h2>No se encontraron rutinas</h2>
-            <p>Vuelve más tarde para ver nuevo contenido.</p>
+            <h2>Aún no hay rutinas disponibles</h2>
+            <p>Estamos preparando nuevas opciones para ti. Vuelve pronto.</p>
           </div>
         )}
       </main>

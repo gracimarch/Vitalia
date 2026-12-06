@@ -5,20 +5,20 @@ import { ParticleCard } from './MagicBento';
 
 const faqData = [
   {
-    question: "¿Cómo funciona el proceso de personalización en Vitalia?",
-    answer: "Al registrarte en Vitalia, completarás un formulario que nos permitirá conocer tus objetivos, hábitos y preferencias. Con esta información, crearemos un plan de bienestar único, que incluirá recomendaciones de alimentación, rutinas de ejercicio y meditaciones, ajustadas a tu estilo de vida y necesidades. A medida que avanzas, el plan se ajustará para seguir siendo relevante y efectivo."
+    question: "¿Cómo funciona la personalización en Vitalia?",
+    answer: "Al crear tu cuenta, respondes unas preguntas breves sobre tus objetivos, hábitos y preferencias. Con eso armamos un plan de bienestar pensado para ti, con sugerencias de alimentación, movimiento y meditación que se ajustan a tu día a día y evolucionan contigo."
   },
   {
-    question: "¿Vitalia está diseñada para cualquier persona?",
-    answer: "Sí, Vitalia está diseñada para todos. Sin importar tu estilo de vida o tus necesidades específicas, nuestros planes se ajustan a tus preferencias y objetivos. Ya sea que tengas una vida activa, restricciones alimenticias o de movilidad, o busques mejorar tu salud mental, te ofrecemos una orientación personalizada que responde a cada uno de estos aspectos."
+    question: "¿Vitalia se adapta a cualquier persona?",
+    answer: "Sí. Vitalia está pensada para adaptarse a distintas realidades, ritmos y necesidades. Ya sea que busques empezar de a poco, tengas restricciones alimentarias o movilidad reducida, o quieras cuidar tu salud mental, encontrarás recomendaciones ajustadas a tu situación."
   },
   {
-    question: "¿Existen opciones gratuitas o solo puedo acceder mediante suscripción?",
-    answer: "Ofrecemos tanto planes gratuitos como premium. El plan gratuito incluye acceso básico a nuestra plataforma, con rutinas de ejercicio, meditación, planes de nutrición y artículos educativos. Los planes premium te ofrecen acceso a una experiencia personalizada más avanzada, con contenido exclusivo, asesoría con profesionales y seguimiento continuo."
+    question: "¿Puedo usar Vitalia gratis o necesito una suscripción?",
+    answer: "Puedes empezar gratis. El plan Esencial te da acceso a rutinas de ejercicio, meditaciones, planes de nutrición y artículos del blog. Si en algún momento quieres un acompañamiento más profundo, puedes explorar nuestros planes de suscripción."
   },
   {
-    question: "¿Es Vitalia accesible desde cualquier dispositivo?",
-    answer: "¡Sí! Vitalia está diseñada para ser accesible desde cualquier dispositivo, ya sea desde tu computadora, teléfono móvil o tablet. Todo lo que necesitas es acceso a internet para que puedas disfrutar de tus planes de bienestar en cualquier lugar y en cualquier momento."
+    question: "¿Puedo acceder desde cualquier dispositivo?",
+    answer: "Sí. Puedes usar Vitalia desde tu computadora, teléfono o tableta, en el momento que te resulte más cómodo, con solo tener conexión a internet."
   }
 ];
 

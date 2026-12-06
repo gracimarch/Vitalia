@@ -103,7 +103,7 @@ export default function RoutinePlayer({
     VoiceService.init();
     setIsOpen(true);
     setState('warmup');
-    const txt = routine.warmup_text || 'Prepárate para comenzar la rutina.';
+    const txt = routine.warmup_text || 'Prepárate para empezar a tu ritmo.';
     VoiceService.speak(`Preparación: ${txt}`);
     
     startCountdown(15, () => {
@@ -150,7 +150,7 @@ export default function RoutinePlayer({
 
   const finishRoutine = () => {
     setState('finished');
-    VoiceService.speak('¡Rutina completada! Excelente trabajo.');
+    VoiceService.speak('¡Rutina completada! Muy bien.');
     const minutes = parseInt(routine.duration, 10) || 20;
     logSession(minutes);
   };
@@ -274,7 +274,7 @@ export default function RoutinePlayer({
 
         {state === 'exercise' && currentEx && (
           <div className="player-state-view">
-            <h2 className="state-label" style={{ color: '#E1947F' }}>¡A entrenar!</h2>
+            <h2 className="state-label" style={{ color: '#E1947F' }}>En movimiento</h2>
             <h1 className="exercise-title">{currentEx.title}</h1>
             {currentEx.totalSets > 1 && (
               <span className="set-badge">Serie {currentEx.setIndex} de {currentEx.totalSets}</span>
@@ -297,7 +297,7 @@ export default function RoutinePlayer({
         {state === 'rest' && currentEx && (
           <div className="player-state-view">
             <h2 className="state-label" style={{ color: '#80CACD' }}>Descanso</h2>
-            <p className="state-desc">Recupera el aliento</p>
+            <p className="state-desc">Respira y recupera tu ritmo</p>
             <div className="timer-huge" style={{ color: '#80CACD' }}>{formatTime(remainingTime)}</div>
             
             {currentIndex + 1 < flatExercises.current.length && (
@@ -311,8 +311,8 @@ export default function RoutinePlayer({
         {state === 'finished' && (
           <div className="player-state-view">
             <i className="fa-solid fa-trophy giant-icon" style={{ color: '#F4D03F', fontSize: '5rem', marginBottom: '1rem' }}></i>
-            <h1 className="exercise-title">¡Rutina Completada!</h1>
-            <p className="state-desc">Has hecho un excelente trabajo.</p>
+            <h1 className="exercise-title">¡Rutina completada!</h1>
+            <p className="state-desc">Gracias por dedicar este momento a tu bienestar.</p>
             <button className="btn-empezar-rutina mt-8" onClick={closePlayer}>
               Volver
             </button>

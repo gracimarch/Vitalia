@@ -1,22 +1,23 @@
-'use client';
+"use client";
 
-import { useState, useCallback, useRef, useEffect } from 'react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useState, useCallback, useRef, useEffect } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
+import { doc, setDoc, serverTimestamp } from "firebase/firestore";
+import { auth, db } from "@/lib/firebase";
+import { useAuth, isLocalDev } from "@/lib/auth-context";
+import AuthGuard from "@/components/auth/AuthGuard";
+import HeroBotanicalLandscape from "@/components/ui/HeroBotanicalLandscape";
 import {
-  createUserWithEmailAndPassword,
-  updateProfile,
-} from 'firebase/auth';
-import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
-import { auth, db } from '@/lib/firebase';
-import { useAuth, isLocalDev } from '@/lib/auth-context';
-import AuthGuard from '@/components/auth/AuthGuard';
-import {
-  UisExclamationCircle,
-  UisMultiply,
-} from '@iconscout/react-unicons-solid';
-import { UilEye, UilEyeSlash } from '@iconscout/react-unicons';
-import '../auth.css';
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/Select";
+import { UilEye, UilEyeSlash } from "@iconscout/react-unicons";
+import "../auth.css";
 
 /* ── Types ──────────────────────────────────────────────────── */
 interface FormData {
@@ -43,11 +44,26 @@ interface FormData {
 }
 
 const INITIAL: FormData = {
-  email: '', password: '', confirmPassword: '', terms: false,
-  firstName: '', lastName: '', country: '', age: '', gender: '',
-  disability: '', physicalActivity: '', diet: '', restrictions: [],
-  otherRestriction: '', objetivos: [], obstaculos: [], sleepQuality: '',
-  stress: '', dailyRoutine: '', lifestyle: '',
+  email: "",
+  password: "",
+  confirmPassword: "",
+  terms: false,
+  firstName: "",
+  lastName: "",
+  country: "",
+  age: "",
+  gender: "",
+  disability: "",
+  physicalActivity: "",
+  diet: "",
+  restrictions: [],
+  otherRestriction: "",
+  objetivos: [],
+  obstaculos: [],
+  sleepQuality: "",
+  stress: "",
+  dailyRoutine: "",
+  lifestyle: "",
 };
 
 const TOTAL_STEPS = 5;
@@ -55,12 +71,12 @@ const TOTAL_STEPS = 5;
 /* ── Firebase error → Spanish ──────────────────────────────── */
 function mapError(code: string): string {
   const map: Record<string, string> = {
-    'auth/email-already-in-use': 'Ya existe una cuenta con este correo.',
-    'auth/invalid-email':        'El correo no es válido.',
-    'auth/weak-password':        'La contraseña debe tener al menos 6 caracteres.',
-    'auth/network-request-failed': 'Sin conexión. Revisá tu internet.',
+    "auth/email-already-in-use": "Ya existe una cuenta registrada con este correo.",
+    "auth/invalid-email": "El correo electrónico no es válido.",
+    "auth/weak-password": "La contraseña debe tener al menos 8 caracteres.",
+    "auth/network-request-failed": "Sin conexión. Revisa tu conexión a internet.",
   };
-  return map[code] ?? 'Ocurrió un error. Intentá de nuevo.';
+  return map[code] ?? "Ocurrió un error inesperado. Inténtalo de nuevo.";
 }
 
 /* ── Eye icon ───────────────────────────────────────────────── */
@@ -69,18 +85,55 @@ const EyeClosed = () => <UilEyeSlash size={20} aria-hidden />;
 
 /* ── Checkbox helper ────────────────────────────────────────── */
 function toggleArr(arr: string[], val: string): string[] {
-  return arr.includes(val) ? arr.filter(v => v !== val) : [...arr, val];
+  return arr.includes(val) ? arr.filter((v) => v !== val) : [...arr, val];
+}
+
+const NO_RESTRICTION = "Ninguna restricción";
+
+function normalizeRestrictions(list: string[]): string[] {
+  return list.includes(NO_RESTRICTION)
+    ? [NO_RESTRICTION]
+    : list.filter((r) => r !== NO_RESTRICTION);
+}
+
+/* ── Inline field error ─────────────────────────────────────── */
+function FieldError({ message }: { message?: string }) {
+  if (!message) return null;
+  return (
+    <p className="auth-field-error" role="alert">
+      {message}
+    </p>
+  );
 }
 
 /* ── Choice component ───────────────────────────────────────── */
-function Choice({ type, name, id, value, label, checked, onChange }: {
-  type: 'radio' | 'checkbox'; name: string; id: string; value: string;
-  label: string; checked: boolean; onChange: () => void;
+function Choice({
+  type,
+  name,
+  id,
+  value,
+  label,
+  checked,
+  onChange,
+}: {
+  type: "radio" | "checkbox";
+  name: string;
+  id: string;
+  value: string;
+  label: string;
+  checked: boolean;
+  onChange: () => void;
 }) {
   return (
     <label className="reg-choice" htmlFor={id}>
-      <input type={type} id={id} name={name} value={value} checked={checked}
-        onChange={onChange} />
+      <input
+        type={type}
+        id={id}
+        name={name}
+        value={value}
+        checked={checked}
+        onChange={onChange}
+      />
       {label}
     </label>
   );
@@ -90,112 +143,214 @@ function Choice({ type, name, id, value, label, checked, onChange }: {
    REGISTER FORM
    ══════════════════════════════════════════════════════════════ */
 function RegisterForm() {
-  const router   = useRouter();
+  const router = useRouter();
   const { loginAsDev } = useAuth();
-  const [step, setStep]   = useState(0);   // 0-indexed: 0..4
-  const [data, setData]   = useState<FormData>(INITIAL);
-  const [showPw, setShowPw]   = useState(false);
+  const [step, setStep] = useState(0); // 0-indexed: 0..4
+  const [data, setData] = useState<FormData>(INITIAL);
+  const [showPw, setShowPw] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [error, setError]     = useState('');
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const rightRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let timeoutId: NodeJS.Timeout;
-    if (error) {
-      timeoutId = setTimeout(() => setError(''), 8000);
+    if (Object.keys(errors).length > 0) {
+      timeoutId = setTimeout(() => setErrors({}), 8000);
     }
     return () => clearTimeout(timeoutId);
-  }, [error]);
+  }, [errors]);
 
-  const set = useCallback(<K extends keyof FormData>(key: K, val: FormData[K]) => {
-    setData(d => ({ ...d, [key]: val }));
-    setError('');
+  const clearError = useCallback((key: string) => {
+    setErrors((prev) => {
+      if (!prev[key]) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
   }, []);
 
+  const set = useCallback(
+    <K extends keyof FormData>(key: K, val: FormData[K]) => {
+      setData((d) => ({ ...d, [key]: val }));
+      clearError(key);
+    },
+    [clearError],
+  );
+
+  const toggleRestriction = useCallback(
+    (value: string) => {
+      setData((d) => {
+        const restrictions =
+          value === NO_RESTRICTION
+            ? d.restrictions.includes(NO_RESTRICTION)
+              ? []
+              : [NO_RESTRICTION]
+            : toggleArr(
+                d.restrictions.filter((r) => r !== NO_RESTRICTION),
+                value,
+              );
+        return {
+          ...d,
+          restrictions,
+          otherRestriction: restrictions.includes("Otros")
+            ? d.otherRestriction
+            : "",
+        };
+      });
+      clearError("restrictions");
+      clearError("otherRestriction");
+    },
+    [clearError],
+  );
+
   /* ── Validation per step ──────────────────────────────────── */
-  const validate = (): string => {
-    if (step === 0) {
-      if (!data.email.trim()) return 'El correo es obligatorio.';
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) return 'Ingresá un correo válido.';
-      if (data.password.length < 8) return 'La contraseña debe tener al menos 8 caracteres.';
-      if (data.password !== data.confirmPassword) return 'Las contraseñas no coinciden.';
-      if (!data.terms) return 'Debés aceptar los términos y condiciones.';
+  const validateStep = (targetStep: number): Record<string, string> => {
+    const errs: Record<string, string> = {};
+
+    if (targetStep === 0) {
+      if (!data.email.trim()) errs.email = "Ingresa tu correo electrónico.";
+      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email))
+        errs.email = "Revisa el formato de tu correo.";
+      if (data.password.length < 8)
+        errs.password = "Usa al menos 8 caracteres.";
+      if (data.password !== data.confirmPassword)
+        errs.confirmPassword = "Las contraseñas no coinciden.";
+      if (!data.terms)
+        errs.terms =
+          "Para continuar, acepta los términos y la política de privacidad.";
     }
-    if (step === 1) {
-      if (!data.firstName.trim()) return 'El nombre es obligatorio.';
-      if (!data.lastName.trim())  return 'El apellido es obligatorio.';
-      if (!data.country)          return 'Seleccioná tu país.';
-      if (!data.age || +data.age < 13) return 'Ingresá una edad válida (mínimo 13 años).';
-      if (!data.gender)           return 'Seleccioná cómo te identificás.';
+    if (targetStep === 1) {
+      if (!data.firstName.trim()) errs.firstName = "Ingresa tu nombre.";
+      if (!data.lastName.trim()) errs.lastName = "Ingresa tu apellido.";
+      if (!data.country) errs.country = "Selecciona tu país.";
+      if (!data.age) errs.age = "Ingresa tu edad.";
+      else if (+data.age < 13)
+        errs.age = "Debes tener al menos 13 años para registrarte.";
+      if (!data.gender) errs.gender = "Selecciona una opción para continuar.";
     }
-    if (step === 2) {
-      if (!data.disability)       return 'Respondé sobre tu discapacidad.';
-      if (!data.physicalActivity) return 'Seleccioná tu nivel de actividad.';
-      if (!data.diet)             return 'Describí tu dieta.';
-      if (data.restrictions.length === 0) return 'Indicá tus restricciones alimentarias (o elegí "Ninguna restricción").';
-      if (data.restrictions.includes('Otros') && !data.otherRestriction.trim()) return 'Por favor, especificá tu otra restricción alimentaria.';
+    if (targetStep === 2) {
+      if (!data.disability)
+        errs.disability = "Indícanos si debemos adaptar tus rutinas.";
+      if (!data.physicalActivity)
+        errs.physicalActivity = "Selecciona tu nivel de actividad actual.";
+      if (!data.diet) errs.diet = "Selecciona el tipo de alimentación.";
+      const restrictions = normalizeRestrictions(data.restrictions);
+      if (restrictions.length === 0)
+        errs.restrictions =
+          'Selecciona una opción o marca "Ninguna restricción".';
+      else if (
+        restrictions.includes("Otros") &&
+        !data.otherRestriction.trim()
+      )
+        errs.otherRestriction = "Cuéntanos cuál es tu restricción alimentaria.";
     }
-    if (step === 3) {
-      if (data.objetivos.length === 0) return 'Seleccioná al menos una meta de bienestar.';
-      if (data.obstaculos.length === 0) return 'Seleccioná al menos un obstáculo.';
-      if (!data.sleepQuality)     return 'Indicá tu calidad de sueño.';
+    if (targetStep === 3) {
+      if (data.objetivos.length === 0)
+        errs.objetivos = "Elige al menos una meta para empezar.";
+      if (data.obstaculos.length === 0)
+        errs.obstaculos = "Elige al menos una opción.";
+      if (!data.sleepQuality) errs.sleepQuality = "Selecciona cómo sueles dormir.";
     }
-    if (step === 4) {
-      if (!data.stress)           return 'Indicá si sentís estrés con frecuencia.';
-      if (!data.dailyRoutine)     return 'Describí tu rutina diaria.';
-      if (!data.lifestyle)        return 'Describí tu estilo de vida.';
+    if (targetStep === 4) {
+      if (!data.stress)
+        errs.stress = "Indícanos si sientes estrés con frecuencia.";
+      if (!data.dailyRoutine)
+        errs.dailyRoutine = "Elige la opción que mejor describa tu día.";
+      if (!data.lifestyle)
+        errs.lifestyle = "Elige el estilo de vida que más se acerque a ti.";
     }
-    return '';
+    return errs;
   };
 
   const next = () => {
-    const err = validate();
-    if (err) { setError(err); return; }
-    setError('');
-    setStep(s => s + 1);
-    rightRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+    const stepErrors = validateStep(step);
+    if (Object.keys(stepErrors).length > 0) {
+      setErrors(stepErrors);
+      rightRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    setErrors({});
+    setStep((s) => s + 1);
+    rightRef.current?.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const prev = () => { 
-    setError(''); 
-    setStep(s => s - 1); 
-    rightRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+  const prev = () => {
+    setErrors({});
+    setStep((s) => s - 1);
+    rightRef.current?.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   /* ── Submit ─────────────────────────────────────────────── */
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const err = validate();
-    if (err) { setError(err); return; }
-    setLoading(true); setError('');
+    if (step < TOTAL_STEPS - 1) return;
+
+    const allErrors: Record<string, string> = {};
+    let firstInvalidStep = -1;
+
+    for (let s = 0; s < TOTAL_STEPS; s++) {
+      const stepErrors = validateStep(s);
+      if (Object.keys(stepErrors).length > 0 && firstInvalidStep === -1) {
+        firstInvalidStep = s;
+      }
+      Object.assign(allErrors, stepErrors);
+    }
+
+    if (Object.keys(allErrors).length > 0) {
+      setErrors(allErrors);
+      if (firstInvalidStep !== -1) {
+        setStep(firstInvalidStep);
+        rightRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      return;
+    }
+
+    setLoading(true);
+    setErrors({});
     try {
-      const { user } = await createUserWithEmailAndPassword(auth, data.email, data.password);
-      await updateProfile(user, { displayName: `${data.firstName} ${data.lastName}` });
-      await setDoc(doc(db, 'users', user.uid), {
-        email:          data.email,
-        firstName:      data.firstName,
-        lastName:       data.lastName,
-        country:        data.country,
-        age:            +data.age,
-        gender:         data.gender,
-        disability:     data.disability,
-        physicalActivity: data.physicalActivity,
-        diet:           data.diet,
-        restrictions:   data.restrictions,
-        otherRestriction: data.otherRestriction,
-        objetivos:      data.objetivos,
-        obstaculos:     data.obstaculos,
-        sleepQuality:   data.sleepQuality,
-        stress:         data.stress,
-        dailyRoutine:   data.dailyRoutine,
-        lifestyle:      data.lifestyle,
-        createdAt:      serverTimestamp(),
-        plan:           'free',
+      const { user } = await createUserWithEmailAndPassword(
+        auth,
+        data.email,
+        data.password,
+      );
+      await updateProfile(user, {
+        displayName: `${data.firstName} ${data.lastName}`,
       });
-      router.push('/mi-espacio');
-    } catch (err: any) {
-      setError(mapError(err.code));
+      const restrictions = normalizeRestrictions(data.restrictions);
+      await setDoc(doc(db, "users", user.uid), {
+        email: data.email,
+        firstName: data.firstName,
+        lastName: data.lastName,
+        country: data.country,
+        age: +data.age,
+        gender: data.gender,
+        disability: data.disability,
+        physicalActivity: data.physicalActivity,
+        diet: data.diet,
+        restrictions,
+        otherRestriction: restrictions.includes("Otros")
+          ? data.otherRestriction
+          : "",
+        objetivos: data.objetivos,
+        obstaculos: data.obstaculos,
+        sleepQuality: data.sleepQuality,
+        stress: data.stress,
+        dailyRoutine: data.dailyRoutine,
+        lifestyle: data.lifestyle,
+        createdAt: serverTimestamp(),
+        plan: "free",
+      });
+      router.push("/mi-espacio");
+    } catch (err) {
+      const code = (err as { code?: string }).code ?? "";
       setStep(0); // volver al paso de credenciales si hay error de auth
+      setErrors(
+        code === "auth/email-already-in-use" || code === "auth/invalid-email"
+          ? { email: mapError(code) }
+          : code === "auth/weak-password"
+            ? { password: mapError(code) }
+            : { form: mapError(code) },
+      );
     } finally {
       setLoading(false);
     }
@@ -203,20 +358,29 @@ function RegisterForm() {
 
   /* ── Countries list (abbreviated for DX, full list from original) ─── */
   const countries = [
-    'Argentina','Bolivia','Brasil','Chile','Colombia','Costa Rica','Cuba',
-    'Ecuador','El Salvador','España','Estados Unidos','Guatemala','Honduras',
-    'México','Nicaragua','Panamá','Paraguay','Perú','República Dominicana',
-    'Uruguay','Venezuela',
+    "Argentina",
+    "Bolivia",
+    "Brasil",
+    "Chile",
+    "Colombia",
+    "Costa Rica",
+    "Cuba",
+    "Ecuador",
+    "El Salvador",
+    "España",
+    "Estados Unidos",
+    "Guatemala",
+    "Honduras",
+    "México",
+    "Nicaragua",
+    "Panamá",
+    "Paraguay",
+    "Perú",
+    "República Dominicana",
+    "Uruguay",
+    "Venezuela",
     // Add more as needed — complete list is in form.html
   ];
-
-  /* ── Left panel step dots ─────────────────────────────── */
-  const dots = Array.from({ length: TOTAL_STEPS }, (_, i) => (
-    <div
-      key={i}
-      className={`auth-left-step-dot${i === step ? ' current' : i < step ? ' done' : ''}`}
-    />
-  ));
 
   /* ═══════════════════════════════════════════════════════
      STEP CONTENT
@@ -225,223 +389,442 @@ function RegisterForm() {
     /* Step 0 — Credentials */
     <>
       <div className="reg-section-header">
-        <div className="reg-eyebrow"><span className="reg-eyebrow-dot"/>Paso 1</div>
-        <h1 className="reg-title">Creá tu cuenta</h1>
-        <p className="reg-subtitle">Tus datos están protegidos con cifrado de extremo a extremo.</p>
+        <h1 className="reg-title">Crea tu cuenta</h1>
       </div>
       <div className="auth-field">
-        <input id="email" type="email" className="auth-input" placeholder=" " autoComplete="email" required
-          value={data.email} onChange={e => set('email', e.target.value)} />
+        <input
+          id="email"
+          type="email"
+          className={`auth-input${errors.email ? " has-error" : ""}`}
+          placeholder=" "
+          autoComplete="email"
+          required
+          value={data.email}
+          onChange={(e) => set("email", e.target.value)}
+        />
         <label htmlFor="email">Correo electrónico</label>
+        <FieldError message={errors.email} />
       </div>
       <div className="auth-field">
         <div className="auth-input-wrap">
-          <input id="password" type={showPw ? 'text' : 'password'} className="auth-input" placeholder=" "
-            autoComplete="new-password" required value={data.password}
-            onChange={e => set('password', e.target.value)} />
+          <input
+            id="password"
+            type={showPw ? "text" : "password"}
+            className={`auth-input${errors.password ? " has-error" : ""}`}
+            placeholder=" "
+            autoComplete="new-password"
+            required
+            value={data.password}
+            onChange={(e) => set("password", e.target.value)}
+          />
           <label htmlFor="password">Contraseña (mínimo 8 caracteres)</label>
-          <button type="button" className="auth-toggle-pw" onClick={() => setShowPw(p => !p)}
-            aria-label={showPw ? 'Ocultar contraseña' : 'Mostrar contraseña'}>
+          <button
+            type="button"
+            className="auth-toggle-pw"
+            onClick={() => setShowPw((p) => !p)}
+            aria-label={showPw ? "Ocultar contraseña" : "Mostrar contraseña"}
+          >
             {showPw ? <EyeClosed /> : <EyeOpen />}
           </button>
         </div>
+        <FieldError message={errors.password} />
       </div>
       <div className="auth-field">
-        <input id="confirmPassword" type="password" className="auth-input" placeholder=" "
-          autoComplete="new-password" required value={data.confirmPassword}
-          onChange={e => set('confirmPassword', e.target.value)} />
+        <input
+          id="confirmPassword"
+          type="password"
+          className={`auth-input${errors.confirmPassword ? " has-error" : ""}`}
+          placeholder=" "
+          autoComplete="new-password"
+          required
+          value={data.confirmPassword}
+          onChange={(e) => set("confirmPassword", e.target.value)}
+        />
         <label htmlFor="confirmPassword">Repetir contraseña</label>
+        <FieldError message={errors.confirmPassword} />
       </div>
       <label className="reg-terms">
-        <input type="checkbox" id="terms" checked={data.terms} onChange={e => set('terms', e.target.checked)} />
-        <span>He leído y acepto los{' '}
-          <a href="/terminos" target="_blank">Términos y Condiciones</a>{' '}
-          y la{' '}
-          <a href="/privacidad" target="_blank">Política de Privacidad</a>
+        <input
+          type="checkbox"
+          id="terms"
+          checked={data.terms}
+          onChange={(e) => set("terms", e.target.checked)}
+        />
+        <span>
+          He leído y acepto los{" "}
+          <a href="/terminos" target="_blank">
+            Términos y Condiciones
+          </a>{" "}
+          y la{" "}
+          <a href="/privacidad" target="_blank">
+            Política de Privacidad
+          </a>
         </span>
       </label>
+      <FieldError message={errors.terms} />
     </>,
 
     /* Step 1 — Personal data */
     <>
       <div className="reg-section-header">
-        <div className="reg-eyebrow"><span className="reg-eyebrow-dot"/>Paso 2</div>
-        <h2 className="reg-title">Contanos sobre vos</h2>
-        <p className="reg-subtitle">Usamos esta información para personalizar tu experiencia.</p>
+        <h2 className="reg-title">Cuéntanos sobre ti</h2>
+        <p className="reg-subtitle">
+          Usamos esta información para personalizar tu experiencia. Todos tus
+          datos son privados y se protegen con cifrado de extremo a extremo.
+        </p>
       </div>
       <div className="reg-row">
         <div className="auth-field">
-          <input id="firstName" type="text" className="auth-input" placeholder=" " autoComplete="given-name" required
-            value={data.firstName} onChange={e => set('firstName', e.target.value)} />
+          <input
+            id="firstName"
+            type="text"
+            className={`auth-input${errors.firstName ? " has-error" : ""}`}
+            placeholder=" "
+            autoComplete="given-name"
+            required
+            value={data.firstName}
+            onChange={(e) => set("firstName", e.target.value)}
+          />
           <label htmlFor="firstName">Nombre</label>
+          <FieldError message={errors.firstName} />
         </div>
         <div className="auth-field">
-          <input id="lastName" type="text" className="auth-input" placeholder=" " autoComplete="family-name" required
-            value={data.lastName} onChange={e => set('lastName', e.target.value)} />
+          <input
+            id="lastName"
+            type="text"
+            className={`auth-input${errors.lastName ? " has-error" : ""}`}
+            placeholder=" "
+            autoComplete="family-name"
+            required
+            value={data.lastName}
+            onChange={(e) => set("lastName", e.target.value)}
+          />
           <label htmlFor="lastName">Apellido</label>
+          <FieldError message={errors.lastName} />
         </div>
       </div>
       <div className="reg-row">
         <div className="auth-field">
-          <select id="country" className={`auth-input${data.country ? ' has-value' : ''}`} required
-            value={data.country} onChange={e => set('country', e.target.value)}>
-            <option value="" disabled />
-            {countries.map(c => <option key={c} value={c}>{c}</option>)}
-          </select>
-          <label htmlFor="country">País</label>
+          <Select
+            id="country"
+            required
+            hasError={Boolean(errors.country)}
+            value={data.country}
+            onValueChange={(value) => set("country", value)}
+          >
+            <SelectTrigger variant="floating" aria-labelledby="country-label">
+              <SelectValue placeholder="" />
+            </SelectTrigger>
+            <SelectContent>
+              {countries.map((c) => (
+                <SelectItem key={c} value={c}>
+                  {c}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <label id="country-label" htmlFor="country">País</label>
+          <FieldError message={errors.country} />
         </div>
         <div className="auth-field">
-          <input id="age" type="number" className="auth-input" placeholder=" " min={13} max={100} required
-            value={data.age} onChange={e => set('age', e.target.value)} />
+          <input
+            id="age"
+            type="number"
+            className={`auth-input${errors.age ? " has-error" : ""}`}
+            placeholder=" "
+            min={13}
+            max={100}
+            required
+            value={data.age}
+            onChange={(e) => set("age", e.target.value)}
+          />
           <label htmlFor="age">Edad</label>
+          <FieldError message={errors.age} />
         </div>
       </div>
-      <p className="reg-question">¿Cómo te identificás?</p>
+      <p className="reg-question">¿Cómo te identificas?</p>
       <div className="reg-choices inline">
-        {['Masculino','Femenino','No binario'].map(g => (
-          <Choice key={g} type="radio" name="gender" id={`gender-${g}`} value={g} label={g}
-            checked={data.gender === g} onChange={() => set('gender', g)} />
+        {[
+          "Masculino",
+          "Femenino",
+          "No binario",
+          "Otro / Prefiero no decirlo",
+        ].map((g) => (
+          <Choice
+            key={g}
+            type="radio"
+            name="gender"
+            id={`gender-${g}`}
+            value={g}
+            label={g}
+            checked={data.gender === g}
+            onChange={() => set("gender", g)}
+          />
         ))}
       </div>
+      <FieldError message={errors.gender} />
     </>,
 
     /* Step 2 — Health */
     <>
       <div className="reg-section-header">
-        <div className="reg-eyebrow"><span className="reg-eyebrow-dot"/>Paso 3</div>
-        <h2 className="reg-title">Salud y actividad</h2>
-        <p className="reg-subtitle">Adaptamos tu plan a tu situación física actual.</p>
+        <h2 className="reg-title">Salud y movimiento</h2>
+        <p className="reg-subtitle">
+          Adaptamos las sugerencias a tu cuerpo y a tu momento actual.
+        </p>
       </div>
-      <p className="reg-question">¿Tenés algún tipo de discapacidad que te impida realizar actividad física?</p>
+      <p className="reg-question">
+        ¿Tienes alguna condición o limitación física que debamos considerar para
+        adaptar tus rutinas?
+      </p>
       <div className="reg-choices inline">
-        {['Sí','No'].map(v => (
-          <Choice key={v} type="radio" name="disability" id={`disability-${v}`} value={v} label={v}
-            checked={data.disability === v} onChange={() => set('disability', v)} />
+        {["Sí", "No"].map((v) => (
+          <Choice
+            key={v}
+            type="radio"
+            name="disability"
+            id={`disability-${v}`}
+            value={v}
+            label={v}
+            checked={data.disability === v}
+            onChange={() => set("disability", v)}
+          />
         ))}
       </div>
-      <p className="reg-question">¿Cuál es tu nivel de actividad física actual?</p>
+      <FieldError message={errors.disability} />
+      <p className="reg-question">
+        ¿Cuál es tu nivel de actividad física actual?
+      </p>
       <div className="reg-choices">
         {[
-          ['Sedentario',  'Sedentario (muy poco o nada de ejercicio)'],
-          ['En transición', 'En transición (busco mejorar mi condición física)'],
-          ['Moderado',    'Moderado (ejercicio ocasional)'],
-          ['Activo',      'Activo (ejercicio regular)'],
+          ["Sedentario", "Muy poca o ninguna actividad física"],
+          [
+            "En transición",
+            "En transición (quiero retomar o empezar de a poco)",
+          ],
+          ["Moderado", "Actividad moderada (ejercicio ocasional)"],
+          ["Activo", "Actividad frecuente (ejercicio regular)"],
         ].map(([v, l]) => (
-          <Choice key={v} type="radio" name="physicalActivity" id={`pa-${v}`} value={v} label={l}
-            checked={data.physicalActivity === v} onChange={() => set('physicalActivity', v)} />
+          <Choice
+            key={v}
+            type="radio"
+            name="physicalActivity"
+            id={`pa-${v}`}
+            value={v}
+            label={l}
+            checked={data.physicalActivity === v}
+            onChange={() => set("physicalActivity", v)}
+          />
         ))}
       </div>
-      <p className="reg-question">¿Cómo describirías tu dieta?</p>
+      <FieldError message={errors.physicalActivity} />
+      <p className="reg-question">¿Cómo describirías tu alimentación habitual?</p>
       <div className="reg-choices inline">
-        {[['Vegetariana','Vegetariana o vegana'],['Omnívora','Omnívora']].map(([v, l]) => (
-          <Choice key={v} type="radio" name="diet" id={`diet-${v}`} value={v} label={l}
-            checked={data.diet === v} onChange={() => set('diet', v)} />
-        ))}
-      </div>
-      <p className="reg-question">¿Tenés alguna restricción alimentaria?</p>
-      <div className="reg-choices">
         {[
-          'Ninguna restricción',
-          'Intolerancia a la lactosa',
-          'Celiaquía (intolerancia al gluten)',
-          'Otros',
-        ].map(r => (
-          <Choice key={r} type="checkbox" name="restrictions" id={`rest-${r}`} value={r} label={r}
-            checked={data.restrictions.includes(r)}
-            onChange={() => set('restrictions', toggleArr(data.restrictions, r))} />
+          ["Vegetariana", "Vegetariana o vegana"],
+          ["Omnívora", "Omnívora"],
+        ].map(([v, l]) => (
+          <Choice
+            key={v}
+            type="radio"
+            name="diet"
+            id={`diet-${v}`}
+            value={v}
+            label={l}
+            checked={data.diet === v}
+            onChange={() => set("diet", v)}
+          />
         ))}
       </div>
-      {data.restrictions.includes('Otros') && (
-        <input type="text" className="reg-other-input" placeholder="Especificá tu restricción..."
-          value={data.otherRestriction} onChange={e => set('otherRestriction', e.target.value)} />
+      <FieldError message={errors.diet} />
+      <p className="reg-question">¿Tienes alguna restricción o alergia alimentaria?</p>
+      <div className="reg-choices reg-choices--grid">
+        {[
+          NO_RESTRICTION,
+          "Intolerancia a la lactosa",
+          "Celiaquía (intolerancia al gluten)",
+          "Otros",
+        ].map((r) => (
+          <Choice
+            key={r}
+            type="checkbox"
+            name="restrictions"
+            id={`rest-${r}`}
+            value={r}
+            label={r}
+            checked={data.restrictions.includes(r)}
+            onChange={() => toggleRestriction(r)}
+          />
+        ))}
+      </div>
+      <FieldError message={errors.restrictions} />
+      {data.restrictions.includes("Otros") && (
+        <>
+          <input
+            type="text"
+            className="reg-other-input"
+            placeholder="Especifica tu restricción..."
+            value={data.otherRestriction}
+            onChange={(e) => set("otherRestriction", e.target.value)}
+          />
+          <FieldError message={errors.otherRestriction} />
+        </>
       )}
     </>,
 
     /* Step 3 — Mental wellness */
     <>
       <div className="reg-section-header">
-        <div className="reg-eyebrow"><span className="reg-eyebrow-dot"/>Paso 4</div>
-        <h2 className="reg-title">Metas y obstáculos</h2>
-        <p className="reg-subtitle">Entendemos qué te motiva y qué te frena.</p>
+        <h2 className="reg-title">Metas y retos</h2>
+        <p className="reg-subtitle">Queremos saber qué buscas cuidar y qué suele interponerse.</p>
       </div>
-      <p className="reg-question">¿Cuáles son tus metas de bienestar?</p>
-      <div className="reg-choices">
+      <p className="reg-question">¿Qué te gustaría priorizar en tu bienestar?</p>
+      <div className="reg-choices reg-choices--grid">
         {[
-          'Reducir el estrés',
-          'Mejorar el sueño',
-          'Aumentar mi calidad de vida',
-          'Conectar más con mi lado espiritual',
-        ].map(o => (
-          <Choice key={o} type="checkbox" name="objetivos" id={`obj-${o}`} value={o} label={o}
+          "Reducir el estrés",
+          "Mejorar el sueño",
+          "Aumentar mi calidad de vida",
+          "Conectar más con mi lado espiritual",
+        ].map((o) => (
+          <Choice
+            key={o}
+            type="checkbox"
+            name="objetivos"
+            id={`obj-${o}`}
+            value={o}
+            label={o}
             checked={data.objetivos.includes(o)}
-            onChange={() => set('objetivos', toggleArr(data.objetivos, o))} />
+            onChange={() => set("objetivos", toggleArr(data.objetivos, o))}
+          />
         ))}
       </div>
-      <p className="reg-question">¿Qué obstáculos enfrentás para mantener una rutina?</p>
-      <div className="reg-choices">
+      <FieldError message={errors.objetivos} />
+      <p className="reg-question">
+        ¿Qué suele dificultar que mantengas una rutina?
+      </p>
+      <div className="reg-choices reg-choices--grid">
         {[
-          'Falta de tiempo',
-          'Cansancio o fatiga',
-          'Niveles altos de autoexigencia',
-          'Problemas físicos (movilidad reducida)',
-          'Las limitaciones propias de mi edad',
-        ].map(o => (
-          <Choice key={o} type="checkbox" name="obstaculos" id={`obs-${o}`} value={o} label={o}
+          "Falta de tiempo",
+          "Cansancio o fatiga",
+          "Niveles altos de autoexigencia",
+          "Problemas físicos (movilidad reducida)",
+          "Las limitaciones propias de mi edad",
+        ].map((o) => (
+          <Choice
+            key={o}
+            type="checkbox"
+            name="obstaculos"
+            id={`obs-${o}`}
+            value={o}
+            label={o}
             checked={data.obstaculos.includes(o)}
-            onChange={() => set('obstaculos', toggleArr(data.obstaculos, o))} />
+            onChange={() => set("obstaculos", toggleArr(data.obstaculos, o))}
+          />
         ))}
       </div>
-      <p className="reg-question">¿Cómo es tu calidad del sueño?</p>
+      <FieldError message={errors.obstaculos} />
+      <p className="reg-question">¿Cómo es tu descanso habitual?</p>
       <div className="reg-choices">
         {[
-          ['Duermo entre 5 y 7 horas por noche', 'Duermo entre 5 y 7 horas por noche'],
-          ['Duermo más de 7 horas por noche',    'Duermo más de 7 horas por noche'],
-          ['Duermo menos de 5 horas por noche',  'Duermo menos de 5 horas por noche'],
+          [
+            "Duermo entre 5 y 7 horas por noche",
+            "Duermo entre 5 y 7 horas por noche",
+          ],
+          [
+            "Duermo más de 7 horas por noche",
+            "Duermo más de 7 horas por noche",
+          ],
+          [
+            "Duermo menos de 5 horas por noche",
+            "Duermo menos de 5 horas por noche",
+          ],
         ].map(([v, l]) => (
-          <Choice key={v} type="radio" name="sleepQuality" id={`sleep-${v}`} value={v} label={l}
-            checked={data.sleepQuality === v} onChange={() => set('sleepQuality', v)} />
+          <Choice
+            key={v}
+            type="radio"
+            name="sleepQuality"
+            id={`sleep-${v}`}
+            value={v}
+            label={l}
+            checked={data.sleepQuality === v}
+            onChange={() => set("sleepQuality", v)}
+          />
         ))}
       </div>
+      <FieldError message={errors.sleepQuality} />
     </>,
 
     /* Step 4 — Lifestyle */
     <>
       <div className="reg-section-header">
-        <div className="reg-eyebrow"><span className="reg-eyebrow-dot"/>Paso 5</div>
         <h2 className="reg-title">Tu estilo de vida</h2>
-        <p className="reg-subtitle">El último paso para personalizar tu plan de bienestar.</p>
+        <p className="reg-subtitle">
+          El último paso para ajustar tu plan de bienestar.
+        </p>
       </div>
-      <p className="reg-question">¿Sentís estrés y/o ansiedad de forma frecuente?</p>
+      <p className="reg-question">
+        ¿Sientes estrés o ansiedad con frecuencia?
+      </p>
       <div className="reg-choices inline">
-        {[['Alto','Sí'],['Bajo','No']].map(([v, l]) => (
-          <Choice key={v} type="radio" name="stress" id={`stress-${v}`} value={v} label={l}
-            checked={data.stress === v} onChange={() => set('stress', v)} />
+        {[
+          ["Alto", "Sí"],
+          ["Bajo", "No"],
+        ].map(([v, l]) => (
+          <Choice
+            key={v}
+            type="radio"
+            name="stress"
+            id={`stress-${v}`}
+            value={v}
+            label={l}
+            checked={data.stress === v}
+            onChange={() => set("stress", v)}
+          />
         ))}
       </div>
+      <FieldError message={errors.stress} />
       <p className="reg-question">¿Cómo describirías tu rutina diaria?</p>
       <div className="reg-choices">
         {[
-          'Tengo mucho tiempo libre y puedo organizar mi día con flexibilidad',
-          'Tengo tiempo libre moderado',
-          'Soy una persona ocupada con un horario ajustado',
-        ].map(v => (
-          <Choice key={v} type="radio" name="dailyRoutine" id={`dr-${v.substring(0,10)}`} value={v} label={v}
-            checked={data.dailyRoutine === v} onChange={() => set('dailyRoutine', v)} />
+          "Tengo mucho tiempo libre y puedo organizar mi día con flexibilidad",
+          "Tengo tiempo libre moderado",
+          "Soy una persona ocupada con un horario ajustado",
+        ].map((v) => (
+          <Choice
+            key={v}
+            type="radio"
+            name="dailyRoutine"
+            id={`dr-${v.substring(0, 10)}`}
+            value={v}
+            label={v}
+            checked={data.dailyRoutine === v}
+            onChange={() => set("dailyRoutine", v)}
+          />
         ))}
       </div>
+      <FieldError message={errors.dailyRoutine} />
       <p className="reg-question">¿Cómo definirías tu estilo de vida?</p>
       <div className="reg-choices">
         {[
-          'Soy una persona espiritual',
-          'Soy entusiasta del fitness y la vida saludable',
-          'Soy una persona centrada en el equilibrio personal',
-          'Soy una persona enfocada en un estilo de vida ecológico',
-          'Soy una persona con una vida laboral intensa',
-        ].map(v => (
-          <Choice key={v} type="radio" name="lifestyle" id={`ls-${v.substring(0,10)}`} value={v} label={v}
-            checked={data.lifestyle === v} onChange={() => set('lifestyle', v)} />
+          "Soy una persona espiritual",
+          "Soy entusiasta del fitness y la vida saludable",
+          "Soy una persona centrada en el equilibrio personal",
+          "Soy una persona enfocada en un estilo de vida ecológico",
+          "Soy una persona con una vida laboral intensa",
+        ].map((v) => (
+          <Choice
+            key={v}
+            type="radio"
+            name="lifestyle"
+            id={`ls-${v.substring(0, 10)}`}
+            value={v}
+            label={v}
+            checked={data.lifestyle === v}
+            onChange={() => set("lifestyle", v)}
+          />
         ))}
       </div>
+      <FieldError message={errors.lifestyle} />
     </>,
   ];
 
@@ -449,106 +832,125 @@ function RegisterForm() {
   return (
     <main className="auth-page">
       <div className="auth-card auth-card--wide">
-
         {/* ── Left panel ────────────────────────────────────── */}
         <aside className="auth-left" aria-hidden="true">
-          <div className="auth-left-noise" />
-          <div className="auth-left-flowers">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/assets/images/hero/flor.webp"   className="auth-flower auth-flower--left"  alt="" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/assets/images/hero/flores.webp" className="auth-flower auth-flower--right" alt="" />
-          </div>
+          <HeroBotanicalLandscape variant="auth" className="auth-left-botanical" />
+          <div className="auth-left-scrim" />
           <div className="auth-left-logo">
             <Link href="/">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/assets/images/ui/vitalia-logo.svg" alt="Vitalia — inicio" />
+              <img
+                src="/assets/images/ui/vitalia-logo.svg"
+                alt="Vitalia — inicio"
+              />
             </Link>
           </div>
           <div className="auth-left-copy">
-            <p className="auth-left-quote">Tu espacio de bienestar</p>
             <h2 className="auth-left-headline">
-              Empezá hoy.<br />
-              <em>Tu mejor versión te espera.</em>
+              Empieza hoy:
+              <br />
+              <em>Tu bienestar, a tu ritmo</em>
             </h2>
-            <div className="auth-left-steps">{dots}</div>
           </div>
         </aside>
 
         {/* ── Right panel ───────────────────────────────────── */}
         <section className="auth-right" aria-label="Formulario de registro">
-          
           <div className="auth-right-header">
             {/* Progress bar */}
-            <div className="reg-progress-bar" role="progressbar" aria-valuenow={step + 1} aria-valuemin={1} aria-valuemax={TOTAL_STEPS}>
+            <div
+              className="reg-progress-bar"
+              role="progressbar"
+              aria-valuenow={step + 1}
+              aria-valuemin={1}
+              aria-valuemax={TOTAL_STEPS}
+            >
               {Array.from({ length: TOTAL_STEPS }, (_, i) => (
-                <div key={i} className={`reg-progress-step${i <= step ? (i < step ? ' done' : ' active') : ''}`} />
+                <div
+                  key={i}
+                  className={`reg-progress-step${i <= step ? (i < step ? " done" : " active") : ""}`}
+                />
               ))}
             </div>
-            <p className="reg-progress-label">Paso {step + 1} de {TOTAL_STEPS}</p>
-
-            {error && (
-              <div className="auth-error" role="alert" style={{ display: 'flex', alignItems: 'center', gap: '8px', lineHeight: 1.4 }}>
-                <UisExclamationCircle size={18} style={{ flexShrink: 0 }} />
-                <span style={{ flex: 1 }}>{error}</span>
-                <button type="button" onClick={() => setError('')} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'none', border: 'none', cursor: 'pointer', color: 'inherit', opacity: 0.7, padding: '4px' }}>
-                  <UisMultiply size={16} />
-                </button>
-              </div>
-            )}
+            <p className="reg-progress-label">
+              Paso {step + 1} de {TOTAL_STEPS}
+            </p>
           </div>
 
-          <form id="registerForm" onSubmit={handleSubmit} noValidate className="auth-right-form">
+          <form
+            id="registerForm"
+            onSubmit={handleSubmit}
+            noValidate
+            className="auth-right-form"
+          >
             <div className="auth-right-scroll-area" ref={rightRef}>
               {stepContent[step]}
             </div>
 
             <div className="auth-right-footer">
+              {errors.form && (
+                <p className="auth-field-error auth-form-error" role="alert">
+                  {errors.form}
+                </p>
+              )}
               {/* Nav buttons */}
               <nav className="reg-nav" aria-label="Navegación del formulario">
                 {step > 0 && (
-                  <button type="button" className="auth-btn auth-btn--secondary" onClick={prev} style={{ flex: 1, width: 'auto', margin: 0 }}>
+                  <button
+                    type="button"
+                    className="auth-btn auth-btn--secondary"
+                    onClick={prev}
+                  >
                     ← Atrás
                   </button>
                 )}
                 {step < TOTAL_STEPS - 1 ? (
-                  <button type="button" className="auth-btn" onClick={next} style={{ flex: 1, width: 'auto', margin: 0 }}>
+                  <button
+                    type="button"
+                    className="auth-btn"
+                    onClick={next}
+                  >
                     Continuar →
                   </button>
                 ) : (
-                  <button type="submit" className="auth-btn" disabled={loading} style={{ flex: 1, width: 'auto', margin: 0 }}>
-                    {loading ? <><span className="btn-spinner" />Creando cuenta...</> : 'Crear mi cuenta ✓'}
+                  <button
+                    type="submit"
+                    className="auth-btn"
+                    disabled={loading}
+                  >
+                    {loading ? (
+                      <>
+                        <span className="btn-spinner" />
+                        Creando perfil...
+                      </>
+                    ) : (
+                      "Crear perfil ✓"
+                    )}
                   </button>
                 )}
               </nav>
 
-              {isLocalDev() && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    loginAsDev();
-                    router.push('/mi-espacio');
-                  }}
-                  className="auth-btn"
-                  style={{
-                    marginTop: '16px',
-                    background: 'rgba(181, 113, 222, 0.12)',
-                    color: '#B571DE',
-                    border: '1px dashed #B571DE',
-                    fontWeight: 600,
-                  }}
-                >
-                  ⚡ Omitir registro y entrar como Dev (Modo Local)
-                </button>
-              )}
-
               <p className="reg-login-row">
-                ¿Ya tenés una cuenta? <Link href="/iniciar-sesion">Iniciar sesión</Link>
+                ¿Ya tienes una cuenta?{" "}
+                <Link href="/iniciar-sesion">Iniciar sesión</Link>
               </p>
             </div>
           </form>
         </section>
       </div>
+
+      {isLocalDev() && (
+        <button
+          type="button"
+          onClick={() => {
+            loginAsDev();
+            router.push("/mi-espacio");
+          }}
+          className="auth-btn auth-dev-btn"
+        >
+          ⚡ Omitir registro y entrar como Dev (Modo Local)
+        </button>
+      )}
     </main>
   );
 }
