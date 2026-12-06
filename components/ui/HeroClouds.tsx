@@ -117,11 +117,11 @@ void main() {
     fbm(p * 1.40 - vec2(windShift * 0.45, -billowPhase * 0.30)),
     fbm(p * 1.40 + vec2(4.7 - windShift * 0.35, billowPhase * 0.25))
   );
-  vec2 detailUv = p * vec2(2.05, 2.40) - vec2(windShift, billowPhase * 0.20) + (warp - 0.5) * 0.68;
+  vec2 detailUv = p * vec2(3.20, 3.80) - vec2(windShift, billowPhase * 0.20) + (warp - 0.5) * 0.95;
   float detail = fbm(detailUv);
 
-  // Combine macro clustering with billowy detail
-  float density = mix(macro, detail, 0.46);
+  // Combine macro clustering with higher-frequency wispy detail for shredded ("desmenuzadas") clouds
+  float density = mix(macro, detail, 0.68);
 
   // Vertical anchor mask & gentle edge feathering into open sky
   float anchorMask = 1.0;
@@ -143,25 +143,25 @@ void main() {
 
   float field = density - verticalBias;
 
-  // Tighter threshold span -> sculpted fluffy cloud silhouettes with clear sky gaps
-  float cloudAlpha = smoothstep(0.47, 0.62, field) * anchorMask;
+  // Higher threshold -> broken-up, wispy cloud fragments with open sky gaps
+  float cloudAlpha = smoothstep(0.50, 0.68, field) * anchorMask;
   cloudAlpha = smoothstep(0.0, 1.0, cloudAlpha);
 
-  // Warm coral-apricot sky gradient (deeper at top-to-mid for crisp white text contrast)
-  vec3 skyTop = vec3(0.788, 0.435, 0.369);    // #e2573bff
-  vec3 skyMid = vec3(0.847, 0.533, 0.463);    // #d97862ff
-  vec3 skyBottom = vec3(0.961, 0.725, 0.620); // #dc866bff
+  // Clean, soft warm orange-apricot sky gradient (richer at top for crisp white text contrast)
+  vec3 skyTop = vec3(0.910, 0.459, 0.314);    // #e87550
+  vec3 skyMid = vec3(0.957, 0.596, 0.431);    // #f4986e
+  vec3 skyBottom = vec3(0.988, 0.788, 0.635); // #fcc9a2
   vec3 skyColor = mix(skyBottom, skyMid, smoothstep(0.0, 0.55, vUv.y));
   skyColor = mix(skyColor, skyTop, smoothstep(0.55, 1.0, vUv.y));
 
-  // Saturated candy-pink & rose-blush airbrushed clouds, toned down at the very top edge
-  vec3 cloudWhite = vec3(0.988, 0.749, 0.831);    // #fdfdfdff
-  vec3 cloudLavender = vec3(0.910, 0.455, 0.620); // #e3e3e3ff
+  // Crisp pure-white clouds with subtle cool-white volume shading, toned down at the very top edge
+  vec3 cloudWhite = vec3(1.000, 1.000, 1.000);    // #ffffff
+  vec3 cloudLavender = vec3(0.961, 0.84, 0.8); // #e5e5e5ff
   float shadeSample = fbm(detailUv + vec2(0.08, 0.15));
   float litTop = clamp(0.54 + (detail - shadeSample) * 2.6 + (vUv.y - 0.55) * 0.42, 0.0, 1.0);
   vec3 cloudColor = mix(cloudLavender, cloudWhite, smoothstep(0.24, 0.82, litTop) * topHeaderFade);
 
-  vec3 finalColor = mix(skyColor, cloudColor, cloudAlpha * 0.85 * topHeaderFade);
+  vec3 finalColor = mix(skyColor, cloudColor, cloudAlpha * 0.62 * topHeaderFade);
   ${outAssign} = vec4(finalColor, 1.0);
 }
 `;

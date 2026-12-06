@@ -6,7 +6,7 @@ import lecturas from '@/public/data/lecturas.json';
 export const metadata: Metadata = {
   title: 'Vitalia | Blog de Bienestar y Salud',
   description:
-    'Artículos sobre bienestar integral, salud mental, hábitos saludables, productividad y autocuidado. Descubrí recursos de Vitalia para transformar tu vida.',
+    'Artículos sobre bienestar integral, salud mental, hábitos saludables, productividad y autocuidado. Descubre recursos de Vitalia para cuidar tu día a día.',
   keywords:
     'bienestar, salud mental, hábitos saludables, autocuidado, productividad, meditación, nutrición, vitalia',
   openGraph: {

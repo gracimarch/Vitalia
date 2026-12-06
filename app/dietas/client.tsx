@@ -89,7 +89,7 @@ export default function DietasClient({ dietas }: Props) {
       <header className="blog-hero">
         <div className="blog-hero-inner">
           <h1 className="blog-hero-title">Planes de Nutrición</h1>
-          <p className="blog-hero-subtitle">Alimenta tu cuerpo con amor y consciencia. Encuentra el plan que mejor se adapte a tus necesidades.</p>
+          <p className="blog-hero-subtitle">Cuida tu alimentación con calma y equilibrio. Explora el plan que mejor se adapte a tus gustos y necesidades.</p>
         </div>
       </header>
       <main className="blog-grid-wrap">
@@ -102,8 +102,8 @@ export default function DietasClient({ dietas }: Props) {
         ) : (
           <div className="blog-empty">
             <UilFrown size={48} aria-hidden />
-            <h2>No se encontraron dietas</h2>
-            <p>Vuelve más tarde para ver nuevo contenido.</p>
+            <h2>Aún no hay planes disponibles</h2>
+            <p>Estamos preparando nuevas opciones para ti. Vuelve pronto.</p>
           </div>
         )}
       </main>

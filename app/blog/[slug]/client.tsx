@@ -202,7 +202,7 @@ export default function ArticleClient({ article }: { article: Article }) {
                 <UisFavorite size={22} color="white" aria-hidden />
               </div>
               <div>
-                <p className="article-cta-title">¿Querés un plan personalizado?</p>
+                <p className="article-cta-title">¿Quieres un plan personalizado?</p>
                 <p className="article-cta-text">Vitalia adapta rutinas, meditaciones y nutrición a tu perfil de bienestar único.</p>
               </div>
               <Link href="/crear-cuenta" className="article-cta-btn" style={{ background: color }}>

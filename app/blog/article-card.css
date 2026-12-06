@@ -1,0 +1,179 @@
+/* ═══════════════════════════════════════════════════════════════
+   VITALIA — MODERN iOS-INSPIRED BLOG ARTICLE CARD
+   ═══════════════════════════════════════════════════════════════ */
+
+.blog-article-card-item {
+  display: flex;
+  height: 100%;
+  animation: cardFadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.blog-article-card {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  background: #ffffff;
+  border-radius: 28px;
+  corner-shape: squircle;
+  text-decoration: none;
+  color: inherit;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.04),
+    0 12px 36px -10px rgba(0, 0, 0, 0.08),
+    0 4px 12px -4px rgba(0, 0, 0, 0.04);
+  transition:
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.blog-article-card:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.05),
+    0 20px 44px -10px rgba(0, 0, 0, 0.11),
+    0 8px 18px -4px rgba(0, 0, 0, 0.05);
+}
+
+.blog-article-card:focus-visible {
+  outline: 2px solid var(--purple-light, #ae7dd7);
+  outline-offset: 3px;
+}
+
+/* Top metadata row */
+.blog-article-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.blog-article-card-category {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  corner-shape: squircle;
+  background: rgba(243, 232, 255, 0.8);
+  color: #6b21a8;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+}
+
+.blog-article-card-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #a3a3a3;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Title & Excerpt */
+.blog-article-card-title {
+  font-family: var(--font-secondary);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-color, #333333);
+  line-height: 1.25;
+  margin: 16px 0 0;
+  letter-spacing: -0.01em;
+}
+
+.blog-article-card-excerpt {
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: #737373;
+  line-height: 1.625;
+  margin: 8px 0 20px;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Inset rounded cover image with concentric corners */
+.blog-article-card-media {
+  position: relative;
+  width: calc(100% + 20px);
+  aspect-ratio: 16 / 10;
+  border-radius: 20px;
+  corner-shape: squircle;
+  overflow: hidden;
+  margin: auto -10px -10px;
+  flex-shrink: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(181, 113, 222, 0.1),
+    rgba(128, 202, 205, 0.08)
+  );
+}
+
+.blog-article-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition:
+    opacity 0.35s ease,
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.blog-article-card:hover .blog-article-card-media img {
+  transform: scale(1.04);
+}
+
+.blog-article-card-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.45) 0%,
+    rgba(0, 0, 0, 0.14) 42%,
+    transparent 75%
+  );
+  pointer-events: none;
+}
+
+.blog-article-card-cta {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 14px;
+  border-radius: 9999px;
+  background: rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.blog-article-card-cta-arrow {
+  display: inline-block;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.blog-article-card:hover .blog-article-card-cta {
+  background: rgba(0, 0, 0, 0.46);
+  border-color: rgba(255, 255, 255, 0.32);
+}
+
+.blog-article-card:hover .blog-article-card-cta-arrow {
+  transform: translateX(3px);
+}

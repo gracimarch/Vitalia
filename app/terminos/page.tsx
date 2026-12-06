@@ -4,7 +4,7 @@ import '../legal.css';
 
 export const metadata = {
   title: 'Vitalia | Términos y Condiciones',
-  description: 'Leé los Términos y Condiciones de Vitalia: qué podés esperar del servicio, tus derechos y responsabilidades como usuario.',
+  description: 'Lee los Términos y Condiciones de Vitalia: qué puedes esperar del servicio, tus derechos y tus responsabilidades.',
   robots: { index: false, follow: true },
 };
 
@@ -217,7 +217,7 @@ export default function TerminosPage() {
             incluyendo a personas con discapacidades.
           </p>
           <p>
-            Si encontrás alguna barrera de accesibilidad, te solicitamos que nos lo notifiques a través del
+            Si encuentras alguna barrera de accesibilidad, te pedimos que nos lo notifiques a través del
             correo electrónico de contacto para poder mejorar nuestro servicio.
           </p>
         </section>
@@ -233,8 +233,8 @@ export default function TerminosPage() {
             creadores originales.
           </p>
           <p>
-            Si sos titular de los derechos de autor de alguno de estos contenidos y deseás que lo eliminemos o
-            acreditemos adecuadamente, podés contactarnos y atenderemos tu solicitud de inmediato.
+            Si eres titular de los derechos de autor de alguno de estos contenidos y deseas que lo eliminemos o
+            acreditemos adecuadamente, puedes contactarnos y atenderemos tu solicitud de inmediato.
           </p>
         </section>
 
@@ -248,11 +248,11 @@ export default function TerminosPage() {
             almacenados en Firebase, un servicio de Google, que implementa medidas de seguridad robustas para
             proteger los datos de los usuarios.
           </p>
-          <p>Podés consultar la política de privacidad de Firebase para más detalles.</p>
+          <p>Puedes consultar la política de privacidad de Firebase para más detalles.</p>
           <div className="legal-callout">
             <i className="fa-solid fa-circle-info"></i>
             <p>
-              Al completar los formularios en Vitalia, aceptás que los datos proporcionados pueden ser
+              Al completar los formularios en Vitalia, aceptas que los datos proporcionados pueden ser
               anonimizados y utilizados para fines de análisis, desarrollo de productos y otras actividades
               comerciales. Los datos serán anonimizados de manera que no se puedan identificar personalmente.
             </p>
@@ -276,7 +276,7 @@ export default function TerminosPage() {
             <span className="legal-section-number">15</span>
             Contacto
           </h2>
-          <p>Para cualquier consulta relacionada con estos términos y condiciones, podés contactarnos:</p>
+          <p>Para cualquier consulta relacionada con estos términos y condiciones, puedes contactarnos:</p>
           <a href="mailto:vitalia.selfcare@gmail.com?subject=Consulta%20-%20Términos%20y%20Condiciones" className="legal-contact-btn">
             <i className="fa-solid fa-envelope"></i>
             vitalia.selfcare@gmail.com

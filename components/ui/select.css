@@ -1,0 +1,205 @@
+/* ── Vitalia Custom Select ─────────────────────────────────── */
+
+.vitalia-select-root {
+  position: relative;
+  width: 100%;
+  font-family: var(--font-primary);
+}
+
+.vitalia-select-trigger {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1.5px solid #e0dced;
+  background: var(--bg-input, #faf9fc);
+  corner-shape: squircle;
+  font-family: var(--font-primary);
+  font-size: 0.88rem;
+  color: var(--text-color, #333333);
+  outline: none;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.vitalia-select-trigger.is-floating {
+  min-height: 50px;
+  padding: 20px 14px 6px;
+}
+
+.vitalia-select-trigger:hover:not(:disabled) {
+  border-color: #c9bfe0;
+}
+
+.vitalia-select-trigger:focus-visible,
+.vitalia-select-root.is-open .vitalia-select-trigger {
+  background: #ffffff;
+  border-color: var(--purple, #5b408c);
+  box-shadow: 0 0 0 4px rgba(181, 113, 222, 0.12);
+}
+
+.vitalia-select-trigger.has-error {
+  border-color: var(--color-error, #e53e5a);
+}
+
+.vitalia-select-trigger.has-error:focus-visible,
+.vitalia-select-root.is-open .vitalia-select-trigger.has-error {
+  border-color: var(--color-error, #e53e5a);
+  box-shadow: 0 0 0 4px rgba(229, 62, 90, 0.12);
+}
+
+.vitalia-select-trigger:disabled {
+  pointer-events: none;
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.vitalia-select-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--text-muted, #707070);
+  transition: color 0.2s ease;
+}
+
+.vitalia-select-root.is-open .vitalia-select-chevron {
+  color: var(--purple, #5b408c);
+}
+
+/* ── Value slot ────────────────────────────────────────────── */
+
+.vitalia-select-value {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-align: left;
+  min-height: 1.35em;
+}
+
+.vitalia-select-value-text {
+  grid-column-start: 1;
+  grid-row-start: 1;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.35;
+}
+
+.vitalia-select-value-text.is-selected {
+  color: var(--text-color, #333333);
+}
+
+.vitalia-select-value-text.is-placeholder {
+  color: var(--text-muted, #707070);
+}
+
+/* ── Floating options panel ────────────────────────────────── */
+
+.vitalia-select-panel {
+  position: fixed;
+  z-index: 9999;
+  overflow: hidden;
+  border: 1.5px solid #e0dced;
+  corner-shape: squircle;
+  background: #ffffff;
+  box-shadow: 0 12px 32px -8px rgba(91, 64, 140, 0.18), 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.vitalia-select-list {
+  padding: 6px;
+  max-height: min(230px, 38vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #dfd8ee transparent;
+}
+
+.vitalia-select-list::-webkit-scrollbar {
+  width: 5px;
+}
+
+.vitalia-select-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.vitalia-select-list::-webkit-scrollbar-thumb {
+  background: #dfd8ee;
+  border-radius: 99px;
+}
+
+.vitalia-select-list::-webkit-scrollbar-thumb:hover {
+  background: #c9bfe0;
+}
+
+/* ── Option item ───────────────────────────────────────────── */
+
+.vitalia-select-item {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 11px;
+  border: none;
+  border-radius: var(--radius-sm, 8px);
+  background: transparent;
+  font-family: var(--font-primary);
+  font-size: 0.85rem;
+  line-height: 1.35;
+  color: var(--text-color, #333333);
+  text-align: left;
+  outline: none;
+  cursor: pointer;
+  user-select: none;
+  transition: color 0.15s ease;
+}
+
+.vitalia-select-item.is-selected {
+  color: var(--purple, #5b408c);
+  font-weight: 500;
+}
+
+.vitalia-select-item:disabled {
+  pointer-events: none;
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.vitalia-select-item-label {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vitalia-select-check {
+  flex-shrink: 0;
+  color: var(--purple, #5b408c);
+}
+
+.vitalia-menu-highlight {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--radius-sm, 8px);
+  background: rgba(181, 113, 222, 0.1);
+}
+
+.vitalia-menu-highlight.is-destructive {
+  background: rgba(229, 62, 90, 0.1);
+}

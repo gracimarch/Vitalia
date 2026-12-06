@@ -188,6 +188,70 @@ export function computeHeroLayout(width: number, height: number): HeroLayoutRect
   };
 }
 
+/**
+ * Responsive composition for the auth pages' narrow visual panel.
+ *
+ * It reuses the exact same land textures and plant rigs as the Hero, but
+ * rearranges them for a portrait card panel (desktop) or a short banner
+ * (mobile). Only the bell flower and the water lily (Asset 9 / daisy rig)
+ * are placed in the scene.
+ */
+export function computeAuthLayout(width: number, height: number): HeroLayoutRects {
+  const w = Math.max(1, width);
+  const h = Math.max(1, height);
+  // The auth panel is a tall portrait card on desktop and a wide, short
+  // banner on mobile. Switch compositions based on the panel aspect ratio.
+  const isBanner = w > h * 1.08;
+
+  if (isBanner) {
+    const landLeftH = 0.88 * h;
+    const landLeftW = landLeftH * (1400 / 920);
+    const landRightH = 1.02 * h;
+    const landRightW = landRightH * (1600 / 1052);
+
+    const bellH = 0.96 * h;
+    const bellW = bellH * (734.1 / 1121.67);
+    const lilyH = 0.62 * h;
+    const lilyW = lilyH * (349.48 / 605.54);
+
+    return {
+      landLeft: { x: -0.16 * w, y: h - landLeftH + 0.16 * h, width: landLeftW, height: landLeftH },
+      landRight: { x: w - landRightW + 0.1 * w, y: h - landRightH + 0.16 * h, width: landRightW, height: landRightH },
+      plants: {
+        'bell-flower-left': { x: -0.04 * w, y: h - bellH + 0.08 * h, width: bellW, height: bellH },
+        'tulip-small': { x: 0, y: h, width: 0, height: 0, hidden: true },
+        'daisy-center': { x: w - lilyW - 0.1 * w, y: h - lilyH - 0.03 * h, width: lilyW, height: lilyH },
+        'tulip-large': { x: 0, y: h, width: 0, height: 0, hidden: true },
+        'bell-flower-right': { x: 0, y: h, width: 0, height: 0, hidden: true },
+      },
+    };
+  }
+
+  // Portrait card panel. Keep hills low so the sky and the copy have room,
+  // then let the bell frame the left edge and the lily sit on the right hill.
+  const landLeftW = 0.92 * w;
+  const landLeftH = landLeftW / (1400 / 920);
+  const landRightW = 1.18 * w;
+  const landRightH = landRightW / (1600 / 1052);
+
+  const bellH = Math.min(0.64 * h, 1.14 * w);
+  const bellW = bellH * (734.1 / 1121.67);
+  const lilyH = Math.min(0.4 * h, 0.7 * w);
+  const lilyW = lilyH * (349.48 / 605.54);
+
+  return {
+    landLeft: { x: -0.3 * w, y: h - landLeftH + 0.15 * h, width: landLeftW, height: landLeftH },
+    landRight: { x: w - landRightW + 0.34 * w, y: h - landRightH + 0.15 * h, width: landRightW, height: landRightH },
+    plants: {
+      'bell-flower-left': { x: -0.06 * w, y: h - bellH + 0.03 * h, width: bellW, height: bellH },
+      'tulip-small': { x: 0, y: h, width: 0, height: 0, hidden: true },
+      'daisy-center': { x: w - lilyW - 0.08 * w, y: h - lilyH - 0.01 * h, width: lilyW, height: lilyH },
+      'tulip-large': { x: 0, y: h, width: 0, height: 0, hidden: true },
+      'bell-flower-right': { x: 0, y: h, width: 0, height: 0, hidden: true },
+    },
+  };
+}
+
 // ───────────────────────────────────────────────────────────────────────────
 // Declarative Skeletal Tree Specifications
 // ───────────────────────────────────────────────────────────────────────────
