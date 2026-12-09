@@ -4,6 +4,15 @@ import { useState, useMemo, useCallback, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import CategoryPills from "@/components/blog/CategoryPills";
+import { Button } from "@/components/ui/Button";
+import { ContentEmptyState, ContentHubShell } from "@/components/ui/ContentHub";
+import { normalizeImg, stripHtml } from "@/lib/content-helpers";
+import {
+  ArrowRightIcon,
+  ClockIcon,
+  FileIcon,
+  SearchIcon,
+} from '@animateicons/react/lucide';
 import {
   DEFAULT_BLOG_CATEGORIES,
   findCategoryConfig,
@@ -42,26 +51,10 @@ function getFeaturedIndexForWindow(length: number, nowMs: number): number {
   return x % length;
 }
 
-/* ── Strip HTML tags for plain-text preview ─────────────────── */
-function stripHtml(html: string) {
-  return html
-    .replace(/<[^>]+>/g, "")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 260);
-}
-
 /* ── Shorten reading time label (e.g. "12 minutos de lectura" -> "12 min") ─ */
 function formatReadingTime(raw: string): string {
   const match = raw.match(/\d+/);
   return match ? `${match[0]} min` : raw;
-}
-
-/* ── Normalize image path ───────────────────────────────────── */
-function normalizeImg(raw: string): string {
-  if (raw.startsWith("http") || raw.startsWith("/")) return raw;
-  const clean = raw.replace(/^\.\.\//, "");
-  return `/${clean}`;
 }
 
 /* ══════════════════════════════════════════════════════════
@@ -70,7 +63,7 @@ function normalizeImg(raw: string): string {
 function FeaturedArticle({ article }: { article: Article }) {
   const [imgErr, setImgErr] = useState(false);
   const [imgLoaded, setImgLoaded] = useState(false);
-  const preview = stripHtml(article.introduction || article.description);
+  const preview = stripHtml(article.introduction || article.description, 260);
 
   return (
     <>
@@ -86,7 +79,7 @@ function FeaturedArticle({ article }: { article: Article }) {
         </div>
 
         <div
-          className={`blog-featured-img ${!imgLoaded && !imgErr ? "blog-skeleton" : ""}`}
+          className={`blog-featured-img ${!imgLoaded && !imgErr ? "hub-skeleton" : ""}`}
         >
           {!imgErr ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -106,24 +99,15 @@ function FeaturedArticle({ article }: { article: Article }) {
               }}
             />
           ) : (
-            <div className="blog-card-thumb-fallback">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={1.5}
-                aria-hidden
-              >
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                <polyline points="14 2 14 8 20 8" />
-              </svg>
+            <div className="hub-card-thumb-fallback">
+              <FileIcon size={48} aria-hidden />
             </div>
           )}
           <div className="blog-featured-scrim" aria-hidden="true" />
           <span className="blog-featured-cta">
             Leer artículo
             <span className="blog-featured-cta-arrow" aria-hidden="true">
-              →
+              <ArrowRightIcon size={14} />
             </span>
           </span>
         </div>
@@ -138,7 +122,7 @@ function FeaturedArticle({ article }: { article: Article }) {
 function ArticleCard({ article, index }: { article: Article; index: number }) {
   const [imgErr, setImgErr] = useState(false);
   const [imgLoaded, setImgLoaded] = useState(false);
-  const preview = stripHtml(article.introduction);
+  const preview = stripHtml(article.introduction, 260);
   const readingTimeLabel = formatReadingTime(article.readingTime);
   const catConfig = resolveCategoryConfig(article.category);
 
@@ -165,18 +149,7 @@ function ArticleCard({ article, index }: { article: Article; index: number }) {
             {article.category}
           </span>
           <span className="blog-article-card-time">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={1.75}
-              width={13}
-              height={13}
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="12" r="9.5" />
-              <polyline points="12 7 12 12 15.5 14" />
-            </svg>
+            <ClockIcon size={13} aria-hidden />
             {readingTimeLabel}
           </span>
         </div>
@@ -187,7 +160,7 @@ function ArticleCard({ article, index }: { article: Article; index: number }) {
 
         {/* Inset rounded cover image with gradient scrim & frosted-glass pill */}
         <div
-          className={`blog-article-card-media ${!imgLoaded && !imgErr ? "blog-skeleton" : ""}`}
+          className={`blog-article-card-media ${!imgLoaded && !imgErr ? "hub-skeleton" : ""}`}
         >
           {!imgErr ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -208,24 +181,15 @@ function ArticleCard({ article, index }: { article: Article; index: number }) {
               }}
             />
           ) : (
-            <div className="blog-card-thumb-fallback">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={1.5}
-                aria-hidden="true"
-              >
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                <polyline points="14 2 14 8 20 8" />
-              </svg>
+            <div className="hub-card-thumb-fallback">
+              <FileIcon size={48} aria-hidden />
             </div>
           )}
           <div className="blog-article-card-scrim" aria-hidden="true" />
           <span className="blog-article-card-cta">
             Leer artículo
             <span className="blog-article-card-cta-arrow" aria-hidden="true">
-              →
+              <ArrowRightIcon size={14} />
             </span>
           </span>
         </div>
@@ -332,102 +296,67 @@ export default function BlogClient({ articles }: Props) {
   }, [handleSelectCategory]);
 
   return (
-    <div className="blog-page" id="main-content">
-      {/* ── Hero header ───────────────────────────────────── */}
-      <header className="blog-hero">
-        <div className="blog-hero-inner">
-          {/* Left: Title & subtitle */}
-          <div className="blog-hero-content">
-            <h1 className="blog-hero-title">Explora nuestro blog</h1>
-            <p className="blog-hero-subtitle">
-              Artículos pensados para acompañarte en tu camino hacia una vida
-              más saludable, consciente y plena.
-            </p>
+    <ContentHubShell
+      title="Explora nuestro blog"
+      subtitle="Artículos pensados para acompañarte en tu camino hacia una vida más saludable, consciente y plena."
+      sectionLabel="Artículos"
+      ariaLive="polite"
+      heroAside={
+        featuredArticle ? (
+          <div className="blog-hero-featured">
+            <FeaturedArticle article={featuredArticle} />
           </div>
-
-          {/* Right: Featured article */}
-          {featuredArticle && (
-            <div className="blog-hero-featured">
-              <FeaturedArticle article={featuredArticle} />
-            </div>
-          )}
+        ) : undefined
+      }
+      heroDecor={
+        <>
+          <div className="blog-hero-blob blog-hero-blob--1" aria-hidden />
+          <div className="blog-hero-blob blog-hero-blob--2" aria-hidden />
+        </>
+      }
+    >
+      <div className="blog-grid-toolbar">
+        <div className="blog-toolbar-pills">
+          <CategoryPills
+            activeCategoryId={activeCategory}
+            onSelectCategory={handleSelectCategory}
+            counts={categoryCounts}
+            showAllOption={true}
+          />
         </div>
 
-        {/* Decorative blobs */}
-        <div className="blog-hero-blob blog-hero-blob--1" aria-hidden />
-        <div className="blog-hero-blob blog-hero-blob--2" aria-hidden />
-      </header>
-
-      {/* ── Articles grid ─────────────────────────────────── */}
-      <section
-        className="blog-grid-wrap"
-        aria-live="polite"
-        aria-label="Artículos"
-      >
-        <div className="blog-grid-toolbar">
-          <div className="blog-toolbar-pills">
-            <CategoryPills
-              activeCategoryId={activeCategory}
-              onSelectCategory={handleSelectCategory}
-              counts={categoryCounts}
-              showAllOption={true}
+        <div className="blog-toolbar-right">
+          <div className="blog-search-wrap">
+            <SearchIcon className="blog-search-icon" size={15} aria-hidden />
+            <input
+              id="blogSearch"
+              type="search"
+              className="blog-search-input"
+              placeholder="Buscar…"
+              aria-label="Buscar artículos"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
             />
           </div>
 
-          <div className="blog-toolbar-right">
-            <div className="blog-search-wrap">
-              <svg
-                className="blog-search-icon"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={2}
-                width={15}
-                height={15}
-                aria-hidden
-              >
-                <circle cx="11" cy="11" r="8" />
-                <line x1="21" y1="21" x2="16.65" y2="16.65" />
-              </svg>
-              <input
-                id="blogSearch"
-                type="search"
-                className="blog-search-input"
-                placeholder="Buscar…"
-                aria-label="Buscar artículos"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-            </div>
-
-            <p className="blog-count">
-              <strong>{filtered.length}</strong> artículo
-              {filtered.length !== 1 ? "s" : ""}
-            </p>
-          </div>
+          <p className="blog-count">
+            <strong>{filtered.length}</strong> artículo
+            {filtered.length !== 1 ? "s" : ""}
+          </p>
         </div>
+      </div>
 
-        {filtered.length > 0 ? (
-          <div className="blog-grid">
-            {filtered.map((a, i) => (
-              <ArticleCard key={a.slug} article={a} index={i} />
-            ))}
-          </div>
-        ) : (
-          <div className="blog-empty">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={1.5}
-              width={48}
-              height={48}
-              aria-hidden
-            >
-              <circle cx="11" cy="11" r="8" />
-              <line x1="21" y1="21" x2="16.65" y2="16.65" />
-            </svg>
-            <p>
+      {filtered.length > 0 ? (
+        <div className="hub-grid">
+          {filtered.map((a, i) => (
+            <ArticleCard key={a.slug} article={a} index={i} />
+          ))}
+        </div>
+      ) : (
+        <ContentEmptyState
+          icon={<SearchIcon size={48} aria-hidden />}
+          description={
+            <>
               No se encontraron artículos
               {search && (
                 <>
@@ -442,13 +371,15 @@ export default function BlogClient({ articles }: Props) {
                 </>
               )}
               .
-            </p>
-            <button className="blog-reset-btn" onClick={handleClearFilters}>
+            </>
+          }
+          action={
+            <Button variant="primary" shape="pill" onClick={handleClearFilters}>
               Ver todos los artículos
-            </button>
-          </div>
-        )}
-      </section>
-    </div>
+            </Button>
+          }
+        />
+      )}
+    </ContentHubShell>
   );
 }

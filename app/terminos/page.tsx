@@ -1,5 +1,13 @@
 import React from 'react';
 import Link from 'next/link';
+import {
+  ArrowRightIcon,
+  FileTextIcon,
+  InfoIcon,
+  ListIcon,
+  MailIcon,
+  ShieldCheckIcon,
+} from '@animateicons/react/lucide';
 import '../legal.css';
 
 export const metadata = {
@@ -15,7 +23,7 @@ export default function TerminosPage() {
         <div className="legal-hero-bg"></div>
         <div className="legal-hero-content">
           <div className="legal-hero-badge">
-            <i className="fa-solid fa-file-contract"></i>
+            <FileTextIcon size={14} aria-hidden />
             Documento legal
           </div>
           <h1 className="legal-hero-title">Términos y <span>Condiciones</span></h1>
@@ -27,7 +35,7 @@ export default function TerminosPage() {
       <article className="legal-article">
         <nav className="legal-toc" aria-label="Índice de contenidos">
           <h2 className="legal-toc-title">
-            <i className="fa-solid fa-list"></i> Contenidos
+            <ListIcon size={14} aria-hidden /> Contenidos
           </h2>
           <ol className="legal-toc-list">
             <li><a href="#descripcion">Descripción del servicio</a></li>
@@ -167,7 +175,7 @@ export default function TerminosPage() {
             reembolsos vigente.
           </p>
           <div className="legal-callout">
-            <i className="fa-solid fa-circle-info"></i>
+            <InfoIcon size={18} aria-hidden />
             <p>
               Vitalia puede mostrar anuncios de terceros dentro del sitio web. Vitalia no se responsabiliza por
               el contenido o la política de privacidad de dichos anuncios.
@@ -250,7 +258,7 @@ export default function TerminosPage() {
           </p>
           <p>Puedes consultar la política de privacidad de Firebase para más detalles.</p>
           <div className="legal-callout">
-            <i className="fa-solid fa-circle-info"></i>
+            <InfoIcon size={18} aria-hidden />
             <p>
               Al completar los formularios en Vitalia, aceptas que los datos proporcionados pueden ser
               anonimizados y utilizados para fines de análisis, desarrollo de productos y otras actividades
@@ -278,7 +286,7 @@ export default function TerminosPage() {
           </h2>
           <p>Para cualquier consulta relacionada con estos términos y condiciones, puedes contactarnos:</p>
           <a href="mailto:vitalia.selfcare@gmail.com?subject=Consulta%20-%20Términos%20y%20Condiciones" className="legal-contact-btn">
-            <i className="fa-solid fa-envelope"></i>
+            <MailIcon size={16} aria-hidden />
             vitalia.selfcare@gmail.com
           </a>
         </section>
@@ -286,9 +294,9 @@ export default function TerminosPage() {
         <div className="legal-also">
           <p>También te puede interesar</p>
           <Link href="/privacidad" className="legal-also-link">
-            <i className="fa-solid fa-shield-halved"></i>
+            <ShieldCheckIcon size={16} aria-hidden />
             Política de Privacidad
-            <i className="fa-solid fa-arrow-right"></i>
+            <ArrowRightIcon size={16} aria-hidden />
           </Link>
         </div>
       </article>

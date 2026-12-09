@@ -1,0 +1,71 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Foundations/Design System Guide" />
+
+# Vitalia Design System
+
+Vitalia is a wellness web application built with **Next.js (App Router)**, **React 19**, **TypeScript**, and **plain CSS backed by CSS Custom Properties**. This design system preserves Vitalia's calm, organic visual identity while enforcing consistency, accessibility, and component reuse.
+
+---
+
+## 1. Styling & Token Architecture
+
+All global styles are layered in `styles/`:
+
+| File | Responsibility |
+| --- | --- |
+| `styles/tokens.css` | Single source of truth for brand palette, surfaces, text, borders, typography, radii, shadows, focus rings, motion, and `z-index` scale. |
+| `styles/reset.css` | Box-sizing, base typography, `:focus-visible` ring, `.squircle`, `.no-scroll`, `.icon-spin`. |
+| `styles/layout.css` | `.container`, fixed `<header>` (`.header`, `.header--transparent`), mobile drawer, `.espacio-interstitial`, and `.footer`. |
+| `styles/globals.css` | Entry point importing `tokens.css`, `reset.css`, and `layout.css`. |
+
+### Rules for Authors & AI Agents
+- **Never hardcode brand hex values** (`#7b46b8`, `#58afbd`, `#da7b64`, `#faf9fc`, `#e0dced`, etc.) when a token exists in `styles/tokens.css`.
+- **All corners are squircles.** Pair the `border-radius` fallback with `corner-shape: squircle` (or the `.squircle` utility / `--corner-squircle` token). Never ship a rounded rectangle with a plain `border-radius` alone.
+- **Use the `z-index` scale** (`--z-base`, `--z-sticky`, `--z-dropdown`, `--z-header`, `--z-overlay`, `--z-drawer`, `--z-modal`, `--z-toast`, `--z-popover`, `--z-skip`) instead of arbitrary numbers.
+- **Do not cross-import route CSS** (e.g., never import `@/app/blog/blog.css` from other routes). Shared UI belongs in `components/ui/`.
+
+---
+
+## 2. Atomic Design Hierarchy
+
+### Atoms (`Atoms/*`)
+- **`Button`** (`components/ui/Button.tsx`): Unified button and Next.js `<Link>` button.
+  - `variant`: `'primary' | 'gradient' | 'secondary' | 'soft' | 'ghost' | 'danger'`
+  - `size`: `'sm' | 'md' | 'lg'`
+  - `shape`: `'pill' | 'rounded'`
+  - `loading`, `loadingText`, `fullWidth`, `href`
+- **`TextInput` & `Field` & `FieldError`** (`components/ui/FormControls.tsx`):
+  - `variant`: `'default'` (standard labeled field with `hint` & `error`) or `'floating'` (auth/onboarding floating label with optional `passwordToggle` & `successMessage`).
+- **`Toggle`** (`components/ui/FormControls.tsx`): Accessible `role="switch"` row with title & description.
+- **`Banner` & `Toast`** (`components/ui/Feedback.tsx`): Inline status banners (`info`, `success`, `warning`, `error`) and floating toast notifications (`success`, `error`, `info`).
+- **`VitaliaAvatar`** (`components/ui/VitaliaAvatar.tsx`): Deterministic generative SVG avatar keyed by `seed`.
+- **`RotatingText`** (`components/ui/RotatingText.tsx`): Animated Fraunces italic word rotator for the landing hero.
+
+### Molecules (`Molecules/*`)
+- **`Select`** (`components/ui/Select.tsx`): Compound accessible listbox (`Select`, `SelectTrigger`, `SelectValue`, `SelectContent`, `SelectItem`) with `default` and `floating` trigger variants, keyboard navigation, and `MenuItemHighlight`.
+- **`ChoiceCards`, `ChoicePills`, `CheckboxCards`, `CheckboxChips`** (`components/ui/FormControls.tsx`): Single-select and multi-select option groups with `ChoiceOption[]`.
+- **`CategoryPills`** (`components/blog/CategoryPills.tsx`): Filter toolbar for blog categories with optional item counts and `"Todos"` reset pill.
+- **`ContentCard` & `ContentEmptyState`** (`components/ui/ContentHub.tsx`): Shared content discovery card (image + skeleton + badge + excerpt + footer metadata/CTA, or body-only with `children` slot).
+- **`ResourceCard`** (`components/mi-espacio/ResourceCard.tsx`): Dashboard gradient recommendation card (`routine`, `diet`, `reading`).
+- **`MoodCheckIn`** (`components/mi-espacio/MoodCheckIn.tsx`): Daily energy/mood selector bar.
+- **`InlineAudioPlayer`** (`components/mi-espacio/InlineAudioPlayer.tsx`): Custom meditation audio player with cross-instance pause coordination.
+
+### Organisms (`Organisms/*`)
+- **`Header`** (`components/layout/Header.tsx`) & **`Footer`** (`components/layout/Footer.tsx`): Global navigation shell with transparent landing state, authenticated user menu, mobile drawer, and interstitial modal.
+- **`ContentHubShell`** (`components/ui/ContentHub.tsx`): Page shell for `/blog`, `/dietas`, `/rutinas`, and `/meditaciones` (renders `<header>` + `<section>` so it never nests `<main>` inside `MainWrapper`).
+- **`MagicBento`**, **`FaqList`**, **`PricingList`** (`components/ui/`): Interactive landing sections powered by `ParticleCard`.
+- **`SaveBar`** (`app/perfil/components/controls.tsx`): Sticky/floating dirty-state save bar for profile forms.
+
+---
+
+## 3. Accessibility & Visual Regression Testing
+
+- **Landmarks:** `MainWrapper` provides `<main id="main-content">`. Page clients must use `<section>` rather than nesting a second `<main>`.
+- **Reduced Motion:** All CSS animations and transitions respect `@media (prefers-reduced-motion: reduce)`.
+- **Chromatic:** Configured in `.storybook/preview.tsx` with `mobile` (390px), `tablet` (768px), and `desktop` (1280px) viewports and `.github/workflows/chromatic.yml` for CI. Run locally with:
+  ```bash
+  pnpm storybook        # Dev server on http://localhost:6006
+  pnpm build-storybook  # Static production build in storybook-static/
+  pnpm chromatic        # Visual regression run (requires CHROMATIC_PROJECT_TOKEN)
+  ```

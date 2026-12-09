@@ -72,8 +72,9 @@
     margin-bottom: 1.5rem;
 }
 
-.legal-hero-badge i {
-    font-size: 0.8rem;
+.legal-hero-badge svg {
+    width: 14px;
+    height: 14px;
     color: var(--purple);
 }
 
@@ -159,9 +160,10 @@
     gap: 0.6rem;
 }
 
-.legal-toc-title i {
+.legal-toc-title svg {
+    width: 14px;
+    height: 14px;
     color: var(--purple-light);
-    font-size: 0.85rem;
 }
 
 .legal-toc-list {
@@ -313,11 +315,15 @@
     margin: 2rem 0;
 }
 
-.legal-callout i {
-    color: var(--teal);
-    font-size: 1rem;
+.legal-callout > div {
     margin-top: 0.2rem;
     flex-shrink: 0;
+}
+
+.legal-callout svg {
+    width: 18px;
+    height: 18px;
+    color: var(--teal);
 }
 
 .legal-callout p {

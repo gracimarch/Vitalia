@@ -1,0 +1,182 @@
+'use client';
+
+import { useSyncExternalStore } from 'react';
+import {
+  BellRingIcon,
+  ClockIcon,
+  MailIcon,
+  SparklesIcon,
+  Volume2Icon,
+} from '@animateicons/react/lucide';
+import type {
+  FieldErrors,
+  ProfileDraft,
+  ProfilePreferences,
+} from '@/lib/user-profile';
+import { VOICE_DEMO_TEXT } from '@/lib/routine-speech';
+import {
+  DEFAULT_VOICE,
+  VoiceService,
+  getVoicePreference,
+  isVoiceId,
+  setVoicePreference,
+  subscribeVoicePreference,
+  VOICE_OPTIONS,
+} from '@/lib/voice';
+import { Button } from '@/components/ui/Button';
+import { ProfileSection, TextInput, Toggle } from './controls';
+import { ChoiceCards } from '@/components/ui/FormControls';
+
+export default function PreferencesTab({
+  draft,
+  errors,
+  onChange,
+}: {
+  draft: ProfileDraft;
+  errors: FieldErrors;
+  onChange: (
+    key: keyof ProfilePreferences,
+    value: boolean | string,
+  ) => void;
+}) {
+  const { preferences } = draft;
+  const voice = useSyncExternalStore(
+    subscribeVoicePreference,
+    getVoicePreference,
+    () => DEFAULT_VOICE,
+  );
+
+  const changeVoice = (value: string) => {
+    if (!isVoiceId(value)) return;
+    setVoicePreference(value);
+  };
+
+  const summaryParts = [
+    preferences.dailyReminder
+      ? `Recordatorio diario a las ${preferences.reminderTime}`
+      : 'Sin recordatorio diario',
+    preferences.weeklySummary ? 'resumen semanal' : null,
+    preferences.personalizedTips ? 'consejos personalizados' : null,
+    preferences.newsletter ? 'novedades por correo' : null,
+  ].filter(Boolean);
+
+  return (
+    <>
+      <ProfileSection
+        icon={<BellRingIcon size={17} />}
+        title="Recordatorios"
+        description="Elige cuándo quieres que te animemos a volver a tu bienestar."
+        tone="teal"
+      >
+        <div className="profile-toggle-list">
+          <Toggle
+            id="pref-daily-reminder"
+            title="Recordatorio diario"
+            description="Una señal amable para reservar un momento para ti cada día."
+            checked={preferences.dailyReminder}
+            onChange={(checked) => onChange('dailyReminder', checked)}
+          />
+
+          {preferences.dailyReminder ? (
+            <div className="profile-time-row">
+              <span className="profile-time-icon" aria-hidden>
+                <ClockIcon size={17} />
+              </span>
+              <TextInput
+                id="pref-reminder-time"
+                label="Hora del recordatorio"
+                type="time"
+                value={preferences.reminderTime}
+                onChange={(value) => onChange('reminderTime', value)}
+                error={errors.reminderTime}
+                className="profile-time-field"
+              />
+            </div>
+          ) : null}
+
+          <Toggle
+            id="pref-weekly-summary"
+            title="Resumen semanal"
+            description="Un repaso de tus objetivos, hábitos y pequeños avances."
+            checked={preferences.weeklySummary}
+            onChange={(checked) => onChange('weeklySummary', checked)}
+          />
+        </div>
+      </ProfileSection>
+
+      <ProfileSection
+        icon={<MailIcon size={17} />}
+        title="Contenido y comunicaciones"
+        description="Decide qué tipo de mensajes y sugerencias quieres recibir."
+        tone="purple"
+      >
+        <div className="profile-toggle-list">
+          <Toggle
+            id="pref-personalized-tips"
+            title="Consejos personalizados"
+            description="Recomendaciones adaptadas a tus objetivos y a tu momento actual."
+            checked={preferences.personalizedTips}
+            onChange={(checked) => onChange('personalizedTips', checked)}
+          />
+
+          <Toggle
+            id="pref-newsletter"
+            title="Novedades por correo"
+            description="Nuevos recursos, artículos y experiencias de Vitalia."
+            checked={preferences.newsletter}
+            onChange={(checked) => onChange('newsletter', checked)}
+          />
+        </div>
+
+        <div className="profile-pref-summary">
+          <span className="profile-pref-summary-icon" aria-hidden>
+            <SparklesIcon size={18} />
+          </span>
+          <div>
+            <strong>Tu experiencia ahora</strong>
+            <p>{summaryParts.join(' · ')}.</p>
+          </div>
+        </div>
+      </ProfileSection>
+
+      <ProfileSection
+        icon={<Volume2Icon size={17} />}
+        title="Voz de las rutinas"
+        description="Elige quién te acompaña durante el entrenamiento."
+        tone="gold"
+      >
+        <ChoiceCards
+          name="voice"
+          options={VOICE_OPTIONS.map((option) => ({
+            value: option.id,
+            label: option.label,
+            description: option.description,
+          }))}
+          value={voice}
+          onChange={changeVoice}
+          ariaLabel="Voz de las rutinas"
+        />
+
+        <div className="profile-voice-row">
+          <Button
+            type="button"
+            variant="soft"
+            size="sm"
+            onClick={() => VoiceService.speak(VOICE_DEMO_TEXT)}
+          >
+            <Volume2Icon size={15} aria-hidden />
+            Escuchar muestra
+          </Button>
+          <span className="profile-inline-note">
+            Se guarda en este dispositivo y se aplica al instante.
+          </span>
+        </div>
+      </ProfileSection>
+
+      <p className="profile-inline-note">
+        El resto de preferencias se guardan junto a tu perfil y puedes
+        cambiarlas cuando quieras.
+      </p>
+    </>
+  );
+}

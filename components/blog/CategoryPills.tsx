@@ -2,9 +2,36 @@
 
 import React from 'react';
 import {
+  BookmarkIcon,
+  DumbbellIcon,
+  HeartIcon,
+  LeafIcon,
+  LightbulbIcon,
+  SparklesIcon,
+  SunIcon,
+  UtensilsIcon,
+} from '@animateicons/react/lucide';
+import {
   BlogCategoryConfig,
   DEFAULT_BLOG_CATEGORIES,
 } from '@/lib/blog-categories';
+
+const CATEGORY_ICONS = {
+  lightbulb: LightbulbIcon,
+  dumbbell: DumbbellIcon,
+  utensils: UtensilsIcon,
+  sparkles: SparklesIcon,
+  leaf: LeafIcon,
+  heart: HeartIcon,
+  sun: SunIcon,
+  bookmark: BookmarkIcon,
+} as const;
+
+function CategoryIcon({ name }: { name: string }) {
+  const Icon =
+    CATEGORY_ICONS[name as keyof typeof CATEGORY_ICONS] ?? BookmarkIcon;
+  return <Icon size={15} aria-hidden />;
+}
 
 export interface CategoryPillsProps {
   /**
@@ -108,7 +135,7 @@ export default function CategoryPills({
             }
           >
             <div className="pill-icon" aria-hidden="true">
-              <i className={cat.icon} />
+              <CategoryIcon name={cat.icon} />
             </div>
             <span className="pill-text">{cat.label}</span>
             {showCount && counts && typeof counts[cat.id] === 'number' && (

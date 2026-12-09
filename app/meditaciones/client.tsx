@@ -3,10 +3,13 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import AuthGuard from '@/components/auth/AuthGuard';
-import { UilFrown } from '@iconscout/react-unicons';
-import '@/app/blog/blog.css'; // Reusing the magic bento grid cards styles
-import './meditaciones.css'; // specific styles for audio
+import {
+  ContentEmptyState,
+  ContentHubShell,
+} from '@/components/ui/ContentHub';
+import { AnnoyedIcon, HeadphonesIcon } from '@animateicons/react/lucide';
 import { logSession } from '@/lib/progress';
+import './meditaciones.css';
 
 interface Meditation {
   id: string;
@@ -21,36 +24,50 @@ interface Props {
   meditations: Meditation[];
 }
 
-function MeditationCard({ meditation, index, isActive, onPlay }: { meditation: Meditation; index: number; isActive?: boolean; onPlay: () => void }) {
+function MeditationCard({
+  meditation,
+  index,
+  isActive,
+  onPlay,
+}: {
+  meditation: Meditation;
+  index: number;
+  isActive?: boolean;
+  onPlay: () => void;
+}) {
   const cardRef = useRef<HTMLElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
 
   useEffect(() => {
     if (isActive && cardRef.current && audioRef.current) {
-      // Scroll to this card with a slight delay to allow layout to settle
-      setTimeout(() => {
+      const timer = setTimeout(() => {
         cardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        // Attempt to auto-play
-        audioRef.current?.play().catch(e => console.log('Autoplay prevented:', e));
+        audioRef.current?.play().catch((e) => console.log('Autoplay prevented:', e));
       }, 300);
+      return () => clearTimeout(timer);
     }
   }, [isActive]);
 
   return (
     <article
       ref={cardRef}
-      className={`blog-card meditation-card ${isActive ? 'active-meditation' : ''}`}
-      style={{ '--card-accent': '#80CACD', animationDelay: `${index * 0.06}s` } as React.CSSProperties}
+      className={`hub-card meditation-card${isActive ? ' active-meditation' : ''}`}
+      style={
+        {
+          '--card-accent': '#80CACD',
+          animationDelay: `${index * 0.06}s`,
+        } as React.CSSProperties
+      }
       aria-label={meditation.title}
     >
-      <div className="blog-card-body">
-        <h2 className="blog-card-title">{meditation.title}</h2>
-        <p className="blog-card-excerpt">{meditation.description}</p>
+      <div className="hub-card-body">
+        <h2 className="hub-card-title">{meditation.title}</h2>
+        <p className="hub-card-excerpt">{meditation.description}</p>
         <div className="meditation-player-container">
-          <audio 
-            ref={audioRef} 
-            controls 
-            controlsList="nodownload" 
+          <audio
+            ref={audioRef}
+            controls
+            controlsList="nodownload"
             className="meditation-audio"
             onPlay={(e) => {
               const audios = document.querySelectorAll('audio');
@@ -64,16 +81,15 @@ function MeditationCard({ meditation, index, isActive, onPlay }: { meditation: M
             onEnded={() => {
               const minutes = parseInt(meditation.duration, 10) || 10;
               logSession(minutes);
-              // We could show a toast here, but for now it's fine just silently logging.
             }}
           >
             <source src={meditation.src} type="audio/mpeg" />
             Tu navegador no soporta el elemento de audio.
           </audio>
         </div>
-        <footer className="blog-card-footer mt-2">
-          <span className="blog-card-time">
-            <i className="fa-solid fa-headphones" style={{marginRight: '6px'}} aria-hidden></i>
+        <footer className="hub-card-footer meditation-card-footer">
+          <span className="hub-card-meta">
+            <HeadphonesIcon size={14} aria-hidden />
             {meditation.duration}
           </span>
         </footer>
@@ -85,24 +101,25 @@ function MeditationCard({ meditation, index, isActive, onPlay }: { meditation: M
 function MeditacionesGrid({ meditations }: { meditations: Meditation[] }) {
   const searchParams = useSearchParams();
   const playId = searchParams.get('play');
-  const [activeId, setActiveId] = useState<string | null>(playId);
+  const [selectedId, setSelectedId] = useState<string | null>(playId);
+  const [prevPlayId, setPrevPlayId] = useState<string | null>(playId);
 
-  // Sync state if the URL parameter changes
-  useEffect(() => {
+  if (playId !== prevPlayId) {
+    setPrevPlayId(playId);
     if (playId) {
-      setActiveId(playId);
+      setSelectedId(playId);
     }
-  }, [playId]);
+  }
 
   return (
-    <div className="blog-grid" role="feed" aria-busy="false">
+    <div className="hub-grid" role="feed" aria-busy="false">
       {meditations.map((meditation, i) => (
-        <MeditationCard 
-          key={meditation.id} 
-          meditation={meditation} 
-          index={i} 
-          isActive={activeId === meditation.id}
-          onPlay={() => setActiveId(meditation.id)}
+        <MeditationCard
+          key={meditation.id}
+          meditation={meditation}
+          index={i}
+          isActive={selectedId === meditation.id}
+          onPlay={() => setSelectedId(meditation.id)}
         />
       ))}
     </div>
@@ -112,27 +129,23 @@ function MeditacionesGrid({ meditations }: { meditations: Meditation[] }) {
 export default function MeditacionClient({ meditations }: Props) {
   return (
     <AuthGuard>
-    <div className="blog-page">
-      <header className="blog-hero">
-        <div className="blog-hero-inner">
-          <h1 className="blog-hero-title">Meditación y Mindfulness</h1>
-          <p className="blog-hero-subtitle">Un espacio de calma para pausar, respirar y reconectar contigo.</p>
-        </div>
-      </header>
-      <main className="blog-grid-wrap">
+      <ContentHubShell
+        title="Meditación y Mindfulness"
+        subtitle="Un espacio de calma para pausar, respirar y reconectar contigo."
+        sectionLabel="Meditaciones guiadas"
+      >
         {meditations.length > 0 ? (
-          <Suspense fallback={<div className="blog-grid">Cargando meditaciones...</div>}>
+          <Suspense fallback={<div className="hub-grid">Cargando meditaciones...</div>}>
             <MeditacionesGrid meditations={meditations} />
           </Suspense>
         ) : (
-          <div className="blog-empty">
-            <UilFrown size={48} aria-hidden />
-            <h2>Aún no hay meditaciones disponibles</h2>
-            <p>Estamos preparando nuevas sesiones para ti. Vuelve pronto.</p>
-          </div>
+          <ContentEmptyState
+            icon={<AnnoyedIcon size={48} aria-hidden />}
+            title="Aún no hay meditaciones disponibles"
+            description="Estamos preparando nuevas sesiones para ti. Vuelve pronto."
+          />
         )}
-      </main>
-    </div>
+      </ContentHubShell>
     </AuthGuard>
   );
 }

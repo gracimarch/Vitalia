@@ -1,6 +1,10 @@
 'use client';
 
 import { useState } from 'react';
+import {
+  CheckIcon,
+  StarIcon,
+} from '@animateicons/react/lucide';
 import { logSession } from '@/lib/progress';
 
 export default function CompleteSessionButton({ durationStr }: { durationStr: string }) {
@@ -14,31 +18,15 @@ export default function CompleteSessionButton({ durationStr }: { durationStr: st
   };
 
   return (
-    <div style={{ textAlign: 'center', marginTop: '40px' }}>
-      <button 
-        className="espacio-generate-btn squircle" 
-        style={{ 
-          maxWidth: '300px', 
-          margin: '0 auto', 
-          background: completed ? '#80CACD' : '#B571DE', 
-          borderColor: 'transparent', 
-          color: 'white',
-          padding: '16px 24px',
-          borderRadius: 'var(--radius-full)',
-          fontSize: '1.1rem',
-          fontWeight: 600,
-          cursor: completed ? 'default' : 'pointer',
-          transition: 'all 0.3s ease',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: '8px'
-        }}
+    <div className="overview-complete-wrap">
+      <button
+        type="button"
+        className={`overview-complete-btn ${completed ? 'is-completed' : ''}`}
         onClick={handleComplete}
         disabled={completed}
       >
-        <i className={`fa-solid ${completed ? 'fa-check' : 'fa-trophy'}`}></i>
-        {completed ? '¡Rutina Completada!' : 'Marcar como completada'}
+        {completed ? <CheckIcon size={16} aria-hidden /> : <StarIcon size={16} aria-hidden />}
+        <span>{completed ? '¡Sesión registrada!' : 'Marcar como completada'}</span>
       </button>
     </div>
   );
