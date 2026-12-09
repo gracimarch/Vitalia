@@ -1,31 +1,93 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import Image from 'next/image';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
-  UisCalendar,
-  UisBookmark,
-  UisClock,
-  UisAngleRight,
-  UisAngleDown,
-  UisMultiply,
-} from '@iconscout/react-unicons-solid';
-import { UilSlidersV } from '@iconscout/react-unicons';
+  CalendarIcon,
+  BookmarkIcon,
+  ClockIcon,
+  ChevronRightIcon,
+  ChevronDownIcon,
+  XIcon,
+  HeartIcon,
+  SlidersHorizontalIcon,
+  UtensilsIcon,
+} from '@animateicons/react/lucide';
+import DietCalendar, { SavedSchedule } from './DietCalendar';
 
 interface Recipe {
   id: string;
-  name?: string; // Global recipe
-  title?: string; // Local recipe
+  name?: string;
+  title?: string;
   time?: string;
+  prep_time?: number | string;
+  url?: string;
   image?: string;
   ingredients?: string[];
-  recipe?: string[]; // Global recipe instructions
-  instructions?: string; // Local recipe instructions html
+  recipe?: string[];
+  instructions?: string;
+}
+
+interface MealOption {
+  type?: string;
+  name?: string;
+  description?: string;
+  recipeIds?: string[];
+}
+
+interface ScheduleStage {
+  name: string;
+  meals?: MealOption[];
+}
+
+interface Dieta {
+  slug: string;
+  title: string;
+  type: string;
+  duration: string;
+  introduction?: string;
+  image: string;
+  schedule?: ScheduleStage[];
+  recipes?: Recipe[];
+  variations?: { type: string; description: string }[];
 }
 
 interface DietaViewerProps {
-  dieta: any;
-  globalRecipes: any[];
+  dieta: Dieta;
+  globalRecipes: Recipe[];
+}
+
+const DAYS_ES = [
+  'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo',
+  'miercoles', 'sabado',
+];
+const WEEKDAY_LABELS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+
+function getMealChipClass(mealName: string) {
+  const l = mealName.toLowerCase();
+  if (l.includes('desayuno')) return 'desayuno';
+  if (l.includes('almuerzo') || l.includes('comida')) return 'almuerzo';
+  if (l.includes('snack') || l.includes('merienda')) return 'snack';
+  if (l.includes('cena')) return 'cena';
+  return 'default';
+}
+
+function getMealTimeLabel(label: string) {
+  const l = label.toLowerCase();
+  if (l.includes('desayuno')) return '7–10 AM';
+  if (l.includes('almuerzo') || l.includes('comida')) return '12–2 PM';
+  if (l.includes('snack') || l.includes('merienda')) return '3–5 PM';
+  if (l.includes('cena')) return '7–9 PM';
+  return '';
+}
+
+function MealChipIcon({ mealName }: { mealName: string }) {
+  const l = mealName.toLowerCase();
+  if (l.includes('desayuno')) return <ClockIcon size={14} aria-hidden />;
+  if (l.includes('almuerzo') || l.includes('comida')) return <ClockIcon size={14} aria-hidden />;
+  if (l.includes('cena')) return <ClockIcon size={14} aria-hidden />;
+  if (l.includes('snack') || l.includes('merienda')) return <ClockIcon size={14} aria-hidden />;
+  if (l.includes('opción')) return <HeartIcon size={14} aria-hidden />;
+  return <UtensilsIcon size={14} aria-hidden />;
 }
 
 export default function DietaViewer({ dieta, globalRecipes }: DietaViewerProps) {
@@ -33,36 +95,50 @@ export default function DietaViewer({ dieta, globalRecipes }: DietaViewerProps) 
   const [activeDayIndex, setActiveDayIndex] = useState<number>(0);
   const [selectedRecipe, setSelectedRecipe] = useState<Recipe | null>(null);
   const [isClosing, setIsClosing] = useState<boolean>(false);
+  const [savedSchedule, setSavedSchedule] = useState<SavedSchedule | null>(null);
 
-  // Prevent background scrolling when modal is open
-  useEffect(() => {
-    if (selectedRecipe && !isClosing) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = 'unset';
-    }
-    return () => { document.body.style.overflow = 'unset'; };
-  }, [selectedRecipe, isClosing]);
+  const schedule = dieta.schedule || [];
+  const multiDay = useMemo(
+    () => schedule.length > 0 && DAYS_ES.includes(schedule[0].name.toLowerCase()),
+    [schedule]
+  );
 
-  const getRecipeDetails = (rId: string): Recipe | null => {
-    const globalRec = globalRecipes.find(m => m.id === rId);
-    if (globalRec) return globalRec;
-    const localRec = dieta.recipes?.find((r: any) => r.id === rId);
-    if (localRec) return localRec;
-    return null;
-  };
+  const calendarMode: 'single' | 'week' = useMemo(() => {
+    const dur = (dieta.duration || '').toLowerCase();
+    if (dur.includes('semana') || dur.includes('5 días') || multiDay) return 'week';
+    return 'single';
+  }, [dieta.duration, multiDay]);
 
-  // Collect all unique recipes used in this diet for the "Recetario"
-  const allDietRecipeIds = new Set<string>();
-  dieta.schedule?.forEach((day: any) => {
-    day.meals?.forEach((option: any) => {
-      option.recipeIds?.forEach((id: string) => allDietRecipeIds.add(id));
+  const getRecipeDetails = useCallback(
+    (rId: string): Recipe | null => {
+      const globalRec = globalRecipes.find((m) => m.id === rId);
+      if (globalRec) return globalRec;
+      const localRec = dieta.recipes?.find((r) => r.id === rId);
+      if (localRec) return localRec;
+      return null;
+    },
+    [globalRecipes, dieta.recipes]
+  );
+
+  const allRecipes = useMemo(() => {
+    const ids = new Set<string>();
+    schedule.forEach((day) => {
+      day.meals?.forEach((option) => {
+        option.recipeIds?.forEach((id) => ids.add(id));
+      });
     });
-  });
+    return Array.from(ids)
+      .map((id) => getRecipeDetails(id))
+      .filter((r): r is Recipe => r !== null);
+  }, [schedule, getRecipeDetails]);
 
-  const allRecipes = Array.from(allDietRecipeIds)
-    .map(id => getRecipeDetails(id))
-    .filter(Boolean) as Recipe[];
+  const handleCloseRecipe = useCallback(() => {
+    setIsClosing(true);
+    setTimeout(() => {
+      setSelectedRecipe(null);
+      setIsClosing(false);
+    }, 280);
+  }, []);
 
   const handleOpenRecipe = (recipeId: string) => {
     const recipe = getRecipeDetails(recipeId);
@@ -72,153 +148,258 @@ export default function DietaViewer({ dieta, globalRecipes }: DietaViewerProps) 
     }
   };
 
-  const handleCloseRecipe = () => {
-    setIsClosing(true);
-    setTimeout(() => {
-      setSelectedRecipe(null);
-      setIsClosing(false);
-    }, 350); // Matches CSS animation duration
+  useEffect(() => {
+    if (selectedRecipe && !isClosing) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [selectedRecipe, isClosing]);
+
+  useEffect(() => {
+    if (!selectedRecipe) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') handleCloseRecipe();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedRecipe, handleCloseRecipe]);
+
+  const getImageUrl = (recipe?: Recipe | null) => {
+    const raw = recipe?.image || recipe?.url;
+    if (!raw) return '/assets/images/ui/icono-comida.webp';
+    return raw.startsWith('http') || raw.startsWith('/') ? raw : `/${raw.replace(/^\.\.\//, '')}`;
   };
 
-  const getImageUrl = (img?: string) => {
-    if (!img) return '/assets/images/ui/icono-comida.webp';
-    return img.startsWith('http') || img.startsWith('/') ? img : `/${img.replace(/^\.\.\//, '')}`;
+  const getRecipeTime = (recipe?: Recipe | null) => {
+    if (!recipe) return '';
+    if (recipe.time) return recipe.time;
+    if (recipe.prep_time) return `Listo en ${recipe.prep_time} min`;
+    return '';
   };
 
-  const getMealChipClass = (mealName: string) => {
-    const lower = mealName.toLowerCase();
-    if (lower.includes('desayuno')) return 'meal-section__chip--desayuno';
-    if (lower.includes('almuerzo')) return 'meal-section__chip--almuerzo';
-    if (lower.includes('snack') || lower.includes('merienda')) return 'meal-section__chip--snack';
-    if (lower.includes('cena')) return 'meal-section__chip--cena';
-    return 'meal-section__chip--default';
+  const getDayPillLabel = (stage: ScheduleStage, idx: number) => {
+    if (multiDay && savedSchedule?.startDate) {
+      const start = new Date(`${savedSchedule.startDate}T00:00:00`);
+      const current = new Date(start);
+      current.setDate(current.getDate() + idx);
+      return WEEKDAY_LABELS[current.getDay()];
+    }
+    return stage.name;
   };
 
-  const activeDay = dieta.schedule?.[activeDayIndex];
+  const activeStage = schedule[activeDayIndex];
+
+  // Determine how to render the active stage:
+  // 1) Multi-day (Lunes..Viernes / Sábado..Domingo) OR single "Plan Diario": each meal item is a distinct meal section (Desayuno, Almuerzo, etc.)
+  // 2) Single-day stages (Desayuno, Almuerzo, Snack, Cena): stage.name is the meal section, and meals[] are alternatives ("también puedes elegir:")
+  const isSinglePlanDiario =
+    schedule.length === 1 && schedule[0]?.name?.toLowerCase() === 'plan diario';
+  const renderMealsAsSections = multiDay || isSinglePlanDiario;
+
+  const renderRecipeRow = (rId: string, keyPrefix: string) => {
+    const recipe = getRecipeDetails(rId);
+    if (!recipe) return null;
+    const title = recipe.name || recipe.title || 'Receta';
+    const imgUrl = getImageUrl(recipe);
+    const timeStr = getRecipeTime(recipe);
+    const isRealPhoto = !imgUrl.includes('icono-');
+
+    return (
+      <div
+        key={`${keyPrefix}-${rId}`}
+        className="meal-item meal-item--recipe"
+        role="button"
+        tabIndex={0}
+        onClick={() => handleOpenRecipe(rId)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            handleOpenRecipe(rId);
+          }
+        }}
+      >
+        <div className="meal-item__icon">
+          <img
+            src={imgUrl}
+            alt={title}
+            className={isRealPhoto ? 'meal-item__photo' : 'meal-item__fallback-icon'}
+          />
+        </div>
+        <div className="meal-item__body">
+          <h4 className="meal-item__title">{title}</h4>
+          {timeStr && (
+            <div className="meal-item__time">
+              <ClockIcon size={12} aria-hidden />
+              <span>{timeStr}</span>
+            </div>
+          )}
+        </div>
+        <div className="meal-item__arrow">
+          <ChevronRightIcon size={18} aria-hidden />
+        </div>
+      </div>
+    );
+  };
 
   return (
     <div className="diet-content-wrapper">
-      {/* Tabs */}
-      <nav className="diet-tabs-wrapper" role="tablist">
+      {/* Sticky Tabs */}
+      <nav className="diet-tabs-wrapper" role="tablist" aria-label="Secciones del plan">
         <div className="diet-tabs">
-          <button 
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'plan'}
             className={`diet-tab ${activeTab === 'plan' ? 'active' : ''}`}
             onClick={() => setActiveTab('plan')}
           >
-            <UisCalendar size={16} aria-hidden /> 
-            Plan
+            <CalendarIcon size={16} aria-hidden />
+            <span>Plan</span>
           </button>
-          <button 
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'recetas'}
             className={`diet-tab ${activeTab === 'recetas' ? 'active' : ''}`}
             onClick={() => setActiveTab('recetas')}
           >
-            <UisBookmark size={16} aria-hidden /> 
-            Recetas
+            <BookmarkIcon size={16} aria-hidden />
+            <span>Recetas ({allRecipes.length})</span>
           </button>
         </div>
       </nav>
 
       {/* Main Content */}
       <main className="diet-content">
-        
         {/* PANEL: PLAN */}
         {activeTab === 'plan' && (
-          <section className="diet-panel active">
-            {/* Introduction */}
+          <section className="diet-panel active" role="tabpanel">
             {dieta.introduction && (
-              <div className="diet-intro-card">
-                <div dangerouslySetInnerHTML={{ __html: dieta.introduction }} />
-              </div>
+              <div
+                className="diet-intro-card"
+                dangerouslySetInnerHTML={{ __html: dieta.introduction }}
+              />
             )}
 
             <div className="plan-layout">
               <div className="plan-layout__schedule">
                 <p className="diet-section-title">Programa alimenticio</p>
 
-                {/* Day Pills */}
-                <div className="day-pills">
-                  {dieta.schedule?.map((day: any, idx: number) => (
-                    <button
-                      key={idx}
-                      className={`day-pill ${activeDayIndex === idx ? 'active' : ''}`}
-                      onClick={() => setActiveDayIndex(idx)}
-                    >
-                      {day.name}
-                    </button>
-                  ))}
-                </div>
-
-                {/* Active Day Content */}
-                {activeDay && (
-                  <div className="day-panel active" key={activeDayIndex}>
-                    {activeDay.meals?.map((mealTime: any, mealIdx: number) => (
-                      <div key={mealIdx} className="meal-section">
-                        <div className="meal-section__header">
-                          <span className={`meal-section__chip ${getMealChipClass(mealTime.type || mealTime.name || 'Opción')}`}>
-                            {mealTime.type || mealTime.name || `Comida ${mealIdx + 1}`}
-                          </span>
-                          <div className="meal-section__line"></div>
-                        </div>
-
-                        <div className="meal-section__cards">
-                          {mealTime.description && (
-                            <div className="meal-option-sep">{mealTime.description}</div>
-                          )}
-                          
-                          {mealTime.recipeIds?.map((rId: string) => {
-                            const recipe = getRecipeDetails(rId);
-                            if (!recipe) return <div key={rId} className="meal-option-sep">Receta no encontrada</div>;
-                            const title = recipe.name || recipe.title || 'Receta';
-                            const imgUrl = getImageUrl(recipe.image);
-
-                            return (
-                              <div key={rId} className="meal-item meal-item--recipe" onClick={() => handleOpenRecipe(rId)}>
-                                <div className="meal-item__icon">
-                                  <img src={imgUrl} alt={title} className="meal-item__photo" />
-                                </div>
-                                <div className="meal-item__body">
-                                  <h4 className="meal-item__title">{title}</h4>
-                                  {recipe.time && (
-                                    <div className="meal-item__time">
-                                      <UisClock size={12} aria-hidden />
-                                      <span>{recipe.time}</span>
-                                    </div>
-                                  )}
-                                </div>
-                                <div className="meal-item__arrow">
-                                  <UisAngleRight size={20} aria-hidden />
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </div>
+                {schedule.length > 1 && (
+                  <div className="day-pills" role="tablist" aria-label="Días o comidas">
+                    {schedule.map((stage, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        role="tab"
+                        aria-selected={activeDayIndex === idx}
+                        className={`day-pill ${activeDayIndex === idx ? 'active' : ''}`}
+                        onClick={() => setActiveDayIndex(idx)}
+                      >
+                        {getDayPillLabel(stage, idx)}
+                      </button>
                     ))}
                   </div>
                 )}
+
+                {activeStage && (
+                  <div className="day-panel active" key={activeDayIndex}>
+                    {renderMealsAsSections ? (
+                      activeStage.meals?.map((meal, mealIdx) => {
+                        const label = meal.type || meal.name || `Comida ${mealIdx + 1}`;
+                        const chipClass = getMealChipClass(label);
+                        const timeHint = getMealTimeLabel(label);
+
+                        return (
+                          <div key={mealIdx} className="meal-section">
+                            <div className="meal-section__header">
+                              <div className={`meal-section__chip meal-section__chip--${chipClass}`}>
+                                <MealChipIcon mealName={label} />
+                                <span>{label}</span>
+                              </div>
+                              {timeHint && <span className="meal-section__time">{timeHint}</span>}
+                              <div className="meal-section__line" />
+                            </div>
+                            <div className="meal-section__cards">
+                              {meal.recipeIds?.map((rId, rIdx) =>
+                                renderRecipeRow(rId, `${mealIdx}-${rIdx}`)
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })
+                    ) : (
+                      <div className="meal-section">
+                        <div className="meal-section__header">
+                          <div
+                            className={`meal-section__chip meal-section__chip--${getMealChipClass(activeStage.name)}`}
+                          >
+                            <MealChipIcon mealName={activeStage.name} />
+                            <span>{activeStage.name}</span>
+                          </div>
+                          {getMealTimeLabel(activeStage.name) && (
+                            <span className="meal-section__time">
+                              {getMealTimeLabel(activeStage.name)}
+                            </span>
+                          )}
+                          <div className="meal-section__line" />
+                        </div>
+
+                        <div className="meal-section__cards">
+                          {activeStage.meals?.map((option, optIdx) => (
+                            <React.Fragment key={optIdx}>
+                              {optIdx > 0 && (
+                                <div className="meal-option-sep">
+                                  <span>también puedes elegir:</span>
+                                </div>
+                              )}
+                              {option.recipeIds?.map((rId, rIdx) =>
+                                renderRecipeRow(rId, `${optIdx}-${rIdx}`)
+                              )}
+                            </React.Fragment>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
+
+              <aside className="plan-layout__calendar">
+                <DietCalendar
+                  slug={dieta.slug}
+                  mode={calendarMode}
+                  onScheduleChange={setSavedSchedule}
+                />
+              </aside>
             </div>
           </section>
         )}
 
         {/* PANEL: RECIPES */}
         {activeTab === 'recetas' && (
-          <section className="diet-panel active">
+          <section className="diet-panel active" role="tabpanel">
             <div className="recipes-panel-header">
-              <p className="diet-section-title" style={{ paddingTop: '24px', marginBottom: '16px' }}>Todas las recetas</p>
+              <p className="diet-section-title" style={{ margin: 0 }}>
+                Todas las recetas
+              </p>
 
-              {/* Adaptaciones/Variaciones (Replaces the old filter visually) */}
               {dieta.variations && dieta.variations.length > 0 && (
                 <details className="diet-filter">
                   <summary className="diet-filter__toggle">
-                    <UilSlidersV size={16} aria-hidden />
+                    <SlidersHorizontalIcon size={15} aria-hidden />
                     <span>Adaptar plan</span>
-                    <UisAngleDown className="diet-filter__chevron" size={16} aria-hidden />
+                    <ChevronDownIcon className="diet-filter__chevron" size={15} aria-hidden />
                   </summary>
                   <div className="diet-filter__menu">
-                    {dieta.variations.map((v: any, i: number) => (
+                    {dieta.variations.map((v, i) => (
                       <div key={i} className="diet-variation-item">
-                        <strong>{v.type}:</strong> {v.description}
+                        <strong>{v.type}</strong>
+                        <p>{v.description}</p>
                       </div>
                     ))}
                   </div>
@@ -227,71 +408,103 @@ export default function DietaViewer({ dieta, globalRecipes }: DietaViewerProps) 
             </div>
 
             <div className="recipes-grid">
-              {allRecipes.map(recipe => {
+              {allRecipes.map((recipe) => {
                 const title = recipe.name || recipe.title || 'Receta';
-                const imgUrl = getImageUrl(recipe.image);
+                const imgUrl = getImageUrl(recipe);
+                const timeStr = getRecipeTime(recipe);
 
                 return (
-                  <div key={recipe.id} className="recipe-grid-card" onClick={() => handleOpenRecipe(recipe.id)}>
-                    <div className="recipe-grid-card__img-container">
-                      <img src={imgUrl} alt={title} className="recipe-grid-card__img" />
+                  <article
+                    key={recipe.id}
+                    className="recipe-card"
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => handleOpenRecipe(recipe.id)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        handleOpenRecipe(recipe.id);
+                      }
+                    }}
+                  >
+                    <div className="recipe-card__thumb">
+                      <img src={imgUrl} alt={title} className="recipe-card__img" loading="lazy" />
                     </div>
-                    <div className="recipe-grid-card__body">
-                      <h4 className="recipe-grid-card__title">{title}</h4>
-                      {recipe.time && (
-                        <div className="recipe-grid-card__time">
-                          <UisClock size={14} aria-hidden />
-                          <span>{recipe.time}</span>
+                    <div className="recipe-card__body">
+                      <h3 className="recipe-card__title">{title}</h3>
+                      {timeStr && (
+                        <div className="recipe-card__meta">
+                          <ClockIcon size={12} aria-hidden />
+                          <span>{timeStr}</span>
                         </div>
                       )}
                     </div>
-                  </div>
+                    <div className="recipe-card__arrow">
+                      <ChevronRightIcon size={18} aria-hidden />
+                    </div>
+                  </article>
                 );
               })}
             </div>
           </section>
         )}
-
       </main>
 
       {/* RECIPE MODAL DRAWER */}
       {selectedRecipe && (
-        <div className={`diet-modal-backdrop ${isClosing ? 'closing' : 'active'}`} onClick={(e) => {
-          if (e.target === e.currentTarget) handleCloseRecipe();
-        }}>
+        <div
+          className={`diet-modal-backdrop ${isClosing ? 'closing' : 'active'}`}
+          role="dialog"
+          aria-modal="true"
+          aria-label={selectedRecipe.name || selectedRecipe.title || 'Receta'}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) handleCloseRecipe();
+          }}
+        >
           <div className={`diet-modal-wrapper ${isClosing ? 'closing' : 'active'}`}>
             <div className="diet-modal">
-              <button className="diet-modal__close" onClick={handleCloseRecipe}>
-                <UisMultiply size={18} aria-hidden />
+              <button
+                type="button"
+                className="diet-modal__close"
+                onClick={handleCloseRecipe}
+                aria-label="Cerrar receta"
+              >
+                <XIcon size={18} aria-hidden />
               </button>
-              
+
               <div className="diet-modal__img-wrap">
-                <img 
-                  className="diet-modal__img" 
-                  src={getImageUrl(selectedRecipe.image)} 
-                  alt={selectedRecipe.name || selectedRecipe.title} 
+                <img
+                  className="diet-modal__img"
+                  src={getImageUrl(selectedRecipe)}
+                  alt={selectedRecipe.name || selectedRecipe.title || 'Receta'}
                 />
               </div>
-              
+
               <div className="diet-modal__body">
                 <div className="diet-modal__header">
-                  <h2 className="diet-modal__title">{selectedRecipe.name || selectedRecipe.title}</h2>
+                  <h2 className="diet-modal__title">
+                    {selectedRecipe.name || selectedRecipe.title}
+                  </h2>
                 </div>
-                
-                {selectedRecipe.time && (
+
+                {getRecipeTime(selectedRecipe) && (
                   <div className="diet-modal__time">
-                    <UisClock size={16} aria-hidden />
-                    <span>{selectedRecipe.time}</span>
+                    <ClockIcon size={14} aria-hidden />
+                    <span>{getRecipeTime(selectedRecipe)}</span>
                   </div>
                 )}
-                
-                <p className="diet-modal__ingredients-title">Ingredientes</p>
-                <ul className="diet-modal__ingredients">
-                  {selectedRecipe.ingredients?.map((ing, i) => (
-                    <li key={i}>{ing}</li>
-                  ))}
-                </ul>
-                
+
+                {selectedRecipe.ingredients && selectedRecipe.ingredients.length > 0 && (
+                  <>
+                    <p className="diet-modal__ingredients-title">Ingredientes</p>
+                    <ul className="diet-modal__ingredients">
+                      {selectedRecipe.ingredients.map((ing, i) => (
+                        <li key={i}>{ing}</li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+
                 <p className="diet-modal__instructions-title">Preparación</p>
                 <div className="diet-modal__instructions">
                   {selectedRecipe.recipe ? (

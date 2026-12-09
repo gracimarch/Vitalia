@@ -1,5 +1,13 @@
 import React from 'react';
 import Link from 'next/link';
+import {
+  ArrowRightIcon,
+  FileTextIcon,
+  InfoIcon,
+  ListIcon,
+  MailIcon,
+  ShieldCheckIcon,
+} from '@animateicons/react/lucide';
 import '../legal.css';
 
 export const metadata = {
@@ -15,7 +23,7 @@ export default function PrivacidadPage() {
         <div className="legal-hero-bg"></div>
         <div className="legal-hero-content">
           <div className="legal-hero-badge">
-            <i className="fa-solid fa-shield-halved"></i>
+            <ShieldCheckIcon size={14} aria-hidden />
             Documento legal
           </div>
           <h1 className="legal-hero-title">Política de <span>Privacidad</span></h1>
@@ -32,7 +40,7 @@ export default function PrivacidadPage() {
 
         <nav className="legal-toc" aria-label="Índice de contenidos">
           <h2 className="legal-toc-title">
-            <i className="fa-solid fa-list"></i> Contenidos
+            <ListIcon size={14} aria-hidden /> Contenidos
           </h2>
           <ol className="legal-toc-list">
             <li><a href="#interpretacion">Interpretación y Definiciones</a></li>
@@ -302,7 +310,7 @@ export default function PrivacidadPage() {
             restringido a la información personal solo para personal autorizado.
           </p>
           <div className="legal-callout">
-            <i className="fa-solid fa-circle-info"></i>
+            <InfoIcon size={18} aria-hidden />
             <p>
               Al completar los formularios en Vitalia, aceptas que los datos proporcionados pueden ser
               anonimizados y utilizados para fines de análisis y mejora del servicio. Estos datos no incluirán
@@ -334,7 +342,7 @@ export default function PrivacidadPage() {
           </h2>
           <p>Si tienes alguna pregunta sobre esta Política de Privacidad, puedes contactarnos:</p>
           <a href="mailto:vitalia.selfcare@gmail.com?subject=Consulta%20-%20Política%20de%20Privacidad" className="legal-contact-btn">
-            <i className="fa-solid fa-envelope"></i>
+            <MailIcon size={16} aria-hidden />
             vitalia.selfcare@gmail.com
           </a>
         </section>
@@ -342,9 +350,9 @@ export default function PrivacidadPage() {
         <div className="legal-also">
           <p>También te puede interesar</p>
           <Link href="/terminos" className="legal-also-link">
-            <i className="fa-solid fa-file-contract"></i>
+            <FileTextIcon size={16} aria-hidden />
             Términos y Condiciones
-            <i className="fa-solid fa-arrow-right"></i>
+            <ArrowRightIcon size={16} aria-hidden />
           </Link>
         </div>
       </article>

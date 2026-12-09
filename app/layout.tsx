@@ -5,7 +5,6 @@ import { AuthProvider } from '@/lib/auth-context';
 import Header from '@/components/layout/Header';
 import FooterWrapper from '@/components/layout/FooterWrapper';
 import MainWrapper from '@/components/layout/MainWrapper';
-import FontAwesomeLoader from '@/components/layout/FontAwesomeLoader';
 import '@/styles/globals.css';
 
 const inter = Inter({
@@ -67,7 +66,6 @@ export default function RootLayout({
     <html lang="es" className={`${inter.variable} ${fraunces.variable}`} style={{ scrollBehavior: 'smooth' }}>
       <head>
         <meta name="theme-color" content="#B571DE" />
-        <FontAwesomeLoader />
       </head>
       <body>
         <AuthProvider>

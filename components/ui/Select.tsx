@@ -26,6 +26,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { createPortal } from "react-dom";
+import { CheckIcon, ChevronDownIcon } from "@animateicons/react/lucide";
 import { MenuItemHighlight } from "@/components/ui/MenuItemHighlight";
 import { EASE_OUT } from "@/lib/ease";
 import { type DismissReason, useDismiss } from "@/lib/hooks/use-dismiss";
@@ -354,6 +355,7 @@ export function SelectTrigger({
         borderTopRightRadius: ctx.reduce || !isTop ? TRIGGER_RADIUS : nearRadius,
         borderBottomLeftRadius: ctx.reduce || isTop ? TRIGGER_RADIUS : nearRadius,
         borderBottomRightRadius: ctx.reduce || isTop ? TRIGGER_RADIUS : nearRadius,
+        cornerShape: "squircle",
       }}
       className={cx(
         "vitalia-select-trigger",
@@ -368,18 +370,7 @@ export function SelectTrigger({
         style={{ rotate }}
         className="vitalia-select-chevron"
       >
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d="m6 9 6 6 6-6" />
-        </svg>
+        <ChevronDownIcon size={16} isAnimated={false} />
       </motion.span>
     </motion.button>
   );
@@ -574,6 +565,7 @@ export function SelectContent({ className, children }: SelectContentProps) {
         y,
         clipPath,
         borderRadius,
+        cornerShape: "squircle",
         opacity,
         pointerEvents: open ? "auto" : "none",
         marginTop: isTop ? 0 : GAP,
@@ -652,20 +644,12 @@ export function SelectItem({
         ) : null}
         <span className="vitalia-select-item-label">{children}</span>
         {selected ? (
-          <svg
-            aria-hidden="true"
+          <CheckIcon
+            size={14}
+            isAnimated={false}
             className="vitalia-select-check"
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M20 6 9 17l-5-5" />
-          </svg>
+            aria-hidden="true"
+          />
         ) : null}
       </button>
     </motion.div>

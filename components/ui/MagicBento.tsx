@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useRef, useEffect, useCallback, useState, ReactNode } from 'react';
+import './MagicBento.css';
 
 const DEFAULT_PARTICLE_COUNT = 12;
 const DEFAULT_SPOTLIGHT_RADIUS = 300;
@@ -115,6 +116,28 @@ const updateCardGlowProperties = (
   card.style.setProperty('--glow-radius', `${radius}px`);
 };
 
+export interface ParticleCardProps {
+  children?: ReactNode;
+  className?: string;
+  disableAnimations?: boolean;
+  style?:
+    | React.CSSProperties
+    | (React.CSSProperties & Record<`--${string}`, string | number | undefined>);
+  particleCount?: number;
+  glowColor?: string;
+  enableTilt?: boolean;
+  clickEffect?: boolean;
+  enableMagnetism?: boolean;
+  tiltMaxAngle?: number;
+  tiltDuration?: number;
+  onMouseMove?: (e: MouseEvent, rect?: DOMRect, targetEl?: HTMLElement) => void;
+  onMouseLeave?: (e: MouseEvent, targetEl?: HTMLElement) => void;
+  enableSpotlight?: boolean;
+  enableBorderGlow?: boolean;
+  enableStars?: boolean;
+  onClick?: () => void;
+}
+
 export const ParticleCard = ({
   children,
   className = '',
@@ -132,15 +155,18 @@ export const ParticleCard = ({
   enableSpotlight: _enableSpotlight,
   enableBorderGlow: _enableBorderGlow,
   enableStars: _enableStars,
-  ...rest
-}: any) => {
+  onClick,
+}: ParticleCardProps) => {
+  void _enableSpotlight;
+  void _enableBorderGlow;
+  void _enableStars;
   const cardRef = useRef<HTMLDivElement>(null);
   const particlesRef = useRef<HTMLElement[]>([]);
   const timeoutsRef = useRef<ReturnType<typeof setTimeout>[]>([]);
   const isHoveredRef = useRef(false);
   const memoizedParticles = useRef<HTMLElement[]>([]);
   const particlesInitialized = useRef(false);
-  const magnetismAnimationRef = useRef<any>(null);
+  const magnetismAnimationRef = useRef<ReturnType<GsapInstance['to']> | null>(null);
   const gsapRef = useRef<GsapInstance | null>(null);
   const onMouseMoveRef = useRef(onMouseMove);
   const onMouseLeaveRef = useRef(onMouseLeave);
@@ -279,7 +305,7 @@ export const ParticleCard = ({
           gsap.to(element, { x: 0, y: 0, duration: 0.3, ease: 'power2.out' });
         }
       }
-      if (onMouseLeaveRef.current) onMouseLeaveRef.current(e as any, element);
+      if (onMouseLeaveRef.current) onMouseLeaveRef.current(e, element);
     };
 
     const processMouseMove = () => {
@@ -289,7 +315,7 @@ export const ParticleCard = ({
       if (!cachedRect) cachedRect = element.getBoundingClientRect();
       const rect = cachedRect;
 
-      if (onMouseMoveRef.current) onMouseMoveRef.current(e as any, rect, element);
+      if (onMouseMoveRef.current) onMouseMoveRef.current(e, rect, element);
       const gsap = gsapRef.current;
       if (!gsap || (!enableTilt && !enableMagnetism)) return;
 
@@ -401,12 +427,20 @@ export const ParticleCard = ({
       ref={cardRef}
       className={`${className} particle-container`}
       style={{ ...style, position: 'relative', overflow: 'hidden' }}
-      {...rest}
+      onClick={onClick}
     >
       {children}
     </div>
   );
 };
+
+interface GlobalSpotlightProps {
+  gridRef: React.RefObject<HTMLDivElement | null>;
+  disableAnimations?: boolean;
+  enabled?: boolean;
+  spotlightRadius?: number;
+  glowColor?: string;
+}
 
 const GlobalSpotlight = ({
   gridRef,
@@ -414,7 +448,7 @@ const GlobalSpotlight = ({
   enabled = true,
   spotlightRadius = DEFAULT_SPOTLIGHT_RADIUS,
   glowColor = DEFAULT_GLOW_COLOR,
-}: any) => {
+}: GlobalSpotlightProps) => {
   const spotlightRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {

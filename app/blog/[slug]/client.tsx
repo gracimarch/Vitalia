@@ -3,8 +3,12 @@
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
 import { getCategoryColor } from '@/lib/blog-categories';
-import { UisClock, UisFavorite } from '@iconscout/react-unicons-solid';
-import { UilArrowLeft } from '@iconscout/react-unicons';
+import { normalizeImg } from '@/lib/content-helpers';
+import {
+  ClockIcon,
+  HeartIcon,
+  ArrowLeftIcon,
+} from '@animateicons/react/lucide';
 import './article.css';
 
 /* ── Types ──────────────────────────────────────────────────── */
@@ -21,12 +25,6 @@ interface Article {
   tableOfContents: TocEntry[];
   sections: Section[];
   keywords?: string;
-}
-
-/* ── Normalize image path ───────────────────────────────────── */
-function normalizeImg(raw: string): string {
-  if (raw.startsWith('http') || raw.startsWith('/')) return raw;
-  return `/${raw.replace(/^\.\.\//, '')}`;
 }
 
 /* ── Category color ─────────────────────────────────────────── */
@@ -109,7 +107,7 @@ export default function ArticleClient({ article }: { article: Article }) {
           <div className="article-hero-overlay" style={{ background: `linear-gradient(to top, rgba(10,6,20,0.82) 0%, rgba(10,6,20,0.3) 60%, transparent 100%)` }} />
           <div className="article-hero-content">
             <nav className="article-breadcrumb" aria-label="Ruta de navegación">
-              <Link href="/blog">← Blog</Link>
+              <Link href="/blog"><ArrowLeftIcon size={14} aria-hidden /> Blog</Link>
               <span>/</span>
               <span className="article-bc-cat" style={{ color }}>{article.category}</span>
             </nav>
@@ -117,7 +115,7 @@ export default function ArticleClient({ article }: { article: Article }) {
             <div className="article-hero-meta">
               <span className="article-cat-badge" style={{ background: color }}>{article.category}</span>
               <span className="article-meta-item">
-                <UisClock size={14} aria-hidden />
+                <ClockIcon size={14} aria-hidden />
                 {article.readingTime}
               </span>
             </div>
@@ -157,7 +155,7 @@ export default function ArticleClient({ article }: { article: Article }) {
 
             {/* Back to blog CTA */}
             <Link href="/blog" className="article-toc-back">
-              <UilArrowLeft size={14} aria-hidden />
+              <ArrowLeftIcon size={14} aria-hidden />
               Volver al blog
             </Link>
           </aside>
@@ -199,7 +197,7 @@ export default function ArticleClient({ article }: { article: Article }) {
             {/* CTA */}
             <div className="article-cta">
               <div className="article-cta-icon" style={{ background: `linear-gradient(135deg, ${color}, #80CACD)` }}>
-                <UisFavorite size={22} color="white" aria-hidden />
+                <HeartIcon size={22} color="white" aria-hidden />
               </div>
               <div>
                 <p className="article-cta-title">¿Quieres un plan personalizado?</p>
@@ -215,7 +213,7 @@ export default function ArticleClient({ article }: { article: Article }) {
         {/* ── Related articles navigation ──────────────────── */}
         <nav className="article-nav-footer" aria-label="Más artículos">
           <Link href="/blog" className="article-nav-back">
-            ← Ver todos los artículos
+            <ArrowLeftIcon size={16} aria-hidden /> Ver todos los artículos
           </Link>
         </nav>
       </div>

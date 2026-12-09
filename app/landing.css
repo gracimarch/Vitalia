@@ -49,9 +49,18 @@
   opacity: 1;
 }
 
+.landing-hero-shell {
+  width: 100%;
+  padding: 0;
+}
+
 .hero-content {
   position: relative;
   z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
   padding-bottom: clamp(4rem, 18svh, 11rem);
   transform: translateY(-20px);
   text-shadow: 0 2px 18px rgba(90, 40, 70, 0.12);
@@ -70,6 +79,11 @@
   }
 }
 
+.text-main {
+  color: var(--white);
+  padding-inline: 1rem;
+}
+
 .text-main h1 {
   position: relative;
   z-index: 1;
@@ -79,6 +93,7 @@
   letter-spacing: -1px;
   line-height: 1.1;
   text-align: center;
+  margin-bottom: 1rem;
 }
 .text-main h1 .rotating-word {
   font-size: 1.04em;
@@ -138,6 +153,7 @@
   position: relative;
   z-index: 10;
   margin-top: 30px;
+  margin-bottom: 1rem;
   font-weight: 500;
   font-size: 23px;
 }
@@ -232,23 +248,79 @@
   }
 }
 
+/* Defer rendering work for below-the-fold landing sections */
+#magic-bento-root,
+#preguntas-frecuentes,
+#premium,
+.pricing-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 600px;
+}
+
+#magic-bento-root {
+  margin-bottom: 1rem;
+}
+
+.landing-bento-inner {
+  padding-block: 3rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.landing-bento-header {
+  padding: 0;
+  margin-bottom: 3rem;
+  text-align: center;
+}
+
+.landing-faq-container {
+  padding-top: 1rem;
+  padding-bottom: 1.5rem;
+}
+
+.landing-faq-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .landing-faq-grid {
+    grid-template-columns: 5fr 7fr;
+    align-items: start;
+  }
+}
+
 /* Reading Sections */
+.reading {
+  padding: 3rem 0;
+}
+
 .reading-section {
+  max-width: 600px;
   padding: 20px;
   text-align: center;
 }
+
 .reading-heading {
   margin: 0;
+  font-family: var(--font-secondary);
+  font-weight: 700;
   font-size: 32px;
+  color: var(--text-color);
+  line-height: 1.25;
 }
+
 .reading-subtext {
   margin: 10px 0;
-  color: var(--text-muted);
+  color: var(--purple);
   font-size: 19.2px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   font-weight: 600;
 }
+
 @media (max-width: 1200px) {
   .reading-heading {
     font-size: 22px;
@@ -258,6 +330,81 @@
   }
 }
 
-/* gradient-txt-vitalia is defined in globals.css — no override needed here */
+.gradient-txt-vitalia {
+  background: linear-gradient(135deg, var(--purple), var(--teal));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
 
-/* decoration-container is defined in globals.css */
+/* ── Wobble animation ── */
+@keyframes wobble {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(0.5deg);
+  }
+  75% {
+    transform: rotate(-0.5deg);
+  }
+}
+
+.wobble {
+  animation: wobble 6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wobble {
+    animation: none;
+  }
+}
+
+/* ── FAQ question button ── */
+.question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 1.25rem;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-primary);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-color);
+  text-align: left;
+  line-height: 1.4;
+  position: relative;
+  z-index: 2;
+}
+
+.question::after {
+  content: "+";
+  flex-shrink: 0;
+  margin-left: 1rem;
+  font-size: 1.3rem;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--purple);
+  transition: transform var(--transition-base);
+}
+
+.question.active::after {
+  transform: rotate(45deg);
+}
+
+@media (max-width: 768px) {
+  .question::after {
+    margin-left: 0.75rem;
+  }
+}
+
+.question:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+  corner-shape: squircle;
+}

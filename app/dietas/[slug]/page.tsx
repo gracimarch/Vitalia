@@ -1,9 +1,13 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import {
+  ClockIcon,
+  ListIcon,
+  ArrowLeftIcon,
+} from '@animateicons/react/lucide';
 import dietasData from '@/public/data/dietas.json';
 import recetasData from '@/public/data/recetas.json';
-import '@/app/blog/[slug]/article.css';
 import './dieta.css';
 import DietaViewer from './DietaViewer';
 import AuthWrapper from './AuthWrapper';
@@ -20,7 +24,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const resolvedParams = await params;
-  const dieta = dietasData.dietas.find(d => d.slug === resolvedParams.slug);
+  const dieta = dietasData.dietas.find((d) => d.slug === resolvedParams.slug);
   if (!dieta) return { title: 'Dieta no encontrada' };
 
   return {
@@ -31,42 +35,59 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function DietaPage({ params }: Props) {
   const resolvedParams = await params;
-  const dieta = dietasData.dietas.find(d => d.slug === resolvedParams.slug);
+  const dieta = dietasData.dietas.find((d) => d.slug === resolvedParams.slug);
 
   if (!dieta) {
     notFound();
   }
 
-  // Normalize image URL
-  const imgUrl = dieta.image.startsWith('http') || dieta.image.startsWith('/') 
-    ? dieta.image 
-    : `/${dieta.image.replace(/^\.\.\//, '')}`;
+  const imgUrl =
+    dieta.image.startsWith('http') || dieta.image.startsWith('/')
+      ? dieta.image
+      : `/${dieta.image.replace(/^\.\.\//, '')}`;
+
+  const scheduleCount = dieta.schedule?.length || 0;
+  const isSinglePlanDiario =
+    scheduleCount === 1 && dieta.schedule[0]?.name?.toLowerCase() === 'plan diario';
+  const stageCountLabel = isSinglePlanDiario
+    ? `${dieta.schedule[0]?.meals?.length || 0} comidas`
+    : scheduleCount > 1 && ['lunes', 'sábado', 'sabado'].includes(dieta.schedule[0]?.name?.toLowerCase())
+      ? `${scheduleCount} días`
+      : `${scheduleCount} comidas`;
 
   return (
     <AuthWrapper>
-    <div className="article-page">
-      <header className="article-hero">
-        <img src={imgUrl} alt={dieta.title} className="article-hero-img" />
-        <div className="article-hero-overlay" style={{ background: 'linear-gradient(to top, rgba(10,6,20,0.82) 0%, rgba(10,6,20,0.3) 60%, transparent 100%)' }}></div>
-        <div className="article-hero-content">
-          <nav className="article-breadcrumb" aria-label="Ruta de navegación">
-            <Link href="/dietas">← Dietas</Link>
-            <span>/</span>
-            <span className="article-bc-cat" style={{ color: '#E1947F' }}>{dieta.duration}</span>
-          </nav>
-          <h1 className="article-hero-title">{dieta.title}</h1>
-          <div className="article-hero-meta">
-            <span className="article-cat-badge" style={{ background: '#E1947F' }}>{dieta.type}</span>
-          </div>
-        </div>
-      </header>
+      <div className="diet-page">
+        <section className="diet-hero">
+          <img className="diet-hero__img" src={imgUrl} alt={dieta.title} />
+          <div className="diet-hero__overlay" />
 
-      <div className="article-body" style={{ gridTemplateColumns: '1fr', maxWidth: '800px', margin: '0 auto', paddingTop: '40px' }}>
-        <article className="article-content article-prose" style={{ width: '100%' }}>
-          <DietaViewer dieta={dieta} globalRecipes={recetasData.meals} />
-        </article>
+          <Link href="/dietas" className="diet-back-btn" aria-label="Volver a Dietas">
+            <ArrowLeftIcon size={20} aria-hidden />
+          </Link>
+
+          <div className="diet-hero__content">
+            {dieta.type && <p className="diet-hero__type">{dieta.type}</p>}
+            <h1 className="diet-hero__title">{dieta.title}</h1>
+            <div className="diet-hero__badges">
+              {dieta.duration && (
+                <span className="diet-badge">
+                  <ClockIcon size={15} aria-hidden />
+                  <span>{dieta.duration}</span>
+                </span>
+              )}
+              {scheduleCount > 0 && (
+                <span className="diet-badge">
+                  <ListIcon size={15} aria-hidden />
+                  <span>{stageCountLabel}</span>
+                </span>
+              )}
+            </div>
+          </div>
+        </section>
+
+        <DietaViewer dieta={dieta} globalRecipes={recetasData.meals} />
       </div>
-    </div>
     </AuthWrapper>
   );
 }

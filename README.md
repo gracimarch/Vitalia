@@ -91,6 +91,16 @@ La plataforma está diseñada para cualquier persona que quiera mejorar sus háb
 | `pnpm build` | Genera la compilación de producción |
 | `pnpm start` | Sirve la compilación de producción |
 | `pnpm lint` | Ejecuta ESLint sobre el proyecto |
+| `pnpm voice:check` | Verifica que existan todos los clips de voz de las rutinas |
+| `pnpm voice:generate` | Genera los clips que falten para Dalia y Jorge (`--force` para regenerar todo) |
+
+### Voces de las rutinas
+
+La guía por voz usa clips MP3 pregrabados (`public/assets/audios/voces/`), no
+`speechSynthesis`, para que Dalia y Jorge suenen igual en cualquier navegador.
+El texto hablado vive en `lib/routine-speech.ts`; si se añade o cambia una
+frase, ejecuta `pnpm voice:generate`. El generador usa Azure Speech si defines
+`AZURE_SPEECH_KEY` y `AZURE_SPEECH_REGION`, o el CLI `edge-tts` en su defecto.
 
 ## Estructura del proyecto
 
