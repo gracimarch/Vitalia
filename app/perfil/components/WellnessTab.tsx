@@ -9,17 +9,24 @@ import {
   UtensilsIcon,
 } from '@animateicons/react/lucide';
 import {
-  DAILY_ROUTINE_OPTIONS,
-  DIET_OPTIONS,
-  DISABILITY_OPTIONS,
+  CONTENT_INTEREST_OPTIONS,
+  COOKING_TIME_OPTIONS,
+  DIETARY_RESTRICTION_OPTIONS,
+  DIET_TYPE_OPTIONS,
+  EMOTIONAL_NEED_OPTIONS,
+  ENERGY_LEVEL_OPTIONS,
   GOAL_OPTIONS,
-  LIFESTYLE_OPTIONS,
+  LIFESTYLE_TAG_OPTIONS,
+  MEDITATION_EXPERIENCE_OPTIONS,
+  MOBILITY_OPTIONS,
   OBSTACLE_OPTIONS,
   OTHER_RESTRICTION,
+  PEAK_MOMENT_OPTIONS,
   PHYSICAL_ACTIVITY_OPTIONS,
-  RESTRICTION_OPTIONS,
-  SLEEP_OPTIONS,
-  STRESS_OPTIONS,
+  SESSION_DURATION_OPTIONS,
+  SLEEP_CHALLENGE_OPTIONS,
+  STRESS_LEVEL_OPTIONS,
+  WORKOUT_ENVIRONMENT_OPTIONS,
   ensureOption,
   ensureOptions,
   type FieldErrors,
@@ -36,50 +43,93 @@ import {
 } from './controls';
 
 export type WellnessField =
-  | 'disability'
   | 'physicalActivity'
-  | 'diet'
-  | 'sleepQuality'
-  | 'stress'
-  | 'dailyRoutine'
-  | 'lifestyle';
+  | 'sessionDurationPref'
+  | 'dietType'
+  | 'stressLevel'
+  | 'energyLevel'
+  | 'peakMoment'
+  | 'meditationExperience'
+  | 'cookingTimePref';
+
+export type WellnessArrayField =
+  | 'objetivos'
+  | 'obstaculos'
+  | 'workoutEnvironment'
+  | 'emotionalNeeds'
+  | 'contentInterests'
+  | 'lifestyleTags';
 
 export default function WellnessTab({
   draft,
   errors,
   onChange,
-  onToggleGoal,
-  onToggleObstacle,
+  onToggleArray,
+  onToggleMobility,
+  onToggleSleepChallenge,
   onToggleRestriction,
   onOtherRestrictionChange,
 }: {
   draft: ProfileDraft;
   errors: FieldErrors;
   onChange: (field: WellnessField, value: string) => void;
-  onToggleGoal: (value: string) => void;
-  onToggleObstacle: (value: string) => void;
+  onToggleArray: (
+    field: WellnessArrayField,
+    value: string,
+    maxItems?: number,
+  ) => void;
+  onToggleMobility: (value: string) => void;
+  onToggleSleepChallenge: (value: string) => void;
   onToggleRestriction: (value: string) => void;
   onOtherRestrictionChange: (value: string) => void;
 }) {
+  const mobilityOptions = useMemo(
+    () => ensureOptions(MOBILITY_OPTIONS, draft.mobilityNeeds),
+    [draft.mobilityNeeds],
+  );
   const activityOptions = useMemo(
     () => ensureOption(PHYSICAL_ACTIVITY_OPTIONS, draft.physicalActivity),
     [draft.physicalActivity],
   );
+  const durationOptions = useMemo(
+    () => ensureOption(SESSION_DURATION_OPTIONS, draft.sessionDurationPref),
+    [draft.sessionDurationPref],
+  );
+  const environmentOptions = useMemo(
+    () => ensureOptions(WORKOUT_ENVIRONMENT_OPTIONS, draft.workoutEnvironment),
+    [draft.workoutEnvironment],
+  );
   const dietOptions = useMemo(
-    () => ensureOption(DIET_OPTIONS, draft.diet),
-    [draft.diet],
+    () => ensureOption(DIET_TYPE_OPTIONS, draft.dietType),
+    [draft.dietType],
   );
   const restrictionOptions = useMemo(
-    () => ensureOptions(RESTRICTION_OPTIONS, draft.restrictions),
-    [draft.restrictions],
-  );
-  const sleepOptions = useMemo(
-    () => ensureOption(SLEEP_OPTIONS, draft.sleepQuality),
-    [draft.sleepQuality],
+    () => ensureOptions(DIETARY_RESTRICTION_OPTIONS, draft.dietaryRestrictions),
+    [draft.dietaryRestrictions],
   );
   const stressOptions = useMemo(
-    () => ensureOption(STRESS_OPTIONS, draft.stress),
-    [draft.stress],
+    () => ensureOption(STRESS_LEVEL_OPTIONS, draft.stressLevel),
+    [draft.stressLevel],
+  );
+  const energyOptions = useMemo(
+    () => ensureOption(ENERGY_LEVEL_OPTIONS, draft.energyLevel),
+    [draft.energyLevel],
+  );
+  const peakOptions = useMemo(
+    () => ensureOption(PEAK_MOMENT_OPTIONS, draft.peakMoment),
+    [draft.peakMoment],
+  );
+  const sleepOptions = useMemo(
+    () => ensureOptions(SLEEP_CHALLENGE_OPTIONS, draft.sleepChallenges),
+    [draft.sleepChallenges],
+  );
+  const meditationOptions = useMemo(
+    () => ensureOption(MEDITATION_EXPERIENCE_OPTIONS, draft.meditationExperience),
+    [draft.meditationExperience],
+  );
+  const emotionalOptions = useMemo(
+    () => ensureOptions(EMOTIONAL_NEED_OPTIONS, draft.emotionalNeeds),
+    [draft.emotionalNeeds],
   );
   const goalOptions = useMemo(
     () => ensureOptions(GOAL_OPTIONS, draft.objetivos),
@@ -89,36 +139,40 @@ export default function WellnessTab({
     () => ensureOptions(OBSTACLE_OPTIONS, draft.obstaculos),
     [draft.obstaculos],
   );
-  const routineOptions = useMemo(
-    () => ensureOption(DAILY_ROUTINE_OPTIONS, draft.dailyRoutine),
-    [draft.dailyRoutine],
+  const interestOptions = useMemo(
+    () => ensureOptions(CONTENT_INTEREST_OPTIONS, draft.contentInterests),
+    [draft.contentInterests],
   );
   const lifestyleOptions = useMemo(
-    () => ensureOption(LIFESTYLE_OPTIONS, draft.lifestyle),
-    [draft.lifestyle],
+    () => ensureOptions(LIFESTYLE_TAG_OPTIONS, draft.lifestyleTags),
+    [draft.lifestyleTags],
+  );
+  const cookingOptions = useMemo(
+    () => ensureOption(COOKING_TIME_OPTIONS, draft.cookingTimePref),
+    [draft.cookingTimePref],
   );
 
   return (
     <>
       <ProfileSection
         icon={<DumbbellIcon size={17} />}
-        title="Movimiento y cuerpo"
-        description="Adaptamos la intensidad y el tipo de actividad a tu momento actual."
+        title="Movimiento y accesibilidad"
+        description="Adaptamos la intensidad, el impacto y el entorno a tu cuerpo y a tu tiempo."
         tone="teal"
       >
         <Field
-          id="wellness-disability"
-          label="¿Tienes alguna limitación física que debamos considerar?"
-          error={errors.disability}
+          id="wellness-mobility"
+          label="¿Hay algo sobre tu movilidad o cuerpo que debamos considerar?"
+          error={errors.mobilityNeeds}
           required
           group
         >
-          <ChoicePills
-            name="disability"
-            options={DISABILITY_OPTIONS}
-            value={draft.disability}
-            onChange={(value) => onChange('disability', value)}
-            ariaLabel="Limitación física"
+          <CheckboxCards
+            name="mobilityNeeds"
+            options={mobilityOptions}
+            values={draft.mobilityNeeds}
+            onToggle={onToggleMobility}
+            ariaLabel="Movilidad y accesibilidad"
           />
         </Field>
 
@@ -137,26 +191,56 @@ export default function WellnessTab({
             ariaLabel="Nivel de actividad física"
           />
         </Field>
+
+        <Field
+          id="wellness-duration"
+          label="Duración realista por sesión"
+          hint="Opcional. Nos ayuda a priorizar rutinas y meditaciones que encajen en tu día."
+          group
+        >
+          <ChoiceCards
+            name="sessionDurationPref"
+            options={durationOptions}
+            value={draft.sessionDurationPref}
+            onChange={(value) => onChange('sessionDurationPref', value)}
+            ariaLabel="Duración de sesión"
+          />
+        </Field>
+
+        <Field
+          id="wellness-environment"
+          label="¿Dónde prefieres moverte?"
+          hint="Opcional. Puedes elegir más de uno."
+          group
+        >
+          <CheckboxChips
+            name="workoutEnvironment"
+            options={environmentOptions}
+            values={draft.workoutEnvironment}
+            onToggle={(value) => onToggleArray('workoutEnvironment', value)}
+            ariaLabel="Entorno de entrenamiento"
+          />
+        </Field>
       </ProfileSection>
 
       <ProfileSection
         icon={<UtensilsIcon size={17} />}
         title="Alimentación"
-        description="Tus preferencias nos ayudan a proponerte recetas y planes que encajen contigo."
+        description="Tus preferencias y restricciones nos ayudan a proponerte planes seguros y prácticos."
         tone="orange"
       >
         <Field
           id="wellness-diet"
           label="Tipo de alimentación"
-          error={errors.diet}
+          error={errors.dietType}
           required
           group
         >
           <ChoiceCards
-            name="diet"
+            name="dietType"
             options={dietOptions}
-            value={draft.diet}
-            onChange={(value) => onChange('diet', value)}
+            value={draft.dietType}
+            onChange={(value) => onChange('dietType', value)}
             ariaLabel="Tipo de alimentación"
           />
         </Field>
@@ -164,70 +248,143 @@ export default function WellnessTab({
         <Field
           id="wellness-restrictions"
           label="Restricciones o alergias alimentarias"
-          error={errors.restrictions}
+          error={errors.dietaryRestrictions}
           hint='Marca "Ninguna restricción" si no tienes ninguna.'
           required
           group
         >
           <CheckboxCards
-            name="restrictions"
+            name="dietaryRestrictions"
             options={restrictionOptions}
-            values={draft.restrictions}
+            values={draft.dietaryRestrictions}
             onToggle={onToggleRestriction}
             ariaLabel="Restricciones alimentarias"
           />
         </Field>
 
-        {draft.restrictions.includes(OTHER_RESTRICTION) ? (
+        {draft.dietaryRestrictions.includes(OTHER_RESTRICTION) ? (
           <TextInput
             id="wellness-other-restriction"
             label="Especifica tu restricción"
             value={draft.otherRestriction}
             onChange={onOtherRestrictionChange}
             error={errors.otherRestriction}
-            placeholder="Por ejemplo: alergia a los frutos secos"
+            placeholder="Por ejemplo: alergia a los mariscos"
             maxLength={120}
             required
           />
         ) : null}
+
+        <Field
+          id="wellness-cooking-time"
+          label="Tiempo que prefieres dedicar a preparar comidas"
+          hint="Opcional."
+          group
+        >
+          <ChoiceCards
+            name="cookingTimePref"
+            options={cookingOptions}
+            value={draft.cookingTimePref}
+            onChange={(value) => onChange('cookingTimePref', value)}
+            ariaLabel="Tiempo de cocina"
+          />
+        </Field>
       </ProfileSection>
 
       <ProfileSection
         icon={<MoonIcon size={17} />}
-        title="Descanso y estrés"
-        description="Conocer cómo duermes y cómo gestionas el estrés nos permite cuidar tu energía."
+        title="Energía, descanso y bienestar emocional"
+        description="Conocer tu energía, tu descanso y tu experiencia nos permite ajustar el ritmo de cada recomendación."
         tone="purple"
       >
         <Field
-          id="wellness-sleep"
-          label="¿Cómo es tu descanso habitual?"
-          error={errors.sleepQuality}
+          id="wellness-stress"
+          label="¿Cómo describirías tu nivel de estrés actual?"
+          error={errors.stressLevel}
           required
           group
         >
           <ChoiceCards
-            name="sleepQuality"
+            name="stressLevel"
+            options={stressOptions}
+            value={draft.stressLevel}
+            onChange={(value) => onChange('stressLevel', value)}
+            ariaLabel="Nivel de estrés"
+          />
+        </Field>
+
+        <Field
+          id="wellness-energy"
+          label="¿Cómo suele estar tu nivel de energía?"
+          hint="Opcional."
+          group
+        >
+          <ChoicePills
+            name="energyLevel"
+            options={energyOptions}
+            value={draft.energyLevel}
+            onChange={(value) => onChange('energyLevel', value)}
+            ariaLabel="Nivel de energía"
+          />
+        </Field>
+
+        <Field
+          id="wellness-peak"
+          label="¿En qué momento del día prefieres cuidarte?"
+          hint="Opcional."
+          group
+        >
+          <ChoiceCards
+            name="peakMoment"
+            options={peakOptions}
+            value={draft.peakMoment}
+            onChange={(value) => onChange('peakMoment', value)}
+            ariaLabel="Momento preferido"
+          />
+        </Field>
+
+        <Field
+          id="wellness-sleep"
+          label="¿Cómo sientes tu descanso nocturno?"
+          hint="Opcional. Puedes marcar más de una situación."
+          group
+        >
+          <CheckboxChips
+            name="sleepChallenges"
             options={sleepOptions}
-            value={draft.sleepQuality}
-            onChange={(value) => onChange('sleepQuality', value)}
-            columns={1}
+            values={draft.sleepChallenges}
+            onToggle={onToggleSleepChallenge}
             ariaLabel="Calidad del descanso"
           />
         </Field>
 
         <Field
-          id="wellness-stress"
-          label="¿Sientes estrés o ansiedad con frecuencia?"
-          error={errors.stress}
-          required
+          id="wellness-meditation"
+          label="Experiencia con la meditación"
+          hint="Opcional."
           group
         >
           <ChoiceCards
-            name="stress"
-            options={stressOptions}
-            value={draft.stress}
-            onChange={(value) => onChange('stress', value)}
-            ariaLabel="Nivel de estrés"
+            name="meditationExperience"
+            options={meditationOptions}
+            value={draft.meditationExperience}
+            onChange={(value) => onChange('meditationExperience', value)}
+            ariaLabel="Experiencia en meditación"
+          />
+        </Field>
+
+        <Field
+          id="wellness-emotional"
+          label="¿Qué te ayudaría más en lo emocional?"
+          hint="Opcional."
+          group
+        >
+          <CheckboxChips
+            name="emotionalNeeds"
+            options={emotionalOptions}
+            values={draft.emotionalNeeds}
+            onToggle={(value) => onToggleArray('emotionalNeeds', value)}
+            ariaLabel="Necesidades emocionales"
           />
         </Field>
       </ProfileSection>
@@ -235,24 +392,20 @@ export default function WellnessTab({
       <ProfileSection
         icon={<TargetIcon size={17} />}
         title="Objetivos y retos"
-        description="Elige lo que quieres priorizar y lo que suele dificultarte mantener el ritmo."
+        description="Elige hasta 3 metas prioritarias y lo que suele dificultarte mantener el ritmo."
         tone="gold"
       >
         <Field
           id="wellness-goals"
           label="¿Qué te gustaría priorizar en tu bienestar?"
-          hint={
-            draft.objetivos.length === 0
-              ? 'Aún no has elegido objetivos. Puedes seleccionar varios.'
-              : 'Puedes seleccionar más de un objetivo.'
-          }
+          hint="Puedes elegir hasta 3 objetivos principales."
           group
         >
           <CheckboxCards
             name="objetivos"
             options={goalOptions}
             values={draft.objetivos}
-            onToggle={onToggleGoal}
+            onToggle={(value) => onToggleArray('objetivos', value, 3)}
             ariaLabel="Objetivos de bienestar"
           />
         </Field>
@@ -260,18 +413,14 @@ export default function WellnessTab({
         <Field
           id="wellness-obstacles"
           label="¿Qué suele dificultar que mantengas una rutina?"
-          hint={
-            draft.obstaculos.length === 0
-              ? 'Aún no has elegido ningún obstáculo. Puedes seleccionar varios.'
-              : 'Puedes seleccionar más de una opción.'
-          }
+          hint="Opcional. Puedes elegir varias opciones."
           group
         >
           <CheckboxChips
             name="obstaculos"
             options={obstacleOptions}
             values={draft.obstaculos}
-            onToggle={onToggleObstacle}
+            onToggle={(value) => onToggleArray('obstaculos', value)}
             ariaLabel="Obstáculos para mantener una rutina"
           />
         </Field>
@@ -279,40 +428,36 @@ export default function WellnessTab({
 
       <ProfileSection
         icon={<SproutIcon size={17} />}
-        title="Rutina y estilo de vida"
-        description="El contexto de tu día a día nos ayuda a proponerte hábitos realistas."
+        title="Estilo de vida e intereses"
+        description="Personaliza tus lecturas y el enfoque general de tu espacio."
         tone="teal"
       >
         <Field
-          id="wellness-routine"
-          label="¿Cómo describirías tu rutina diaria?"
-          error={errors.dailyRoutine}
-          required
+          id="wellness-interests"
+          label="¿Sobre qué temas te interesa leer?"
+          hint="Opcional. Mejora la selección de artículos en tu plan."
           group
         >
-          <ChoiceCards
-            name="dailyRoutine"
-            options={routineOptions}
-            value={draft.dailyRoutine}
-            onChange={(value) => onChange('dailyRoutine', value)}
-            columns={1}
-            ariaLabel="Rutina diaria"
+          <CheckboxChips
+            name="contentInterests"
+            options={interestOptions}
+            values={draft.contentInterests}
+            onToggle={(value) => onToggleArray('contentInterests', value)}
+            ariaLabel="Intereses de lectura"
           />
         </Field>
 
         <Field
           id="wellness-lifestyle"
-          label="¿Cómo definirías tu estilo de vida?"
-          error={errors.lifestyle}
-          required
+          label="¿Qué estilo de vida te representa más? (hasta 2)"
+          hint="Opcional."
           group
         >
-          <ChoiceCards
-            name="lifestyle"
+          <CheckboxChips
+            name="lifestyleTags"
             options={lifestyleOptions}
-            value={draft.lifestyle}
-            onChange={(value) => onChange('lifestyle', value)}
-            columns={1}
+            values={draft.lifestyleTags}
+            onToggle={(value) => onToggleArray('lifestyleTags', value, 2)}
             ariaLabel="Estilo de vida"
           />
         </Field>

@@ -81,16 +81,16 @@ export default function PersonalTab({
             value={draft.lastName}
             onChange={(value) => onChange('lastName', value)}
             error={errors.lastName}
+            hint="Opcional."
             autoComplete="family-name"
             maxLength={80}
-            required
           />
 
           <Field
             id="profile-country"
             label="País"
             error={errors.country}
-            required
+            hint="Opcional."
           >
             <Select
               id="profile-country"
@@ -102,7 +102,7 @@ export default function PersonalTab({
                 <span className="profile-select-leading" aria-hidden>
                   <GlobeIcon size={15} />
                 </span>
-                <SelectValue placeholder="Selecciona tu país" />
+                <SelectValue placeholder="Selecciona tu país (opcional)" />
               </SelectTrigger>
               <SelectContent>
                 {countryOptions.map((option) => (
@@ -132,7 +132,7 @@ export default function PersonalTab({
             id="profile-gender"
             label="Género"
             error={errors.gender}
-            required
+            hint="Opcional."
             group
             className="profile-field--full"
           >

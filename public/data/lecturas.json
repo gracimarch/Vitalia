@@ -62,7 +62,29 @@
           "title": "Conclusión",
           "content": "<p>Incorporar pausas activas con mindfulness en tu día a día no requiere grandes esfuerzos, pero sus beneficios son notables. Ya sea en el trabajo, en casa o mientras estudias, tomar unos minutos para moverte conscientemente puede transformar tu productividad y tu calidad de vida.</p><p>Así que la próxima vez que sientas el peso del estrés o la fatiga, recuerda: una pausa activa no solo te hará sentir mejor, sino que también te ayudará a reconectar contigo mismo de manera consciente. ¡Tu bienestar y tu productividad te lo agradecerán!</p>"
         }
-      ]
+      ],
+      "metadata": {
+        "goals": [
+          "focus_productivity",
+          "reduce_stress"
+        ],
+        "topics": [
+          "productivity",
+          "movement"
+        ],
+        "readingMinutes": 12,
+        "mobilityRelevance": [
+          "back_posture"
+        ],
+        "lifestyleFit": [
+          "work_study_intense",
+          "balance_calm"
+        ],
+        "suitableGroups": [
+          "office_workers",
+          "students"
+        ]
+      }
     },
     {
       "slug": "enfoque-integral-trabajo",
@@ -130,7 +152,27 @@
           "title": "Conclusión",
           "content": "<p>Incorporar un enfoque integral en el trabajo no solo es una estrategia para mejorar la productividad, sino que también es una forma de <strong class=\"underline\">cuidar el bienestar general</strong>, fomentar la creatividad y promover el desarrollo personal. Este enfoque holístico reconoce que somos seres complejos y que nuestras diferentes dimensiones están interconectadas, por lo que todas deben ser atendidas para lograr un rendimiento óptimo y sostenible.</p><p>Al integrar el bienestar físico, mental, emocional y espiritual en la vida laboral, no solo mejoramos la eficiencia, sino que también encontramos un mayor sentido de propósito y satisfacción en lo que hacemos. Este cambio de percepción no solo beneficia a los individuos, sino que también tiene un impacto positivo en las organizaciones, creando un entorno laboral más saludable, innovador y productivo.</p><p>Te invitamos a reflexionar sobre tu enfoque actual en el trabajo y considerar cómo podrías integrar más aspectos de tu ser para <strong class=\"underline\">alcanzar un mayor equilibrio y bienestar</strong>. Recuerda que la verdadera productividad no se trata de siempre hacer más, sino de hacerlo de manera que te acerque a una vida más plena y satisfactoria.</p>"
         }
-      ]
+      ],
+      "metadata": {
+        "goals": [
+          "focus_productivity",
+          "reduce_stress"
+        ],
+        "topics": [
+          "productivity",
+          "mental_health"
+        ],
+        "readingMinutes": 12,
+        "mobilityRelevance": [],
+        "lifestyleFit": [
+          "work_study_intense",
+          "balance_calm"
+        ],
+        "suitableGroups": [
+          "office_workers",
+          "general"
+        ]
+      }
     },
     {
       "slug": "autocuidado-habitos",
@@ -198,7 +240,28 @@
           "title": "Conclusión",
           "content": "<p>El autocuidado es un viaje personal y continuo que <strong class=\"underline\">requiere atención y dedicación diaria.</strong> Al adoptar pequeños hábitos de autocuidado en tu rutina diaria, puedes mejorar significativamente tu bienestar físico, mental y emocional. Recuerda que cada pequeño cambio cuenta y que el autocuidado es esencial para vivir una vida equilibrada y plena. Reflexiona sobre cómo puedes integrar estas prácticas en tu vida diaria y comienza hoy mismo a cuidar de ti de una manera más consciente y amorosa. ¡Tu cuerpo y mente lo merecen!</p>"
         }
-      ]
+      ],
+      "metadata": {
+        "goals": [
+          "reduce_stress",
+          "more_energy",
+          "spiritual_connection"
+        ],
+        "topics": [
+          "mental_health",
+          "productivity"
+        ],
+        "readingMinutes": 10,
+        "mobilityRelevance": [],
+        "lifestyleFit": [
+          "balance_calm",
+          "spiritual"
+        ],
+        "suitableGroups": [
+          "beginners",
+          "general"
+        ]
+      }
     },
     {
       "slug": "siestas-cortas",
@@ -253,7 +316,30 @@
           "title": "Conclusión",
           "content": "<p>Tomar una siesta no es solo una forma de combatir el cansancio; es una herramienta valiosa para mejorar tu bienestar físico y mental. Desde restaurar el estado de alerta hasta mejorar el estado de ánimo y potenciar el rendimiento cognitivo, las siestas ofrecen beneficios significativos cuando se toman de manera adecuada. Si sigues los consejos sobre la duración, el momento del día y el ambiente ideal, puedes incorporar este hábito en tu rutina diaria sin que afecte tu sueño nocturno. Así que la próxima vez que sientas fatiga durante el día, no dudes en recostarte y disfrutar de una siesta revitalizadora. ¡Tu cuerpo y tu mente te lo agradecerán!</p>"
         }
-      ]
+      ],
+      "metadata": {
+        "goals": [
+          "improve_sleep",
+          "more_energy",
+          "focus_productivity"
+        ],
+        "topics": [
+          "mental_health",
+          "productivity"
+        ],
+        "readingMinutes": 10,
+        "mobilityRelevance": [
+          "sensory_fatigue"
+        ],
+        "lifestyleFit": [
+          "work_study_intense",
+          "balance_calm"
+        ],
+        "suitableGroups": [
+          "sleep_support",
+          "office_workers"
+        ]
+      }
     },
     {
       "slug": "tecnicas-estres",
@@ -326,7 +412,25 @@
           "title": "Conclusión",
           "content": "<p>El manejo del estrés es fundamental para llevar una vida saludable y equilibrada. A través de técnicas descriptas, podemos reducir el impacto negativo del estrés y mejorar nuestro bienestar general. El autocuidado es una práctica continua, y aprender a gestionar el estrés es una inversión en nuestra salud física y mental.</p><p>En Vitalia, como plataforma de bienestar contamos con algunos recursos que pueden ser de gran utilidad, tales como meditaciones, dietas y rutinas de ejercicio ¡Te invitamos a explorarlas en el apartado \"Mi Espacio\"!</p>"
         }
-      ]
+      ],
+      "metadata": {
+        "goals": [
+          "reduce_stress"
+        ],
+        "topics": [
+          "mental_health"
+        ],
+        "readingMinutes": 10,
+        "mobilityRelevance": [],
+        "lifestyleFit": [
+          "balance_calm",
+          "work_study_intense"
+        ],
+        "suitableGroups": [
+          "stressed",
+          "general"
+        ]
+      }
     },
     {
       "slug": "alimentacion-consciente",
@@ -385,7 +489,25 @@
           "title": "Conclusión",
           "content": "<p>La <strong class=\"underline\">alimentación consciente</strong> es una herramienta poderosa que puede transformar tu relación con la comida y, por ende, tu <strong class=\"underline\">bienestar general</strong>. Al estar más presente y consciente durante el acto de comer, puedes aprender a disfrutar más de los alimentos, tomar decisiones más saludables y reducir el estrés y la ansiedad relacionados con la nutrición.</p><p>Este enfoque no solo promueve una relación más equilibrada con la comida, sino que también te ayuda a estar más en sintonía con tu cuerpo y sus necesidades. Integrar la alimentación consciente en tu vida diaria es un proceso gradual, pero con práctica y dedicación, los beneficios pueden ser significativos.</p>"
         }
-      ]
+      ],
+      "metadata": {
+        "goals": [
+          "mindful_eating",
+          "spiritual_connection"
+        ],
+        "topics": [
+          "nutrition"
+        ],
+        "readingMinutes": 9,
+        "mobilityRelevance": [],
+        "lifestyleFit": [
+          "balance_calm",
+          "spiritual"
+        ],
+        "suitableGroups": [
+          "general"
+        ]
+      }
     },
     {
       "slug": "actividad-fisica-facil",
@@ -444,7 +566,29 @@
           "title": "Conclusión",
           "content": "<p>La movilidad reducida no es un impedimento para mantener una vida activa y saludable. Con las <strong>adaptaciones adecuadas</strong> y un <strong>enfoque positivo</strong>, puedes disfrutar de los innumerables beneficios del ejercicio, desde mejorar tu <strong>salud física</strong> hasta fortalecer tu <strong>bienestar emocional</strong>. La clave está en encontrar lo que funciona para ti y mantenerte comprometido con tu propio bienestar. ¡El camino hacia una mejor calidad de vida está al alcance de todos!</p>"
         }
-      ]
+      ],
+      "metadata": {
+        "goals": [
+          "physical_strength",
+          "more_energy"
+        ],
+        "topics": [
+          "movement"
+        ],
+        "readingMinutes": 8,
+        "mobilityRelevance": [
+          "seated_wheelchair",
+          "gentle_pace",
+          "low_impact_joints"
+        ],
+        "lifestyleFit": [
+          "balance_calm"
+        ],
+        "suitableGroups": [
+          "wheelchair_users",
+          "limited_mobility"
+        ]
+      }
     },
     {
       "slug": "vida-sostenible",
@@ -508,7 +652,24 @@
           "title": "Conclusión",
           "content": "<p>Llevar un estilo de vida más sostenible no solo beneficia al planeta, sino también a tu salud y bienestar. A través de pequeños cambios, como reducir el uso de plásticos, optar por el transporte público y consumir de manera consciente, podemos tener un impacto significativo en nuestro entorno. Además, adoptar la economía circular nos permite aprovechar al máximo los recursos disponibles, reduciendo el desperdicio y apoyando un sistema económico más justo y sostenible.</p><p>Es un viaje que empieza con un paso, y cada acción cuenta. Reflexiona sobre tu estilo de vida actual, identifica áreas donde puedas hacer mejoras, y comienza a implementar cambios graduales.</p>"
         }
-      ]
+      ],
+      "metadata": {
+        "goals": [
+          "spiritual_connection",
+          "mindful_eating"
+        ],
+        "topics": [
+          "sustainability"
+        ],
+        "readingMinutes": 10,
+        "mobilityRelevance": [],
+        "lifestyleFit": [
+          "sustainable"
+        ],
+        "suitableGroups": [
+          "eco_conscious"
+        ]
+      }
     },
     {
       "slug": "dieta-plantas",
@@ -572,7 +733,28 @@
           "title": "Conclusión",
           "content": "<p>La transición a una dieta vegetariana no solo es posible, sino que también puede ser emocionante y sabrosa si sigues algunos de los consejos que hemos compartido. Asegúrate de incluir una variedad de proteínas vegetales, vitaminas y minerales en tu dieta para mantenerla equilibrada y nutritiva. Además, aprovecha la oportunidad para experimentar con nuevos ingredientes, sabores y recetas. Una dieta vegetariana bien planificada puede ofrecer todos los nutrientes que necesitas para llevar una vida saludable, sin comprometer el sabor ni la diversión de tus comidas.</p>"
         }
-      ]
+      ],
+      "metadata": {
+        "goals": [
+          "mindful_eating",
+          "more_energy"
+        ],
+        "topics": [
+          "nutrition",
+          "sustainability"
+        ],
+        "readingMinutes": 10,
+        "mobilityRelevance": [],
+        "lifestyleFit": [
+          "sustainable",
+          "active_movement"
+        ],
+        "suitableGroups": [
+          "vegetarian",
+          "vegan",
+          "flexitarian"
+        ]
+      }
     },
     {
       "slug": "rutina-nocturna",
@@ -636,7 +818,24 @@
           "title": "Conclusión",
           "content": "<p>Una rutina nocturna bien establecida puede transformar tu calidad de vida al mejorar tu descanso. No se trata solo de dormir más, sino de dormir mejor, lo que a su vez te permitirá afrontar el día con más energía y una actitud positiva. Los hábitos que adoptamos antes de dormir, desde las actividades relajantes hasta los alimentos que consumimos, pueden marcar una gran diferencia en cómo dormimos y cómo nos sentimos al despertar.</p><p>Recuerda que la consistencia es clave, así que no te desanimes si no ves resultados inmediatos. Al implementar estos consejos y escuchar las señales de tu cuerpo, estarás en camino de lograr un sueño reparador y revitalizante. ¡Es hora de darle la bienvenida a un descanso profundo y reparador!</p>"
         }
-      ]
+      ],
+      "metadata": {
+        "goals": [
+          "improve_sleep",
+          "reduce_stress"
+        ],
+        "topics": [
+          "mental_health"
+        ],
+        "readingMinutes": 10,
+        "mobilityRelevance": [],
+        "lifestyleFit": [
+          "balance_calm"
+        ],
+        "suitableGroups": [
+          "sleep_support"
+        ]
+      }
     },
     {
       "slug": "tecnica-15-minutos",
@@ -700,7 +899,24 @@
           "title": "Conclusión",
           "content": "<p>La técnica de los 15 minutos es una herramienta poderosa y accesible para cualquier persona que desee aprender algo nuevo, mejorar una habilidad o expandir sus conocimientos. La clave está en la constancia y la disciplina: Al practicar de manera constante y mantener el compromiso diario, notarás un progreso sorprendente. ¡No esperes más!</p>"
         }
-      ]
+      ],
+      "metadata": {
+        "goals": [
+          "focus_productivity"
+        ],
+        "topics": [
+          "productivity"
+        ],
+        "readingMinutes": 12,
+        "mobilityRelevance": [],
+        "lifestyleFit": [
+          "work_study_intense"
+        ],
+        "suitableGroups": [
+          "busy_schedule",
+          "students"
+        ]
+      }
     },
     {
       "slug": "mente-activa",
@@ -750,7 +966,27 @@
           "title": "Nutrición y descanso: clave para una mente ágil",
           "content": "<p>Una dieta y nutrición equilibradas tienen un impacto directo en la función cerebral. Procura comer alimentos ricos en Omega-3 como salmón atún o sardinas, los cuales son fundamentales para la regeneración neuronal y la prevención del deterioro cognitivo.</p>\n            <p>Del mismo modo, el sueño es esencial para consolidar la información que aprendemos a lo largo del día. Mientras dormimos, el cerebro organiza los recuerdos, elimina toxinas y refuerza las conexiones neuronales, fortaleciendo nuestra capacidad cognitiva. Ciertos hábitos como evitar las pantallas antes de dormir, establecer una <a class=\"underline\" style=\"color: #60C1BB;\" target=\"_blank\" href=\"/lecturas/como-crear-rutina-nocturna-para-mejor-sueno.html\">rutina nocturna</a> o usar técnicas de relajación juega un papel clave en la consolidación de la memoria y la plasticidad neuronal.</p>"
         }
-      ]
+      ],
+      "metadata": {
+        "goals": [
+          "focus_productivity",
+          "more_energy"
+        ],
+        "topics": [
+          "mental_health"
+        ],
+        "readingMinutes": 12,
+        "mobilityRelevance": [
+          "gentle_pace"
+        ],
+        "lifestyleFit": [
+          "balance_calm"
+        ],
+        "suitableGroups": [
+          "older_adults",
+          "general"
+        ]
+      }
     },
     {
       "slug": "nutricion-discapacidad",
@@ -809,7 +1045,29 @@
           "title": "Conclusión",
           "content": "<p>La nutrición es una herramienta poderosa para mejorar la calidad de vida, especialmente en personas con movilidad reducida. Adoptar una dieta equilibrada, rica en nutrientes y ajustada a las necesidades individuales, puede ayudar a prevenir complicaciones de salud, mantener un peso saludable y promover el bienestar general. Al final, la alimentación no es solo una necesidad básica; es una forma de cuidado personal que puede tener un impacto profundo en la salud y la felicidad. Por esta razón, desde Vitalia te ofrecemos planes nutricionales que se ajustan a tus necesidades. <a class=\"item-indice\" href=\"../blog.html\" target=\"_blank\">descúbrelos aquí</a>.</p>"
         }
-      ]
+      ],
+      "metadata": {
+        "goals": [
+          "mindful_eating",
+          "more_energy"
+        ],
+        "topics": [
+          "nutrition"
+        ],
+        "readingMinutes": 10,
+        "mobilityRelevance": [
+          "seated_wheelchair",
+          "gentle_pace",
+          "low_impact_joints"
+        ],
+        "lifestyleFit": [
+          "balance_calm"
+        ],
+        "suitableGroups": [
+          "wheelchair_users",
+          "limited_mobility"
+        ]
+      }
     },
     {
       "slug": "relajacion-movilidad",
@@ -868,7 +1126,29 @@
           "title": "Conclusión",
           "content": "<p>Mantener una buena salud mental es esencial para las personas con movilidad reducida, ya que les permite enfrentar los desafíos diarios con mayor <strong class=\"underline\">resiliencia</strong> y bienestar. Adaptar técnicas de relajación, fomentar la autonomía y utilizar recursos de apoyo son pasos clave hacia una vida más equilibrada y plena. Reflexiona sobre tu propio bienestar y considera cómo puedes integrar estas estrategias en tu vida diaria para mejorar tu <strong class=\"underline\">calidad de vida</strong>. Tu salud mental es tan importante como tu salud física, y cuidarla debe ser una prioridad en tu viaje hacia un <strong class=\"underline\">bienestar integral</strong>.</p>"
         }
-      ]
+      ],
+      "metadata": {
+        "goals": [
+          "reduce_stress",
+          "spiritual_connection"
+        ],
+        "topics": [
+          "mental_health"
+        ],
+        "readingMinutes": 7,
+        "mobilityRelevance": [
+          "seated_wheelchair",
+          "gentle_pace",
+          "low_impact_joints"
+        ],
+        "lifestyleFit": [
+          "balance_calm"
+        ],
+        "suitableGroups": [
+          "wheelchair_users",
+          "limited_mobility"
+        ]
+      }
     }
   ]
 }

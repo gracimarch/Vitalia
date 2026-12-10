@@ -7,8 +7,17 @@ import {
   StarIcon,
 } from '@animateicons/react/lucide';
 import { logSession } from '@/lib/progress';
+import { useAuth } from '@/lib/auth-context';
+import { recordResourceCompletion } from '@/lib/progress-service';
 
-export default function CompleteSessionButton({ durationStr }: { durationStr: string }) {
+export default function CompleteSessionButton({
+  durationStr,
+  slug,
+}: {
+  durationStr: string;
+  slug?: string;
+}) {
+  const { user } = useAuth();
   const [completed, setCompleted] = useState(false);
   const btnHover = useIconHover();
 
@@ -16,6 +25,14 @@ export default function CompleteSessionButton({ durationStr }: { durationStr: st
     if (completed) return;
     const minutes = parseInt(durationStr, 10) || 20;
     logSession(minutes);
+    if (user) {
+      const resolvedSlug =
+        slug ||
+        (typeof window !== 'undefined'
+          ? window.location.pathname.split('/').filter(Boolean).pop() ?? 'routine'
+          : 'routine');
+      void recordResourceCompletion(user.uid, 'routine', resolvedSlug, minutes);
+    }
     setCompleted(true);
   };
 
