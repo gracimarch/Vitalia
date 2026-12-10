@@ -18,6 +18,18 @@ It unifies horizontal icon + label selection bars across the app—supporting bo
 | `className` | `string` | `undefined` | CSS class for the `<nav>` container (e.g. `'header-nav'`, `'me-tabs'`). |
 | `itemClassName` | `string` | `''` | Base CSS class applied to every item (e.g. `'header-nav-link'`, `'me-tab'`). |
 | `activeClassName` | `string` | `'active'` | CSS class appended when `item.active` is `true` (e.g. `'active'`, `'is-active'`). |
+| `rubber` | `RubberSegmentOptions` | `{ enabled: true, squash: 3, glide: 75, speed: 1, draggable: true }` | Configures the React Bits `RubberSegment` sliding/stretching thumb. |
+
+### `RubberSegmentOptions`
+
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `enabled` | `boolean` | `true` | Enable the rubber-stretching sliding thumb. |
+| `squash` | `number` | `3` | Pixels the trailing edge overshoots past the target slot before relaxing. |
+| `glide` | `number` | `75` | Velocity multiplier for drag-flick slot projection (`0` = nearest slot). |
+| `speed` | `number` | `1` | Animation speed multiplier. |
+| `draggable` | `boolean` | `true` | Allow grabbing and dragging/flicking the active thumb across slots. |
+| `thumbClassName` | `string` | `undefined` | Optional extra CSS class for the sliding thumb element. |
 
 ### `ToggleSelectionItem<T>`
 

@@ -45,6 +45,7 @@ interface TodayBentoProps {
   meditaciones: MeditacionItem[];
   dailyRutina: RutinaItem | null;
   dailyLectura: LecturaItem | null;
+  planError?: string | null;
   onGoToPlan: (filter?: 'rutinas' | 'meditacion' | 'dietas' | 'lecturas') => void;
 }
 
@@ -66,6 +67,7 @@ export default function TodayBento({
   meditaciones,
   dailyRutina,
   dailyLectura,
+  planError,
   onGoToPlan,
 }: TodayBentoProps) {
   const [focusMode, setFocusMode] = useState<FocusMode>('auto');
@@ -128,16 +130,22 @@ export default function TodayBento({
         </div>
       )}
 
-      {/* Empty personalized scores prompt (only if no Firestore scores yet) */}
-      {scoreState === 'empty' && (
-        <div className="me-empty-plan-banner">
+      {/* Empty or error personalized scores prompt */}
+      {(scoreState === 'empty' || scoreState === 'error') && (
+        <div className="me-empty-plan-banner" role={scoreState === 'error' ? 'alert' : undefined}>
           <div className="me-empty-plan-icon" aria-hidden>
             <StarIcon size={22} />
           </div>
           <div className="me-empty-plan-text">
-            <h3>Aún no tienes recomendaciones generadas</h3>
+            <h3>
+              {scoreState === 'error'
+                ? 'No pudimos cargar tu plan personalizado'
+                : 'Aún no tienes recomendaciones generadas'}
+            </h3>
             <p>
-              Genera tu selección personalizada de rutinas, alimentación y lecturas según tu perfil de bienestar.
+              {scoreState === 'error'
+                ? planError ?? 'Ocurrió un problema al generar tus recomendaciones. Inténtalo de nuevo.'
+                : 'Genera tu selección personalizada de rutinas, meditaciones, alimentación y lecturas según tu perfil de bienestar.'}
             </p>
           </div>
           <button
@@ -147,7 +155,11 @@ export default function TodayBento({
             onClick={onGenerateRecs}
             disabled={generating}
           >
-            {generating ? 'Generando tu plan…' : 'Generar mis recomendaciones'}
+            {generating
+              ? 'Generando tu plan…'
+              : scoreState === 'error'
+                ? 'Reintentar'
+                : 'Generar mis recomendaciones'}
           </button>
         </div>
       )}

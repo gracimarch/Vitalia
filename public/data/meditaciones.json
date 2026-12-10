@@ -6,7 +6,25 @@
       "description": "Empieza tu día con intención y claridad mental.",
       "duration": "5 min",
       "src": "/assets/audios/meditaciones/meditacionMatutina_plan1y9y6.mp3",
-      "color": "#80CACD"
+      "color": "#80CACD",
+      "metadata": {
+        "goals": [
+          "more_energy",
+          "focus_productivity"
+        ],
+        "experienceLevel": "beginner",
+        "durationMinutes": 5,
+        "durationBucket": "short",
+        "emotionalNeeds": [
+          "mood_boost"
+        ],
+        "bestMoments": [
+          "morning",
+          "flexible"
+        ],
+        "sleepSupport": false,
+        "sensoryLoad": "gentle"
+      }
     },
     {
       "id": "empezar_positivo",
@@ -14,7 +32,25 @@
       "description": "Una guía para afrontar la jornada con optimismo.",
       "duration": "10 min",
       "src": "/assets/audios/meditaciones/empezarPositivamente_plan6y7.mp3",
-      "color": "#B571DE"
+      "color": "#B571DE",
+      "metadata": {
+        "goals": [
+          "more_energy",
+          "spiritual_connection"
+        ],
+        "experienceLevel": "occasional",
+        "durationMinutes": 10,
+        "durationBucket": "medium",
+        "emotionalNeeds": [
+          "mood_boost",
+          "self_compassion"
+        ],
+        "bestMoments": [
+          "morning"
+        ],
+        "sleepSupport": false,
+        "sensoryLoad": "gentle"
+      }
     },
     {
       "id": "ansiedad",
@@ -22,7 +58,25 @@
       "description": "Respiraciones guiadas para momentos de mucho estrés.",
       "duration": "3 min",
       "src": "/assets/audios/meditaciones/respiracionesAliviarAnsiedad_plan7.mp3",
-      "color": "#E1947F"
+      "color": "#E1947F",
+      "metadata": {
+        "goals": [
+          "reduce_stress"
+        ],
+        "experienceLevel": "beginner",
+        "durationMinutes": 3,
+        "durationBucket": "micro",
+        "emotionalNeeds": [
+          "calm_anxiety"
+        ],
+        "bestMoments": [
+          "midday",
+          "evening",
+          "flexible"
+        ],
+        "sleepSupport": true,
+        "sensoryLoad": "very_gentle"
+      }
     },
     {
       "id": "tension",
@@ -30,7 +84,27 @@
       "description": "Escaneo corporal para liberar tensión física.",
       "duration": "8 min",
       "src": "/assets/audios/meditaciones/meditacionSoltarTension_plan6y7.mp3",
-      "color": "#F4B9B2"
+      "color": "#F4B9B2",
+      "metadata": {
+        "goals": [
+          "reduce_stress",
+          "improve_sleep"
+        ],
+        "experienceLevel": "occasional",
+        "durationMinutes": 8,
+        "durationBucket": "short",
+        "emotionalNeeds": [
+          "release_tension",
+          "calm_anxiety"
+        ],
+        "bestMoments": [
+          "midday",
+          "evening",
+          "flexible"
+        ],
+        "sleepSupport": true,
+        "sensoryLoad": "gentle"
+      }
     },
     {
       "id": "dormir",
@@ -38,7 +112,25 @@
       "description": "Desconecta tu mente y prepárate para un descanso profundo.",
       "duration": "10 min",
       "src": "/assets/audios/meditaciones/relajacionCortaDormir_plan2y6y8y9.mp3",
-      "color": "#4B3F72"
+      "color": "#4B3F72",
+      "metadata": {
+        "goals": [
+          "improve_sleep",
+          "reduce_stress"
+        ],
+        "experienceLevel": "beginner",
+        "durationMinutes": 10,
+        "durationBucket": "medium",
+        "emotionalNeeds": [
+          "calm_anxiety",
+          "release_tension"
+        ],
+        "bestMoments": [
+          "evening"
+        ],
+        "sleepSupport": true,
+        "sensoryLoad": "very_gentle"
+      }
     },
     {
       "id": "paz",
@@ -46,7 +138,27 @@
       "description": "Meditación para encontrar refugio interior.",
       "duration": "12 min",
       "src": "/assets/audios/meditaciones/sienteSeguroyPaz_plan4y6y7.mp3",
-      "color": "#80CACD"
+      "color": "#80CACD",
+      "metadata": {
+        "goals": [
+          "reduce_stress",
+          "spiritual_connection",
+          "improve_sleep"
+        ],
+        "experienceLevel": "regular",
+        "durationMinutes": 12,
+        "durationBucket": "medium",
+        "emotionalNeeds": [
+          "self_compassion",
+          "calm_anxiety"
+        ],
+        "bestMoments": [
+          "evening",
+          "flexible"
+        ],
+        "sleepSupport": true,
+        "sensoryLoad": "immersive"
+      }
     },
     {
       "id": "luz",
@@ -54,7 +166,26 @@
       "description": "Conecta con tu propia energía vital.",
       "duration": "11 min",
       "src": "/assets/audios/meditaciones/conectaLuzInterior_plan4.mp3",
-      "color": "#B571DE"
+      "color": "#B571DE",
+      "metadata": {
+        "goals": [
+          "spiritual_connection",
+          "more_energy"
+        ],
+        "experienceLevel": "regular",
+        "durationMinutes": 11,
+        "durationBucket": "medium",
+        "emotionalNeeds": [
+          "mood_boost",
+          "self_compassion"
+        ],
+        "bestMoments": [
+          "morning",
+          "flexible"
+        ],
+        "sleepSupport": false,
+        "sensoryLoad": "immersive"
+      }
     },
     {
       "id": "express",
@@ -62,7 +193,27 @@
       "description": "Pausa de 1 minuto para resetear tu enfoque.",
       "duration": "1 min",
       "src": "/assets/audios/meditaciones/Relajacion_1minuto_plan2y6.mp3",
-      "color": "#E1947F"
+      "color": "#E1947F",
+      "metadata": {
+        "goals": [
+          "reduce_stress",
+          "focus_productivity"
+        ],
+        "experienceLevel": "beginner",
+        "durationMinutes": 1,
+        "durationBucket": "micro",
+        "emotionalNeeds": [
+          "calm_anxiety",
+          "release_tension"
+        ],
+        "bestMoments": [
+          "morning",
+          "midday",
+          "flexible"
+        ],
+        "sleepSupport": false,
+        "sensoryLoad": "very_gentle"
+      }
     }
   ]
 }

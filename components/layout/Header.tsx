@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth, isLocalDev } from '@/lib/auth-context';
 import VitaliaAvatar from '@/components/ui/VitaliaAvatar';
+import { ToggleSelection } from '@/components/ui/ToggleSelection';
 import { useIconHover } from '@animateicons/react';
 import {
   HouseIcon,
@@ -136,25 +137,37 @@ export default function Header() {
           </Link>
 
           {/* Nav desktop */}
-          <nav className="header-nav" aria-label="Navegación principal">
-            <Link className={`header-nav-link${isActive('/') ? ' active' : ''}`} href="/" {...navHomeHover.triggerProps}>
-              <HouseIcon ref={navHomeHover.ref} size={18} aria-hidden />
-              Inicio
-            </Link>
-            <Link className={`header-nav-link${isActive('/blog') ? ' active' : ''}`} href="/blog" {...navBlogHover.triggerProps}>
-              <PanelLeftIcon ref={navBlogHover.ref} size={18} aria-hidden />
-              Blog
-            </Link>
-            <Link
-              className={`header-nav-link header-nav-link--espacio${isActive('/mi-espacio') ? ' active' : ''}${!user ? ' is-guest' : ''}`}
-              href="/mi-espacio"
-              onClick={handleEspacioClick}
-              {...navEspacioHover.triggerProps}
-            >
-              <LayoutGridIcon ref={navEspacioHover.ref} size={18} aria-hidden className="espacio-icon" />
-              Mi espacio
-            </Link>
-          </nav>
+          <ToggleSelection
+            className="header-nav"
+            ariaLabel="Navegación principal"
+            itemClassName="header-nav-link"
+            activeClassName="active"
+            items={[
+              {
+                id: 'inicio',
+                label: 'Inicio',
+                href: '/',
+                active: isActive('/'),
+                icon: (ref) => <HouseIcon ref={ref} size={18} aria-hidden />,
+              },
+              {
+                id: 'blog',
+                label: 'Blog',
+                href: '/blog',
+                active: isActive('/blog'),
+                icon: (ref) => <PanelLeftIcon ref={ref} size={18} aria-hidden />,
+              },
+              {
+                id: 'mi-espacio',
+                label: 'Mi espacio',
+                href: '/mi-espacio',
+                active: isActive('/mi-espacio'),
+                className: `header-nav-link--espacio${!user ? ' is-guest' : ''}`,
+                onClick: handleEspacioClick,
+                icon: (ref) => <LayoutGridIcon ref={ref} size={18} aria-hidden className="espacio-icon" />,
+              },
+            ]}
+          />
 
           {/* Auth zone */}
           <div className="header-auth">

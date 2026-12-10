@@ -1,3 +1,10 @@
+import type {
+  DietMetadata,
+  MeditationMetadata,
+  ReadingMetadata,
+  RoutineMetadata,
+} from '@/lib/resource-metadata';
+
 export interface RutinaItem {
   slug: string;
   title: string;
@@ -5,6 +12,7 @@ export interface RutinaItem {
   duration?: string;
   introduction?: string;
   image?: string;
+  metadata?: RoutineMetadata;
 }
 
 export interface DietaRecipe {
@@ -35,6 +43,7 @@ export interface DietaItem {
   image?: string;
   schedule?: DietaDay[];
   recipes?: DietaRecipe[];
+  metadata?: DietMetadata;
 }
 
 export interface MeditacionItem {
@@ -44,6 +53,7 @@ export interface MeditacionItem {
   duration: string;
   src: string;
   color?: string;
+  metadata?: MeditationMetadata;
 }
 
 export interface LecturaItem {
@@ -55,29 +65,60 @@ export interface LecturaItem {
   introduction?: string;
   excerpt?: string;
   image?: string;
+  metadata?: ReadingMetadata;
 }
 
 export interface ScoreData {
   articulos?: string[];
   rutinas?: string[];
   planes_alimenticios?: string[];
+  meditaciones?: string[];
+  planVersion?: number;
+  rotationKey?: string;
+  rotationStep?: number;
+  profileSignature?: string;
+  workloadLevel?: 'suave' | 'equilibrado' | 'progresivo';
+  focusSummary?: string;
+  matchReasons?: Record<string, string>;
+  generatedAt?: string;
+  updatedAt?: unknown;
 }
 
 export interface UserProfileData {
   firstName?: string;
   lastName?: string;
+  country?: string;
+  age?: number;
+  gender?: string;
+  mobilityNeeds?: string[];
+  physicalActivity?: string;
+  sessionDurationPref?: string;
+  workoutEnvironment?: string[];
+  dietType?: string;
+  dietaryRestrictions?: string[];
+  otherRestriction?: string;
   objetivos?: string[];
   obstaculos?: string[];
-  physicalActivity?: string;
+  stressLevel?: string;
+  energyLevel?: string;
+  peakMoment?: string;
+  sleepChallenges?: string[];
+  meditationExperience?: string;
+  emotionalNeeds?: string[];
+  contentInterests?: string[];
+  lifestyleTags?: string[];
+  cookingTimePref?: string;
+  /** Legacy fields kept for backward compatibility. */
   disability?: string;
   sleepQuality?: string;
   stress?: string;
   dailyRoutine?: string;
   lifestyle?: string;
   diet?: string;
+  restrictions?: string[];
 }
 
-export type ScoreState = 'loading' | 'empty' | 'loaded';
+export type ScoreState = 'loading' | 'empty' | 'loaded' | 'error';
 
 export type EspacioTab = 'hoy' | 'plan' | 'progreso';
 
