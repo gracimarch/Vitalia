@@ -4,7 +4,7 @@
 
 .diet-page {
   min-height: 100vh;
-  background: var(--bg-cream, #fefbf3);
+  background: var(--bg-main, #fcfbfd);
   color: var(--text-color, #333);
   font-family: var(--font-primary);
 }

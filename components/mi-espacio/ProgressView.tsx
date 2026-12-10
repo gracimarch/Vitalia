@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useIconHover } from '@animateicons/react';
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -33,6 +34,9 @@ export default function ProgressView({
   profile,
   onStartRoutine,
 }: ProgressViewProps) {
+  const exploreHover = useIconHover();
+  const prevHover = useIconHover();
+  const nextHover = useIconHover();
   const [calYear, setCalYear] = useState(() => new Date().getFullYear());
   const [calMonth, setCalMonth] = useState(() => new Date().getMonth());
 
@@ -105,9 +109,9 @@ export default function ProgressView({
           <p>
             Cada vez que completes una rutina, escuches una meditación o marques una pequeña acción, verás tu constancia reflejada aquí sin presiones.
           </p>
-          <button type="button" className="me-primary-btn" onClick={onStartRoutine}>
+          <button type="button" className="me-primary-btn" onClick={onStartRoutine} {...exploreHover.triggerProps}>
             Explorar mi plan
-            <ChevronRightIcon size={16} aria-hidden />
+            <ChevronRightIcon ref={exploreHover.ref} size={16} aria-hidden />
           </button>
         </div>
       )}
@@ -190,16 +194,18 @@ export default function ProgressView({
                 className="me-cal-btn"
                 onClick={handlePrev}
                 aria-label="Mes anterior"
+                {...prevHover.triggerProps}
               >
-                <ChevronLeftIcon size={18} aria-hidden />
+                <ChevronLeftIcon ref={prevHover.ref} size={18} aria-hidden />
               </button>
               <button
                 type="button"
                 className="me-cal-btn"
                 onClick={handleNext}
                 aria-label="Mes siguiente"
+                {...nextHover.triggerProps}
               >
-                <ChevronRightIcon size={18} aria-hidden />
+                <ChevronRightIcon ref={nextHover.ref} size={18} aria-hidden />
               </button>
             </div>
           </div>

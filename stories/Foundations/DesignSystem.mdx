@@ -40,12 +40,12 @@ All global styles are layered in `styles/`:
 - **`Toggle`** (`components/ui/FormControls.tsx`): Accessible `role="switch"` row with title & description.
 - **`Banner` & `Toast`** (`components/ui/Feedback.tsx`): Inline status banners (`info`, `success`, `warning`, `error`) and floating toast notifications (`success`, `error`, `info`).
 - **`VitaliaAvatar`** (`components/ui/VitaliaAvatar.tsx`): Deterministic generative SVG avatar keyed by `seed`.
-- **`RotatingText`** (`components/ui/RotatingText.tsx`): Animated Fraunces italic word rotator for the landing hero.
+- **`RotatingText`** (`components/ui/RotatingText.tsx`): Animated Zilla Slab italic word rotator for the landing hero.
 
 ### Molecules (`Molecules/*`)
 - **`Select`** (`components/ui/Select.tsx`): Compound accessible listbox (`Select`, `SelectTrigger`, `SelectValue`, `SelectContent`, `SelectItem`) with `default` and `floating` trigger variants, keyboard navigation, and `MenuItemHighlight`.
 - **`ChoiceCards`, `ChoicePills`, `CheckboxCards`, `CheckboxChips`** (`components/ui/FormControls.tsx`): Single-select and multi-select option groups with `ChoiceOption[]`.
-- **`CategoryPills`** (`components/blog/CategoryPills.tsx`): Filter toolbar for blog categories with optional item counts and `"Todos"` reset pill.
+- **`CategoryPills`** (`components/blog/CategoryPills.tsx`, `components/ui/FilterPills.css`): **Standard filtering pattern** (badge with circular gradient icon `.pill-icon` + `.pill-text` + optional `.pill-count`). Used for blog categories, `"Mi plan"` resource filters, and `MoodCheckIn` (`¿Cómo te sientes hoy?`).
 - **`ContentCard` & `ContentEmptyState`** (`components/ui/ContentHub.tsx`): Shared content discovery card (image + skeleton + badge + excerpt + footer metadata/CTA, or body-only with `children` slot).
 - **`ResourceCard`** (`components/mi-espacio/ResourceCard.tsx`): Dashboard gradient recommendation card (`routine`, `diet`, `reading`).
 - **`MoodCheckIn`** (`components/mi-espacio/MoodCheckIn.tsx`): Daily energy/mood selector bar.

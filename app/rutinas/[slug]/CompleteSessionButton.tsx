@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useIconHover } from '@animateicons/react';
 import {
   CheckIcon,
   StarIcon,
@@ -9,6 +10,7 @@ import { logSession } from '@/lib/progress';
 
 export default function CompleteSessionButton({ durationStr }: { durationStr: string }) {
   const [completed, setCompleted] = useState(false);
+  const btnHover = useIconHover();
 
   const handleComplete = () => {
     if (completed) return;
@@ -24,8 +26,9 @@ export default function CompleteSessionButton({ durationStr }: { durationStr: st
         className={`overview-complete-btn ${completed ? 'is-completed' : ''}`}
         onClick={handleComplete}
         disabled={completed}
+        {...btnHover.triggerProps}
       >
-        {completed ? <CheckIcon size={16} aria-hidden /> : <StarIcon size={16} aria-hidden />}
+        {completed ? <CheckIcon ref={btnHover.ref} size={16} aria-hidden /> : <StarIcon ref={btnHover.ref} size={16} aria-hidden />}
         <span>{completed ? '¡Sesión registrada!' : 'Marcar como completada'}</span>
       </button>
     </div>

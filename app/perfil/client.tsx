@@ -7,6 +7,7 @@ import {
   sendPasswordResetEmail,
   updateProfile,
 } from 'firebase/auth';
+import { useIconHover } from '@animateicons/react';
 import {
   CircleAlertIcon,
   HeartPulseIcon,
@@ -62,7 +63,7 @@ const TABS = [
   {
     id: 'personal',
     label: 'Perfil',
-    icon: <UserRoundIcon size={16} aria-hidden />,
+    Icon: UserRoundIcon,
     panelIcon: <UserRoundIcon size={22} aria-hidden />,
     tone: 'purple',
     panelTitle: 'Datos personales',
@@ -72,7 +73,7 @@ const TABS = [
   {
     id: 'wellness',
     label: 'Bienestar',
-    icon: <HeartPulseIcon size={16} aria-hidden />,
+    Icon: HeartPulseIcon,
     panelIcon: <HeartPulseIcon size={22} aria-hidden />,
     tone: 'teal',
     panelTitle: 'Preferencias de bienestar',
@@ -82,7 +83,7 @@ const TABS = [
   {
     id: 'preferences',
     label: 'Preferencias',
-    icon: <SlidersHorizontalIcon size={16} aria-hidden />,
+    Icon: SlidersHorizontalIcon,
     panelIcon: <SlidersHorizontalIcon size={22} aria-hidden />,
     tone: 'orange',
     panelTitle: 'Recordatorios y comunicaciones',
@@ -92,7 +93,7 @@ const TABS = [
   {
     id: 'account',
     label: 'Cuenta',
-    icon: <ShieldCheckIcon size={16} aria-hidden />,
+    Icon: ShieldCheckIcon,
     panelIcon: <ShieldCheckIcon size={22} aria-hidden />,
     tone: 'gold',
     panelTitle: 'Cuenta y seguridad',
@@ -207,7 +208,49 @@ function ProfileSkeleton() {
   );
 }
 
+function ProfileTabButton({
+  tab,
+  selected,
+  tabDirty,
+  onSelect,
+  onKeyDown,
+}: {
+  tab: (typeof TABS)[number];
+  selected: boolean;
+  tabDirty: boolean;
+  onSelect: () => void;
+  onKeyDown: (event: React.KeyboardEvent<HTMLButtonElement>) => void;
+}) {
+  const tabHover = useIconHover();
+  const Icon = tab.Icon;
+
+  return (
+    <button
+      type="button"
+      role="tab"
+      id={`profile-tab-${tab.id}`}
+      aria-selected={selected}
+      aria-controls={`profile-panel-${tab.id}`}
+      tabIndex={selected ? 0 : -1}
+      className={`profile-tab${selected ? ' is-active' : ''}`}
+      onClick={onSelect}
+      onKeyDown={onKeyDown}
+      {...tabHover.triggerProps}
+    >
+      <Icon ref={tabHover.ref} size={16} aria-hidden />
+      <span>{tab.label}</span>
+      {tabDirty ? (
+        <span
+          className="profile-tab-dirty"
+          aria-label="Cambios sin guardar"
+        />
+      ) : null}
+    </button>
+  );
+}
+
 function ProfileContent() {
+  const retryHover = useIconHover();
   const { user, logout } = useAuth();
   const router = useRouter();
   const isDemoUser = Boolean(user && isLocalDev() && user.uid === DEV_USER.uid);
@@ -687,8 +730,9 @@ function ProfileContent() {
                   setLoading(true);
                   setRetryKey((key) => key + 1);
                 }}
+                {...retryHover.triggerProps}
               >
-                <RefreshCwIcon size={15} aria-hidden />
+                <RefreshCwIcon ref={retryHover.ref} size={15} aria-hidden />
                 Volver a intentar
               </Button>
             </div>
@@ -746,27 +790,14 @@ function ProfileContent() {
                 (tab.id === 'preferences' && diff.preferences);
 
               return (
-                <button
+                <ProfileTabButton
                   key={tab.id}
-                  type="button"
-                  role="tab"
-                  id={`profile-tab-${tab.id}`}
-                  aria-selected={selected}
-                  aria-controls={`profile-panel-${tab.id}`}
-                  tabIndex={selected ? 0 : -1}
-                  className={`profile-tab${selected ? ' is-active' : ''}`}
-                  onClick={() => setActiveTab(tab.id)}
+                  tab={tab}
+                  selected={selected}
+                  tabDirty={tabDirty}
+                  onSelect={() => setActiveTab(tab.id)}
                   onKeyDown={(event) => handleTabKeyDown(event, index)}
-                >
-                  {tab.icon}
-                  <span>{tab.label}</span>
-                  {tabDirty ? (
-                    <span
-                      className="profile-tab-dirty"
-                      aria-label="Cambios sin guardar"
-                    />
-                  ) : null}
-                </button>
+                />
               );
             })}
           </nav>

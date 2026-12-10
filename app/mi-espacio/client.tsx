@@ -3,14 +3,20 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { useIconHover } from "@animateicons/react";
 import { doc, getDoc } from "firebase/firestore";
 import {
-  ChevronRightIcon,
-  LayoutGridIcon,
+  BookOpenIcon,
   ChartColumnIcon,
-  StarIcon,
+  ChevronRightIcon,
   CompassIcon,
-} from '@animateicons/react/lucide';
+  DumbbellIcon,
+  LayoutGridIcon,
+  SparklesIcon,
+  StarIcon,
+  UtensilsIcon,
+} from "@animateicons/react/lucide";
+import "@/components/ui/FilterPills.css";
 import { db } from "@/lib/firebase";
 import { isLocalDev, useAuth } from "@/lib/auth-context";
 import {
@@ -25,6 +31,7 @@ import TodayBento from "@/components/mi-espacio/TodayBento";
 import ResourceCard from "@/components/mi-espacio/ResourceCard";
 import InlineAudioPlayer from "@/components/mi-espacio/InlineAudioPlayer";
 import ProgressView from "@/components/mi-espacio/ProgressView";
+import { formatRoutineLevel } from "@/lib/content-helpers";
 import {
   buildPersonalizedChecklist,
   getDailyPick,
@@ -53,13 +60,112 @@ interface DashboardProps {
   lecturas: LecturaItem[];
 }
 
-const PLAN_FILTERS: { id: PlanFilter; label: string }[] = [
-  { id: "todo", label: "Todo" },
-  { id: "rutinas", label: "Rutinas" },
-  { id: "meditacion", label: "Meditaciones" },
-  { id: "dietas", label: "Alimentación" },
-  { id: "lecturas", label: "Lecturas" },
+const PLAN_FILTERS: {
+  id: PlanFilter;
+  label: string;
+  icon?: typeof DumbbellIcon;
+  gradient: string;
+  accentColor: string;
+  rgb: string;
+  shadowColor: string;
+  glowColor: string;
+  glowHover: string;
+}[] = [
+  {
+    id: "todo",
+    label: "Todo",
+    gradient: "linear-gradient(135deg, #B571DE 0%, #80CACD 100%)",
+    accentColor: "#B571DE",
+    rgb: "181, 113, 222",
+    shadowColor: "rgba(181, 113, 222, 0.35)",
+    glowColor: "rgba(181, 113, 222, 0.18)",
+    glowHover: "rgba(181, 113, 222, 0.35)",
+  },
+  {
+    id: "rutinas",
+    label: "Rutinas",
+    icon: DumbbellIcon,
+    gradient: "linear-gradient(135deg, #c79ef0 0%, #8b50c7 100%)",
+    accentColor: "#6d38aa",
+    rgb: "123, 70, 184",
+    shadowColor: "rgba(123, 70, 184, 0.28)",
+    glowColor: "rgba(123, 70, 184, 0.16)",
+    glowHover: "rgba(123, 70, 184, 0.3)",
+  },
+  {
+    id: "meditacion",
+    label: "Meditaciones",
+    icon: SparklesIcon,
+    gradient: "linear-gradient(135deg, #74c7ca 0%, #3ca6ac 55%, #27858c 100%)",
+    accentColor: "#27858c",
+    rgb: "43, 158, 167",
+    shadowColor: "rgba(43, 158, 167, 0.28)",
+    glowColor: "rgba(43, 158, 167, 0.16)",
+    glowHover: "rgba(43, 158, 167, 0.3)",
+  },
+  {
+    id: "dietas",
+    label: "Alimentación",
+    icon: UtensilsIcon,
+    gradient: "linear-gradient(135deg, #f6b17a 0%, #e07255 100%)",
+    accentColor: "#b84c32",
+    rgb: "218, 123, 100",
+    shadowColor: "rgba(218, 123, 100, 0.28)",
+    glowColor: "rgba(218, 123, 100, 0.16)",
+    glowHover: "rgba(218, 123, 100, 0.3)",
+  },
+  {
+    id: "lecturas",
+    label: "Lecturas",
+    icon: BookOpenIcon,
+    gradient: "var(--indigo-gradient)",
+    accentColor: "var(--indigo)",
+    rgb: "var(--indigo-rgb)",
+    shadowColor: "var(--indigo-shadow)",
+    glowColor: "var(--indigo-glow)",
+    glowHover: "var(--indigo-glow-hover)",
+  },
 ];
+
+function PlanFilterPill({
+  filter,
+  isActive,
+  onSelect,
+}: {
+  filter: (typeof PLAN_FILTERS)[number];
+  isActive: boolean;
+  onSelect: () => void;
+}) {
+  const Icon = filter.icon;
+  const pillHover = useIconHover();
+
+  return (
+    <button
+      type="button"
+      aria-pressed={isActive}
+      className={`category-pill ${!Icon ? "all-pill" : ""} ${isActive ? "active" : ""}`.trim()}
+      onClick={onSelect}
+      style={
+        {
+          "--pill-gradient": filter.gradient,
+          "--pill-accent": filter.accentColor,
+          "--pill-rgb": filter.rgb,
+          "--pill-shadow": filter.shadowColor,
+          "--pill-glow": filter.glowColor,
+          "--pill-glow-hover": filter.glowHover,
+        } as React.CSSProperties
+      }
+      {...(Icon ? pillHover.triggerProps : {})}
+    >
+      {Icon && (
+        <div className="pill-icon" aria-hidden="true">
+          <Icon ref={pillHover.ref} size={15} />
+        </div>
+      )}
+      <span className="pill-text">{filter.label}</span>
+    </button>
+  );
+}
 
 function resolveTabFromParam(t: string | null): {
   tab: EspacioTab;
@@ -84,6 +190,13 @@ function Dashboard({
   lecturas,
 }: DashboardProps) {
   const { user } = useAuth();
+  const hoyTabHover = useIconHover();
+  const planTabHover = useIconHover();
+  const progresoTabHover = useIconHover();
+  const rutinasLinkHover = useIconHover();
+  const meditacionesLinkHover = useIconHover();
+  const dietasLinkHover = useIconHover();
+  const blogLinkHover = useIconHover();
   const searchParams = useSearchParams();
 
   const initialNav = resolveTabFromParam(searchParams.get("tab"));
@@ -127,7 +240,9 @@ function Dashboard({
         setGratitude(savedGratitude ?? "");
 
         const savedChecklist = localStorage.getItem(checklistKey);
-        const parsedChecklist = savedChecklist ? JSON.parse(savedChecklist) : [];
+        const parsedChecklist = savedChecklist
+          ? JSON.parse(savedChecklist)
+          : [];
         setCheckedIds(Array.isArray(parsedChecklist) ? parsedChecklist : []);
       } catch {
         /* ignore unavailable storage */
@@ -387,8 +502,9 @@ function Dashboard({
               aria-selected={activeTab === "hoy"}
               className={`me-tab ${activeTab === "hoy" ? "is-active" : ""}`}
               onClick={() => setActiveTab("hoy")}
+              {...hoyTabHover.triggerProps}
             >
-              <LayoutGridIcon size={16} aria-hidden />
+              <LayoutGridIcon ref={hoyTabHover.ref} size={16} aria-hidden />
               Hoy
             </button>
             <button
@@ -398,8 +514,9 @@ function Dashboard({
               aria-selected={activeTab === "plan"}
               className={`me-tab ${activeTab === "plan" ? "is-active" : ""}`}
               onClick={() => setActiveTab("plan")}
+              {...planTabHover.triggerProps}
             >
-              <CompassIcon size={16} aria-hidden />
+              <CompassIcon ref={planTabHover.ref} size={16} aria-hidden />
               Mi plan
             </button>
             <button
@@ -409,8 +526,9 @@ function Dashboard({
               aria-selected={activeTab === "progreso"}
               className={`me-tab ${activeTab === "progreso" ? "is-active" : ""}`}
               onClick={() => setActiveTab("progreso")}
+              {...progresoTabHover.triggerProps}
             >
-              <ChartColumnIcon size={16} aria-hidden />
+              <ChartColumnIcon ref={progresoTabHover.ref} size={16} aria-hidden />
               Progreso
             </button>
           </nav>
@@ -454,20 +572,17 @@ function Dashboard({
           >
             <div className="me-plan-toolbar">
               <div
-                className="me-filter-pills"
+                className="categories-pill-row"
                 role="group"
                 aria-label="Filtrar recursos del plan"
               >
                 {PLAN_FILTERS.map((f) => (
-                  <button
+                  <PlanFilterPill
                     key={f.id}
-                    type="button"
-                    aria-pressed={planFilter === f.id}
-                    className={`me-filter-pill ${planFilter === f.id ? "is-active" : ""}`}
-                    onClick={() => setPlanFilter(f.id)}
-                  >
-                    {f.label}
-                  </button>
+                    filter={f}
+                    isActive={planFilter === f.id}
+                    onSelect={() => setPlanFilter(f.id)}
+                  />
                 ))}
               </div>
             </div>
@@ -507,27 +622,28 @@ function Dashboard({
                   <h2 className="me-plan-section-title">
                     Rutinas de ejercicio
                   </h2>
-                  <Link href="/rutinas" className="me-slot-link">
+                  <Link href="/rutinas" className="me-slot-link" {...rutinasLinkHover.triggerProps}>
                     Ver catálogo completo
-                    <ChevronRightIcon size={15} aria-hidden />
+                    <ChevronRightIcon ref={rutinasLinkHover.ref} size={15} aria-hidden />
                   </Link>
                 </div>
 
                 {scoreState === "loading" ? (
-                  <div className="me-resource-grid">
+                  <div className="me-resource-grid me-resource-grid--routine">
+                    <div className="me-skeleton-card" aria-hidden />
                     <div className="me-skeleton-card" aria-hidden />
                     <div className="me-skeleton-card" aria-hidden />
                     <div className="me-skeleton-card" aria-hidden />
                   </div>
                 ) : recRutinas.length > 0 ? (
-                  <div className="me-resource-grid">
-                    {recRutinas.map((r, i) => (
+                  <div className="me-resource-grid me-resource-grid--routine">
+                    {recRutinas.slice(0, 4).map((r, i) => (
                       <ResourceCard
                         key={r.slug}
                         kind="routine"
                         title={r.title}
                         excerpt={r.introduction}
-                        badge={r.level ?? "Rutina"}
+                        badge={formatRoutineLevel(r.level) || "Rutina"}
                         meta={`${getMinutesFromDuration(r.duration)} min`}
                         href={`/rutinas/${r.slug}`}
                         ctaLabel="Empezar"
@@ -551,14 +667,19 @@ function Dashboard({
               >
                 <div className="me-plan-section-head">
                   <h2 className="me-plan-section-title">Meditación y calma</h2>
-                  <Link href="/meditaciones" className="me-slot-link">
-                    Abrir vista dedicada
-                    <ChevronRightIcon size={15} aria-hidden />
+                  <Link href="/meditaciones" className="me-slot-link" {...meditacionesLinkHover.triggerProps}>
+                    Ver catálogo completo
+                    <ChevronRightIcon ref={meditacionesLinkHover.ref} size={15} aria-hidden />
                   </Link>
                 </div>
-                <div className="me-audio-grid">
-                  {meditaciones.map((m, i) => (
-                    <InlineAudioPlayer key={m.id} meditation={m} index={i} />
+                <div className="me-audio-grid me-audio-grid--plan">
+                  {meditaciones.slice(0, 4).map((m, i) => (
+                    <InlineAudioPlayer
+                      key={m.id}
+                      meditation={m}
+                      index={i}
+                      hideEyebrow
+                    />
                   ))}
                 </div>
               </section>
@@ -574,31 +695,32 @@ function Dashboard({
                   <h2 className="me-plan-section-title">
                     Alimentación y recetas
                   </h2>
-                  <Link href="/dietas" className="me-slot-link">
-                    Ver todos los planes
-                    <ChevronRightIcon size={15} aria-hidden />
+                  <Link href="/dietas" className="me-slot-link" {...dietasLinkHover.triggerProps}>
+                    Ver catálogo completo
+                    <ChevronRightIcon ref={dietasLinkHover.ref} size={15} aria-hidden />
                   </Link>
                 </div>
 
                 {scoreState === "loading" ? (
-                  <div className="me-resource-grid">
+                  <div className="me-resource-grid me-resource-grid--duo">
+                    <div className="me-skeleton-card" aria-hidden />
                     <div className="me-skeleton-card" aria-hidden />
                     <div className="me-skeleton-card" aria-hidden />
                     <div className="me-skeleton-card" aria-hidden />
                   </div>
                 ) : recDietas.length > 0 ? (
-                  <div className="me-resource-grid">
-                    {recDietas.map((d, i) => (
+                  <div className="me-resource-grid me-resource-grid--duo">
+                    {recDietas.slice(0, 4).map((d, i) => (
                       <ResourceCard
                         key={d.slug}
                         kind="diet"
                         title={d.title}
                         excerpt={d.introduction}
-                        badge={d.duration ?? "Plan"}
-                        meta={
+                        badge={
                           d.type?.replace("Tipo de Alimentación: ", "") ||
-                          "Plan equilibrado"
+                          "Alimentación"
                         }
+                        meta={d.duration ?? "Plan equilibrado"}
                         href={`/dietas/${d.slug}`}
                         ctaLabel="Ver plan"
                         index={i}
@@ -624,21 +746,22 @@ function Dashboard({
                   <h2 className="me-plan-section-title">
                     Lecturas para comprender y cuidarte
                   </h2>
-                  <Link href="/blog" className="me-slot-link">
+                  <Link href="/blog" className="me-slot-link" {...blogLinkHover.triggerProps}>
                     Explorar el blog
-                    <ChevronRightIcon size={15} aria-hidden />
+                    <ChevronRightIcon ref={blogLinkHover.ref} size={15} aria-hidden />
                   </Link>
                 </div>
 
                 {scoreState === "loading" ? (
-                  <div className="me-resource-grid">
+                  <div className="me-resource-grid me-resource-grid--duo">
+                    <div className="me-skeleton-card" aria-hidden />
                     <div className="me-skeleton-card" aria-hidden />
                     <div className="me-skeleton-card" aria-hidden />
                     <div className="me-skeleton-card" aria-hidden />
                   </div>
                 ) : recLecturas.length > 0 ? (
-                  <div className="me-resource-grid">
-                    {recLecturas.map((l, i) => (
+                  <div className="me-resource-grid me-resource-grid--duo">
+                    {recLecturas.slice(0, 4).map((l, i) => (
                       <ResourceCard
                         key={l.slug}
                         kind="reading"

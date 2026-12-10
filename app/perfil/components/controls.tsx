@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { useIconHover } from '@animateicons/react';
 import { RotateCcwIcon, SaveIcon } from '@animateicons/react/lucide';
 import { Button } from '@/components/ui/Button';
 import { Banner, Toast } from '@/components/ui/Feedback';
@@ -70,6 +71,8 @@ export function SaveBar({
   errorCount: number;
   onReset: () => void;
 }) {
+  const resetHover = useIconHover();
+  const saveHover = useIconHover();
   const statusTitle = saving
     ? 'Guardando cambios…'
     : dirty
@@ -108,8 +111,9 @@ export function SaveBar({
             variant="ghost"
             onClick={onReset}
             disabled={saving}
+            {...resetHover.triggerProps}
           >
-            <RotateCcwIcon size={15} aria-hidden />
+            <RotateCcwIcon ref={resetHover.ref} size={15} aria-hidden />
             Descartar
           </Button>
         ) : null}
@@ -119,8 +123,9 @@ export function SaveBar({
           disabled={!dirty}
           loading={saving}
           loadingText="Guardando…"
+          {...saveHover.triggerProps}
         >
-          <SaveIcon size={16} aria-hidden />
+          <SaveIcon ref={saveHover.ref} size={16} aria-hidden />
           Guardar cambios
         </Button>
       </div>

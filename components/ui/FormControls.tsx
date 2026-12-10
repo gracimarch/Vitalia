@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, type InputHTMLAttributes, type ReactNode, type Ref } from 'react';
+import { useIconHover } from '@animateicons/react';
 import {
   CheckIcon,
   CircleAlertIcon,
@@ -140,6 +141,7 @@ export function TextInput({
   ...inputProps
 }: TextInputProps) {
   const [showPw, setShowPw] = useState(false);
+  const pwIconHover = useIconHover();
 
   if (variant === 'floating') {
     const resolvedType = passwordToggle ? (showPw ? 'text' : 'password') : type;
@@ -175,8 +177,9 @@ export function TextInput({
               className="ui-toggle-pw"
               onClick={() => setShowPw((prev) => !prev)}
               aria-label={showPw ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+              {...pwIconHover.triggerProps}
             >
-              {showPw ? <EyeOffIcon size={20} aria-hidden /> : <EyeIcon size={20} aria-hidden />}
+              {showPw ? <EyeOffIcon ref={pwIconHover.ref} size={20} aria-hidden /> : <EyeIcon ref={pwIconHover.ref} size={20} aria-hidden />}
             </button>
           ) : null}
         </div>

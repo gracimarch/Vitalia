@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { useIconHover } from '@animateicons/react';
 import {
   CalendarIcon,
   BookmarkIcon,
@@ -91,6 +92,15 @@ function MealChipIcon({ mealName }: { mealName: string }) {
 }
 
 export default function DietaViewer({ dieta, globalRecipes }: DietaViewerProps) {
+  const planTabHover = useIconHover();
+  const recetasTabHover = useIconHover();
+  const filterHover = useIconHover({
+    trigger: [
+      { icon: 'sliders', trigger: 'hover' },
+      { icon: 'chevron', trigger: 'hover' },
+    ],
+  });
+  const modalCloseHover = useIconHover();
   const [activeTab, setActiveTab] = useState<'plan' | 'recetas'>('plan');
   const [activeDayIndex, setActiveDayIndex] = useState<number>(0);
   const [selectedRecipe, setSelectedRecipe] = useState<Recipe | null>(null);
@@ -256,8 +266,9 @@ export default function DietaViewer({ dieta, globalRecipes }: DietaViewerProps) 
             aria-selected={activeTab === 'plan'}
             className={`diet-tab ${activeTab === 'plan' ? 'active' : ''}`}
             onClick={() => setActiveTab('plan')}
+            {...planTabHover.triggerProps}
           >
-            <CalendarIcon size={16} aria-hidden />
+            <CalendarIcon ref={planTabHover.ref} size={16} aria-hidden />
             <span>Plan</span>
           </button>
           <button
@@ -266,8 +277,9 @@ export default function DietaViewer({ dieta, globalRecipes }: DietaViewerProps) 
             aria-selected={activeTab === 'recetas'}
             className={`diet-tab ${activeTab === 'recetas' ? 'active' : ''}`}
             onClick={() => setActiveTab('recetas')}
+            {...recetasTabHover.triggerProps}
           >
-            <BookmarkIcon size={16} aria-hidden />
+            <BookmarkIcon ref={recetasTabHover.ref} size={16} aria-hidden />
             <span>Recetas ({allRecipes.length})</span>
           </button>
         </div>
@@ -390,10 +402,10 @@ export default function DietaViewer({ dieta, globalRecipes }: DietaViewerProps) 
 
               {dieta.variations && dieta.variations.length > 0 && (
                 <details className="diet-filter">
-                  <summary className="diet-filter__toggle">
-                    <SlidersHorizontalIcon size={15} aria-hidden />
+                  <summary className="diet-filter__toggle" {...filterHover.trigger}>
+                    <SlidersHorizontalIcon {...filterHover.icon.sliders} size={15} aria-hidden />
                     <span>Adaptar plan</span>
-                    <ChevronDownIcon className="diet-filter__chevron" size={15} aria-hidden />
+                    <ChevronDownIcon {...filterHover.icon.chevron} className="diet-filter__chevron" size={15} aria-hidden />
                   </summary>
                   <div className="diet-filter__menu">
                     {dieta.variations.map((v, i) => (
@@ -468,8 +480,9 @@ export default function DietaViewer({ dieta, globalRecipes }: DietaViewerProps) 
                 className="diet-modal__close"
                 onClick={handleCloseRecipe}
                 aria-label="Cerrar receta"
+                {...modalCloseHover.triggerProps}
               >
-                <XIcon size={18} aria-hidden />
+                <XIcon ref={modalCloseHover.ref} size={18} aria-hidden />
               </button>
 
               <div className="diet-modal__img-wrap">

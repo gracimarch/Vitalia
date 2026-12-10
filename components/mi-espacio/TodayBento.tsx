@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { useIconHover } from '@animateicons/react';
 import {
   ChevronRightIcon,
   CheckIcon,
@@ -69,6 +70,15 @@ export default function TodayBento({
 }: TodayBentoProps) {
   const [focusMode, setFocusMode] = useState<FocusMode>('auto');
   const [gratitudeSaved, setGratitudeSaved] = useState(false);
+  const returnBtnHover = useIconHover();
+  const readNowHover = useIconHover();
+  const cycleRoutineHover = useIconHover();
+  const startRoutineHover = useIconHover();
+  const cycleReadHover = useIconHover();
+  const exploreHover = useIconHover();
+  const nutritionLinkHover = useIconHover();
+  const explorePlansHover = useIconHover();
+  const gratitudeSubmitHover = useIconHover();
 
   const isLowEnergy = mood === 'baja_energia' || mood === 'dificil';
   const contextualMeditation = getContextualMeditation(meditaciones, mood);
@@ -109,9 +119,10 @@ export default function TodayBento({
               type="button"
               className="me-return-btn"
               onClick={() => onGoToPlan('meditacion')}
+              {...returnBtnHover.triggerProps}
             >
               Ver pausas breves
-              <ChevronRightIcon size={16} aria-hidden />
+              <ChevronRightIcon ref={returnBtnHover.ref} size={16} aria-hidden />
             </button>
           )}
         </div>
@@ -160,13 +171,13 @@ export default function TodayBento({
             <div className="me-hero-content">
               <h3 className="me-hero-title">{heroReading.title}</h3>
               <div className="me-hero-actions">
-                <Link href={`/blog/${heroReading.slug}`} className="me-primary-btn">
+                <Link href={`/blog/${heroReading.slug}`} className="me-primary-btn" {...readNowHover.triggerProps}>
                   Leer ahora
-                  <ChevronRightIcon size={17} aria-hidden />
+                  <ChevronRightIcon ref={readNowHover.ref} size={17} aria-hidden />
                 </Link>
                 {heroRoutine && (
-                  <button type="button" className="me-ghost-btn" onClick={cycleFocus}>
-                    <RefreshCwIcon size={14} aria-hidden />
+                  <button type="button" className="me-ghost-btn" onClick={cycleFocus} {...cycleRoutineHover.triggerProps}>
+                    <RefreshCwIcon ref={cycleRoutineHover.ref} size={14} aria-hidden />
                     Ver rutina del día
                   </button>
                 )}
@@ -187,13 +198,13 @@ export default function TodayBento({
               <h3 className="me-hero-title">{heroRoutine.title}</h3>
 
               <div className="me-hero-actions">
-                <Link href={`/rutinas/${heroRoutine.slug}`} className="me-primary-btn">
+                <Link href={`/rutinas/${heroRoutine.slug}`} className="me-primary-btn" {...startRoutineHover.triggerProps}>
                   Empezar rutina
-                  <ChevronRightIcon size={17} aria-hidden />
+                  <ChevronRightIcon ref={startRoutineHover.ref} size={17} aria-hidden />
                 </Link>
                 {heroReading && (
-                  <button type="button" className="me-ghost-btn" onClick={cycleFocus}>
-                    <RefreshCwIcon size={14} aria-hidden />
+                  <button type="button" className="me-ghost-btn" onClick={cycleFocus} {...cycleReadHover.triggerProps}>
+                    <RefreshCwIcon ref={cycleReadHover.ref} size={14} aria-hidden />
                     Prefiero leer algo
                   </button>
                 )}
@@ -211,9 +222,9 @@ export default function TodayBento({
                 Encuentra rutinas adaptadas, meditaciones guiadas y opciones de nutrición pensadas para tu ritmo.
               </p>
               <div className="me-hero-actions">
-                <button type="button" className="me-primary-btn" onClick={() => onGoToPlan()}>
+                <button type="button" className="me-primary-btn" onClick={() => onGoToPlan()} {...exploreHover.triggerProps}>
                   Explorar recursos
-                  <ChevronRightIcon size={17} aria-hidden />
+                  <ChevronRightIcon ref={exploreHover.ref} size={17} aria-hidden />
                 </button>
               </div>
             </div>
@@ -262,13 +273,6 @@ export default function TodayBento({
                   {getMinutesFromDuration(contextualMeditation.duration)} min
                 </span>
               )}
-              <button
-                type="button"
-                className="me-slot-link"
-                onClick={() => onGoToPlan('meditacion')}
-              >
-                Ver todas
-              </button>
             </div>
           </div>
           {contextualMeditation && (
@@ -292,34 +296,30 @@ export default function TodayBento({
                   {getMinutesFromDuration(mealOfMoment.recipeTime)} min
                 </span>
               )}
-              <button
-                type="button"
-                className="me-slot-link"
-                onClick={() => onGoToPlan('dietas')}
-              >
-                Ver planes
-              </button>
             </div>
           </div>
 
           {scoreState === 'loading' ? (
             <div className="me-skeleton-card" style={{ minHeight: '140px' }} aria-hidden />
           ) : mealOfMoment ? (
-            <Link href={`/dietas/${mealOfMoment.dietSlug}`} className="me-nutrition-link">
-              <h3 className="me-nutrition-title">{mealOfMoment.recipeTitle}</h3>
+            <Link href={`/dietas/${mealOfMoment.dietSlug}`} className="me-nutrition-link" {...nutritionLinkHover.triggerProps}>
+              <div className="me-nutrition-copy">
+                <h3 className="me-nutrition-title">{mealOfMoment.recipeTitle}</h3>
+                <p className="me-nutrition-plan">{mealOfMoment.dietTitle}</p>
+              </div>
               <div className="me-nutrition-footer">
-                <span className="me-resource-cta">
+                <span className="me-primary-btn me-primary-btn--sm">
                   Ver receta
-                  <ChevronRightIcon size={15} aria-hidden />
+                  <ChevronRightIcon ref={nutritionLinkHover.ref} size={15} aria-hidden />
                 </span>
               </div>
             </Link>
           ) : (
             <div className="me-nutrition-empty">
               <p>Explora recetas y planes alimenticios equilibrados en tu plan.</p>
-              <Link href="/dietas" className="me-resource-cta">
+              <Link href="/dietas" className="me-resource-cta" {...explorePlansHover.triggerProps}>
                 Explorar planes
-                <ChevronRightIcon size={15} aria-hidden />
+                <ChevronRightIcon ref={explorePlansHover.ref} size={15} aria-hidden />
               </Link>
             </div>
           )}
@@ -363,8 +363,9 @@ export default function TodayBento({
                 className={`me-gratitude-submit ${gratitudeSaved ? 'is-saved' : ''}`}
                 aria-label={gratitudeSaved ? 'Gratitud guardada' : 'Guardar gratitud'}
                 disabled={!gratitude.trim()}
+                {...gratitudeSubmitHover.triggerProps}
               >
-                {gratitudeSaved ? <CheckIcon size={14} aria-hidden /> : <ChevronRightIcon size={16} aria-hidden />}
+                {gratitudeSaved ? <CheckIcon ref={gratitudeSubmitHover.ref} size={14} aria-hidden /> : <ChevronRightIcon ref={gratitudeSubmitHover.ref} size={16} aria-hidden />}
               </button>
             </div>
           </form>

@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
+import { useIconHover } from '@animateicons/react';
 import {
   FacebookIcon,
   InstagramIcon,
@@ -12,6 +13,9 @@ import { useAuth, isLocalDev } from '@/lib/auth-context';
 export default function Footer() {
   const currentYear = new Date().getFullYear();
   const { user } = useAuth();
+  const fbHover = useIconHover();
+  const igHover = useIconHover();
+  const mailHover = useIconHover();
 
   /** Si no está logueado y no está en modo dev local, abre el modal en vez de navegar */
   const handleEspacioClick = (e: React.MouseEvent) => {
@@ -30,14 +34,14 @@ export default function Footer() {
               <Image src="/assets/images/ui/vitalia-logo.svg" alt="Logo de Vitalia" className="footer-logo" width={160} height={37} />
             </Link>
             <div className="footer-socials">
-              <a href="https://www.facebook.com/profile.php?id=61565298270139" target="_blank" rel="noopener noreferrer" className="social-icon" aria-label="Facebook de Vitalia">
-                <FacebookIcon size={15} aria-hidden />
+              <a href="https://www.facebook.com/profile.php?id=61565298270139" target="_blank" rel="noopener noreferrer" className="social-icon" aria-label="Facebook de Vitalia" {...fbHover.triggerProps}>
+                <FacebookIcon ref={fbHover.ref} size={15} aria-hidden />
               </a>
-              <a href="https://www.instagram.com/vitalia.web" target="_blank" rel="noopener noreferrer" className="social-icon" aria-label="Instagram de Vitalia">
-                <InstagramIcon size={15} aria-hidden />
+              <a href="https://www.instagram.com/vitalia.web" target="_blank" rel="noopener noreferrer" className="social-icon" aria-label="Instagram de Vitalia" {...igHover.triggerProps}>
+                <InstagramIcon ref={igHover.ref} size={15} aria-hidden />
               </a>
-              <a href="mailto:vitalia.selfcare@gmail.com?subject=Consulta%20-%20Vitalia&body=Me%20comunicaba%20porque..." target="_blank" rel="noopener noreferrer" className="social-icon" aria-label="E-mail de Vitalia">
-                <MailIcon size={15} aria-hidden />
+              <a href="mailto:vitalia.selfcare@gmail.com?subject=Consulta%20-%20Vitalia&body=Me%20comunicaba%20porque..." target="_blank" rel="noopener noreferrer" className="social-icon" aria-label="E-mail de Vitalia" {...mailHover.triggerProps}>
+                <MailIcon ref={mailHover.ref} size={15} aria-hidden />
               </a>
             </div>
             <p className="footer-tagline">

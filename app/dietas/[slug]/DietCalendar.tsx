@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useMemo, useSyncExternalStore } from 'react';
+import { useIconHover } from '@animateicons/react';
 import {
   CalendarIcon,
   ChevronLeftIcon,
@@ -59,6 +60,8 @@ function formatDateLabel(isoDate: string, mode: 'single' | 'week'): string {
 }
 
 export default function DietCalendar({ slug, mode, onScheduleChange }: DietCalendarProps) {
+  const prevMonthHover = useIconHover();
+  const nextMonthHover = useIconHover();
   // The page is statically generated, so a date computed during render would be
   // baked into the HTML at build time and differ from the user's current date.
   // Only trust the clock after hydration; the first client render (and the SSR
@@ -209,8 +212,9 @@ export default function DietCalendar({ slug, mode, onScheduleChange }: DietCalen
             className="diet-cal__nav-btn"
             onClick={handlePrevMonth}
             aria-label="Mes anterior"
+            {...prevMonthHover.triggerProps}
           >
-            <ChevronLeftIcon size={16} aria-hidden />
+            <ChevronLeftIcon ref={prevMonthHover.ref} size={16} aria-hidden />
           </button>
           <span className="diet-cal__month-name">
             {viewMonth === null || viewYear === null
@@ -222,8 +226,9 @@ export default function DietCalendar({ slug, mode, onScheduleChange }: DietCalen
             className="diet-cal__nav-btn"
             onClick={handleNextMonth}
             aria-label="Mes siguiente"
+            {...nextMonthHover.triggerProps}
           >
-            <ChevronRightIcon size={16} aria-hidden />
+            <ChevronRightIcon ref={nextMonthHover.ref} size={16} aria-hidden />
           </button>
         </div>
       </div>

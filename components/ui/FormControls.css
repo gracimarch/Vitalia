@@ -464,7 +464,7 @@
 .ui-field--floating .ui-input {
   padding: 20px 14px 6px;
   border-color: var(--purple-border);
-  background: var(--bg-input);
+  background: var(--bg-main);
   font-size: 0.88rem;
   min-height: 50px;
   cursor: text;
@@ -502,7 +502,7 @@
 .ui-field--floating .ui-input:-webkit-autofill,
 .ui-field--floating .ui-input:-webkit-autofill:hover,
 .ui-field--floating .ui-input:-webkit-autofill:focus {
-  -webkit-box-shadow: 0 0 0 1000px var(--bg-input) inset !important;
+  -webkit-box-shadow: 0 0 0 1000px var(--bg-main) inset !important;
   -webkit-text-fill-color: var(--text-color) !important;
   transition:
     background-color 9999s ease-in-out 0s,

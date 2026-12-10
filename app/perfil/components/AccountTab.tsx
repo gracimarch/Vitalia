@@ -1,6 +1,7 @@
 'use client';
 
 import { Button } from '@/components/ui/Button';
+import { useIconHover } from '@animateicons/react';
 import {
   CalendarDaysIcon,
   CircleAlertIcon,
@@ -46,6 +47,10 @@ export default function AccountTab({
   onLogout: () => void;
 }) {
   const isFreePlan = planLabel.toLowerCase().includes('gratuito');
+  const upgradeHover = useIconHover();
+  const resetPwHover = useIconHover();
+  const verifyEmailHover = useIconHover();
+  const logoutHover = useIconHover();
 
   return (
     <>
@@ -109,8 +114,8 @@ export default function AccountTab({
               </p>
             </div>
             {isFreePlan ? (
-              <Button variant="soft" href="/#premium">
-                <SparklesIcon size={15} aria-hidden />
+              <Button variant="soft" href="/#premium" {...upgradeHover.triggerProps}>
+                <SparklesIcon ref={upgradeHover.ref} size={15} aria-hidden />
                 Mejorar plan
               </Button>
             ) : null}
@@ -150,8 +155,9 @@ export default function AccountTab({
             disabled={isDemoUser}
             loading={resetState === 'sending'}
             loadingText="Enviando…"
+            {...resetPwHover.triggerProps}
           >
-            <SendIcon size={15} aria-hidden />
+            <SendIcon ref={resetPwHover.ref} size={15} aria-hidden />
             Restablecer contraseña
           </Button>
         </div>
@@ -183,8 +189,9 @@ export default function AccountTab({
               disabled={isDemoUser}
               loading={verificationState === 'sending'}
               loadingText="Enviando…"
+              {...verifyEmailHover.triggerProps}
             >
-              <MailIcon size={15} aria-hidden />
+              <MailIcon ref={verifyEmailHover.ref} size={15} aria-hidden />
               Verificar correo
             </Button>
           </div>
@@ -210,8 +217,9 @@ export default function AccountTab({
             onClick={onLogout}
             loading={loggingOut}
             loadingText="Cerrando sesión…"
+            {...logoutHover.triggerProps}
           >
-            <LogOutIcon size={15} aria-hidden />
+            <LogOutIcon ref={logoutHover.ref} size={15} aria-hidden />
             Cerrar sesión
           </Button>
         </div>

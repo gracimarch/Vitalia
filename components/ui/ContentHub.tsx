@@ -2,6 +2,7 @@
 
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import Link from 'next/link';
+import { useIconHover } from '@animateicons/react';
 import { ChevronRightIcon } from '@animateicons/react/lucide';
 import { normalizeImg } from '@/lib/content-helpers';
 import './ContentHub.css';
@@ -81,6 +82,7 @@ export function ContentCard({
   className,
   children,
 }: ContentCardProps) {
+  const linkIconHover = useIconHover();
   const [imgErr, setImgErr] = useState(false);
   const [imgLoaded, setImgLoaded] = useState(false);
 
@@ -91,6 +93,7 @@ export function ContentCard({
   return (
     <article
       className={`hub-card${className ? ` ${className}` : ''}`}
+      data-icon-hover-group
       style={
         {
           '--card-accent': accentColor,
@@ -140,9 +143,10 @@ export function ContentCard({
               href={href}
               className="hub-card-link"
               aria-label={linkAriaLabel ?? `${ctaLabel}: ${title}`}
+              {...linkIconHover.triggerProps}
             >
               {ctaLabel}
-              <ChevronRightIcon size={14} aria-hidden />
+              <ChevronRightIcon ref={linkIconHover.ref} size={14} aria-hidden />
             </Link>
           ) : null}
         </footer>
