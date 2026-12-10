@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef } from 'react';
+import { useIconHover } from '@animateicons/react';
 import {
   ArrowLeftIcon,
   DumbbellIcon,
@@ -23,6 +24,7 @@ const FLOATING_ICONS = [
 export default function NotFoundContent() {
   const router = useRouter();
   const pageRef = useRef<HTMLDivElement>(null);
+  const backIconHover = useIconHover();
 
   // The original 404 was a standalone page with no scrolling.
   useEffect(() => {
@@ -129,8 +131,8 @@ export default function NotFoundContent() {
           te preocupes, te llevamos de vuelta.
         </p>
 
-        <button type="button" onClick={handleBack} className="nf404-btn-home">
-          <ArrowLeftIcon size={17} aria-hidden="true" />
+        <button type="button" onClick={handleBack} className="nf404-btn-home" {...backIconHover.triggerProps}>
+          <ArrowLeftIcon ref={backIconHover.ref} size={17} aria-hidden="true" />
           Volver atrás
         </button>
       </div>

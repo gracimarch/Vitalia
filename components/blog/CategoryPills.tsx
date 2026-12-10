@@ -1,6 +1,9 @@
 'use client';
 
 import React from 'react';
+import '@/components/ui/FilterPills.css';
+import type { Ref } from 'react';
+import { useIconHover, type IconHandle } from '@animateicons/react';
 import {
   BookmarkIcon,
   DumbbellIcon,
@@ -27,10 +30,62 @@ const CATEGORY_ICONS = {
   bookmark: BookmarkIcon,
 } as const;
 
-function CategoryIcon({ name }: { name: string }) {
+function CategoryIcon({ name, iconRef }: { name: string; iconRef?: Ref<IconHandle | null> }) {
   const Icon =
     CATEGORY_ICONS[name as keyof typeof CATEGORY_ICONS] ?? BookmarkIcon;
-  return <Icon size={15} aria-hidden />;
+  return <Icon ref={iconRef} size={15} aria-hidden />;
+}
+
+interface CategoryPillButtonProps {
+  cat: BlogCategoryConfig;
+  idPrefix: string;
+  isActive: boolean;
+  showCount: boolean;
+  count?: number;
+  onSelect: () => void;
+}
+
+function CategoryPillButton({
+  cat,
+  idPrefix,
+  isActive,
+  showCount,
+  count,
+  onSelect,
+}: CategoryPillButtonProps) {
+  const pillHover = useIconHover();
+
+  return (
+    <button
+      type="button"
+      id={`${idPrefix}-${cat.id}`}
+      className={`category-pill ${cat.legacyClass || ''} ${isActive ? 'active' : ''}`.trim()}
+      onClick={onSelect}
+      aria-pressed={isActive}
+      aria-label={`Filtrar por ${cat.label}${isActive ? ' (filtro activo, clic para desactivar)' : ''}`}
+      style={
+        {
+          '--pill-gradient': cat.gradient,
+          '--pill-accent': cat.accentColor,
+          '--pill-rgb': cat.rgb,
+          '--pill-shadow': cat.shadowColor,
+          '--pill-glow': cat.glowColor,
+          '--pill-glow-hover': cat.glowHover,
+        } as React.CSSProperties
+      }
+      {...pillHover.triggerProps}
+    >
+      <div className="pill-icon" aria-hidden="true">
+        <CategoryIcon name={cat.icon} iconRef={pillHover.ref} />
+      </div>
+      <span className="pill-text">{cat.label}</span>
+      {showCount && typeof count === 'number' && (
+        <span className="pill-count" aria-hidden="true">
+          {count}
+        </span>
+      )}
+    </button>
+  );
 }
 
 export interface CategoryPillsProps {
@@ -115,35 +170,15 @@ export default function CategoryPills({
         const isActive = activeCategoryId === cat.id;
 
         return (
-          <button
-            type="button"
+          <CategoryPillButton
             key={cat.id}
-            id={`${idPrefix}-${cat.id}`}
-            className={`category-pill ${cat.legacyClass || ''} ${isActive ? 'active' : ''}`.trim()}
-            onClick={() => onSelectCategory(isActive ? null : cat.id)}
-            aria-pressed={isActive}
-            aria-label={`Filtrar por ${cat.label}${isActive ? ' (filtro activo, clic para desactivar)' : ''}`}
-            style={
-              {
-                '--pill-gradient': cat.gradient,
-                '--pill-accent': cat.accentColor,
-                '--pill-rgb': cat.rgb,
-                '--pill-shadow': cat.shadowColor,
-                '--pill-glow': cat.glowColor,
-                '--pill-glow-hover': cat.glowHover,
-              } as React.CSSProperties
-            }
-          >
-            <div className="pill-icon" aria-hidden="true">
-              <CategoryIcon name={cat.icon} />
-            </div>
-            <span className="pill-text">{cat.label}</span>
-            {showCount && counts && typeof counts[cat.id] === 'number' && (
-              <span className="pill-count" aria-hidden="true">
-                {counts[cat.id]}
-              </span>
-            )}
-          </button>
+            cat={cat}
+            idPrefix={idPrefix}
+            isActive={isActive}
+            showCount={showCount}
+            count={counts?.[cat.id]}
+            onSelect={() => onSelectCategory(isActive ? null : cat.id)}
+          />
         );
       })}
     </nav>

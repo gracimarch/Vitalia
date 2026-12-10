@@ -82,8 +82,12 @@ main {
   left: 0;
   right: 0;
   z-index: var(--z-header);
-  background: var(--bg-cream);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  background: var(--bg-header);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+  border-bottom: 1px solid rgba(91, 64, 140, 0.08);
+  border-radius: 0 0 var(--radius-2xl) var(--radius-2xl);
+  corner-shape: squircle;
   box-shadow: var(--shadow-sm);
   transition:
     background var(--transition-slow),
@@ -94,6 +98,8 @@ main {
 
 .header--transparent {
   background: transparent !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   border-bottom-color: transparent !important;
   box-shadow: none !important;
 }
@@ -804,7 +810,7 @@ main {
   margin-top: auto;
   position: relative;
   overflow: hidden;
-  border-radius: 32px 32px 0 0;
+  border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
   corner-shape: squircle;
   content-visibility: auto;
   contain-intrinsic-size: auto 600px;

@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { useIconHover } from '@animateicons/react';
 import {
   CircleAlertIcon,
   CircleCheckIcon,
@@ -65,6 +66,7 @@ export function Toast({
   onClose,
   closeLabel = 'Cerrar aviso',
 }: ToastProps) {
+  const closeHover = useIconHover();
   return (
     <div
       className={`ui-toast ui-toast--${type}`}
@@ -86,8 +88,9 @@ export function Toast({
         className="ui-toast-close"
         onClick={onClose}
         aria-label={closeLabel}
+        {...closeHover.triggerProps}
       >
-        <XIcon size={14} aria-hidden />
+        <XIcon ref={closeHover.ref} size={14} aria-hidden />
       </button>
     </div>
   );

@@ -6,10 +6,11 @@ import {
   SignalIcon,
   TimerIcon,
   TriangleIcon,
-  ArrowLeftIcon,
 } from '@animateicons/react/lucide';
+import BackIconLink from '@/components/ui/BackIconLink';
 import rutinaData from '@/public/data/rutina.json';
 import ejerciciosData from '@/public/data/ejercicios.json';
+import { formatRoutineLevel } from '@/lib/content-helpers';
 import './rutina.css';
 import RoutinePlayer from './RoutinePlayer';
 import AuthWrapper from './AuthWrapper';
@@ -76,9 +77,7 @@ export default async function RutinaPage({ params }: Props) {
           <img src={imgUrl} alt={rutina.title} className="overview-hero__img" />
           <div className="overview-hero__overlay" />
 
-          <Link href="/rutinas" className="overview-back-btn" aria-label="Volver a Rutinas">
-            <ArrowLeftIcon size={20} aria-hidden />
-          </Link>
+          <BackIconLink href="/rutinas" className="overview-back-btn" ariaLabel="Volver a Rutinas" />
 
           <div className="overview-hero__content">
             <span className="overview-eyebrow">Rutina guiada</span>
@@ -90,7 +89,7 @@ export default async function RutinaPage({ params }: Props) {
               </span>
               <span className="overview-badge">
                 <SignalIcon size={15} aria-hidden />
-                <span>{rutina.level}</span>
+                <span>{formatRoutineLevel(rutina.level)}</span>
               </span>
               <span className="overview-badge">
                 <TimerIcon size={15} aria-hidden />

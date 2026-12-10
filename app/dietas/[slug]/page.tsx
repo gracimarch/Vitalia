@@ -4,8 +4,8 @@ import type { Metadata } from 'next';
 import {
   ClockIcon,
   ListIcon,
-  ArrowLeftIcon,
 } from '@animateicons/react/lucide';
+import BackIconLink from '@/components/ui/BackIconLink';
 import dietasData from '@/public/data/dietas.json';
 import recetasData from '@/public/data/recetas.json';
 import './dieta.css';
@@ -62,9 +62,7 @@ export default async function DietaPage({ params }: Props) {
           <img className="diet-hero__img" src={imgUrl} alt={dieta.title} />
           <div className="diet-hero__overlay" />
 
-          <Link href="/dietas" className="diet-back-btn" aria-label="Volver a Dietas">
-            <ArrowLeftIcon size={20} aria-hidden />
-          </Link>
+          <BackIconLink href="/dietas" className="diet-back-btn" ariaLabel="Volver a Dietas" />
 
           <div className="diet-hero__content">
             {dieta.type && <p className="diet-hero__type">{dieta.type}</p>}

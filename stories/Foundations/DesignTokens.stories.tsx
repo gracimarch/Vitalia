@@ -17,9 +17,7 @@ const BRAND_COLORS = [
 
 const SURFACE_AND_TEXT = [
   { name: '--bg-main', value: '#fcfbfd', role: 'Primary app canvas' },
-  { name: '--bg-cream', value: '#fefbf3', role: 'Header & warm surfaces' },
   { name: '--bg-login', value: '#f0eef8', role: 'Auth backdrop' },
-  { name: '--bg-input', value: '#faf9fc', role: 'Form input surface' },
   { name: '--surface-white', value: '#ffffff', role: 'Cards & elevated panels' },
   { name: '--text-color', value: '#333333', role: 'Primary body text' },
   { name: '--text-muted', value: '#707070', role: 'Secondary / helper text' },
@@ -161,7 +159,7 @@ function TokensShowcase() {
           </div>
           <div>
             <code style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-              --font-secondary (Fraunces)
+              --font-secondary (Zilla Slab)
             </code>
             <p
               style={{

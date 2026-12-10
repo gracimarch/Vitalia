@@ -1,5 +1,6 @@
 "use client";
 
+import { useIconHover } from '@animateicons/react';
 import { useState, useMemo, useCallback, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -65,6 +66,7 @@ function FeaturedArticle({ article }: { article: Article }) {
   const [imgLoaded, setImgLoaded] = useState(false);
   const preview = stripHtml(article.introduction || article.description, 260);
 
+  const arrowHover = useIconHover();
   return (
     <>
       <p className="blog-featured-eyebrow">Destacado</p>
@@ -72,6 +74,7 @@ function FeaturedArticle({ article }: { article: Article }) {
         href={`/blog/${article.slug}`}
         className="blog-featured-card"
         aria-label={`Artículo destacado: ${article.title}`}
+        {...arrowHover.triggerProps}
       >
         <div className="blog-featured-body">
           <h2 className="blog-featured-title">{article.title}</h2>
@@ -107,7 +110,7 @@ function FeaturedArticle({ article }: { article: Article }) {
           <span className="blog-featured-cta">
             Leer artículo
             <span className="blog-featured-cta-arrow" aria-hidden="true">
-              <ArrowRightIcon size={14} />
+              <ArrowRightIcon ref={arrowHover.ref} size={14} />
             </span>
           </span>
         </div>
@@ -126,6 +129,7 @@ function ArticleCard({ article, index }: { article: Article; index: number }) {
   const readingTimeLabel = formatReadingTime(article.readingTime);
   const catConfig = resolveCategoryConfig(article.category);
 
+  const arrowHover = useIconHover();
   return (
     <article
       className="blog-article-card-item"
@@ -136,6 +140,7 @@ function ArticleCard({ article, index }: { article: Article; index: number }) {
         href={`/blog/${article.slug}`}
         className="blog-article-card"
         aria-label={`Leer artículo: ${article.title}`}
+        {...arrowHover.triggerProps}
       >
         {/* Top metadata row */}
         <div className="blog-article-card-meta">
@@ -189,7 +194,7 @@ function ArticleCard({ article, index }: { article: Article; index: number }) {
           <span className="blog-article-card-cta">
             Leer artículo
             <span className="blog-article-card-cta-arrow" aria-hidden="true">
-              <ArrowRightIcon size={14} />
+              <ArrowRightIcon ref={arrowHover.ref} size={14} />
             </span>
           </span>
         </div>

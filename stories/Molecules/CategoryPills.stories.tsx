@@ -7,6 +7,14 @@ const meta: Meta<typeof CategoryPills> = {
   title: 'Molecules/CategoryPills',
   component: CategoryPills,
   tags: ['autodocs'],
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Standard filter badge pattern across Vitalia (badge with circular gradient icon `.pill-icon` + `.pill-text`, styled via `components/ui/FilterPills.css`). Used in Blog category filters, "Mi plan" resource filters, and `MoodCheckIn`.',
+      },
+    },
+  },
   args: {
     activeCategoryId: null,
     showCount: true,

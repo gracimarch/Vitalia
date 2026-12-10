@@ -1,51 +1,83 @@
 'use client';
 
 import type { CSSProperties } from 'react';
+import {
+  CloudIcon,
+  HeartIcon,
+  LeafIcon,
+  SunIcon,
+  ZapIcon,
+} from '@animateicons/react/lucide';
+import '@/components/ui/FilterPills.css';
 import type { MoodValue } from './types';
 
 interface MoodOption {
   value: MoodValue;
   label: string;
-  dotColor: string;
-  tint: string;
-  border: string;
+  icon: typeof SunIcon;
+  gradient: string;
+  accentColor: string;
+  rgb: string;
+  shadowColor: string;
+  glowColor: string;
+  glowHover: string;
 }
 
 const MOOD_OPTIONS: MoodOption[] = [
   {
-    value: 'energia',
-    label: 'Con energía',
-    dotColor: 'var(--teal)',
-    tint: 'rgba(43, 196, 188, 0.14)',
-    border: 'rgba(43, 196, 188, 0.6)',
-  },
-  {
-    value: 'bien',
-    label: 'Bien',
-    dotColor: 'var(--turquoise)',
-    tint: 'rgba(88, 175, 189, 0.14)',
-    border: 'rgba(88, 175, 189, 0.6)',
-  },
-  {
-    value: 'neutral',
-    label: 'Neutral',
-    dotColor: 'var(--purple-soft)',
-    tint: 'rgba(179, 141, 220, 0.16)',
-    border: 'rgba(179, 141, 220, 0.65)',
+    value: 'dificil',
+    label: 'Día difícil',
+    icon: HeartIcon,
+    gradient: 'var(--indigo-gradient)',
+    accentColor: 'var(--indigo)',
+    rgb: 'var(--indigo-rgb)',
+    shadowColor: 'var(--indigo-shadow)',
+    glowColor: 'var(--indigo-glow)',
+    glowHover: 'var(--indigo-glow-hover)',
   },
   {
     value: 'baja_energia',
     label: 'Con poca energía',
-    dotColor: 'var(--orange-soft)',
-    tint: 'rgba(244, 162, 97, 0.16)',
-    border: 'rgba(244, 162, 97, 0.7)',
+    icon: CloudIcon,
+    gradient: 'linear-gradient(135deg, #C9AEE8 0%, #B38DDC 100%)',
+    accentColor: '#B38DDC',
+    rgb: '179, 141, 220',
+    shadowColor: 'rgba(179, 141, 220, 0.32)',
+    glowColor: 'rgba(179, 141, 220, 0.16)',
+    glowHover: 'rgba(179, 141, 220, 0.32)',
   },
   {
-    value: 'dificil',
-    label: 'Día difícil',
-    dotColor: 'var(--orange)',
-    tint: 'rgba(218, 123, 100, 0.15)',
-    border: 'rgba(218, 123, 100, 0.65)',
+    value: 'neutral',
+    label: 'Neutral',
+    icon: LeafIcon,
+    gradient: 'linear-gradient(135deg, #56C5C7 0%, #2BC4BC 100%)',
+    accentColor: '#2BC4BC',
+    rgb: '43, 196, 188',
+    shadowColor: 'rgba(43, 196, 188, 0.32)',
+    glowColor: 'rgba(43, 196, 188, 0.16)',
+    glowHover: 'rgba(43, 196, 188, 0.32)',
+  },
+  {
+    value: 'bien',
+    label: 'Bien',
+    icon: SunIcon,
+    gradient: 'linear-gradient(135deg, var(--orange-soft) 0%, var(--orange-soft) 100%)',
+    accentColor: 'var(--orange-soft)',
+    rgb: '244, 162, 97',
+    shadowColor: 'rgba(244, 162, 97, 0.32)',
+    glowColor: 'rgba(244, 162, 97, 0.16)',
+    glowHover: 'rgba(244, 162, 97, 0.32)',
+  },
+  {
+    value: 'energia',
+    label: 'Con energía',
+    icon: ZapIcon,
+    gradient: 'linear-gradient(135deg, var(--orange) 0%, var(--orange) 100%)',
+    accentColor: 'var(--orange)',
+    rgb: '218, 123, 100',
+    shadowColor: 'rgba(218, 123, 100, 0.32)',
+    glowColor: 'rgba(218, 123, 100, 0.16)',
+    glowHover: 'rgba(218, 123, 100, 0.32)',
   },
 ];
 
@@ -67,9 +99,10 @@ export default function MoodCheckIn({ mood, onSelect }: MoodCheckInProps) {
     <section className="me-mood-bar" aria-label="Registro breve de energía">
       <div className="me-mood-head">
         <span className="me-mood-question">¿Cómo te sientes hoy?</span>
-        <div className="me-mood-pills" role="group" aria-label="Selecciona cómo te sientes hoy">
+        <div className="categories-pill-row" role="group" aria-label="Selecciona cómo te sientes hoy">
           {MOOD_OPTIONS.map((opt) => {
             const selected = mood === opt.value;
+            const Icon = opt.icon;
             return (
               <button
                 key={opt.value}
@@ -77,20 +110,22 @@ export default function MoodCheckIn({ mood, onSelect }: MoodCheckInProps) {
                 id={`mood-btn-${opt.value}`}
                 aria-pressed={selected}
                 onClick={() => onSelect(opt.value)}
-                className={`me-mood-pill ${selected ? 'is-selected' : ''}`}
+                className={`category-pill ${selected ? 'active' : ''}`}
                 style={
                   {
-                    '--mood-tint': opt.tint,
-                    '--mood-border': opt.border,
+                    '--pill-gradient': opt.gradient,
+                    '--pill-accent': opt.accentColor,
+                    '--pill-rgb': opt.rgb,
+                    '--pill-shadow': opt.shadowColor,
+                    '--pill-glow': opt.glowColor,
+                    '--pill-glow-hover': opt.glowHover,
                   } as CSSProperties
                 }
               >
-                <span
-                  className="me-mood-dot"
-                  style={{ backgroundColor: opt.dotColor }}
-                  aria-hidden
-                />
-                {opt.label}
+                <div className="pill-icon" aria-hidden="true">
+                  <Icon size={15} />
+                </div>
+                <span className="pill-text">{opt.label}</span>
               </button>
             );
           })}

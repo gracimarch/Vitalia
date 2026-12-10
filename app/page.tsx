@@ -3,7 +3,7 @@ import { preload } from "react-dom";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import type { Metadata } from "next";
-import { ArrowRightIcon } from '@animateicons/react/lucide';
+import HeroCtaLink from "@/components/ui/HeroCtaLink";
 import RotatingText from "@/components/ui/RotatingText";
 import HeroBotanicalLandscape from "@/components/ui/HeroBotanicalLandscape";
 import "./landing.css";
@@ -57,14 +57,7 @@ export default function Home() {
                 Planes de bienestar que evolucionan contigo hacia una vida
                 saludable.
               </h4>
-              <Link href="/crear-cuenta" className="btn-hero">
-                Crear mi plan gratis
-                <ArrowRightIcon
-                  size={20}
-                  className="btn-hero-arrow"
-                  aria-hidden="true"
-                />
-              </Link>
+              <HeroCtaLink />
             </div>
           </div>
         </div>

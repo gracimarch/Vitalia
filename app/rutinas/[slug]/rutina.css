@@ -4,7 +4,7 @@
 
 .routine-page {
   min-height: 100vh;
-  background: var(--bg-cream, #fefbf3);
+  background: var(--bg-main, #fcfbfd);
   color: var(--text-color, #333);
   font-family: var(--font-primary);
 }
@@ -336,7 +336,7 @@
    SCREEN 2: WARMUP
    ========================================= */
 .screen--warmup {
-  background: linear-gradient(160deg, var(--bg-cream, #fefbf3) 0%, #f3eaf9 100%);
+  background: linear-gradient(160deg, var(--bg-main, #fcfbfd) 0%, #f3eaf9 100%);
   align-items: center;
   justify-content: center;
   text-align: center;
@@ -742,7 +742,7 @@
    SCREEN 4: REST
    ========================================= */
 .screen--rest {
-  background: linear-gradient(170deg, var(--bg-cream, #fefbf3) 0%, #f0e6f6 50%, #e8daf3 100%);
+  background: linear-gradient(170deg, var(--bg-main, #fcfbfd) 0%, #f0e6f6 50%, #e8daf3 100%);
   align-items: center;
   justify-content: center;
   text-align: center;
@@ -802,7 +802,7 @@
    SCREEN 5: FINISH
    ========================================= */
 .screen--finish {
-  background: linear-gradient(160deg, var(--bg-cream, #fefbf3) 0%, #f3eaf9 50%, #ede0f5 100%);
+  background: linear-gradient(160deg, var(--bg-main, #fcfbfd) 0%, #f3eaf9 50%, #ede0f5 100%);
   align-items: center;
   justify-content: center;
   text-align: center;

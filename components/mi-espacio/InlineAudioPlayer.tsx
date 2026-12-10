@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useIconHover } from '@animateicons/react';
 import { MicIcon, PauseIcon, PlayIcon } from '@animateicons/react/lucide';
 import { logSession } from '@/lib/progress';
 import type { MeditacionItem } from './types';
@@ -34,6 +35,7 @@ export default function InlineAudioPlayer({
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [completedOnce, setCompletedOnce] = useState(false);
+  const playBtnHover = useIconHover();
 
   // Pause this player if another inline audio starts playing
   useEffect(() => {
@@ -102,11 +104,12 @@ export default function InlineAudioPlayer({
         onClick={togglePlay}
         aria-label={isPlaying ? `Pausar ${meditation.title}` : `Reproducir ${meditation.title}`}
         aria-pressed={isPlaying}
+        {...playBtnHover.triggerProps}
       >
         {isPlaying ? (
-          <PauseIcon size={20} aria-hidden />
+          <PauseIcon ref={playBtnHover.ref} size={20} aria-hidden />
         ) : (
-          <PlayIcon size={20} aria-hidden />
+          <PlayIcon ref={playBtnHover.ref} size={20} aria-hidden />
         )}
       </button>
 

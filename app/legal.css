@@ -17,7 +17,7 @@
     background:
         radial-gradient(ellipse 70% 100% at 50% -10%, rgba(181, 113, 222, 0.18) 0%, transparent 70%),
         radial-gradient(ellipse 40% 60% at 80% 60%, rgba(128, 202, 205, 0.1) 0%, transparent 60%),
-        var(--bg-cream);
+        var(--bg-main);
     border-bottom: 1px solid rgba(0,0,0,0.07);
 }
 

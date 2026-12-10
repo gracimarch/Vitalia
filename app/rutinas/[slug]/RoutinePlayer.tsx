@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import Link from 'next/link';
+import { useIconHover } from '@animateicons/react';
 import {
   SkipBackIcon,
   SkipForwardIcon,
@@ -78,6 +79,18 @@ export default function RoutinePlayer({
   exerciseDetails: ExerciseDetail[];
 }) {
   const [screen, setScreen] = useState<PlayerScreen>('idle');
+  const startBtnHover = useIconHover();
+  const warmupCloseHover = useIconHover();
+  const warmupSkipHover = useIconHover();
+  const exerciseCloseHover = useIconHover();
+  const prevBtnHover = useIconHover();
+  const playPauseHover = useIconHover();
+  const nextBtnHover = useIconHover();
+  const nextUpSkipHover = useIconHover();
+  const restCloseHover = useIconHover();
+  const restSkipHover = useIconHover();
+  const finishCloseHover = useIconHover();
+  const finishBackHover = useIconHover();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [remainingMs, setRemainingMs] = useState(0);
   const [totalMs, setTotalMs] = useState(0);
@@ -360,8 +373,8 @@ export default function RoutinePlayer({
 
   if (screen === 'idle') {
     return (
-      <button type="button" className="overview-start-btn" onClick={startWarmup}>
-        <PlayIcon size={18} aria-hidden />
+      <button type="button" className="overview-start-btn" onClick={startWarmup} {...startBtnHover.triggerProps}>
+        <PlayIcon ref={startBtnHover.ref} size={18} aria-hidden />
         <span>Comenzar rutina</span>
       </button>
     );
@@ -382,8 +395,9 @@ export default function RoutinePlayer({
             className="screen-close-btn"
             onClick={closePlayer}
             aria-label="Cerrar calentamiento"
+            {...warmupCloseHover.triggerProps}
           >
-            <XIcon size={20} aria-hidden />
+            <XIcon ref={warmupCloseHover.ref} size={20} aria-hidden />
           </button>
 
           <div className="warmup-content">
@@ -393,9 +407,9 @@ export default function RoutinePlayer({
               <span className="hourglass-number">{formatMs(remainingMs)}</span>
             </div>
             <p className="warmup-detail">{getWarmupDetail(routine)}</p>
-            <button type="button" className="warmup-skip-btn" onClick={handleNext}>
+            <button type="button" className="warmup-skip-btn" onClick={handleNext} {...warmupSkipHover.triggerProps}>
               <span>Saltar calentamiento</span>
-              <ChevronsRightIcon size={16} aria-hidden />
+              <ChevronsRightIcon ref={warmupSkipHover.ref} size={16} aria-hidden />
             </button>
           </div>
         </section>
@@ -424,8 +438,9 @@ export default function RoutinePlayer({
               className="screen-close-btn"
               onClick={closePlayer}
               aria-label="Cerrar rutina"
+              {...exerciseCloseHover.triggerProps}
             >
-              <XIcon size={20} aria-hidden />
+              <XIcon ref={exerciseCloseHover.ref} size={20} aria-hidden />
             </button>
             <span className="exercise-counter">
               {currentIndex + 1} / {flatExercises.length}
@@ -446,19 +461,21 @@ export default function RoutinePlayer({
               className="control-btn"
               onClick={handlePrev}
               aria-label="Ejercicio anterior"
+              {...prevBtnHover.triggerProps}
             >
-              <SkipBackIcon size={20} aria-hidden />
+              <SkipBackIcon ref={prevBtnHover.ref} size={20} aria-hidden />
             </button>
             <button
               type="button"
               className="control-btn control-btn--main"
               onClick={togglePause}
               aria-label={isPaused ? 'Reanudar' : 'Pausar'}
+              {...playPauseHover.triggerProps}
             >
               {isPaused ? (
-                <PlayIcon size={26} aria-hidden />
+                <PlayIcon ref={playPauseHover.ref} size={26} aria-hidden />
               ) : (
-                <PauseIcon size={26} aria-hidden />
+                <PauseIcon ref={playPauseHover.ref} size={26} aria-hidden />
               )}
             </button>
             <button
@@ -466,8 +483,9 @@ export default function RoutinePlayer({
               className="control-btn"
               onClick={handleNext}
               aria-label="Siguiente ejercicio"
+              {...nextBtnHover.triggerProps}
             >
-              <SkipForwardIcon size={20} aria-hidden />
+              <SkipForwardIcon ref={nextBtnHover.ref} size={20} aria-hidden />
             </button>
           </div>
 
@@ -494,8 +512,9 @@ export default function RoutinePlayer({
                 className="next-up-skip"
                 onClick={handleNext}
                 aria-label="Saltar al siguiente"
+                {...nextUpSkipHover.triggerProps}
               >
-                <ChevronsRightIcon size={16} aria-hidden />
+                <ChevronsRightIcon ref={nextUpSkipHover.ref} size={16} aria-hidden />
               </button>
             </div>
           )}
@@ -510,8 +529,9 @@ export default function RoutinePlayer({
             className="screen-close-btn"
             onClick={closePlayer}
             aria-label="Cerrar rutina"
+            {...restCloseHover.triggerProps}
           >
-            <XIcon size={20} aria-hidden />
+            <XIcon ref={restCloseHover.ref} size={20} aria-hidden />
           </button>
 
           <div className="rest-content">
@@ -530,9 +550,9 @@ export default function RoutinePlayer({
             </div>
           )}
 
-          <button type="button" className="rest-skip-btn" onClick={handleNext}>
+          <button type="button" className="rest-skip-btn" onClick={handleNext} {...restSkipHover.triggerProps}>
             <span>Saltar descanso</span>
-            <ChevronsRightIcon size={16} aria-hidden />
+            <ChevronsRightIcon ref={restSkipHover.ref} size={16} aria-hidden />
           </button>
         </section>
       )}
@@ -545,8 +565,9 @@ export default function RoutinePlayer({
             className="screen-close-btn"
             onClick={closePlayer}
             aria-label="Cerrar"
+            {...finishCloseHover.triggerProps}
           >
-            <XIcon size={20} aria-hidden />
+            <XIcon ref={finishCloseHover.ref} size={20} aria-hidden />
           </button>
 
           <div className="finish-content">
@@ -569,8 +590,8 @@ export default function RoutinePlayer({
               </div>
             </div>
 
-            <Link href="/mi-espacio" className="finish-btn" onClick={closePlayer}>
-              <ArrowLeftIcon size={16} aria-hidden />
+            <Link href="/mi-espacio" className="finish-btn" onClick={closePlayer} {...finishBackHover.triggerProps}>
+              <ArrowLeftIcon ref={finishBackHover.ref} size={16} aria-hidden />
               <span>Volver a Mi Espacio</span>
             </Link>
           </div>

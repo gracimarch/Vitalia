@@ -295,6 +295,13 @@
   cursor: not-allowed;
 }
 
+.me-primary-btn--sm {
+  --me-btn-font-size: 0.78rem;
+  gap: 6px;
+  padding: 7px 15px;
+  font-size: var(--me-btn-font-size);
+}
+
 .me-ghost-btn {
   display: inline-flex;
   align-items: center;
@@ -465,6 +472,7 @@
 .me-hero-actions {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   flex-wrap: wrap;
   gap: 10px;
 }
@@ -637,10 +645,24 @@
 
 /* Nutrition Card */
 .me-nutrition-card {
+  --me-nutrition-title-size: clamp(1.25rem, 1.8vw, 1.5rem);
   background:
-    radial-gradient(circle at 94% 4%, rgba(244, 162, 97, 0.16) 0%, transparent 56%),
-    linear-gradient(180deg, #ffffff 0%, #fffaf6 100%);
-  border-color: rgba(218, 123, 100, 0.18);
+    radial-gradient(circle at 90% 12%, rgba(255, 214, 138, 0.55) 0%, transparent 52%),
+    radial-gradient(circle at 12% 88%, rgba(244, 162, 97, 0.4) 0%, transparent 55%),
+    linear-gradient(135deg, #f6b17a 0%, #e07255 54%, #c2553d 100%);
+  border-color: rgba(255, 255, 255, 0.25);
+  box-shadow: 0 14px 34px rgba(218, 123, 100, 0.24);
+  color: #ffffff;
+}
+
+.me-nutrition-card .me-card-title {
+  color: #ffffff;
+}
+
+.me-nutrition-card .me-card-timer {
+  color: #8a3a26;
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(255, 255, 255, 0.6);
 }
 
 .me-nutrition-link {
@@ -648,26 +670,51 @@
   z-index: 1;
   display: flex;
   flex-direction: column;
+  justify-content: flex-end;
   flex: 1;
-  gap: 8px;
+  gap: 12px;
   text-decoration: none;
 }
 
+.me-nutrition-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.me-nutrition-card .me-primary-btn {
+  background: #ffffff;
+  color: #b84c32;
+  box-shadow: 0 6px 18px rgba(120, 40, 20, 0.22);
+}
+
+.me-nutrition-card .me-primary-btn:hover:not(:disabled) {
+  background: #fff7f2;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px rgba(120, 40, 20, 0.28);
+}
+
 .me-nutrition-card .me-resource-cta {
-  color: #a94f36;
+  color: #ffffff;
 }
 
 .me-nutrition-title {
   font-family: var(--font-secondary);
-  font-size: 1.3rem;
+  font-size: var(--me-nutrition-title-size);
   font-weight: 600;
-  color: var(--text-color);
+  color: #ffffff;
   margin: 0;
-  line-height: 1.22;
+  line-height: 1.15;
+}
+
+.me-nutrition-plan {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.85);
 }
 
 .me-nutrition-footer {
-  margin-top: auto;
   padding-top: 8px;
   display: flex;
   align-items: center;
@@ -680,7 +727,7 @@
   flex-direction: column;
   gap: 10px;
   font-size: 0.84rem;
-  color: var(--text-muted);
+  color: rgba(255, 255, 255, 0.88);
 }
 
 /* Reflection & Gratitude Card */
@@ -700,8 +747,11 @@
 
 .me-gratitude-box {
   margin-top: auto;
-  padding-top: 10px;
-  border-top: 1px solid rgba(218, 123, 100, 0.16);
+  padding: 11px 13px;
+  border-radius: var(--radius-md, 12px);
+  corner-shape: squircle;
+  background: rgba(123, 70, 184, 0.035);
+  border: 1px solid rgba(123, 70, 184, 0.09);
 }
 
 .me-gratitude-label {
@@ -710,7 +760,7 @@
   gap: 6px;
   font-size: 0.76rem;
   font-weight: 600;
-  color: var(--orange);
+  color: var(--purple);
   margin-bottom: 6px;
 }
 
@@ -725,7 +775,7 @@
   width: 100%;
   min-width: 0;
   border: none;
-  border-bottom: 1.5px solid rgba(218, 123, 100, 0.35);
+  border-bottom: 1.5px solid rgba(123, 70, 184, 0.3);
   background: transparent;
   padding: 5px 0;
   font-family: var(--font-primary);
@@ -736,7 +786,7 @@
 }
 
 .me-gratitude-input:focus {
-  border-color: var(--orange);
+  border-color: var(--purple);
 }
 
 .me-gratitude-submit {
@@ -744,23 +794,18 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 1px solid rgba(218, 123, 100, 0.28);
-  background: rgba(218, 123, 100, 0.1);
-  color: #a94f36;
-  transition: background var(--transition-base), border-color var(--transition-base), color var(--transition-base);
+  padding: 4px;
+  border: none;
+  background: transparent;
+  color: var(--purple);
+  transition: color var(--transition-base), opacity var(--transition-base);
 }
 
 .me-gratitude-submit:hover:not(:disabled) {
-  background: rgba(218, 123, 100, 0.18);
-  border-color: rgba(218, 123, 100, 0.45);
+  color: var(--purple-hover);
 }
 
 .me-gratitude-submit.is-saved {
-  background: rgba(43, 196, 188, 0.12);
-  border-color: rgba(43, 196, 188, 0.38);
   color: #1d7a74;
 }
 
@@ -832,6 +877,7 @@
   inset: 0;
   padding: 1.5px;
   border-radius: inherit;
+  corner-shape: inherit;
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.92));
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
@@ -949,6 +995,11 @@
   font-weight: 600;
   color: var(--text-color);
   line-height: 1.25;
+}
+
+.me-audio-grid--plan .me-audio-title {
+  --me-audio-title-size: 1.25rem;
+  font-size: var(--me-audio-title-size);
 }
 
 .me-audio-desc {
@@ -1069,6 +1120,29 @@
   gap: 16px;
 }
 
+/* Rutinas — portrait vertical cards, four per row */
+.me-resource-grid--routine {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.me-resource-grid--routine .me-resource-card {
+  min-height: 270px;
+}
+
+/* Alimentación & Lecturas — two per row, taller cards */
+.me-resource-grid--duo {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.me-resource-grid--duo .me-resource-card {
+  min-height: 210px;
+}
+
+.me-resource-grid--duo .me-resource-title {
+  --me-resource-title-size: 1.55rem;
+  font-size: var(--me-resource-title-size);
+}
+
 .me-audio-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -1104,6 +1178,7 @@
   inset: 0;
   padding: 1.5px;
   border-radius: inherit;
+  corner-shape: inherit;
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.12) 50%, rgba(255, 255, 255, 0.92));
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
@@ -1266,7 +1341,7 @@
 }
 
 .me-resource-title {
-  margin: 0;
+  margin: auto 0 0;
   font-family: var(--font-secondary);
   font-size: 1.28rem;
   font-weight: 600;
@@ -1282,7 +1357,6 @@
 }
 
 .me-resource-footer {
-  margin-top: auto;
   padding-top: 10px;
   display: flex;
   align-items: center;
@@ -1374,7 +1448,7 @@
 
 .me-stat-icon--orange {
   background: rgba(218, 123, 100, 0.14);
-  color: var(--orange);
+  color: var(--purple);
 }
 
 .me-stat-icon--purple {
@@ -1617,6 +1691,10 @@
 
   .me-resource-grid {
     grid-template-columns: repeat(2, 1fr);
+  }
+
+  .me-resource-grid--routine {
+    grid-template-columns: repeat(4, 1fr);
   }
 
   .me-audio-grid {

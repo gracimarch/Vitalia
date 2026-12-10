@@ -1,13 +1,11 @@
 import React from 'react';
 import Link from 'next/link';
 import {
-  ArrowRightIcon,
-  FileTextIcon,
   InfoIcon,
   ListIcon,
-  MailIcon,
   ShieldCheckIcon,
 } from '@animateicons/react/lucide';
+import { LegalContactLink, LegalCrossLink } from '@/components/ui/LegalHoverLinks';
 import '../legal.css';
 
 export const metadata = {
@@ -341,19 +339,12 @@ export default function PrivacidadPage() {
             Contacto
           </h2>
           <p>Si tienes alguna pregunta sobre esta Política de Privacidad, puedes contactarnos:</p>
-          <a href="mailto:vitalia.selfcare@gmail.com?subject=Consulta%20-%20Política%20de%20Privacidad" className="legal-contact-btn">
-            <MailIcon size={16} aria-hidden />
-            vitalia.selfcare@gmail.com
-          </a>
+          <LegalContactLink subject="Consulta - Política de Privacidad" />
         </section>
 
         <div className="legal-also">
           <p>También te puede interesar</p>
-          <Link href="/terminos" className="legal-also-link">
-            <FileTextIcon size={16} aria-hidden />
-            Términos y Condiciones
-            <ArrowRightIcon size={16} aria-hidden />
-          </Link>
+          <LegalCrossLink href="/terminos" label="Términos y Condiciones" icon="terms" />
         </div>
       </article>
     </main>

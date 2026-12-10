@@ -18,6 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/Select";
+import { useIconHover } from '@animateicons/react';
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
@@ -137,6 +138,9 @@ function Choice({
    REGISTER FORM
    ══════════════════════════════════════════════════════════════ */
 function RegisterForm() {
+  const backHover = useIconHover();
+  const nextHover = useIconHover();
+  const submitHover = useIconHover();
   const router = useRouter();
   const { loginAsDev } = useAuth();
   const [step, setStep] = useState(0); // 0-indexed: 0..4
@@ -871,8 +875,9 @@ function RegisterForm() {
                     variant="secondary"
                     shape="rounded"
                     onClick={prev}
+                    {...backHover.triggerProps}
                   >
-                    <ArrowLeftIcon size={16} aria-hidden /> Atrás
+                    <ArrowLeftIcon ref={backHover.ref} size={16} aria-hidden /> Atrás
                   </Button>
                 )}
                 {step < TOTAL_STEPS - 1 ? (
@@ -881,8 +886,9 @@ function RegisterForm() {
                     variant="primary"
                     shape="rounded"
                     onClick={next}
+                    {...nextHover.triggerProps}
                   >
-                    Continuar <ArrowRightIcon size={16} aria-hidden />
+                    Continuar <ArrowRightIcon ref={nextHover.ref} size={16} aria-hidden />
                   </Button>
                 ) : (
                   <Button
@@ -891,8 +897,9 @@ function RegisterForm() {
                     shape="rounded"
                     loading={loading}
                     loadingText="Creando perfil..."
+                    {...submitHover.triggerProps}
                   >
-                    <CheckIcon size={16} aria-hidden /> Crear perfil
+                    <CheckIcon ref={submitHover.ref} size={16} aria-hidden /> Crear perfil
                   </Button>
                 )}
               </nav>

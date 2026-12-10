@@ -18,7 +18,7 @@
   padding: 10px 14px;
   border: 1.5px solid var(--purple-border, #e0dced);
   border-radius: var(--radius-md, 12px);
-  background: var(--bg-input, #faf9fc);
+  background: var(--bg-main, #fcfbfd);
   corner-shape: var(--corner-squircle, squircle);
   font-family: var(--font-primary);
   font-size: 0.88rem;

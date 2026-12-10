@@ -6,7 +6,7 @@ import {
   ContentEmptyState,
   ContentHubShell,
 } from '@/components/ui/ContentHub';
-import { stripHtml } from '@/lib/content-helpers';
+import { formatRoutineLevel, stripHtml } from '@/lib/content-helpers';
 import { AnnoyedIcon, ClockIcon } from '@animateicons/react/lucide';
 
 interface Rutina {
@@ -45,7 +45,7 @@ export default function RutinasClient({ rutinas }: Props) {
                 accentColor={ROUTINE_ACCENT}
                 image={rutina.image}
                 fallbackImage={FALLBACK_IMG}
-                badge={rutina.level}
+                badge={formatRoutineLevel(rutina.level)}
                 meta={`${rutina.duration.split(' ')[0]} min`}
                 metaIcon={<ClockIcon size={14} aria-hidden />}
                 href={`/rutinas/${rutina.slug}`}

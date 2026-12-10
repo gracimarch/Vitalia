@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useIconHover } from '@animateicons/react';
 import {
   ChevronRightIcon,
   ClockIcon,
@@ -44,12 +45,14 @@ export default function ResourceCard({
   ctaLabel = 'Abrir',
   index = 0,
 }: ResourceCardProps) {
+  const cardHover = useIconHover();
   const variant = ((index % 3) + 3) % 3;
 
   return (
     <Link
       href={href}
       className={`me-resource-card me-resource-card--${kind} me-gradient-v${variant}`}
+      {...cardHover.triggerProps}
     >
       <div className="me-resource-top">
         <span className="me-resource-badge">
@@ -67,7 +70,7 @@ export default function ResourceCard({
           </span>
           <span className="me-resource-cta">
             {ctaLabel}
-            <ChevronRightIcon size={15} aria-hidden />
+            <ChevronRightIcon ref={cardHover.ref} size={15} aria-hidden />
           </span>
         </div>
       </div>

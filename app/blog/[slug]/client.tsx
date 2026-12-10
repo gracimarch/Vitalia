@@ -1,13 +1,16 @@
 'use client';
 
 import Link from 'next/link';
-import { useState, useEffect } from 'react';
+import { useIconHover } from '@animateicons/react';
+import { useState, useEffect, useMemo } from 'react';
 import { getCategoryColor } from '@/lib/blog-categories';
 import { normalizeImg } from '@/lib/content-helpers';
 import {
   ClockIcon,
   HeartIcon,
   ArrowLeftIcon,
+  ChevronDownIcon,
+  ListIcon,
 } from '@animateicons/react/lucide';
 import './article.css';
 
@@ -47,23 +50,56 @@ function useReadingProgress() {
 }
 
 /* ── Active section highlight ───────────────────────────────── */
+/* Scroll-position based: the last heading above the reading line
+   wins, which stays accurate when skipping through long sections
+   and always lands on the final section at the bottom of the page. */
 function useActiveSection(ids: string[]) {
-  const [active, setActive] = useState('');
+  const [active, setActive] = useState(ids[0] ?? '');
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      entries => {
-        for (const e of entries) {
-          if (e.isIntersecting) { setActive(e.target.id); break; }
-        }
-      },
-      { rootMargin: '-20% 0px -70% 0px' }
-    );
-    ids.forEach(id => {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    });
-    return () => observer.disconnect();
+    if (!ids.length) return;
+
+    const sections = ids
+      .map(id => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+    if (!sections.length) return;
+
+    let frame = 0;
+
+    const update = () => {
+      frame = 0;
+      const readingLine = 132;
+
+      const atBottom =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 2;
+
+      if (atBottom) {
+        setActive(ids[ids.length - 1]);
+        return;
+      }
+
+      let current = ids[0];
+      for (const el of sections) {
+        if (el.getBoundingClientRect().top <= readingLine) current = el.id;
+        else break;
+      }
+      setActive(current);
+    };
+
+    const onScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
   }, [ids]);
+
   return active;
 }
 
@@ -71,11 +107,47 @@ function useActiveSection(ids: string[]) {
    ARTICLE CLIENT
    ══════════════════════════════════════════════════════════════ */
 export default function ArticleClient({ article }: { article: Article }) {
+  const breadcrumbBackHover = useIconHover();
+  const tocSummaryHover = useIconHover({
+    trigger: [
+      { icon: 'list', trigger: 'hover' },
+      { icon: 'chevron', trigger: 'hover' },
+    ],
+  });
+  const mobileBackHover = useIconHover();
+  const desktopBackHover = useIconHover();
   const progress = useReadingProgress();
-  const allIds   = ['introduction', ...article.sections.map(s => s.id)];
-  const activeId = useActiveSection(allIds);
+  const sectionIds = useMemo(
+    () => ['introduction', ...article.sections.map(s => s.id)],
+    [article.sections]
+  );
+  const activeId = useActiveSection(sectionIds);
   const color    = catColor(article.category);
   const [imgErr, setImgErr] = useState(false);
+
+  const tocItems = useMemo(
+    () => [{ id: 'introduction', title: 'Introducción' }, ...article.tableOfContents],
+    [article.tableOfContents]
+  );
+
+  const tocList = (
+    <ol className="article-toc-list">
+      {tocItems.map(item => {
+        const isActive = activeId === item.id;
+        return (
+          <li key={item.id}>
+            <a
+              href={`#${item.id}`}
+              className={`article-toc-link${isActive ? ' active' : ''}`}
+              aria-current={isActive ? 'location' : undefined}
+            >
+              <span className="article-toc-link-text">{item.title}</span>
+            </a>
+          </li>
+        );
+      })}
+    </ol>
+  );
 
   return (
     <>
@@ -104,17 +176,17 @@ export default function ArticleClient({ article }: { article: Article }) {
           ) : (
             <div className="article-hero-img article-hero-fallback" style={{ background: `linear-gradient(135deg, ${color}22, ${color}08)` }} />
           )}
-          <div className="article-hero-overlay" style={{ background: `linear-gradient(to top, rgba(10,6,20,0.82) 0%, rgba(10,6,20,0.3) 60%, transparent 100%)` }} />
+          <div className="article-hero-overlay" style={{ background: `linear-gradient(to top, rgba(10,6,20,0.9) 0%, rgba(10,6,20,0.52) 48%, rgba(10,6,20,0.08) 100%)` }} />
           <div className="article-hero-content">
             <nav className="article-breadcrumb" aria-label="Ruta de navegación">
-              <Link href="/blog"><ArrowLeftIcon size={14} aria-hidden /> Blog</Link>
-              <span>/</span>
-              <span className="article-bc-cat" style={{ color }}>{article.category}</span>
+              <Link href="/blog" {...breadcrumbBackHover.triggerProps}><ArrowLeftIcon ref={breadcrumbBackHover.ref} size={14} aria-hidden /> Volver al blog</Link>
             </nav>
             <h1 className="article-hero-title">{article.title}</h1>
             <div className="article-hero-meta">
-              <span className="article-cat-badge" style={{ background: color }}>{article.category}</span>
-              <span className="article-meta-item">
+              <span className="article-cat-badge">
+                {article.category}
+              </span>
+              <span className="article-cat-badge">
                 <ClockIcon size={14} aria-hidden />
                 {article.readingTime}
               </span>
@@ -122,40 +194,44 @@ export default function ArticleClient({ article }: { article: Article }) {
           </div>
         </header>
 
-        {/* ── Body: sidebar + content ─────────────────────── */}
+        {/* ── Body: content + TOC rail ────────────────────── */}
         <div className="article-body">
 
-          {/* Table of contents — sticky sidebar */}
-          <aside className="article-toc" aria-label="Tabla de contenidos">
+          {/* Table of contents — collapsible on mobile / tablet */}
+          <details
+            className="article-toc-mobile"
+            style={{ '--toc-accent': color } as React.CSSProperties}
+          >
+            <summary className="article-toc-mobile-summary" {...tocSummaryHover.trigger}>
+              <span className="article-toc-mobile-label">
+                <ListIcon {...tocSummaryHover.icon.list} size={15} aria-hidden />
+                Contenidos
+              </span>
+              <ChevronDownIcon {...tocSummaryHover.icon.chevron} size={16} className="article-toc-mobile-chevron" aria-hidden />
+            </summary>
+            <nav aria-label="Tabla de contenidos">
+              {tocList}
+            </nav>
+            <Link href="/blog" className="article-toc-back" {...mobileBackHover.triggerProps}>
+              <ArrowLeftIcon ref={mobileBackHover.ref} size={14} aria-hidden />
+              Volver al blog
+            </Link>
+          </details>
+
+          {/* Table of contents — sticky rail on desktop */}
+          <aside
+            className="article-toc"
+            aria-label="Tabla de contenidos"
+            style={{ '--toc-accent': color } as React.CSSProperties}
+          >
             <h2 className="article-toc-title">Contenidos</h2>
             <nav>
-              <ol className="article-toc-list">
-                <li>
-                  <a
-                    href="#introduction"
-                    className={`article-toc-link${activeId === 'introduction' ? ' active' : ''}`}
-                    style={activeId === 'introduction' ? { color, borderColor: color } : undefined}
-                  >
-                    Introducción
-                  </a>
-                </li>
-                {article.tableOfContents.map(entry => (
-                  <li key={entry.id}>
-                    <a
-                      href={`#${entry.id}`}
-                      className={`article-toc-link${activeId === entry.id ? ' active' : ''}`}
-                      style={activeId === entry.id ? { color, borderColor: color } : undefined}
-                    >
-                      {entry.title}
-                    </a>
-                  </li>
-                ))}
-              </ol>
+              {tocList}
             </nav>
 
             {/* Back to blog CTA */}
-            <Link href="/blog" className="article-toc-back">
-              <ArrowLeftIcon size={14} aria-hidden />
+            <Link href="/blog" className="article-toc-back" {...desktopBackHover.triggerProps}>
+              <ArrowLeftIcon ref={desktopBackHover.ref} size={14} aria-hidden />
               Volver al blog
             </Link>
           </aside>
@@ -164,7 +240,7 @@ export default function ArticleClient({ article }: { article: Article }) {
           <article className="article-content" id="article-main">
 
             {/* Introduction */}
-            <section id="introduction" className="article-section">
+            <section id="introduction" className="article-section article-section--intro">
               <div
                 className="article-prose"
                 dangerouslySetInnerHTML={{ __html: article.introduction }}
@@ -184,16 +260,6 @@ export default function ArticleClient({ article }: { article: Article }) {
               </section>
             ))}
 
-            {/* Tags */}
-            {article.keywords && (
-              <footer className="article-tags">
-                <span className="article-tags-label">Temas:</span>
-                {article.keywords.split(',').slice(0, 6).map(k => (
-                  <span key={k} className="article-tag">{k.trim()}</span>
-                ))}
-              </footer>
-            )}
-
             {/* CTA */}
             <div className="article-cta">
               <div className="article-cta-icon" style={{ background: `linear-gradient(135deg, ${color}, #80CACD)` }}>
@@ -209,13 +275,6 @@ export default function ArticleClient({ article }: { article: Article }) {
             </div>
           </article>
         </div>
-
-        {/* ── Related articles navigation ──────────────────── */}
-        <nav className="article-nav-footer" aria-label="Más artículos">
-          <Link href="/blog" className="article-nav-back">
-            <ArrowLeftIcon size={16} aria-hidden /> Ver todos los artículos
-          </Link>
-        </nav>
       </div>
     </>
   );

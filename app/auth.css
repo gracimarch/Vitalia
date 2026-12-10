@@ -352,7 +352,7 @@
   width: 100%; padding: 12px 16px; margin-top: 8px;
   border: 1.5px solid #e0dced; border-radius: var(--radius-md, 12px);
  corner-shape: squircle;
-  background: var(--bg-input, #f8f5ff);
+  background: var(--bg-main, #fcfbfd);
   font-size: 0.85rem; font-family: var(--font-primary);
   color: var(--text-color); outline: none;
   transition: border-color 0.25s ease, opacity 0.25s ease;
