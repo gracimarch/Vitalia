@@ -1,8 +1,8 @@
 'use client';
 
-import type { MouseEvent, ReactNode } from 'react';
+import type { MouseEvent, ReactNode, RefObject } from 'react';
 import Link from 'next/link';
-import { useIconHover } from '@animateicons/react';
+import { type IconHandle, useIconHover } from '@animateicons/react';
 
 /**
  * Icon renderer for a {@link ToggleSelection} item.
@@ -11,7 +11,7 @@ import { useIconHover } from '@animateicons/react';
  */
 export type ToggleSelectionIcon =
   | ReactNode
-  | ((ref: ReturnType<typeof useIconHover>['ref']) => ReactNode);
+  | ((ref: RefObject<IconHandle | null>) => ReactNode);
 
 export interface ToggleSelectionItem<T extends string = string> {
   /** Unique identifier for the item. */
