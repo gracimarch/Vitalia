@@ -1,0 +1,43 @@
+/* RubberSegment thumb & item layering for ToggleSelection */
+
+.ts-rubber-container {
+  position: relative;
+  touch-action: pan-y;
+}
+
+.ts-rubber-thumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: var(--radius-pill, 9999px);
+  background: var(--teal-dark, #0f5c5c);
+  box-shadow: 0 2px 10px rgba(15, 92, 92, 0.28);
+  will-change: transform, width;
+}
+
+.ts-rubber-item {
+  position: relative;
+  z-index: 1;
+}
+
+/* Let the sliding rubber thumb provide the dark teal pill background */
+.ts-rubber-container .ts-rubber-item.active,
+.ts-rubber-container .ts-rubber-item.is-active {
+  color: #ffffff;
+  background: transparent;
+  box-shadow: none;
+}
+
+.ts-rubber-container .ts-rubber-item.active:hover,
+.ts-rubber-container .ts-rubber-item.is-active:hover {
+  color: #ffffff;
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ts-rubber-thumb {
+    transition: none;
+  }
+}

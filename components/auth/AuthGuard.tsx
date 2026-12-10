@@ -8,9 +8,15 @@ interface AuthGuardProps {
   children: React.ReactNode;
   /** Si true, redirige a /mi-espacio cuando el usuario YA está autenticado (para login/register) */
   redirectIfAuthenticated?: boolean;
+  /** Evita redirigir mientras el flujo de registro termina de guardar el perfil y generar el plan */
+  disableRedirect?: boolean;
 }
 
-export default function AuthGuard({ children, redirectIfAuthenticated = false }: AuthGuardProps) {
+export default function AuthGuard({
+  children,
+  redirectIfAuthenticated = false,
+  disableRedirect = false,
+}: AuthGuardProps) {
   const { user, loading } = useAuth();
   const router = useRouter();
 
@@ -21,10 +27,10 @@ export default function AuthGuard({ children, redirectIfAuthenticated = false }:
       router.replace('/iniciar-sesion');
     }
 
-    if (user && redirectIfAuthenticated) {
+    if (user && redirectIfAuthenticated && !disableRedirect) {
       router.replace('/mi-espacio');
     }
-  }, [user, loading, router, redirectIfAuthenticated]);
+  }, [user, loading, router, redirectIfAuthenticated, disableRedirect]);
 
   if (loading) {
     return (
@@ -36,7 +42,7 @@ export default function AuthGuard({ children, redirectIfAuthenticated = false }:
   }
 
   if (!user && !redirectIfAuthenticated) return null;
-  if (user && redirectIfAuthenticated) return null;
+  if (user && redirectIfAuthenticated && !disableRedirect) return null;
 
   return <>{children}</>;
 }

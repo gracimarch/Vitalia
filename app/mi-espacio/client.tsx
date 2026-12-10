@@ -17,8 +17,17 @@ import {
   UtensilsIcon,
 } from "@animateicons/react/lucide";
 import "@/components/ui/FilterPills.css";
+import { ToggleSelection } from "@/components/ui/ToggleSelection";
 import { db } from "@/lib/firebase";
-import { isLocalDev, useAuth } from "@/lib/auth-context";
+import { DEV_USER, isLocalDev, useAuth } from "@/lib/auth-context";
+import {
+  generateAndPersistPlan,
+  shouldRegeneratePlan,
+} from "@/lib/plan-service";
+import {
+  recordMoodInFirestore,
+  syncUserEngagement,
+} from "@/lib/progress-service";
 import {
   checkAndRecordVisit,
   getLocalDateKey,
@@ -206,9 +215,12 @@ function Dashboard({
   // Personalization & scores
   const [scoreState, setScoreState] = useState<ScoreState>("loading");
   const [generating, setGenerating] = useState(false);
+  const [planError, setPlanError] = useState<string | null>(null);
+  const [scoreMeta, setScoreMeta] = useState<ScoreData | null>(null);
   const [profile, setProfile] = useState<UserProfileData | null>(null);
   const [recLecturas, setRecLecturas] = useState<LecturaItem[]>([]);
   const [recRutinas, setRecRutinas] = useState<RutinaItem[]>([]);
+  const [recMeditaciones, setRecMeditaciones] = useState<MeditacionItem[]>([]);
   const [recDietas, setRecDietas] = useState<DietaItem[]>([]);
 
   // Daily local storage keys (using local date)
@@ -292,6 +304,9 @@ function Dashboard({
     } catch {
       /* ignore */
     }
+    if (user) {
+      void recordMoodInFirestore(user.uid, value);
+    }
   };
 
   const handleGratitudeChange = (value: string) => {
@@ -303,91 +318,108 @@ function Dashboard({
     }
   };
 
-  const applyFallbackRecommendations = useCallback(() => {
-    setRecLecturas((lecturas ?? []).slice(0, 6));
-    setRecRutinas((rutinas ?? []).slice(0, 6));
-    setRecDietas((dietas ?? []).slice(0, 6));
-    setScoreState("loaded");
-  }, [lecturas, rutinas, dietas]);
+  const applyScoreToState = useCallback(
+    (data: ScoreData) => {
+      const mappedRutinas = (data.rutinas ?? [])
+        .map((slug) => rutinas.find((r) => r.slug === slug))
+        .filter((item): item is RutinaItem => Boolean(item))
+        .slice(0, 4);
 
-  // Load Firestore scores and user profile
+      const mappedMeditaciones = (data.meditaciones ?? [])
+        .map((id) => meditaciones.find((m) => m.id === id))
+        .filter((item): item is MeditacionItem => Boolean(item))
+        .slice(0, 4);
+
+      const mappedDietas = (data.planes_alimenticios ?? [])
+        .map((slug) => dietas.find((d) => d.slug === slug))
+        .filter((item): item is DietaItem => Boolean(item))
+        .slice(0, 4);
+
+      const mappedLecturas = (data.articulos ?? [])
+        .map((slug) => lecturas.find((l) => l.slug === slug))
+        .filter((item): item is LecturaItem => Boolean(item))
+        .slice(0, 4);
+
+      setRecRutinas(mappedRutinas);
+      setRecMeditaciones(mappedMeditaciones);
+      setRecDietas(mappedDietas);
+      setRecLecturas(mappedLecturas);
+      setScoreMeta(data);
+      setPlanError(null);
+      setScoreState("loaded");
+    },
+    [lecturas, rutinas, meditaciones, dietas],
+  );
+
+  // Load Firestore scores, user profile, and engagement; auto-generate if missing or stale
   useEffect(() => {
     if (!user) return;
     let cancelled = false;
+    const isDemoUser = isLocalDev() && user.uid === DEV_USER.uid;
 
     (async () => {
+      setScoreState("loading");
+      setPlanError(null);
+
       try {
-        const [scoreSnap, userSnap] = await Promise.all([
+        const [scoreSnap, userSnap, engagement] = await Promise.all([
           getDoc(doc(db, "scores", user.uid)),
           getDoc(doc(db, "users", user.uid)),
+          syncUserEngagement(user.uid),
         ]);
 
         if (cancelled) return;
 
+        let resolvedProfile: UserProfileData | null = null;
         if (userSnap.exists()) {
-          setProfile(userSnap.data() as UserProfileData);
-        } else if (isLocalDev()) {
-          setProfile({
-            firstName: "Dev",
-            objetivos: [
-              "Reducir estrés",
-              "Movimiento diario",
-              "Descanso reparador",
-            ],
-          });
+          resolvedProfile = userSnap.data() as UserProfileData;
+          setProfile(resolvedProfile);
+        } else if (isDemoUser && typeof window !== "undefined") {
+          try {
+            const rawLocal = window.localStorage.getItem("vitalia-dev-profile-v1");
+            if (rawLocal) {
+              resolvedProfile = JSON.parse(rawLocal) as UserProfileData;
+              setProfile(resolvedProfile);
+            }
+          } catch {
+            /* ignore local dev profile parse error */
+          }
         }
 
-        if (!scoreSnap.exists() || !scoreSnap.data()) {
-          if (isLocalDev()) {
-            applyFallbackRecommendations();
-            return;
-          }
-          setScoreState("empty");
+        const existingScore = scoreSnap.exists()
+          ? (scoreSnap.data() as ScoreData)
+          : null;
+
+        if (!shouldRegeneratePlan(existingScore, resolvedProfile)) {
+          applyScoreToState(existingScore!);
           return;
         }
 
-        const data = scoreSnap.data() as ScoreData;
-        const hasSomeData =
-          (data.articulos?.length ?? 0) > 0 ||
-          (data.rutinas?.length ?? 0) > 0 ||
-          (data.planes_alimenticios?.length ?? 0) > 0;
+        setGenerating(true);
+        const generated = await generateAndPersistPlan({
+          uid: user.uid,
+          profile: resolvedProfile,
+          engagement,
+          rotationStep: existingScore?.rotationStep ?? 0,
+          skipFirestoreWrite: isDemoUser && !userSnap.exists(),
+        });
 
-        if (!hasSomeData) {
-          if (isLocalDev()) {
-            applyFallbackRecommendations();
-            return;
-          }
-          setScoreState("empty");
-          return;
-        }
-
-        const filteredLecturas = (data.articulos ?? [])
-          .slice(0, 6)
-          .map((slug) => lecturas.find((l) => l.slug === slug))
-          .filter(Boolean) as LecturaItem[];
-
-        const filteredRutinas = (data.rutinas ?? [])
-          .slice(0, 6)
-          .map((slug) => rutinas.find((r) => r.slug === slug))
-          .filter(Boolean) as RutinaItem[];
-
-        const filteredDietas = (data.planes_alimenticios ?? [])
-          .slice(0, 6)
-          .map((slug) => dietas.find((d) => d.slug === slug))
-          .filter(Boolean) as DietaItem[];
-
-        setRecLecturas(filteredLecturas);
-        setRecRutinas(filteredRutinas);
-        setRecDietas(filteredDietas);
-        setScoreState("loaded");
-      } catch (err) {
-        console.error("[Mi Espacio] Error loading scores/profile:", err);
         if (!cancelled) {
-          if (isLocalDev()) {
-            applyFallbackRecommendations();
-          } else {
-            setScoreState("empty");
-          }
+          applyScoreToState(generated);
+        }
+      } catch (err) {
+        console.error("[Mi Espacio] Error loading/generating personalized plan:", err);
+        if (!cancelled) {
+          setPlanError(
+            err instanceof Error && err.message
+              ? err.message
+              : "No pudimos cargar tu plan personalizado. Revisa tu conexión e inténtalo de nuevo.",
+          );
+          setScoreState("error");
+        }
+      } finally {
+        if (!cancelled) {
+          setGenerating(false);
         }
       }
     })();
@@ -395,7 +427,7 @@ function Dashboard({
     return () => {
       cancelled = true;
     };
-  }, [user, lecturas, rutinas, dietas, applyFallbackRecommendations]);
+  }, [user, applyScoreToState]);
 
   // Load & sync progress from localStorage
   useEffect(() => {
@@ -414,45 +446,34 @@ function Dashboard({
       window.removeEventListener("vitalia-progress-updated", syncProgress);
   }, []);
 
-  // Generate recommendations via backend API
+  // Generate or rotate recommendations via backend API & persist to Firestore
   const handleGenerateRecs = async () => {
-    if (!user) return;
+    if (!user || generating) return;
+    const isDemoUser = isLocalDev() && user.uid === DEV_USER.uid;
     setGenerating(true);
-
-    if (isLocalDev()) {
-      setTimeout(() => {
-        applyFallbackRecommendations();
-        setGenerating(false);
-      }, 450);
-      return;
+    setPlanError(null);
+    if (scoreState === "error" || scoreState === "empty") {
+      setScoreState("loading");
     }
 
     try {
-      const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL ?? "";
-      const res = await fetch(`${apiBase}/api/v1/scores/generate`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ uid: user.uid }),
+      const nextStep = scoreState === "loaded" ? (scoreMeta?.rotationStep ?? 0) + 1 : 0;
+      const generated = await generateAndPersistPlan({
+        uid: user.uid,
+        profile,
+        rotationStep: nextStep,
+        skipFirestoreWrite: isDemoUser && !profile,
       });
-
-      if (!res.ok) throw new Error(`API error: ${res.status}`);
-
-      let attempts = 0;
-      const poll = setInterval(async () => {
-        attempts++;
-        try {
-          const snap = await getDoc(doc(db, "scores", user.uid));
-          if (snap.exists() || attempts >= 10) {
-            clearInterval(poll);
-            window.location.reload();
-          }
-        } catch {
-          clearInterval(poll);
-          window.location.reload();
-        }
-      }, 4000);
+      applyScoreToState(generated);
     } catch (err) {
       console.error("[Mi Espacio] Error generating recs:", err);
+      setPlanError(
+        err instanceof Error && err.message
+          ? err.message
+          : "No pudimos generar tu plan personalizado. Inténtalo de nuevo.",
+      );
+      setScoreState("error");
+    } finally {
       setGenerating(false);
     }
   };
@@ -490,48 +511,39 @@ function Dashboard({
             </p>
           </div>
 
-          <nav
+          <ToggleSelection
             className="me-tabs"
             role="tablist"
-            aria-label="Secciones de Mi espacio"
-          >
-            <button
-              type="button"
-              role="tab"
-              id="tab-btn-hoy"
-              aria-selected={activeTab === "hoy"}
-              className={`me-tab ${activeTab === "hoy" ? "is-active" : ""}`}
-              onClick={() => setActiveTab("hoy")}
-              {...hoyTabHover.triggerProps}
-            >
-              <LayoutGridIcon ref={hoyTabHover.ref} size={16} aria-hidden />
-              Hoy
-            </button>
-            <button
-              type="button"
-              role="tab"
-              id="tab-btn-plan"
-              aria-selected={activeTab === "plan"}
-              className={`me-tab ${activeTab === "plan" ? "is-active" : ""}`}
-              onClick={() => setActiveTab("plan")}
-              {...planTabHover.triggerProps}
-            >
-              <CompassIcon ref={planTabHover.ref} size={16} aria-hidden />
-              Mi plan
-            </button>
-            <button
-              type="button"
-              role="tab"
-              id="tab-btn-progreso"
-              aria-selected={activeTab === "progreso"}
-              className={`me-tab ${activeTab === "progreso" ? "is-active" : ""}`}
-              onClick={() => setActiveTab("progreso")}
-              {...progresoTabHover.triggerProps}
-            >
-              <ChartColumnIcon ref={progresoTabHover.ref} size={16} aria-hidden />
-              Progreso
-            </button>
-          </nav>
+            ariaLabel="Secciones de Mi espacio"
+            itemClassName="me-tab"
+            activeClassName="is-active"
+            items={[
+              {
+                id: "hoy",
+                domId: "tab-btn-hoy",
+                label: "Hoy",
+                active: activeTab === "hoy",
+                onClick: () => setActiveTab("hoy"),
+                icon: (ref) => <LayoutGridIcon ref={ref} size={16} aria-hidden />,
+              },
+              {
+                id: "plan",
+                domId: "tab-btn-plan",
+                label: "Mi plan",
+                active: activeTab === "plan",
+                onClick: () => setActiveTab("plan"),
+                icon: (ref) => <CompassIcon ref={ref} size={16} aria-hidden />,
+              },
+              {
+                id: "progreso",
+                domId: "tab-btn-progreso",
+                label: "Progreso",
+                active: activeTab === "progreso",
+                onClick: () => setActiveTab("progreso"),
+                icon: (ref) => <ChartColumnIcon ref={ref} size={16} aria-hidden />,
+              },
+            ]}
+          />
         </header>
 
         {/* ── TAB: HOY ── */}
@@ -555,9 +567,10 @@ function Dashboard({
               recRutinas={recRutinas}
               recDietas={recDietas}
               recLecturas={recLecturas}
-              meditaciones={meditaciones}
+              meditaciones={recMeditaciones.length > 0 ? recMeditaciones : meditaciones}
               dailyRutina={dailyRutina}
               dailyLectura={dailyLectura}
+              planError={planError}
               onGoToPlan={(filter) => goToPlan(filter ?? "todo")}
             />
           </div>
@@ -587,16 +600,21 @@ function Dashboard({
               </div>
             </div>
 
-            {scoreState === "empty" && (
-              <div className="me-empty-plan-banner">
+            {(scoreState === "empty" || scoreState === "error") && (
+              <div className="me-empty-plan-banner" role={scoreState === "error" ? "alert" : undefined}>
                 <div className="me-empty-plan-icon" aria-hidden>
                   <StarIcon size={22} />
                 </div>
                 <div className="me-empty-plan-text">
-                  <h3>Aún no tienes recomendaciones personalizadas</h3>
+                  <h3>
+                    {scoreState === "error"
+                      ? "No pudimos cargar tu plan personalizado"
+                      : "Aún no tienes recomendaciones personalizadas"}
+                  </h3>
                   <p>
-                    Genera tu plan inicial para ver rutinas, planes de
-                    alimentación y lecturas adaptadas a ti.
+                    {scoreState === "error"
+                      ? planError ?? "Ocurrió un error al preparar tus recomendaciones. Inténtalo de nuevo."
+                      : "Genera tu plan inicial para ver rutinas, meditaciones, planes de alimentación y lecturas adaptadas a ti."}
                   </p>
                 </div>
                 <button
@@ -607,7 +625,9 @@ function Dashboard({
                 >
                   {generating
                     ? "Generando tu plan…"
-                    : "Generar mis recomendaciones"}
+                    : scoreState === "error"
+                      ? "Reintentar"
+                      : "Generar mis recomendaciones"}
                 </button>
               </div>
             )}
@@ -672,16 +692,29 @@ function Dashboard({
                     <ChevronRightIcon ref={meditacionesLinkHover.ref} size={15} aria-hidden />
                   </Link>
                 </div>
-                <div className="me-audio-grid me-audio-grid--plan">
-                  {meditaciones.slice(0, 4).map((m, i) => (
-                    <InlineAudioPlayer
-                      key={m.id}
-                      meditation={m}
-                      index={i}
-                      hideEyebrow
-                    />
-                  ))}
-                </div>
+                {scoreState === "loading" ? (
+                  <div className="me-audio-grid me-audio-grid--plan">
+                    <div className="me-skeleton-card" aria-hidden />
+                    <div className="me-skeleton-card" aria-hidden />
+                    <div className="me-skeleton-card" aria-hidden />
+                    <div className="me-skeleton-card" aria-hidden />
+                  </div>
+                ) : recMeditaciones.length > 0 ? (
+                  <div className="me-audio-grid me-audio-grid--plan">
+                    {recMeditaciones.slice(0, 4).map((m, i) => (
+                      <InlineAudioPlayer
+                        key={m.id}
+                        meditation={m}
+                        index={i}
+                        hideEyebrow
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <p className="me-plan-empty-note">
+                    Aún no hay meditaciones asignadas a tu selección actual.
+                  </p>
+                )}
               </section>
             )}
 

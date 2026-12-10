@@ -1,6 +1,12 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import MiEspacioClient from './client';
+import type {
+  DietaItem,
+  LecturaItem,
+  MeditacionItem,
+  RutinaItem,
+} from '@/components/mi-espacio/types';
 import rutinaData from '@/public/data/rutina.json';
 import dietasData from '@/public/data/dietas.json';
 import meditacionData from '@/public/data/meditaciones.json';
@@ -16,10 +22,10 @@ export default function MiEspacioPage() {
   return (
     <Suspense fallback={null}>
       <MiEspacioClient
-        rutinas={rutinaData.rutinas}
-        dietas={dietasData.dietas}
-        meditaciones={meditacionData.meditaciones}
-        lecturas={lecturasData.lecturas}
+        rutinas={rutinaData.rutinas as RutinaItem[]}
+        dietas={dietasData.dietas as DietaItem[]}
+        meditaciones={meditacionData.meditaciones as MeditacionItem[]}
+        lecturas={lecturasData.lecturas as LecturaItem[]}
       />
     </Suspense>
   );
