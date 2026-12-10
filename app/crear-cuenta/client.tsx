@@ -7,73 +7,103 @@ import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
 import { doc, setDoc, serverTimestamp } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
 import { useAuth, isLocalDev } from "@/lib/auth-context";
+import { generateAndPersistPlan } from "@/lib/plan-service";
+import {
+  CONTENT_INTEREST_OPTIONS,
+  COOKING_TIME_OPTIONS,
+  DIETARY_RESTRICTION_OPTIONS,
+  DIET_TYPE_OPTIONS,
+  EMOTIONAL_NEED_OPTIONS,
+  ENERGY_LEVEL_OPTIONS,
+  GOAL_OPTIONS,
+  LIFESTYLE_TAG_OPTIONS,
+  MEDITATION_EXPERIENCE_OPTIONS,
+  MOBILITY_OPTIONS,
+  NO_MOBILITY_LIMIT,
+  NO_RESTRICTION,
+  NO_SLEEP_CHALLENGE,
+  OBSTACLE_OPTIONS,
+  OTHER_RESTRICTION,
+  PEAK_MOMENT_OPTIONS,
+  PHYSICAL_ACTIVITY_OPTIONS,
+  SESSION_DURATION_OPTIONS,
+  SLEEP_CHALLENGE_OPTIONS,
+  STRESS_LEVEL_OPTIONS,
+  WORKOUT_ENVIRONMENT_OPTIONS,
+  normalizeExclusiveSelection,
+  normalizeProfile,
+  normalizeRestrictionSelection,
+  type UserProfile,
+} from "@/lib/user-profile";
 import AuthGuard from "@/components/auth/AuthGuard";
 import { Button } from "@/components/ui/Button";
 import { FieldError, TextInput } from "@/components/ui/FormControls";
 import HeroBotanicalLandscape from "@/components/ui/HeroBotanicalLandscape";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/Select";
-import { useIconHover } from '@animateicons/react';
+import { useIconHover } from "@animateicons/react";
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
   CheckIcon,
-} from '@animateicons/react/lucide';
+} from "@animateicons/react/lucide";
 import "../auth.css";
 
 /* ── Types ──────────────────────────────────────────────────── */
 interface FormData {
   email: string;
   password: string;
-  confirmPassword: string;
   terms: boolean;
   firstName: string;
-  lastName: string;
-  country: string;
   age: string;
-  gender: string;
-  disability: string;
+  mobilityNeeds: string[];
   physicalActivity: string;
-  diet: string;
-  restrictions: string[];
+  sessionDurationPref: string;
+  workoutEnvironment: string[];
+  dietType: string;
+  dietaryRestrictions: string[];
   otherRestriction: string;
   objetivos: string[];
+  stressLevel: string;
+  /* Optional step 3 */
+  energyLevel: string;
+  peakMoment: string;
+  sleepChallenges: string[];
+  meditationExperience: string;
+  emotionalNeeds: string[];
+  contentInterests: string[];
+  lifestyleTags: string[];
+  cookingTimePref: string;
   obstaculos: string[];
-  sleepQuality: string;
-  stress: string;
-  dailyRoutine: string;
-  lifestyle: string;
 }
 
 const INITIAL: FormData = {
   email: "",
   password: "",
-  confirmPassword: "",
   terms: false,
   firstName: "",
-  lastName: "",
-  country: "",
   age: "",
-  gender: "",
-  disability: "",
+  mobilityNeeds: [],
   physicalActivity: "",
-  diet: "",
-  restrictions: [],
+  sessionDurationPref: "",
+  workoutEnvironment: [],
+  dietType: "",
+  dietaryRestrictions: [],
   otherRestriction: "",
   objetivos: [],
+  stressLevel: "",
+  energyLevel: "",
+  peakMoment: "",
+  sleepChallenges: [],
+  meditationExperience: "",
+  emotionalNeeds: [],
+  contentInterests: [],
+  lifestyleTags: [],
+  cookingTimePref: "",
   obstaculos: [],
-  sleepQuality: "",
-  stress: "",
-  dailyRoutine: "",
-  lifestyle: "",
 };
 
-const TOTAL_STEPS = 5;
+const TOTAL_STEPS = 4;
+const MAX_GOALS = 3;
+const MAX_LIFESTYLE_TAGS = 2;
 
 /* ── Firebase error → Spanish ──────────────────────────────── */
 function mapError(code: string): string {
@@ -88,17 +118,25 @@ function mapError(code: string): string {
   return map[code] ?? "Ocurrió un error inesperado. Inténtalo de nuevo.";
 }
 
-/* ── Checkbox helper ────────────────────────────────────────── */
-function toggleArr(arr: string[], val: string): string[] {
-  return arr.includes(val) ? arr.filter((v) => v !== val) : [...arr, val];
+/* ── Array helpers ─────────────────────────────────────────── */
+function toggleArr(arr: string[], val: string, maxItems?: number): string[] {
+  if (arr.includes(val)) return arr.filter((v) => v !== val);
+  if (maxItems && arr.length >= maxItems) return arr;
+  return [...arr, val];
 }
 
-const NO_RESTRICTION = "Ninguna restricción";
-
-function normalizeRestrictions(list: string[]): string[] {
-  return list.includes(NO_RESTRICTION)
-    ? [NO_RESTRICTION]
-    : list.filter((r) => r !== NO_RESTRICTION);
+function toggleExclusiveArr(
+  arr: string[],
+  val: string,
+  exclusiveVal: string,
+): string[] {
+  if (val === exclusiveVal) {
+    return arr.includes(exclusiveVal) ? [] : [exclusiveVal];
+  }
+  return toggleArr(
+    arr.filter((item) => item !== exclusiveVal),
+    val,
+  );
 }
 
 /* ── Choice component ───────────────────────────────────────── */
@@ -137,15 +175,25 @@ function Choice({
 /* ══════════════════════════════════════════════════════════════
    REGISTER FORM
    ══════════════════════════════════════════════════════════════ */
-function RegisterForm() {
+function RegisterForm({
+  onOnboardingChange,
+}: {
+  onOnboardingChange: (active: boolean) => void;
+}) {
   const backHover = useIconHover();
   const nextHover = useIconHover();
   const submitHover = useIconHover();
   const router = useRouter();
   const { loginAsDev } = useAuth();
-  const [step, setStep] = useState(0); // 0-indexed: 0..4
+  const [step, setStep] = useState(0); // 0..3
   const [data, setData] = useState<FormData>(INITIAL);
   const [loading, setLoading] = useState(false);
+  const [planPhase, setPlanPhase] = useState<"idle" | "creating" | "error">("idle");
+  const [planError, setPlanError] = useState<string | null>(null);
+  const [pendingAccount, setPendingAccount] = useState<{
+    uid: string;
+    profile: UserProfile;
+  } | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const rightRef = useRef<HTMLDivElement>(null);
 
@@ -177,24 +225,20 @@ function RegisterForm() {
   const toggleRestriction = useCallback(
     (value: string) => {
       setData((d) => {
-        const restrictions =
-          value === NO_RESTRICTION
-            ? d.restrictions.includes(NO_RESTRICTION)
-              ? []
-              : [NO_RESTRICTION]
-            : toggleArr(
-                d.restrictions.filter((r) => r !== NO_RESTRICTION),
-                value,
-              );
+        const dietaryRestrictions = toggleExclusiveArr(
+          d.dietaryRestrictions,
+          value,
+          NO_RESTRICTION,
+        );
         return {
           ...d,
-          restrictions,
-          otherRestriction: restrictions.includes("Otros")
+          dietaryRestrictions,
+          otherRestriction: dietaryRestrictions.includes(OTHER_RESTRICTION)
             ? d.otherRestriction
             : "",
         };
       });
-      clearError("restrictions");
+      clearError("dietaryRestrictions");
       clearError("otherRestriction");
     },
     [clearError],
@@ -210,50 +254,50 @@ function RegisterForm() {
         errs.email = "Revisa el formato de tu correo.";
       if (data.password.length < 8)
         errs.password = "Usa al menos 8 caracteres.";
-      if (data.password !== data.confirmPassword)
-        errs.confirmPassword = "Las contraseñas no coinciden.";
       if (!data.terms)
         errs.terms =
           "Para continuar, acepta los términos y la política de privacidad.";
     }
+
     if (targetStep === 1) {
       if (!data.firstName.trim()) errs.firstName = "Ingresa tu nombre.";
-      if (!data.lastName.trim()) errs.lastName = "Ingresa tu apellido.";
-      if (!data.country) errs.country = "Selecciona tu país.";
       if (!data.age) errs.age = "Ingresa tu edad.";
-      else if (+data.age < 13)
-        errs.age = "Debes tener al menos 13 años para registrarte.";
-      if (!data.gender) errs.gender = "Selecciona una opción para continuar.";
-    }
-    if (targetStep === 2) {
-      if (!data.disability)
-        errs.disability = "Indícanos si debemos adaptar tus rutinas.";
+      else if (+data.age < 13 || +data.age > 120)
+        errs.age = "Ingresa una edad entre 13 y 120 años.";
+      const mobility = normalizeExclusiveSelection(
+        data.mobilityNeeds,
+        NO_MOBILITY_LIMIT,
+      );
+      if (mobility.length === 0)
+        errs.mobilityNeeds = "Indícanos cómo adaptar tus rutinas.";
       if (!data.physicalActivity)
         errs.physicalActivity = "Selecciona tu nivel de actividad actual.";
-      if (!data.diet) errs.diet = "Selecciona el tipo de alimentación.";
-      const restrictions = normalizeRestrictions(data.restrictions);
-      if (restrictions.length === 0)
-        errs.restrictions =
-          'Selecciona una opción o marca "Ninguna restricción".';
-      else if (restrictions.includes("Otros") && !data.otherRestriction.trim())
-        errs.otherRestriction = "Cuéntanos cuál es tu restricción alimentaria.";
+      if (!data.sessionDurationPref)
+        errs.sessionDurationPref =
+          "Elige la duración ideal para tus sesiones.";
     }
-    if (targetStep === 3) {
+
+    if (targetStep === 2) {
+      if (!data.dietType)
+        errs.dietType = "Selecciona tu tipo de alimentación.";
+      const restrictions = normalizeRestrictionSelection(
+        data.dietaryRestrictions,
+      );
+      if (restrictions.length === 0)
+        errs.dietaryRestrictions =
+          'Selecciona una opción o marca "Ninguna restricción".';
+      else if (
+        restrictions.includes(OTHER_RESTRICTION) &&
+        !data.otherRestriction.trim()
+      )
+        errs.otherRestriction = "Cuéntanos cuál es tu restricción alimentaria.";
       if (data.objetivos.length === 0)
         errs.objetivos = "Elige al menos una meta para empezar.";
-      if (data.obstaculos.length === 0)
-        errs.obstaculos = "Elige al menos una opción.";
-      if (!data.sleepQuality)
-        errs.sleepQuality = "Selecciona cómo sueles dormir.";
+      if (!data.stressLevel)
+        errs.stressLevel = "Indícanos cómo sueles sentir el estrés.";
     }
-    if (targetStep === 4) {
-      if (!data.stress)
-        errs.stress = "Indícanos si sientes estrés con frecuencia.";
-      if (!data.dailyRoutine)
-        errs.dailyRoutine = "Elige la opción que mejor describa tu día.";
-      if (!data.lifestyle)
-        errs.lifestyle = "Elige el estilo de vida que más se acerque a ti.";
-    }
+
+    // Step 3 is 100% optional
     return errs;
   };
 
@@ -275,15 +319,33 @@ function RegisterForm() {
     rightRef.current?.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  /* ── Submit ─────────────────────────────────────────────── */
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (step < TOTAL_STEPS - 1) return;
+  const runPlanGeneration = useCallback(
+    async (uid: string, profile: UserProfile) => {
+      setPlanPhase("creating");
+      setPlanError(null);
+      try {
+        await generateAndPersistPlan({ uid, profile });
+        router.replace("/mi-espacio");
+      } catch (err) {
+        console.error("[CrearCuenta] Error generando plan personalizado:", err);
+        setPlanPhase("error");
+        setPlanError(
+          err instanceof Error && err.message
+            ? err.message
+            : "No pudimos generar tu plan personalizado. Revisa tu conexión e inténtalo de nuevo.",
+        );
+      }
+    },
+    [router],
+  );
 
+  /* ── Submit (supports skipping optional step 3) ───────────── */
+  const submitRegistration = async (skipOptionalStep = false) => {
     const allErrors: Record<string, string> = {};
     let firstInvalidStep = -1;
 
-    for (let s = 0; s < TOTAL_STEPS; s++) {
+    // Validate required steps 0..2
+    for (let s = 0; s <= 2; s++) {
       const stepErrors = validateStep(s);
       if (Object.keys(stepErrors).length > 0 && firstInvalidStep === -1) {
         firstInvalidStep = s;
@@ -302,6 +364,8 @@ function RegisterForm() {
 
     setLoading(true);
     setErrors({});
+    onOnboardingChange(true);
+
     try {
       const { user } = await createUserWithEmailAndPassword(
         auth,
@@ -309,36 +373,79 @@ function RegisterForm() {
         data.password,
       );
       await updateProfile(user, {
-        displayName: `${data.firstName} ${data.lastName}`,
+        displayName: data.firstName.trim(),
       });
-      const restrictions = normalizeRestrictions(data.restrictions);
-      await setDoc(doc(db, "users", user.uid), {
-        email: data.email,
-        firstName: data.firstName,
-        lastName: data.lastName,
-        country: data.country,
+
+      const mobilityNeeds = normalizeExclusiveSelection(
+        data.mobilityNeeds,
+        NO_MOBILITY_LIMIT,
+      );
+      const dietaryRestrictions = normalizeRestrictionSelection(
+        data.dietaryRestrictions,
+      );
+      const sleepChallenges = skipOptionalStep
+        ? []
+        : normalizeExclusiveSelection(data.sleepChallenges, NO_SLEEP_CHALLENGE);
+
+      const legacyDisability = mobilityNeeds.includes(NO_MOBILITY_LIMIT)
+        ? "No"
+        : "Sí";
+      const legacyDiet =
+        data.dietType === "vegetarian" || data.dietType === "vegan"
+          ? "Vegetariana"
+          : "Omnívora";
+      const legacyStress =
+        data.stressLevel === "high"
+          ? "Alto"
+          : data.stressLevel === "low"
+            ? "Bajo"
+            : "Moderado";
+
+      const rawPayload: UserProfile = {
+        email: data.email.trim(),
+        firstName: data.firstName.trim(),
         age: +data.age,
-        gender: data.gender,
-        disability: data.disability,
+        mobilityNeeds,
         physicalActivity: data.physicalActivity,
-        diet: data.diet,
-        restrictions,
-        otherRestriction: restrictions.includes("Otros")
-          ? data.otherRestriction
+        sessionDurationPref: data.sessionDurationPref,
+        workoutEnvironment: data.workoutEnvironment,
+        dietType: data.dietType,
+        dietaryRestrictions,
+        otherRestriction: dietaryRestrictions.includes(OTHER_RESTRICTION)
+          ? data.otherRestriction.trim()
           : "",
         objetivos: data.objetivos,
-        obstaculos: data.obstaculos,
-        sleepQuality: data.sleepQuality,
-        stress: data.stress,
-        dailyRoutine: data.dailyRoutine,
-        lifestyle: data.lifestyle,
-        createdAt: serverTimestamp(),
+        stressLevel: data.stressLevel,
+        energyLevel: skipOptionalStep ? "" : data.energyLevel,
+        peakMoment: skipOptionalStep ? "" : data.peakMoment,
+        sleepChallenges,
+        meditationExperience: skipOptionalStep ? "" : data.meditationExperience,
+        emotionalNeeds: skipOptionalStep ? [] : data.emotionalNeeds,
+        contentInterests: skipOptionalStep ? [] : data.contentInterests,
+        lifestyleTags: skipOptionalStep ? [] : data.lifestyleTags,
+        cookingTimePref: skipOptionalStep ? "" : data.cookingTimePref,
+        obstaculos: skipOptionalStep ? [] : data.obstaculos,
+        disability: legacyDisability,
+        diet: legacyDiet,
+        restrictions: dietaryRestrictions,
+        stress: legacyStress,
         plan: "free",
+      };
+
+      const profilePayload = normalizeProfile(rawPayload);
+
+      await setDoc(doc(db, "users", user.uid), {
+        ...profilePayload,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
       });
-      router.push("/mi-espacio");
+
+      setPendingAccount({ uid: user.uid, profile: profilePayload });
+      await runPlanGeneration(user.uid, profilePayload);
     } catch (err) {
+      onOnboardingChange(false);
       const code = (err as { code?: string }).code ?? "";
-      setStep(0); // volver al paso de credenciales si hay error de auth
+      setStep(0);
       setErrors(
         code === "auth/email-already-in-use" || code === "auth/invalid-email"
           ? { email: mapError(code) }
@@ -351,31 +458,11 @@ function RegisterForm() {
     }
   };
 
-  /* ── Countries list (abbreviated for DX, full list from original) ─── */
-  const countries = [
-    "Argentina",
-    "Bolivia",
-    "Brasil",
-    "Chile",
-    "Colombia",
-    "Costa Rica",
-    "Cuba",
-    "Ecuador",
-    "El Salvador",
-    "España",
-    "Estados Unidos",
-    "Guatemala",
-    "Honduras",
-    "México",
-    "Nicaragua",
-    "Panamá",
-    "Paraguay",
-    "Perú",
-    "República Dominicana",
-    "Uruguay",
-    "Venezuela",
-    // Add more as needed — complete list is in form.html
-  ];
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (step < TOTAL_STEPS - 1) return;
+    await submitRegistration(false);
+  };
 
   /* ═══════════════════════════════════════════════════════
      STEP CONTENT
@@ -385,6 +472,10 @@ function RegisterForm() {
     <>
       <div className="reg-section-header">
         <h1 className="reg-title">Crea tu cuenta</h1>
+        <p className="reg-subtitle">
+          Empieza con tu correo y una contraseña. Luego te haremos unas
+          preguntas breves para armar tu plan.
+        </p>
       </div>
       <TextInput
         id="email"
@@ -408,17 +499,6 @@ function RegisterForm() {
         onChange={(v) => set("password", v)}
         error={errors.password}
       />
-      <TextInput
-        id="confirmPassword"
-        label="Repetir contraseña"
-        type="password"
-        variant="floating"
-        autoComplete="new-password"
-        required
-        value={data.confirmPassword}
-        onChange={(v) => set("confirmPassword", v)}
-        error={errors.confirmPassword}
-      />
       <label className="reg-terms">
         <input
           type="checkbox"
@@ -440,13 +520,13 @@ function RegisterForm() {
       <FieldError message={errors.terms} />
     </>,
 
-    /* Step 1 — Personal data */
+    /* Step 1 — Essential: Starting point & body */
     <>
       <div className="reg-section-header">
-        <h2 className="reg-title">Cuéntanos sobre ti</h2>
+        <h2 className="reg-title">Tu punto de partida</h2>
         <p className="reg-subtitle">
-          Usamos esta información para personalizar tu experiencia. Todos tus
-          datos son privados y se protegen con cifrado de extremo a extremo.
+          Usamos estos datos para adaptar la intensidad y seguridad de tus
+          rutinas. Tu información se guarda de forma privada y segura.
         </p>
       </div>
       <div className="reg-row">
@@ -462,348 +542,454 @@ function RegisterForm() {
           error={errors.firstName}
         />
         <TextInput
-          id="lastName"
-          label="Apellido"
-          type="text"
-          variant="floating"
-          autoComplete="family-name"
-          required
-          value={data.lastName}
-          onChange={(v) => set("lastName", v)}
-          error={errors.lastName}
-        />
-      </div>
-      <div className="reg-row">
-        <div className="auth-field">
-          <Select
-            id="country"
-            required
-            hasError={Boolean(errors.country)}
-            value={data.country}
-            onValueChange={(value) => set("country", value)}
-          >
-            <SelectTrigger variant="floating" aria-labelledby="country-label">
-              <SelectValue placeholder="" />
-            </SelectTrigger>
-            <SelectContent>
-              {countries.map((c) => (
-                <SelectItem key={c} value={c}>
-                  {c}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <label id="country-label" htmlFor="country">
-            País
-          </label>
-          <FieldError message={errors.country} />
-        </div>
-        <TextInput
           id="age"
           label="Edad"
           type="number"
           variant="floating"
           min={13}
-          max={100}
+          max={120}
           required
           value={data.age}
           onChange={(v) => set("age", v)}
           error={errors.age}
         />
       </div>
-      <p className="reg-question">¿Cómo te identificas?</p>
-      <div className="reg-choices inline">
-        {[
-          "Masculino",
-          "Femenino",
-          "No binario",
-          "Otro / Prefiero no decirlo",
-        ].map((g) => (
-          <Choice
-            key={g}
-            type="radio"
-            name="gender"
-            id={`gender-${g}`}
-            value={g}
-            label={g}
-            checked={data.gender === g}
-            onChange={() => set("gender", g)}
-          />
-        ))}
-      </div>
-      <FieldError message={errors.gender} />
-    </>,
 
-    /* Step 2 — Health */
-    <>
-      <div className="reg-section-header">
-        <h2 className="reg-title">Salud y movimiento</h2>
-        <p className="reg-subtitle">
-          Adaptamos las sugerencias a tu cuerpo y a tu momento actual.
-        </p>
-      </div>
       <p className="reg-question">
-        ¿Tienes alguna limitación física que debamos considerar para adaptar tus
-        rutinas?
+        ¿Hay algo sobre tu movilidad o cuerpo que debamos considerar?
       </p>
-      <div className="reg-choices inline">
-        {["Sí", "No"].map((v) => (
+      <div className="reg-choices reg-choices--grid">
+        {MOBILITY_OPTIONS.map((opt) => (
           <Choice
-            key={v}
-            type="radio"
-            name="disability"
-            id={`disability-${v}`}
-            value={v}
-            label={v}
-            checked={data.disability === v}
-            onChange={() => set("disability", v)}
+            key={opt.value}
+            type="checkbox"
+            name="mobilityNeeds"
+            id={`mob-${opt.value}`}
+            value={opt.value}
+            label={opt.label}
+            checked={data.mobilityNeeds.includes(opt.value)}
+            onChange={() =>
+              set(
+                "mobilityNeeds",
+                toggleExclusiveArr(
+                  data.mobilityNeeds,
+                  opt.value,
+                  NO_MOBILITY_LIMIT,
+                ),
+              )
+            }
           />
         ))}
       </div>
-      <FieldError message={errors.disability} />
+      <FieldError message={errors.mobilityNeeds} />
+
       <p className="reg-question">
         ¿Cuál es tu nivel de actividad física actual?
       </p>
       <div className="reg-choices">
-        {[
-          ["Sedentario", "Muy poca o ninguna actividad física"],
-          [
-            "En transición",
-            "En transición (quiero retomar o empezar de a poco)",
-          ],
-          ["Moderado", "Actividad moderada (ejercicio ocasional)"],
-          ["Activo", "Actividad frecuente (ejercicio regular)"],
-        ].map(([v, l]) => (
+        {PHYSICAL_ACTIVITY_OPTIONS.map((opt) => (
           <Choice
-            key={v}
+            key={opt.value}
             type="radio"
             name="physicalActivity"
-            id={`pa-${v}`}
-            value={v}
-            label={l}
-            checked={data.physicalActivity === v}
-            onChange={() => set("physicalActivity", v)}
+            id={`pa-${opt.value}`}
+            value={opt.value}
+            label={opt.label}
+            checked={data.physicalActivity === opt.value}
+            onChange={() => set("physicalActivity", opt.value)}
           />
         ))}
       </div>
       <FieldError message={errors.physicalActivity} />
+
       <p className="reg-question">
-        ¿Cómo describirías tu alimentación habitual?
+        ¿Cuánto tiempo realista tienes por sesión?
       </p>
       <div className="reg-choices inline">
-        {[
-          ["Vegetariana", "Vegetariana o vegana"],
-          ["Omnívora", "Omnívora"],
-        ].map(([v, l]) => (
+        {SESSION_DURATION_OPTIONS.map((opt) => (
           <Choice
-            key={v}
+            key={opt.value}
             type="radio"
-            name="diet"
-            id={`diet-${v}`}
-            value={v}
-            label={l}
-            checked={data.diet === v}
-            onChange={() => set("diet", v)}
+            name="sessionDurationPref"
+            id={`dur-${opt.value}`}
+            value={opt.value}
+            label={opt.label}
+            checked={data.sessionDurationPref === opt.value}
+            onChange={() => set("sessionDurationPref", opt.value)}
           />
         ))}
       </div>
-      <FieldError message={errors.diet} />
+      <FieldError message={errors.sessionDurationPref} />
+
+      <p className="reg-question">
+        ¿Dónde prefieres moverte? <span style={{ fontWeight: 400, opacity: 0.7 }}>(opcional)</span>
+      </p>
+      <div className="reg-choices inline">
+        {WORKOUT_ENVIRONMENT_OPTIONS.map((opt) => (
+          <Choice
+            key={opt.value}
+            type="checkbox"
+            name="workoutEnvironment"
+            id={`env-${opt.value}`}
+            value={opt.value}
+            label={opt.label}
+            checked={data.workoutEnvironment.includes(opt.value)}
+            onChange={() =>
+              set(
+                "workoutEnvironment",
+                toggleArr(data.workoutEnvironment, opt.value),
+              )
+            }
+          />
+        ))}
+      </div>
+    </>,
+
+    /* Step 2 — Essential: Nutrition & core goals */
+    <>
+      <div className="reg-section-header">
+        <h2 className="reg-title">Alimentación y metas</h2>
+        <p className="reg-subtitle">
+          Cuidamos que tus planes de comidas y objetivos encajen con tu realidad.
+        </p>
+      </div>
+
+      <p className="reg-question">¿Cómo es tu alimentación habitual?</p>
+      <div className="reg-choices reg-choices--grid">
+        {DIET_TYPE_OPTIONS.map((opt) => (
+          <Choice
+            key={opt.value}
+            type="radio"
+            name="dietType"
+            id={`diet-${opt.value}`}
+            value={opt.value}
+            label={opt.label}
+            checked={data.dietType === opt.value}
+            onChange={() => set("dietType", opt.value)}
+          />
+        ))}
+      </div>
+      <FieldError message={errors.dietType} />
+
       <p className="reg-question">
         ¿Tienes alguna restricción o alergia alimentaria?
       </p>
       <div className="reg-choices reg-choices--grid">
-        {[
-          NO_RESTRICTION,
-          "Intolerancia a la lactosa",
-          "Celiaquía (intolerancia al gluten)",
-          "Otros",
-        ].map((r) => (
+        {DIETARY_RESTRICTION_OPTIONS.map((opt) => (
           <Choice
-            key={r}
+            key={opt.value}
             type="checkbox"
-            name="restrictions"
-            id={`rest-${r}`}
-            value={r}
-            label={r}
-            checked={data.restrictions.includes(r)}
-            onChange={() => toggleRestriction(r)}
+            name="dietaryRestrictions"
+            id={`rest-${opt.value}`}
+            value={opt.value}
+            label={opt.label}
+            checked={data.dietaryRestrictions.includes(opt.value)}
+            onChange={() => toggleRestriction(opt.value)}
           />
         ))}
       </div>
-      <FieldError message={errors.restrictions} />
-      {data.restrictions.includes("Otros") && (
+      <FieldError message={errors.dietaryRestrictions} />
+      {data.dietaryRestrictions.includes(OTHER_RESTRICTION) && (
         <>
           <input
             type="text"
             className="reg-other-input"
-            placeholder="Especifica tu restricción..."
+            placeholder="Especifica tu restricción o alergia..."
             value={data.otherRestriction}
             onChange={(e) => set("otherRestriction", e.target.value)}
           />
           <FieldError message={errors.otherRestriction} />
         </>
       )}
-    </>,
 
-    /* Step 3 — Mental wellness */
-    <>
-      <div className="reg-section-header">
-        <h2 className="reg-title">Metas y retos</h2>
-        <p className="reg-subtitle">
-          Queremos saber qué buscas cuidar y qué suele interponerse.
-        </p>
-      </div>
       <p className="reg-question">
-        ¿Qué te gustaría priorizar en tu bienestar?
+        ¿Qué quieres priorizar ahora? (elige hasta {MAX_GOALS})
       </p>
       <div className="reg-choices reg-choices--grid">
-        {[
-          "Reducir el estrés",
-          "Mejorar el sueño",
-          "Aumentar mi calidad de vida",
-          "Conectar más con mi lado espiritual",
-        ].map((o) => (
+        {GOAL_OPTIONS.map((opt) => (
           <Choice
-            key={o}
+            key={opt.value}
             type="checkbox"
             name="objetivos"
-            id={`obj-${o}`}
-            value={o}
-            label={o}
-            checked={data.objetivos.includes(o)}
-            onChange={() => set("objetivos", toggleArr(data.objetivos, o))}
+            id={`obj-${opt.value}`}
+            value={opt.value}
+            label={opt.label}
+            checked={data.objetivos.includes(opt.value)}
+            onChange={() =>
+              set("objetivos", toggleArr(data.objetivos, opt.value, MAX_GOALS))
+            }
           />
         ))}
       </div>
       <FieldError message={errors.objetivos} />
+
+      <p className="reg-question">¿Cómo describirías tu nivel de estrés actual?</p>
+      <div className="reg-choices inline">
+        {STRESS_LEVEL_OPTIONS.map((opt) => (
+          <Choice
+            key={opt.value}
+            type="radio"
+            name="stressLevel"
+            id={`stress-${opt.value}`}
+            value={opt.value}
+            label={opt.label}
+            checked={data.stressLevel === opt.value}
+            onChange={() => set("stressLevel", opt.value)}
+          />
+        ))}
+      </div>
+      <FieldError message={errors.stressLevel} />
+    </>,
+
+    /* Step 3 — Optional: Fine-tune personalization */
+    <>
+      <div className="reg-section-header">
+        <h2 className="reg-title">Afina tu plan (opcional)</h2>
+        <p className="reg-subtitle">
+          Puedes responder solo lo que quieras u omitir este paso e ir directo a
+          tu espacio. Podrás editar todo en tu perfil.
+        </p>
+      </div>
+
+      <p className="reg-question">¿Cómo suele estar tu nivel de energía?</p>
+      <div className="reg-choices inline">
+        {ENERGY_LEVEL_OPTIONS.map((opt) => (
+          <Choice
+            key={opt.value}
+            type="radio"
+            name="energyLevel"
+            id={`energy-${opt.value}`}
+            value={opt.value}
+            label={opt.label}
+            checked={data.energyLevel === opt.value}
+            onChange={() => set("energyLevel", opt.value)}
+          />
+        ))}
+      </div>
+
+      <p className="reg-question">¿En qué momento del día prefieres cuidarte?</p>
+      <div className="reg-choices reg-choices--grid">
+        {PEAK_MOMENT_OPTIONS.map((opt) => (
+          <Choice
+            key={opt.value}
+            type="radio"
+            name="peakMoment"
+            id={`peak-${opt.value}`}
+            value={opt.value}
+            label={opt.label}
+            checked={data.peakMoment === opt.value}
+            onChange={() => set("peakMoment", opt.value)}
+          />
+        ))}
+      </div>
+
+      <p className="reg-question">¿Cómo sientes tu descanso nocturno?</p>
+      <div className="reg-choices reg-choices--grid">
+        {SLEEP_CHALLENGE_OPTIONS.map((opt) => (
+          <Choice
+            key={opt.value}
+            type="checkbox"
+            name="sleepChallenges"
+            id={`sleep-${opt.value}`}
+            value={opt.value}
+            label={opt.label}
+            checked={data.sleepChallenges.includes(opt.value)}
+            onChange={() =>
+              set(
+                "sleepChallenges",
+                toggleExclusiveArr(
+                  data.sleepChallenges,
+                  opt.value,
+                  NO_SLEEP_CHALLENGE,
+                ),
+              )
+            }
+          />
+        ))}
+      </div>
+
+      <p className="reg-question">¿Tienes experiencia con la meditación?</p>
+      <div className="reg-choices inline">
+        {MEDITATION_EXPERIENCE_OPTIONS.map((opt) => (
+          <Choice
+            key={opt.value}
+            type="radio"
+            name="meditationExperience"
+            id={`med-${opt.value}`}
+            value={opt.value}
+            label={opt.label}
+            checked={data.meditationExperience === opt.value}
+            onChange={() => set("meditationExperience", opt.value)}
+          />
+        ))}
+      </div>
+
+      <p className="reg-question">¿Qué te ayudaría más en lo emocional?</p>
+      <div className="reg-choices reg-choices--grid">
+        {EMOTIONAL_NEED_OPTIONS.map((opt) => (
+          <Choice
+            key={opt.value}
+            type="checkbox"
+            name="emotionalNeeds"
+            id={`emo-${opt.value}`}
+            value={opt.value}
+            label={opt.label}
+            checked={data.emotionalNeeds.includes(opt.value)}
+            onChange={() =>
+              set("emotionalNeeds", toggleArr(data.emotionalNeeds, opt.value))
+            }
+          />
+        ))}
+      </div>
+
+      <p className="reg-question">¿Sobre qué temas te interesa leer?</p>
+      <div className="reg-choices reg-choices--grid">
+        {CONTENT_INTEREST_OPTIONS.map((opt) => (
+          <Choice
+            key={opt.value}
+            type="checkbox"
+            name="contentInterests"
+            id={`ci-${opt.value}`}
+            value={opt.value}
+            label={opt.label}
+            checked={data.contentInterests.includes(opt.value)}
+            onChange={() =>
+              set(
+                "contentInterests",
+                toggleArr(data.contentInterests, opt.value),
+              )
+            }
+          />
+        ))}
+      </div>
+
+      <p className="reg-question">
+        ¿Qué tiempo prefieres dedicar a preparar comidas?
+      </p>
+      <div className="reg-choices inline">
+        {COOKING_TIME_OPTIONS.map((opt) => (
+          <Choice
+            key={opt.value}
+            type="radio"
+            name="cookingTimePref"
+            id={`cook-${opt.value}`}
+            value={opt.value}
+            label={opt.label}
+            checked={data.cookingTimePref === opt.value}
+            onChange={() => set("cookingTimePref", opt.value)}
+          />
+        ))}
+      </div>
+
+      <p className="reg-question">
+        ¿Qué estilo de vida te representa más? (hasta {MAX_LIFESTYLE_TAGS})
+      </p>
+      <div className="reg-choices reg-choices--grid">
+        {LIFESTYLE_TAG_OPTIONS.map((opt) => (
+          <Choice
+            key={opt.value}
+            type="checkbox"
+            name="lifestyleTags"
+            id={`ls-${opt.value}`}
+            value={opt.value}
+            label={opt.label}
+            checked={data.lifestyleTags.includes(opt.value)}
+            onChange={() =>
+              set(
+                "lifestyleTags",
+                toggleArr(data.lifestyleTags, opt.value, MAX_LIFESTYLE_TAGS),
+              )
+            }
+          />
+        ))}
+      </div>
+
       <p className="reg-question">
         ¿Qué suele dificultar que mantengas una rutina?
       </p>
       <div className="reg-choices reg-choices--grid">
-        {[
-          "Falta de tiempo",
-          "Cansancio o fatiga",
-          "Niveles altos de autoexigencia",
-          "Problemas físicos (movilidad reducida)",
-          "Las limitaciones propias de mi edad",
-        ].map((o) => (
+        {OBSTACLE_OPTIONS.map((opt) => (
           <Choice
-            key={o}
+            key={opt.value}
             type="checkbox"
             name="obstaculos"
-            id={`obs-${o}`}
-            value={o}
-            label={o}
-            checked={data.obstaculos.includes(o)}
-            onChange={() => set("obstaculos", toggleArr(data.obstaculos, o))}
+            id={`obs-${opt.value}`}
+            value={opt.value}
+            label={opt.label}
+            checked={data.obstaculos.includes(opt.value)}
+            onChange={() =>
+              set("obstaculos", toggleArr(data.obstaculos, opt.value))
+            }
           />
         ))}
       </div>
-      <FieldError message={errors.obstaculos} />
-      <p className="reg-question">¿Cómo es tu descanso habitual?</p>
-      <div className="reg-choices">
-        {[
-          [
-            "Duermo entre 5 y 7 horas por noche",
-            "Duermo entre 5 y 7 horas por noche",
-          ],
-          [
-            "Duermo más de 7 horas por noche",
-            "Duermo más de 7 horas por noche",
-          ],
-          [
-            "Duermo menos de 5 horas por noche",
-            "Duermo menos de 5 horas por noche",
-          ],
-        ].map(([v, l]) => (
-          <Choice
-            key={v}
-            type="radio"
-            name="sleepQuality"
-            id={`sleep-${v}`}
-            value={v}
-            label={l}
-            checked={data.sleepQuality === v}
-            onChange={() => set("sleepQuality", v)}
-          />
-        ))}
-      </div>
-      <FieldError message={errors.sleepQuality} />
-    </>,
-
-    /* Step 4 — Lifestyle */
-    <>
-      <div className="reg-section-header">
-        <h2 className="reg-title">Tu estilo de vida</h2>
-        <p className="reg-subtitle">
-          El último paso para ajustar tu plan de bienestar.
-        </p>
-      </div>
-      <p className="reg-question">¿Sientes estrés o ansiedad con frecuencia?</p>
-      <div className="reg-choices inline">
-        {[
-          ["Alto", "Sí"],
-          ["Bajo", "No"],
-        ].map(([v, l]) => (
-          <Choice
-            key={v}
-            type="radio"
-            name="stress"
-            id={`stress-${v}`}
-            value={v}
-            label={l}
-            checked={data.stress === v}
-            onChange={() => set("stress", v)}
-          />
-        ))}
-      </div>
-      <FieldError message={errors.stress} />
-      <p className="reg-question">¿Cómo describirías tu rutina diaria?</p>
-      <div className="reg-choices">
-        {[
-          "Tengo mucho tiempo libre y puedo organizar mi día con flexibilidad",
-          "Tengo tiempo libre moderado",
-          "Soy una persona ocupada con un horario ajustado",
-        ].map((v) => (
-          <Choice
-            key={v}
-            type="radio"
-            name="dailyRoutine"
-            id={`dr-${v.substring(0, 10)}`}
-            value={v}
-            label={v}
-            checked={data.dailyRoutine === v}
-            onChange={() => set("dailyRoutine", v)}
-          />
-        ))}
-      </div>
-      <FieldError message={errors.dailyRoutine} />
-      <p className="reg-question">¿Cómo definirías tu estilo de vida?</p>
-      <div className="reg-choices">
-        {[
-          "Soy una persona espiritual",
-          "Soy entusiasta del fitness y la vida saludable",
-          "Soy una persona centrada en el equilibrio personal",
-          "Soy una persona enfocada en un estilo de vida ecológico",
-          "Soy una persona con una vida laboral intensa",
-        ].map((v) => (
-          <Choice
-            key={v}
-            type="radio"
-            name="lifestyle"
-            id={`ls-${v.substring(0, 10)}`}
-            value={v}
-            label={v}
-            checked={data.lifestyle === v}
-            onChange={() => set("lifestyle", v)}
-          />
-        ))}
-      </div>
-      <FieldError message={errors.lifestyle} />
     </>,
   ];
 
   /* ── Render ──────────────────────────────────────────────── */
+  if (planPhase !== "idle") {
+    return (
+      <main className="auth-page">
+        <div
+          className="auth-card auth-card--wide"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "48px 32px",
+            textAlign: "center",
+          }}
+        >
+          <div style={{ maxWidth: 440, display: "grid", gap: 16, justifyItems: "center" }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/assets/favicons/vitalia-favicon.svg"
+              alt=""
+              aria-hidden
+              className={planPhase === "creating" ? "loader-logo" : undefined}
+              style={{ width: 52, height: 52 }}
+            />
+            {planPhase === "creating" ? (
+              <>
+                <h1 className="reg-title" style={{ margin: 0 }}>
+                  Creando tu plan personalizado…
+                </h1>
+                <p className="reg-subtitle" style={{ margin: 0 }}>
+                  Estamos seleccionando tus 4 rutinas, 4 meditaciones, 4 planes de
+                  alimentación y 4 lecturas según tus respuestas.
+                </p>
+              </>
+            ) : (
+              <>
+                <h1 className="reg-title" style={{ margin: 0 }}>
+                  No pudimos completar tu plan
+                </h1>
+                <p className="reg-subtitle" style={{ margin: 0 }}>
+                  {planError ??
+                    "Ocurrió un problema al generar tus recomendaciones. Tu cuenta ya está guardada; intenta nuevamente."}
+                </p>
+                <div style={{ display: "flex", gap: 12, flexWrap: "wrap", justifyContent: "center", marginTop: 8 }}>
+                  <Button
+                    type="button"
+                    variant="primary"
+                    shape="rounded"
+                    onClick={() => {
+                      if (pendingAccount) {
+                        void runPlanGeneration(pendingAccount.uid, pendingAccount.profile);
+                      }
+                    }}
+                  >
+                    Reintentar
+                  </Button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      </main>
+    );
+  }
+
   return (
     <main className="auth-page">
       <div className="auth-card auth-card--wide">
@@ -835,7 +1021,6 @@ function RegisterForm() {
         {/* ── Right panel ───────────────────────────────────── */}
         <section className="auth-right" aria-label="Formulario de registro">
           <div className="auth-right-header">
-            {/* Progress bar */}
             <div
               className="reg-progress-bar"
               role="progressbar"
@@ -852,6 +1037,7 @@ function RegisterForm() {
             </div>
             <p className="reg-progress-label">
               Paso {step + 1} de {TOTAL_STEPS}
+              {step === TOTAL_STEPS - 1 ? " · Opcional" : ""}
             </p>
           </div>
 
@@ -867,7 +1053,6 @@ function RegisterForm() {
 
             <div className="auth-right-footer">
               <FieldError message={errors.form} className="auth-form-error" />
-              {/* Nav buttons */}
               <nav className="reg-nav" aria-label="Navegación del formulario">
                 {step > 0 && (
                   <Button
@@ -875,6 +1060,7 @@ function RegisterForm() {
                     variant="secondary"
                     shape="rounded"
                     onClick={prev}
+                    disabled={loading}
                     {...backHover.triggerProps}
                   >
                     <ArrowLeftIcon ref={backHover.ref} size={16} aria-hidden /> Atrás
@@ -891,16 +1077,27 @@ function RegisterForm() {
                     Continuar <ArrowRightIcon ref={nextHover.ref} size={16} aria-hidden />
                   </Button>
                 ) : (
-                  <Button
-                    type="submit"
-                    variant="primary"
-                    shape="rounded"
-                    loading={loading}
-                    loadingText="Creando perfil..."
-                    {...submitHover.triggerProps}
-                  >
-                    <CheckIcon ref={submitHover.ref} size={16} aria-hidden /> Crear perfil
-                  </Button>
+                  <>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      shape="rounded"
+                      disabled={loading}
+                      onClick={() => void submitRegistration(true)}
+                    >
+                      Omitir y crear plan
+                    </Button>
+                    <Button
+                      type="submit"
+                      variant="primary"
+                      shape="rounded"
+                      loading={loading}
+                      loadingText="Creando perfil..."
+                      {...submitHover.triggerProps}
+                    >
+                      <CheckIcon ref={submitHover.ref} size={16} aria-hidden /> Crear perfil
+                    </Button>
+                  </>
                 )}
               </nav>
 
@@ -933,9 +1130,10 @@ function RegisterForm() {
 
 /* ── Page export ──────────────────────────────────────────── */
 export default function CrearCuentaClient() {
+  const [isOnboarding, setIsOnboarding] = useState(false);
   return (
-    <AuthGuard redirectIfAuthenticated>
-      <RegisterForm />
+    <AuthGuard redirectIfAuthenticated disableRedirect={isOnboarding}>
+      <RegisterForm onOnboardingChange={setIsOnboarding} />
     </AuthGuard>
   );
 }

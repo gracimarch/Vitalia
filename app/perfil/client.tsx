@@ -23,7 +23,9 @@ import { getActiveStreak, getProgress } from '@/lib/progress';
 import AuthGuard from '@/components/auth/AuthGuard';
 import {
   DEFAULT_PREFERENCES,
+  NO_MOBILITY_LIMIT,
   NO_RESTRICTION,
+  NO_SLEEP_CHALLENGE,
   OTHER_RESTRICTION,
   diffProfile,
   draftToProfile,
@@ -44,10 +46,14 @@ import {
   saveUserProfile,
   subscribeToUserProfile,
 } from '@/lib/user-profile-service';
+import { generateAndPersistPlan } from '@/lib/plan-service';
 import { Button } from '@/components/ui/Button';
 import ProfileHero from './components/ProfileHero';
 import PersonalTab, { type PersonalField } from './components/PersonalTab';
-import WellnessTab, { type WellnessField } from './components/WellnessTab';
+import WellnessTab, {
+  type WellnessArrayField,
+  type WellnessField,
+} from './components/WellnessTab';
 import PreferencesTab from './components/PreferencesTab';
 import AccountTab, { type AsyncActionState } from './components/AccountTab';
 import {
@@ -109,32 +115,34 @@ function buildDemoProfile(user: {
   email?: string | null;
   displayName?: string | null;
 }): UserProfile {
-  return {
+  return normalizeProfile({
     email: user.email ?? 'dev@vitalia.local',
     firstName: 'Dev',
     lastName: 'Vitalia',
     country: 'España',
     age: 32,
-    gender: 'Otro / Prefiero no decirlo',
-    disability: 'No',
+    mobilityNeeds: [NO_MOBILITY_LIMIT],
     physicalActivity: 'Moderado',
-    diet: 'Omnívora',
-    restrictions: [NO_RESTRICTION],
+    sessionDurationPref: 'medium',
+    workoutEnvironment: ['home_no_gear'],
+    dietType: 'omnivore',
+    dietaryRestrictions: [NO_RESTRICTION],
     otherRestriction: '',
-    objetivos: [
-      'Reducir el estrés',
-      'Mejorar el sueño',
-      'Aumentar mi calidad de vida',
-    ],
-    obstaculos: ['Falta de tiempo'],
-    sleepQuality: 'Duermo entre 5 y 7 horas por noche',
-    stress: 'Alto',
-    dailyRoutine: 'Tengo tiempo libre moderado',
-    lifestyle: 'Soy una persona centrada en el equilibrio personal',
+    objetivos: ['reduce_stress', 'improve_sleep', 'more_energy'],
+    obstaculos: ['lack_of_time'],
+    stressLevel: 'moderate',
+    energyLevel: 'variable',
+    peakMoment: 'evening',
+    sleepChallenges: ['unrested'],
+    meditationExperience: 'occasional',
+    emotionalNeeds: ['calm_anxiety'],
+    contentInterests: ['mental_health', 'nutrition'],
+    lifestyleTags: ['balance_calm'],
+    cookingTimePref: 'moderate',
     plan: 'free',
     preferences: { ...DEFAULT_PREFERENCES },
     createdAt: new Date('2024-01-01').toISOString(),
-  };
+  });
 }
 
 function buildEmptyProfile(user: {
@@ -455,47 +463,76 @@ function ProfileContent() {
   };
 
   const toggleArrayValue = (
-    field: 'objetivos' | 'obstaculos',
+    field: WellnessArrayField,
     value: string,
+    maxItems?: number,
   ) => {
     mutateDraft((current) => {
       const values = current[field];
+      if (values.includes(value)) {
+        return {
+          ...current,
+          [field]: values.filter((item) => item !== value),
+        };
+      }
+      if (maxItems && values.length >= maxItems) {
+        return current;
+      }
       return {
         ...current,
-        [field]: values.includes(value)
-          ? values.filter((item) => item !== value)
-          : [...values, value],
+        [field]: [...values, value],
       };
+    });
+    clearError(field);
+  };
+
+  const toggleExclusiveFieldValue = (
+    field: 'mobilityNeeds' | 'sleepChallenges',
+    value: string,
+    exclusiveValue: string,
+  ) => {
+    mutateDraft((current) => {
+      const values = current[field];
+      let next: string[];
+      if (value === exclusiveValue) {
+        next = values.includes(exclusiveValue) ? [] : [exclusiveValue];
+      } else {
+        const withoutExclusive = values.filter((item) => item !== exclusiveValue);
+        next = withoutExclusive.includes(value)
+          ? withoutExclusive.filter((item) => item !== value)
+          : [...withoutExclusive, value];
+      }
+      return { ...current, [field]: next };
     });
     clearError(field);
   };
 
   const handleToggleRestriction = (value: string) => {
     mutateDraft((current) => {
-      let restrictions: string[];
+      let dietaryRestrictions: string[];
 
       if (value === NO_RESTRICTION) {
-        restrictions = current.restrictions.includes(NO_RESTRICTION)
+        dietaryRestrictions = current.dietaryRestrictions.includes(NO_RESTRICTION)
           ? []
           : [NO_RESTRICTION];
       } else {
-        const withoutNone = current.restrictions.filter(
+        const withoutNone = current.dietaryRestrictions.filter(
           (item) => item !== NO_RESTRICTION,
         );
-        restrictions = withoutNone.includes(value)
+        dietaryRestrictions = withoutNone.includes(value)
           ? withoutNone.filter((item) => item !== value)
           : [...withoutNone, value];
       }
 
       return {
         ...current,
-        restrictions,
-        otherRestriction: restrictions.includes(OTHER_RESTRICTION)
+        dietaryRestrictions,
+        otherRestriction: dietaryRestrictions.includes(OTHER_RESTRICTION)
           ? current.otherRestriction
           : '',
       };
     });
-    clearError('restrictions');
+    clearError('dietaryRestrictions');
     clearError('otherRestriction');
   };
 
@@ -612,11 +649,31 @@ function ProfileContent() {
       dirtyRef.current = false;
       applyProfile(normalizedSaved);
       setIsNewProfile(false);
+
+      let planUpdated = false;
+      if (diff.wellness) {
+        try {
+          await generateAndPersistPlan({
+            uid: user.uid,
+            profile: normalizedSaved,
+            skipFirestoreWrite: shouldUseLocalFallback,
+          });
+          planUpdated = true;
+        } catch (planErr) {
+          console.warn(
+            '[Perfil] No se pudo regenerar el plan tras actualizar preferencias:',
+            planErr,
+          );
+        }
+      }
+
       showToast(
         'success',
         shouldUseLocalFallback
           ? 'Perfil guardado localmente en este dispositivo.'
-          : 'Perfil actualizado y sincronizado con tu cuenta.',
+          : planUpdated
+            ? 'Perfil y plan personalizado actualizados.'
+            : 'Perfil actualizado y sincronizado con tu cuenta.',
       );
     } catch (error) {
       console.error('[Perfil] Error saving profile:', error);
@@ -868,8 +925,21 @@ function ProfileContent() {
               draft={draft}
               errors={errors}
               onChange={handleWellnessChange}
-              onToggleGoal={(value) => toggleArrayValue('objetivos', value)}
-              onToggleObstacle={(value) => toggleArrayValue('obstaculos', value)}
+              onToggleArray={toggleArrayValue}
+              onToggleMobility={(value) =>
+                toggleExclusiveFieldValue(
+                  'mobilityNeeds',
+                  value,
+                  NO_MOBILITY_LIMIT,
+                )
+              }
+              onToggleSleepChallenge={(value) =>
+                toggleExclusiveFieldValue(
+                  'sleepChallenges',
+                  value,
+                  NO_SLEEP_CHALLENGE,
+                )
+              }
               onToggleRestriction={handleToggleRestriction}
               onOtherRestrictionChange={handleOtherRestrictionChange}
             />

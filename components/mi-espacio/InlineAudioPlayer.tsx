@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useIconHover } from '@animateicons/react';
 import { MicIcon, PauseIcon, PlayIcon } from '@animateicons/react/lucide';
 import { logSession } from '@/lib/progress';
+import { useAuth } from '@/lib/auth-context';
+import { recordResourceCompletion } from '@/lib/progress-service';
 import type { MeditacionItem } from './types';
 
 interface InlineAudioPlayerProps {
@@ -30,6 +32,7 @@ export default function InlineAudioPlayer({
   hideEyebrow = false,
   index = 0,
 }: InlineAudioPlayerProps) {
+  const { user } = useAuth();
   const audioRef = useRef<HTMLAudioElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -94,6 +97,9 @@ export default function InlineAudioPlayer({
           setCurrentTime(0);
           const mins = parseInt(meditation.duration, 10) || 5;
           logSession(mins);
+          if (user) {
+            void recordResourceCompletion(user.uid, 'meditation', meditation.id, mins);
+          }
           setCompletedOnce(true);
         }}
       />
