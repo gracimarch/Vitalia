@@ -1,8 +1,30 @@
 'use client';
 
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import Link from 'next/link';
+import { useIconHover } from '@animateicons/react';
+import {
+  SkipBackIcon,
+  SkipForwardIcon,
+  XIcon,
+  ChevronsRightIcon,
+  StarIcon,
+  ArrowLeftIcon,
+  PlayIcon,
+  PauseIcon,
+} from '@animateicons/react/lucide';
 import { VoiceService } from '@/lib/voice';
+import {
+  COMPLETION_SPEECH,
+  COUNTDOWN_SECONDS,
+  REST_PHRASES,
+  exerciseSpeech,
+  getWarmupDetail,
+  restSpeech,
+  warmupSpeech,
+} from '@/lib/routine-speech';
 import { logSession } from '@/lib/progress';
+import SquareBreathing from './SquareBreathing';
 
 interface ExerciseDetail {
   id: string;
@@ -21,11 +43,32 @@ interface RoutineItem {
 }
 
 interface RoutineData {
+  slug: string;
   title: string;
   duration: string;
-  warmup_text: string;
+  warmup_text?: string;
   image: string;
   exercises: RoutineItem[];
+}
+
+interface FlatExercise {
+  exerciseId: string;
+  title: string;
+  description: string;
+  videoSrc: string;
+  duration: number;
+  rest: number;
+  setIndex: number;
+  totalSets: number;
+}
+
+type PlayerScreen = 'idle' | 'warmup' | 'exercise' | 'rest' | 'finished';
+
+function formatMs(ms: number): string {
+  const totalSec = Math.max(0, Math.ceil(ms / 1000));
+  const m = Math.floor(totalSec / 60).toString().padStart(2, '0');
+  const s = (totalSec % 60).toString().padStart(2, '0');
+  return `${m}:${s}`;
 }
 
 export default function RoutinePlayer({
@@ -35,187 +78,290 @@ export default function RoutinePlayer({
   routine: RoutineData;
   exerciseDetails: ExerciseDetail[];
 }) {
-  const [isOpen, setIsOpen] = useState(false);
-  const [state, setState] = useState<'idle' | 'warmup' | 'exercise' | 'rest' | 'finished'>('idle');
+  const [screen, setScreen] = useState<PlayerScreen>('idle');
+  const startBtnHover = useIconHover();
+  const warmupCloseHover = useIconHover();
+  const warmupSkipHover = useIconHover();
+  const exerciseCloseHover = useIconHover();
+  const prevBtnHover = useIconHover();
+  const playPauseHover = useIconHover();
+  const nextBtnHover = useIconHover();
+  const nextUpSkipHover = useIconHover();
+  const restCloseHover = useIconHover();
+  const restSkipHover = useIconHover();
+  const finishCloseHover = useIconHover();
+  const finishBackHover = useIconHover();
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [remainingTime, setRemainingTime] = useState(0);
-  const [totalTime, setTotalTime] = useState(0);
+  const [remainingMs, setRemainingMs] = useState(0);
+  const [totalMs, setTotalMs] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
-  const isPausedRef = useRef(false);
-  const videoRef = useRef<HTMLVideoElement>(null);
-  
-  // Flatten exercises based on sets
-  const flatExercises = useRef<any[]>([]);
+  const [showDesc, setShowDesc] = useState(false);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const [restPhrase, setRestPhrase] = useState(REST_PHRASES[0]);
 
-  useEffect(() => {
-    const expanded: any[] = [];
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const rafRef = useRef<number | null>(null);
+  const endTimeRef = useRef<number>(0);
+  const remainingRef = useRef<number>(0);
+  const lastAnnouncedSecRef = useRef<number>(-1);
+  const onCompleteRef = useRef<(() => void) | null>(null);
+  const descTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isPausedRef = useRef(false);
+  const sessionLoggedRef = useRef(false);
+
+  const flatExercises = useMemo<FlatExercise[]>(() => {
+    const expanded: FlatExercise[] = [];
     routine.exercises.forEach((ex) => {
-      const details = exerciseDetails.find(e => e.id === ex.exerciseId);
+      const details = exerciseDetails.find((e) => e.id === ex.exerciseId);
       const sets = ex.sets || 1;
-      
+      const baseTitle = ex.title || details?.name || 'Ejercicio';
+      const baseDesc = ex.description || details?.desc || '';
+      const videoSrc = details?.media?.url || '';
+
       for (let i = 0; i < sets; i++) {
         expanded.push({
-          ...ex,
-          title: details?.name || 'Ejercicio',
-          description: details?.desc || '',
-          videoSrc: details?.media?.url || '',
-          isLastSet: i === sets - 1,
+          exerciseId: ex.exerciseId,
+          title: sets > 1 ? `${baseTitle} (Serie ${i + 1}/${sets})` : baseTitle,
+          description: baseDesc,
+          videoSrc,
+          duration: ex.duration,
+          rest: ex.rest,
           setIndex: i + 1,
-          totalSets: sets
+          totalSets: sets,
         });
       }
     });
-    flatExercises.current = expanded;
+    return expanded;
   }, [routine, exerciseDetails]);
 
-  // Timer logic
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const totalRoutineMinutes = useMemo(() => {
+    const totalSec = flatExercises.reduce((sum, ex) => sum + ex.duration + ex.rest, 0);
+    return Math.max(1, Math.ceil(totalSec / 60));
+  }, [flatExercises]);
 
-  const clearTimer = () => {
-    if (timerRef.current) clearInterval(timerRef.current);
-  };
-
-  const startCountdown = useCallback((seconds: number, callback: () => void) => {
-    clearTimer();
-    setTotalTime(seconds);
-    setRemainingTime(seconds);
-    let current = seconds;
-
-    timerRef.current = setInterval(() => {
-      if (!isPausedRef.current) {
-        current -= 1;
-        setRemainingTime(current);
-
-        if (current <= 3 && current > 0) {
-          VoiceService.speak(current.toString(), true);
-        }
-
-        if (current <= 0) {
-          clearTimer();
-          callback();
-        }
-      }
-    }, 1000);
+  const cancelTimer = useCallback(() => {
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    rafRef.current = null;
   }, []);
 
-  // State transitions
+  const clearDescTimer = useCallback(() => {
+    if (descTimerRef.current) {
+      clearTimeout(descTimerRef.current);
+      descTimerRef.current = null;
+    }
+  }, []);
+
+  const tick = useCallback(
+    (isBreathing: boolean) => {
+      if (isPausedRef.current) return;
+      const now = performance.now();
+      const rem = endTimeRef.current - now;
+      remainingRef.current = Math.max(0, rem);
+      setRemainingMs(remainingRef.current);
+
+      const sec = Math.ceil(remainingRef.current / 1000);
+      if (sec <= 3 && sec > 0 && sec !== lastAnnouncedSecRef.current) {
+        if (!isBreathing) {
+          VoiceService.speak(sec.toString(), true);
+        }
+        lastAnnouncedSecRef.current = sec;
+      }
+
+      if (rem <= 0) {
+        cancelTimer();
+        onCompleteRef.current?.();
+      } else {
+        rafRef.current = requestAnimationFrame(() => tick(isBreathing));
+      }
+    },
+    [cancelTimer]
+  );
+
+  const startCountdown = useCallback(
+    (seconds: number, onComplete: () => void, isBreathing = false) => {
+      cancelTimer();
+      const ms = seconds * 1000;
+      setTotalMs(ms);
+      setRemainingMs(ms);
+      remainingRef.current = ms;
+      lastAnnouncedSecRef.current = -1;
+      onCompleteRef.current = onComplete;
+      isPausedRef.current = false;
+      setIsPaused(false);
+      endTimeRef.current = performance.now() + ms;
+      rafRef.current = requestAnimationFrame(() => tick(isBreathing));
+    },
+    [cancelTimer, tick]
+  );
+
+  const finishRoutine = useCallback(() => {
+    cancelTimer();
+    clearDescTimer();
+    setScreen('finished');
+    VoiceService.speak(COMPLETION_SPEECH);
+    if (!sessionLoggedRef.current) {
+      sessionLoggedRef.current = true;
+      logSession(totalRoutineMinutes);
+    }
+  }, [cancelTimer, clearDescTimer, totalRoutineMinutes]);
+
+  const startExerciseRef = useRef<(idx: number) => void>(() => {});
+  const startRestRef = useRef<(idx: number) => void>(() => {});
+
+  const startRest = useCallback(
+    (index: number) => {
+      const ex = flatExercises[index];
+      clearDescTimer();
+      setShowDesc(false);
+      setRestPhrase(REST_PHRASES[Math.floor(Math.random() * REST_PHRASES.length)]);
+      setScreen('rest');
+
+      const next = flatExercises[index + 1];
+      VoiceService.speak(restSpeech(ex.rest, next?.title));
+
+      if (next) {
+        VoiceService.preload([
+          exerciseSpeech(index + 1, next.title, next.description),
+        ]);
+      }
+
+      startCountdown(ex.rest, () => {
+        startExerciseRef.current(index + 1);
+      });
+    },
+    [clearDescTimer, flatExercises, startCountdown]
+  );
+
+  const startExercise = useCallback(
+    (index: number) => {
+      if (index >= flatExercises.length) {
+        finishRoutine();
+        return;
+      }
+
+      const ex = flatExercises[index];
+      const isBreathing = ex.exerciseId === 'square_breathing';
+      setCurrentIndex(index);
+      setScreen('exercise');
+
+      clearDescTimer();
+      if (!isBreathing && ex.description) {
+        setShowDesc(true);
+        descTimerRef.current = setTimeout(() => {
+          setShowDesc(false);
+        }, 8000);
+      } else {
+        setShowDesc(false);
+      }
+
+      if (!isBreathing) {
+        VoiceService.speak(exerciseSpeech(index, ex.title, ex.description));
+        if (ex.rest > 0) {
+          VoiceService.preload([
+            restSpeech(ex.rest, flatExercises[index + 1]?.title),
+          ]);
+        }
+      }
+
+      startCountdown(
+        ex.duration,
+        () => {
+          if (ex.rest > 0) {
+            startRestRef.current(index);
+          } else {
+            startExerciseRef.current(index + 1);
+          }
+        },
+        isBreathing
+      );
+    },
+    [clearDescTimer, finishRoutine, flatExercises, startCountdown]
+  );
+
+  useEffect(() => {
+    startExerciseRef.current = startExercise;
+    startRestRef.current = startRest;
+  }, [startExercise, startRest]);
+
   const startWarmup = () => {
     VoiceService.init();
-    setIsOpen(true);
-    setState('warmup');
-    const txt = routine.warmup_text || 'Prepárate para empezar a tu ritmo.';
-    VoiceService.speak(`Preparación: ${txt}`);
-    
-    startCountdown(15, () => {
+    VoiceService.preload(COUNTDOWN_SECONDS);
+    sessionLoggedRef.current = false;
+    setScreen('warmup');
+    const detail = getWarmupDetail(routine);
+    VoiceService.speak(warmupSpeech(detail));
+    startCountdown(30, () => {
       startExercise(0);
     });
   };
 
-  const startExercise = (index: number) => {
-    if (index >= flatExercises.current.length) {
-      finishRoutine();
-      return;
-    }
-    setCurrentIndex(index);
-    setState('exercise');
-    
-    const ex = flatExercises.current[index];
-    let prefix = index === 0 ? 'Empezamos. ' : 'Siguiente ejercicio. ';
-    let setInfo = ex.totalSets > 1 ? `Serie ${ex.setIndex} de ${ex.totalSets}. ` : '';
-    VoiceService.speak(`${prefix}${setInfo}${ex.title}.`);
-
-    startCountdown(ex.duration, () => {
-      if (ex.rest > 0) {
-        startRest(index);
-      } else {
-        startExercise(index + 1);
-      }
-    });
-  };
-
-  const startRest = (index: number) => {
-    setState('rest');
-    const ex = flatExercises.current[index];
-    
-    let msg = `Descanso de ${ex.rest} segundos.`;
-    if (index + 1 < flatExercises.current.length) {
-      msg += ` Prepárate para: ${flatExercises.current[index + 1].title}.`;
-    }
-    VoiceService.speak(msg);
-
-    startCountdown(ex.rest, () => {
-      startExercise(index + 1);
-    });
-  };
-
-  const finishRoutine = () => {
-    setState('finished');
-    VoiceService.speak('¡Rutina completada! Muy bien.');
-    const minutes = parseInt(routine.duration, 10) || 20;
-    logSession(minutes);
-  };
-
-  const togglePause = () => {
-    if (isPausedRef.current) {
-      VoiceService.resume();
-      setIsPaused(false);
-      isPausedRef.current = false;
-      if (videoRef.current) videoRef.current.play();
-    } else {
-      VoiceService.pause();
-      setIsPaused(true);
-      isPausedRef.current = true;
-      if (videoRef.current) videoRef.current.pause();
-    }
-  };
-
-  const skipNext = () => {
-    clearTimer();
+  const closePlayer = useCallback(() => {
+    cancelTimer();
+    clearDescTimer();
     VoiceService.stop();
+    if (videoRef.current) {
+      videoRef.current.pause();
+    }
     setIsPaused(false);
     isPausedRef.current = false;
-    if (state === 'warmup') {
+    setScreen('idle');
+    setCurrentIndex(0);
+  }, [cancelTimer, clearDescTimer]);
+
+  const togglePause = () => {
+    const currentEx = flatExercises[currentIndex];
+    const isBreathing = currentEx?.exerciseId === 'square_breathing';
+
+    if (isPausedRef.current) {
+      isPausedRef.current = false;
+      setIsPaused(false);
+      endTimeRef.current = performance.now() + remainingRef.current;
+      if (videoRef.current && screen === 'exercise') {
+        videoRef.current.play().catch(() => {});
+      }
+      VoiceService.resume();
+      rafRef.current = requestAnimationFrame(() => tick(isBreathing));
+    } else {
+      cancelTimer();
+      isPausedRef.current = true;
+      setIsPaused(true);
+      if (videoRef.current) videoRef.current.pause();
+      VoiceService.pause();
+    }
+  };
+
+  const handleNext = () => {
+    cancelTimer();
+    clearDescTimer();
+    VoiceService.stop();
+    if (screen === 'warmup') {
       startExercise(0);
-    } else if (state === 'exercise') {
-      const ex = flatExercises.current[currentIndex];
-      if (ex.rest > 0) startRest(currentIndex);
-      else startExercise(currentIndex + 1);
-    } else if (state === 'rest') {
+    } else if (screen === 'exercise' || screen === 'rest') {
       startExercise(currentIndex + 1);
     }
   };
 
-  const skipPrev = () => {
-    clearTimer();
+  const handlePrev = () => {
+    cancelTimer();
+    clearDescTimer();
     VoiceService.stop();
-    setIsPaused(false);
-    isPausedRef.current = false;
-    if (state === 'exercise') {
-      startExercise(Math.max(0, currentIndex - 1));
-    } else if (state === 'rest' || state === 'finished') {
-      startExercise(currentIndex);
-    } else {
-      startExercise(0);
-    }
+    startExercise(Math.max(0, currentIndex - 1));
   };
 
-  const closePlayer = () => {
-    clearTimer();
-    VoiceService.stop();
-    setIsOpen(false);
-    setState('idle');
-  };
-
-  // Re-run timer logic on pause/resume change is handled by the setInterval reading the latest isPaused through the ref, but here we used it in dependency. 
-  // Wait, setInterval closure captures isPaused. We need to update it properly.
-  // Actually, useEffect for the interval is better to avoid stale closures.
-  
   useEffect(() => {
-    return () => clearTimer();
-  }, []);
+    VoiceService.onSpeakingStateChange = (speaking) => {
+      setIsSpeaking(speaking);
+    };
+    return () => {
+      VoiceService.onSpeakingStateChange = null;
+      cancelTimer();
+      clearDescTimer();
+      VoiceService.stop();
+    };
+  }, [cancelTimer, clearDescTimer]);
 
   useEffect(() => {
-    if (isOpen) {
+    if (screen !== 'idle') {
       document.body.style.overflow = 'hidden';
     } else {
       document.body.style.overflow = '';
@@ -223,116 +369,234 @@ export default function RoutinePlayer({
     return () => {
       document.body.style.overflow = '';
     };
-  }, [isOpen]);
+  }, [screen]);
 
-  const formatTime = (sec: number) => {
-    const m = Math.floor(sec / 60).toString().padStart(2, '0');
-    const s = (sec % 60).toString().padStart(2, '0');
-    return `${m}:${s}`;
-  };
-
-  if (!isOpen) {
+  if (screen === 'idle') {
     return (
-      <div className="start-routine-wrapper">
-        <button className="btn-empezar-rutina" onClick={startWarmup}>
-          <i className="fa-solid fa-play"></i> Empezar Rutina
-        </button>
-      </div>
+      <button type="button" className="overview-start-btn" onClick={startWarmup} {...startBtnHover.triggerProps}>
+        <PlayIcon ref={startBtnHover.ref} size={18} aria-hidden />
+        <span>Comenzar rutina</span>
+      </button>
     );
   }
 
-  const currentEx = flatExercises.current[currentIndex];
-  const progressPct = totalTime > 0 ? ((totalTime - remainingTime) / totalTime) * 100 : 0;
+  const currentEx = flatExercises[currentIndex];
+  const nextEx = currentIndex + 1 < flatExercises.length ? flatExercises[currentIndex + 1] : null;
+  const progressPct = totalMs > 0 ? Math.max(0, (remainingMs / totalMs) * 100) : 0;
+  const isBreathing = currentEx?.exerciseId === 'square_breathing';
 
   return (
-    <div className="routine-fullscreen-player">
-      {/* Background with blur and dark gradient */}
-      <div className="player-bg">
-        {currentEx?.videoSrc && state === 'exercise' && (
-          <video ref={videoRef} src={currentEx.videoSrc} className="player-bg-video" loop muted autoPlay playsInline />
-        )}
-        <div className="player-overlay"></div>
-      </div>
+    <>
+      {/* SCREEN 2: WARMUP */}
+      {screen === 'warmup' && (
+        <section className="screen screen--warmup active" role="dialog" aria-modal="true" aria-label="Calentamiento">
+          <button
+            type="button"
+            className="screen-close-btn"
+            onClick={closePlayer}
+            aria-label="Cerrar calentamiento"
+            {...warmupCloseHover.triggerProps}
+          >
+            <XIcon ref={warmupCloseHover.ref} size={20} aria-hidden />
+          </button>
 
-      <div className="player-header">
-        <button className="player-close-btn" onClick={closePlayer}>
-          <i className="fa-solid fa-xmark"></i>
-        </button>
-        <div className="player-progress">
-          {currentIndex + 1} / {flatExercises.current.length}
-        </div>
-      </div>
-
-      <div className="player-content">
-        {state === 'warmup' && (
-          <div className="player-state-view">
-            <h2 className="state-label">Preparación</h2>
-            <p className="state-desc">{routine.warmup_text}</p>
-            <div className="timer-huge">{formatTime(remainingTime)}</div>
-          </div>
-        )}
-
-        {state === 'exercise' && currentEx && (
-          <div className="player-state-view">
-            <h2 className="state-label" style={{ color: '#E1947F' }}>En movimiento</h2>
-            <h1 className="exercise-title">{currentEx.title}</h1>
-            {currentEx.totalSets > 1 && (
-              <span className="set-badge">Serie {currentEx.setIndex} de {currentEx.totalSets}</span>
-            )}
-            
-            <div className="timer-circle-wrap">
-              <svg className="timer-svg" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="45" className="timer-track" />
-                <circle 
-                  cx="50" cy="50" r="45" 
-                  className="timer-fill" 
-                  style={{ strokeDasharray: 283, strokeDashoffset: 283 - (283 * progressPct) / 100 }} 
-                />
-              </svg>
-              <div className="timer-huge inside-circle">{formatTime(remainingTime)}</div>
+          <div className="warmup-content">
+            <p className="warmup-question">¿PREPARADO?</p>
+            <div className="hourglass-timer">
+              <div className="hourglass-fill" style={{ height: `${progressPct}%` }} />
+              <span className="hourglass-number">{formatMs(remainingMs)}</span>
             </div>
-          </div>
-        )}
-
-        {state === 'rest' && currentEx && (
-          <div className="player-state-view">
-            <h2 className="state-label" style={{ color: '#80CACD' }}>Descanso</h2>
-            <p className="state-desc">Respira y recupera tu ritmo</p>
-            <div className="timer-huge" style={{ color: '#80CACD' }}>{formatTime(remainingTime)}</div>
-            
-            {currentIndex + 1 < flatExercises.current.length && (
-              <div className="up-next-box">
-                Siguiente: <strong>{flatExercises.current[currentIndex + 1].title}</strong>
-              </div>
-            )}
-          </div>
-        )}
-
-        {state === 'finished' && (
-          <div className="player-state-view">
-            <i className="fa-solid fa-trophy giant-icon" style={{ color: '#F4D03F', fontSize: '5rem', marginBottom: '1rem' }}></i>
-            <h1 className="exercise-title">¡Rutina completada!</h1>
-            <p className="state-desc">Gracias por dedicar este momento a tu bienestar.</p>
-            <button className="btn-empezar-rutina mt-8" onClick={closePlayer}>
-              Volver
+            <p className="warmup-detail">{getWarmupDetail(routine)}</p>
+            <button type="button" className="warmup-skip-btn" onClick={handleNext} {...warmupSkipHover.triggerProps}>
+              <span>Saltar calentamiento</span>
+              <ChevronsRightIcon ref={warmupSkipHover.ref} size={16} aria-hidden />
             </button>
           </div>
-        )}
-      </div>
-
-      {state !== 'finished' && (
-        <div className="player-controls">
-          <button className="control-btn" onClick={skipPrev}>
-            <i className="fa-solid fa-backward-step"></i>
-          </button>
-          <button className="control-btn" style={{ transform: 'scale(1.2)' }} onClick={togglePause}>
-            <i className={`fa-solid ${isPaused ? 'fa-play' : 'fa-pause'}`}></i>
-          </button>
-          <button className="control-btn" onClick={skipNext}>
-            <i className="fa-solid fa-forward-step"></i>
-          </button>
-        </div>
+        </section>
       )}
-    </div>
+
+      {/* SCREEN 3: EXERCISE EXECUTION */}
+      {screen === 'exercise' && currentEx && (
+        <section className="screen screen--exercise active" role="dialog" aria-modal="true" aria-label={currentEx.title}>
+          {currentEx.videoSrc && (
+            <video
+              key={currentEx.videoSrc}
+              ref={videoRef}
+              src={currentEx.videoSrc}
+              className="exercise-video-bg"
+              playsInline
+              muted
+              loop
+              autoPlay
+            />
+          )}
+          <div className="exercise-overlay" />
+
+          <div className="exercise-top-bar">
+            <button
+              type="button"
+              className="screen-close-btn"
+              onClick={closePlayer}
+              aria-label="Cerrar rutina"
+              {...exerciseCloseHover.triggerProps}
+            >
+              <XIcon ref={exerciseCloseHover.ref} size={20} aria-hidden />
+            </button>
+            <span className="exercise-counter">
+              {currentIndex + 1} / {flatExercises.length}
+            </span>
+          </div>
+
+          <div className={`exercise-center ${showDesc && !isBreathing ? 'show-desc' : ''}`}>
+            <p className={`exercise-desc ${isSpeaking ? 'tts-speaking' : ''}`}>
+              {currentEx.description}
+            </p>
+          </div>
+
+          <SquareBreathing active={isBreathing} isPaused={isPaused} />
+
+          <div className="exercise-controls">
+            <button
+              type="button"
+              className="control-btn"
+              onClick={handlePrev}
+              aria-label="Ejercicio anterior"
+              {...prevBtnHover.triggerProps}
+            >
+              <SkipBackIcon ref={prevBtnHover.ref} size={20} aria-hidden />
+            </button>
+            <button
+              type="button"
+              className="control-btn control-btn--main"
+              onClick={togglePause}
+              aria-label={isPaused ? 'Reanudar' : 'Pausar'}
+              {...playPauseHover.triggerProps}
+            >
+              {isPaused ? (
+                <PlayIcon ref={playPauseHover.ref} size={26} aria-hidden />
+              ) : (
+                <PauseIcon ref={playPauseHover.ref} size={26} aria-hidden />
+              )}
+            </button>
+            <button
+              type="button"
+              className="control-btn"
+              onClick={handleNext}
+              aria-label="Siguiente ejercicio"
+              {...nextBtnHover.triggerProps}
+            >
+              <SkipForwardIcon ref={nextBtnHover.ref} size={20} aria-hidden />
+            </button>
+          </div>
+
+          <div className="exercise-timer-area">
+            <div className="exercise-timer-row">
+              <h2 className={`exercise-title ${isSpeaking ? 'tts-speaking' : ''}`}>
+                {currentEx.title}
+              </h2>
+              <span className="exercise-timer">{formatMs(remainingMs)}</span>
+            </div>
+            <div className="exercise-progress-track">
+              <div className="exercise-progress-bar" style={{ width: `${progressPct}%` }} />
+            </div>
+          </div>
+
+          {nextEx && (
+            <div className="next-up-card">
+              <div className="next-up-info">
+                <span className="next-up-label">Siguiente</span>
+                <span className="next-up-title">{nextEx.title}</span>
+              </div>
+              <button
+                type="button"
+                className="next-up-skip"
+                onClick={handleNext}
+                aria-label="Saltar al siguiente"
+                {...nextUpSkipHover.triggerProps}
+              >
+                <ChevronsRightIcon ref={nextUpSkipHover.ref} size={16} aria-hidden />
+              </button>
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* SCREEN 4: REST */}
+      {screen === 'rest' && (
+        <section className="screen screen--rest active" role="dialog" aria-modal="true" aria-label="Descanso">
+          <button
+            type="button"
+            className="screen-close-btn"
+            onClick={closePlayer}
+            aria-label="Cerrar rutina"
+            {...restCloseHover.triggerProps}
+          >
+            <XIcon ref={restCloseHover.ref} size={20} aria-hidden />
+          </button>
+
+          <div className="rest-content">
+            <p className="rest-label">Descanso</p>
+            <div className="hourglass-timer">
+              <div className="hourglass-fill" style={{ height: `${progressPct}%` }} />
+              <span className="hourglass-number">{formatMs(remainingMs)}</span>
+            </div>
+            <p className="rest-motivation">{restPhrase}</p>
+          </div>
+
+          {nextEx && (
+            <div className="rest-next-up">
+              <span className="rest-next-label">Siguiente ejercicio</span>
+              <span className="rest-next-title">{nextEx.title}</span>
+            </div>
+          )}
+
+          <button type="button" className="rest-skip-btn" onClick={handleNext} {...restSkipHover.triggerProps}>
+            <span>Saltar descanso</span>
+            <ChevronsRightIcon ref={restSkipHover.ref} size={16} aria-hidden />
+          </button>
+        </section>
+      )}
+
+      {/* SCREEN 5: FINISH */}
+      {screen === 'finished' && (
+        <section className="screen screen--finish active" role="dialog" aria-modal="true" aria-label="Rutina completada">
+          <button
+            type="button"
+            className="screen-close-btn"
+            onClick={closePlayer}
+            aria-label="Cerrar"
+            {...finishCloseHover.triggerProps}
+          >
+            <XIcon ref={finishCloseHover.ref} size={20} aria-hidden />
+          </button>
+
+          <div className="finish-content">
+            <div className="finish-icon">
+              <StarIcon size={72} aria-hidden />
+            </div>
+            <h1 className="finish-title">¡Rutina completada!</h1>
+            <p className="finish-subtitle">
+              Excelente trabajo. Has dado lo mejor de ti hoy.
+            </p>
+
+            <div className="finish-stats">
+              <div className="finish-stat">
+                <span className="finish-stat-value">{flatExercises.length}</span>
+                <span className="finish-stat-label">Ejercicios</span>
+              </div>
+              <div className="finish-stat">
+                <span className="finish-stat-value">{totalRoutineMinutes}</span>
+                <span className="finish-stat-label">Minutos</span>
+              </div>
+            </div>
+
+            <Link href="/mi-espacio" className="finish-btn" onClick={closePlayer} {...finishBackHover.triggerProps}>
+              <ArrowLeftIcon ref={finishBackHover.ref} size={16} aria-hidden />
+              <span>Volver a Mi Espacio</span>
+            </Link>
+          </div>
+        </section>
+      )}
+    </>
   );
 }

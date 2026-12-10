@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ─────────────────────────────────────────────────────────
-# Vitalia — Concurrent Local Servers (Main & Legacy)
+# Vitalia — Concurrent Local Servers (Main, Legacy & Storybook)
 # ─────────────────────────────────────────────────────────
 
 set -e
@@ -9,6 +9,7 @@ MAIN_DIR="$(cd "$(dirname "$0")" && pwd)"
 LEGACY_DIR="$(cd "$MAIN_DIR/.." && pwd)/Vitalia-legacy"
 MAIN_PORT=3000
 LEGACY_PORT=8080
+STORYBOOK_PORT=6006
 
 # Terminal colors
 BOLD="\033[1m"
@@ -30,9 +31,10 @@ if [ ! -d "$LEGACY_DIR" ]; then
 fi
 
 # 2. Free up ports if already in use
-echo -e "🧹 Releasing ports $MAIN_PORT and $LEGACY_PORT if occupied..."
+echo -e "🧹 Releasing ports $MAIN_PORT, $LEGACY_PORT and $STORYBOOK_PORT if occupied..."
 lsof -ti tcp:$MAIN_PORT | xargs kill -9 2>/dev/null || true
 lsof -ti tcp:$LEGACY_PORT | xargs kill -9 2>/dev/null || true
+lsof -ti tcp:$STORYBOOK_PORT | xargs kill -9 2>/dev/null || true
 
 # 3. Clean shutdown handler
 cleanup() {
@@ -40,9 +42,13 @@ cleanup() {
     if [ -n "$LEGACY_PID" ]; then
         kill "$LEGACY_PID" 2>/dev/null || true
     fi
+    if [ -n "$STORYBOOK_PID" ]; then
+        kill "$STORYBOOK_PID" 2>/dev/null || true
+    fi
     lsof -ti tcp:$MAIN_PORT | xargs kill -9 2>/dev/null || true
     lsof -ti tcp:$LEGACY_PORT | xargs kill -9 2>/dev/null || true
-    echo -e "${GREEN}✔ Both servers stopped cleanly.${RESET}\n"
+    lsof -ti tcp:$STORYBOOK_PORT | xargs kill -9 2>/dev/null || true
+    echo -e "${GREEN}✔ All servers stopped cleanly.${RESET}\n"
     exit 0
 }
 
@@ -53,17 +59,23 @@ echo -e "🏛️  Starting Legacy Server (HTML/CSS) on port $LEGACY_PORT..."
 (cd "$LEGACY_DIR" && python3 server.py "$LEGACY_PORT") &
 LEGACY_PID=$!
 
+# 5. Start Storybook in background
+echo -e "📚 Starting Storybook on port $STORYBOOK_PORT..."
+(cd "$MAIN_DIR" && npx storybook dev -p "$STORYBOOK_PORT" --quiet) &
+STORYBOOK_PID=$!
+
 sleep 1
 
-# 5. Optionally open browser
+# 6. Optionally open browser
 if [[ "$*" == *"--open"* ]] || [[ "$*" == *"-o"* ]]; then
-    (sleep 2 && open "http://localhost:$MAIN_PORT" && open "http://localhost:$LEGACY_PORT") &
+    (sleep 2 && open "http://localhost:$MAIN_PORT" && open "http://localhost:$LEGACY_PORT" && open "http://localhost:$STORYBOOK_PORT") &
 fi
 
-# 6. Start Main Server (Next.js) in foreground
+# 7. Start Main Server (Next.js) in foreground
 echo -e "${BOLD}${GREEN}✔ Legacy Server:${RESET}  http://localhost:$LEGACY_PORT"
 echo -e "${BOLD}${CYAN}✔ Main Next.js:${RESET}   http://localhost:$MAIN_PORT"
-echo -e "${YELLOW}👉 Press Ctrl+C at any time to stop both servers.${RESET}\n"
+echo -e "${BOLD}${YELLOW}✔ Storybook:${RESET}      http://localhost:$STORYBOOK_PORT"
+echo -e "${YELLOW}👉 Press Ctrl+C at any time to stop all servers.${RESET}\n"
 
 if command -v pnpm &> /dev/null; then
     pnpm dev -p "$MAIN_PORT"

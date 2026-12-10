@@ -1,12 +1,17 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { UisClock } from '@iconscout/react-unicons-solid';
+import {
+  ClockIcon,
+  SignalIcon,
+  TimerIcon,
+  TriangleIcon,
+} from '@animateicons/react/lucide';
+import BackIconLink from '@/components/ui/BackIconLink';
 import rutinaData from '@/public/data/rutina.json';
 import ejerciciosData from '@/public/data/ejercicios.json';
-import '@/app/blog/[slug]/article.css';
-import './rutina.css'; // specific styles for the routine view
-import CompleteSessionButton from './CompleteSessionButton';
+import { formatRoutineLevel } from '@/lib/content-helpers';
+import './rutina.css';
 import RoutinePlayer from './RoutinePlayer';
 import AuthWrapper from './AuthWrapper';
 
@@ -22,7 +27,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const resolvedParams = await params;
-  const rutina = rutinaData.rutinas.find(r => r.slug === resolvedParams.slug);
+  const rutina = rutinaData.rutinas.find((r) => r.slug === resolvedParams.slug);
   if (!rutina) return { title: 'Rutina no encontrada' };
 
   return {
@@ -32,108 +37,132 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 function getExerciseDetails(exerciseId: string) {
-  return ejerciciosData.exercises.find(e => e.id === exerciseId);
+  return ejerciciosData.exercises.find((e) => e.id === exerciseId);
+}
+
+function formatDuration(seconds: number): string {
+  if (seconds < 60) return `0:${seconds.toString().padStart(2, '0')}`;
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return `${m}:${s.toString().padStart(2, '0')}`;
 }
 
 export default async function RutinaPage({ params }: Props) {
   const resolvedParams = await params;
-  const rutina = rutinaData.rutinas.find(r => r.slug === resolvedParams.slug);
+  const rutina = rutinaData.rutinas.find((r) => r.slug === resolvedParams.slug);
 
   if (!rutina) {
     notFound();
   }
 
-  // Normalize image URL
-  const imgUrl = rutina.image.startsWith('http') || rutina.image.startsWith('/') 
-    ? rutina.image 
-    : `/${rutina.image.replace(/^\.\.\//, '')}`;
+  const imgUrl =
+    rutina.image.startsWith('http') || rutina.image.startsWith('/')
+      ? rutina.image
+      : `/${rutina.image.replace(/^\.\.\//, '')}`;
+
+  let totalSeconds = 0;
+  let totalExercisesCount = 0;
+  rutina.exercises.forEach((exItem) => {
+    const sets = (exItem as { sets?: number }).sets || 1;
+    totalSeconds += (exItem.duration + exItem.rest) * sets;
+    totalExercisesCount += sets;
+  });
+  const totalMin = Math.max(1, Math.ceil(totalSeconds / 60));
 
   return (
     <AuthWrapper>
-    <div className="article-page">
-      <header className="article-hero">
-        <img src={imgUrl} alt={rutina.title} className="article-hero-img" />
-        <div className="article-hero-overlay" style={{ background: `linear-gradient(to top, rgba(10,6,20,0.82) 0%, rgba(10,6,20,0.3) 60%, transparent 100%)` }}></div>
-        <div className="article-hero-content">
-          <nav className="article-breadcrumb" aria-label="Ruta de navegación">
-            <Link href="/rutinas">← Rutinas</Link>
-            <span>/</span>
-            <span className="article-bc-cat" style={{ color: '#B571DE' }}>{rutina.level}</span>
-          </nav>
-          <h1 className="article-hero-title">{rutina.title}</h1>
-          <div className="article-hero-meta">
-            <span className="article-cat-badge" style={{ background: '#B571DE' }}>
-              {rutina.level}
-            </span>
-            <span className="article-meta-item">
-              <UisClock size={14} aria-hidden />
-              {rutina.duration}
-            </span>
+      <div className="routine-page">
+        {/* Hero */}
+        <section className="overview-hero">
+          <img src={imgUrl} alt={rutina.title} className="overview-hero__img" />
+          <div className="overview-hero__overlay" />
+
+          <BackIconLink href="/rutinas" className="overview-back-btn" ariaLabel="Volver a Rutinas" />
+
+          <div className="overview-hero__content">
+            <span className="overview-eyebrow">Rutina guiada</span>
+            <h1 className="overview-title">{rutina.title}</h1>
+            <div className="overview-badges">
+              <span className="overview-badge">
+                <ClockIcon size={15} aria-hidden />
+                <span>{totalMin} min</span>
+              </span>
+              <span className="overview-badge">
+                <SignalIcon size={15} aria-hidden />
+                <span>{formatRoutineLevel(rutina.level)}</span>
+              </span>
+              <span className="overview-badge">
+                <TimerIcon size={15} aria-hidden />
+                <span>{totalExercisesCount} ejercicios</span>
+              </span>
+            </div>
           </div>
-        </div>
-      </header>
+        </section>
 
-      <div className="article-body" style={{ gridTemplateColumns: '1fr' }}>
-        <article className="article-content article-prose" id="article-main">
-          <div dangerouslySetInnerHTML={{ __html: rutina.introduction }} />
-          
-          <div className="rutina-prep-box">
-            <h3><i className="fa-solid fa-clipboard-list" style={{marginRight: '8px', color: '#B571DE'}}></i>Preparación</h3>
-            <div dangerouslySetInnerHTML={{ __html: rutina.preparation }} />
-          </div>
+        {/* Body */}
+        <main className="overview-body">
+          {rutina.introduction && (
+            <div
+              className="overview-description"
+              dangerouslySetInnerHTML={{ __html: rutina.introduction }}
+            />
+          )}
 
-          <div className="rutina-warmup-box">
-            <h3><i className="fa-solid fa-fire" style={{marginRight: '8px', color: '#E1947F'}}></i>Calentamiento</h3>
-            <p>{rutina.warmup_text}</p>
-          </div>
+          <RoutinePlayer
+            routine={rutina as unknown as Parameters<typeof RoutinePlayer>[0]['routine']}
+            exerciseDetails={
+              ejerciciosData.exercises as unknown as Parameters<typeof RoutinePlayer>[0]['exerciseDetails']
+            }
+          />
 
-          <RoutinePlayer routine={rutina as any} exerciseDetails={ejerciciosData.exercises as any} />
+          <div className="overview-exercise-list">
+            <span className="overview-group-label">Ejercicios</span>
 
-          <h2 className="article-section-title mt-8 mb-4">Ejercicios de la sesión</h2>
-          <div className="rutina-exercises-list">
             {rutina.exercises.map((exItem, index) => {
               const details = getExerciseDetails(exItem.exerciseId);
-              if (!details) return null;
+              const title = details?.name || 'Ejercicio';
+              const sets = (exItem as { sets?: number }).sets || 1;
 
               return (
-                <div key={`${exItem.exerciseId}-${index}`} className="rutina-exercise-card">
-                  <div className="rutina-exercise-number">{index + 1}</div>
-                  <div className="rutina-exercise-content">
-                    <div className="rutina-exercise-header">
-                      <h3>{details.name}</h3>
-                      <div className="rutina-exercise-stats">
-                        {exItem.sets && <span className="stat-badge"><i className="fa-solid fa-rotate-right"></i> {exItem.sets} series</span>}
-                        <span className="stat-badge"><i className="fa-solid fa-stopwatch"></i> {exItem.duration}s activo</span>
-                        {exItem.rest > 0 && <span className="stat-badge rest"><i className="fa-solid fa-bed"></i> {exItem.rest}s descanso</span>}
-                      </div>
+                <div key={`${exItem.exerciseId}-${index}`} className="overview-exercise-item">
+                  <div className="overview-exercise-thumb">
+                    <TriangleIcon size={18} style={{ transform: 'rotate(90deg)' }} aria-hidden />
+                  </div>
+                  <div className="overview-exercise-info">
+                    <div className="overview-exercise-name">{title}</div>
+                    <div className="overview-exercise-duration">
+                      {formatDuration(exItem.duration)}
+                      {sets > 1 && <span className="overview-exercise-sets"> · {sets} series</span>}
                     </div>
-                    <p className="rutina-exercise-desc">{details.desc}</p>
-                    {details.media?.type === 'video' && details.media.url && (
-                      <div className="rutina-exercise-video">
-                        <video src={details.media.url} loop muted playsInline controls={false} autoPlay />
-                      </div>
-                    )}
                   </div>
                 </div>
               );
             })}
           </div>
 
-          <div className="rutina-conclusion-box">
-            <h3><i className="fa-solid fa-trophy" style={{marginRight: '8px', color: '#80CACD'}}></i>Conclusión</h3>
-            <div dangerouslySetInnerHTML={{ __html: rutina.conclusion }} />
-          </div>
-
-          <CompleteSessionButton durationStr={rutina.duration} />
-        </article>
+          {(rutina.preparation || rutina.conclusion) && (
+            <details className="overview-notes">
+              <summary className="overview-notes__summary">
+                Preparación y recomendaciones
+              </summary>
+              <div className="overview-notes__body">
+                {rutina.preparation && (
+                  <div
+                    className="overview-notes__section"
+                    dangerouslySetInnerHTML={{ __html: rutina.preparation }}
+                  />
+                )}
+                {rutina.conclusion && (
+                  <div
+                    className="overview-notes__section"
+                    dangerouslySetInnerHTML={{ __html: rutina.conclusion }}
+                  />
+                )}
+              </div>
+            </details>
+          )}
+        </main>
       </div>
-      
-      <nav className="article-nav-footer" aria-label="Volver">
-        <Link href="/rutinas" className="article-nav-back">
-          ← Volver a Rutinas
-        </Link>
-      </nav>
-    </div>
     </AuthWrapper>
   );
 }

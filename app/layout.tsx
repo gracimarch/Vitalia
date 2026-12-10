@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
-import { Inter, Fraunces } from 'next/font/google';
+import { Inter, Zilla_Slab } from 'next/font/google';
+// Fraunces is kept here for reference; Zilla Slab is used instead.
+// import { Inter, Fraunces } from 'next/font/google';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { AuthProvider } from '@/lib/auth-context';
 import Header from '@/components/layout/Header';
 import FooterWrapper from '@/components/layout/FooterWrapper';
 import MainWrapper from '@/components/layout/MainWrapper';
-import FontAwesomeLoader from '@/components/layout/FontAwesomeLoader';
+import IconHoverBridge from '@/components/ui/IconHoverBridge';
 import '@/styles/globals.css';
 
 const inter = Inter({
@@ -15,11 +17,20 @@ const inter = Inter({
   display: 'swap',
 });
 
-const fraunces = Fraunces({
+// Fraunces is kept here for reference; Zilla Slab is used instead.
+// const fraunces = Fraunces({
+//   subsets: ["latin"],
+//   weight: ["400", "500", "600", "700"],
+//   style: ["normal", "italic"],
+//   variable: "--font-fraunces",
+//   display: "swap",
+// });
+
+const zillaSlab = Zilla_Slab({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["300", "400", "500", "600", "700"],
   style: ["normal", "italic"],
-  variable: "--font-fraunces",
+  variable: "--font-zilla-slab",
   display: "swap",
 });
 
@@ -64,10 +75,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" className={`${inter.variable} ${fraunces.variable}`} style={{ scrollBehavior: 'smooth' }}>
+    <html lang="es" className={`${inter.variable} ${zillaSlab.variable}`} style={{ scrollBehavior: 'smooth' }}>
       <head>
         <meta name="theme-color" content="#B571DE" />
-        <FontAwesomeLoader />
       </head>
       <body>
         <AuthProvider>
@@ -75,6 +85,7 @@ export default function RootLayout({
           <MainWrapper>{children}</MainWrapper>
           <FooterWrapper />
         </AuthProvider>
+        <IconHoverBridge />
         <SpeedInsights />
       </body>
     </html>

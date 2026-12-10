@@ -8,7 +8,7 @@ import lecturasData from '@/public/data/lecturas.json';
 
 export const metadata: Metadata = {
   title: 'Vitalia | Mi Espacio',
-  description: 'Tu panel personal de bienestar. Accedé a tus rutinas, meditaciones y recomendaciones de nutrición personalizadas.',
+  description: 'Tu espacio personal de bienestar. Accede a tus rutinas, meditaciones, recetas y lecturas personalizadas.',
   robots: { index: false, follow: false },
 };
 

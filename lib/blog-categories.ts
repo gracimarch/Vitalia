@@ -8,7 +8,7 @@ export interface BlogCategoryConfig {
   id: string;
   /** Human-readable display label */
   label: string;
-  /** FontAwesome icon class (e.g. 'fa-solid fa-lightbulb') */
+  /** Animated icon key (see CategoryPills' icon registry) */
   icon: string;
   /** CSS linear-gradient for the circular icon */
   gradient: string;
@@ -36,7 +36,7 @@ export const DEFAULT_BLOG_CATEGORIES: BlogCategoryConfig[] = [
   {
     id: 'productividad',
     label: 'Productividad',
-    icon: 'fa-solid fa-lightbulb',
+    icon: 'lightbulb',
     gradient: 'linear-gradient(135deg, #bfa0e0 0%, #a675d1 100%)',
     accentColor: '#a675d1',
     rgb: '166, 117, 209',
@@ -53,7 +53,7 @@ export const DEFAULT_BLOG_CATEGORIES: BlogCategoryConfig[] = [
   {
     id: 'ejercicio',
     label: 'Ejercicio',
-    icon: 'fa-solid fa-dumbbell',
+    icon: 'dumbbell',
     gradient: 'linear-gradient(135deg, #80cacd 0%, #5fb3b6 100%)',
     accentColor: '#5fb3b6',
     rgb: '128, 202, 205',
@@ -76,7 +76,7 @@ export const DEFAULT_BLOG_CATEGORIES: BlogCategoryConfig[] = [
   {
     id: 'alimentacion',
     label: 'Alimentación',
-    icon: 'fa-solid fa-bowl-rice',
+    icon: 'utensils',
     gradient: 'linear-gradient(135deg, #f4a261 0%, #e76f51 100%)',
     accentColor: '#e76f51',
     rgb: '231, 111, 81',
@@ -101,13 +101,13 @@ export const DEFAULT_BLOG_CATEGORIES: BlogCategoryConfig[] = [
   {
     id: 'salud-mental',
     label: 'Salud Mental',
-    icon: 'fa-solid fa-spa',
-    gradient: 'linear-gradient(135deg, #345e8a 0%, #1d3557 100%)',
-    accentColor: '#1d3557',
-    rgb: '29, 53, 87',
-    shadowColor: 'rgba(29, 53, 87, 0.35)',
-    glowColor: 'rgba(29, 53, 87, 0.18)',
-    glowHover: 'rgba(29, 53, 87, 0.32)',
+    icon: 'sparkles',
+    gradient: 'var(--indigo-gradient)',
+    accentColor: 'var(--indigo)',
+    rgb: 'var(--indigo-rgb)',
+    shadowColor: 'var(--indigo-shadow)',
+    glowColor: 'var(--indigo-glow)',
+    glowHover: 'var(--indigo-glow-hover)',
     legacyClass: 'salud-pill',
     matchAliases: [
       'salud-mental',
@@ -204,25 +204,25 @@ const PALETTE_FALLBACKS: Array<{
     gradient: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
     accent: '#059669',
     rgb: '5, 150, 105',
-    icon: 'fa-solid fa-leaf',
+    icon: 'leaf',
   },
   {
     gradient: 'linear-gradient(135deg, #ec4899 0%, #db2777 100%)',
     accent: '#db2777',
     rgb: '219, 39, 119',
-    icon: 'fa-solid fa-heart',
+    icon: 'heart',
   },
   {
     gradient: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
     accent: '#d97706',
     rgb: '217, 119, 6',
-    icon: 'fa-solid fa-sun',
+    icon: 'sun',
   },
   {
     gradient: 'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)',
     accent: '#4f46e5',
     rgb: '79, 70, 229',
-    icon: 'fa-solid fa-bookmark',
+    icon: 'bookmark',
   },
 ];
 
