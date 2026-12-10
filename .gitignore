@@ -39,6 +39,7 @@ AGENTS.md
 out/
 build/
 .turbo/
+storybook-static/
 
 # ── TypeScript ──────────────────────────────────────
 *.tsbuildinfo

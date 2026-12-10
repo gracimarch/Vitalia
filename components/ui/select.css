@@ -16,9 +16,10 @@
   width: 100%;
   min-height: 44px;
   padding: 10px 14px;
-  border: 1.5px solid #e0dced;
-  background: var(--bg-input, #faf9fc);
-  corner-shape: squircle;
+  border: 1.5px solid var(--purple-border, #e0dced);
+  border-radius: var(--radius-md, 12px);
+  background: var(--bg-main, #fcfbfd);
+  corner-shape: var(--corner-squircle, squircle);
   font-family: var(--font-primary);
   font-size: 0.88rem;
   color: var(--text-color, #333333);
@@ -34,14 +35,14 @@
 }
 
 .vitalia-select-trigger:hover:not(:disabled) {
-  border-color: #c9bfe0;
+  border-color: var(--purple-border-hover, #c9bfe0);
 }
 
 .vitalia-select-trigger:focus-visible,
 .vitalia-select-root.is-open .vitalia-select-trigger {
-  background: #ffffff;
-  border-color: var(--purple, #5b408c);
-  box-shadow: 0 0 0 4px rgba(181, 113, 222, 0.12);
+  background: var(--surface-white, #ffffff);
+  border-color: var(--purple, #7b46b8);
+  box-shadow: var(--focus-ring-purple, 0 0 0 4px rgba(181, 113, 222, 0.12));
 }
 
 .vitalia-select-trigger.has-error {
@@ -70,7 +71,7 @@
 }
 
 .vitalia-select-root.is-open .vitalia-select-chevron {
-  color: var(--purple, #5b408c);
+  color: var(--purple, #7b46b8);
 }
 
 /* ── Value slot ────────────────────────────────────────────── */
@@ -106,11 +107,12 @@
 
 .vitalia-select-panel {
   position: fixed;
-  z-index: 9999;
+  z-index: var(--z-popover, 9999);
   overflow: hidden;
-  border: 1.5px solid #e0dced;
-  corner-shape: squircle;
-  background: #ffffff;
+  border: 1.5px solid var(--purple-border, #e0dced);
+  border-radius: 14px;
+  corner-shape: var(--corner-squircle, squircle);
+  background: var(--surface-white, #ffffff);
   box-shadow: 0 12px 32px -8px rgba(91, 64, 140, 0.18), 0 4px 12px rgba(0, 0, 0, 0.05);
 }
 
@@ -120,7 +122,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: #dfd8ee transparent;
+  scrollbar-color: var(--purple-scrollbar, #dfd8ee) transparent;
 }
 
 .vitalia-select-list::-webkit-scrollbar {
@@ -132,12 +134,12 @@
 }
 
 .vitalia-select-list::-webkit-scrollbar-thumb {
-  background: #dfd8ee;
+  background: var(--purple-scrollbar, #dfd8ee);
   border-radius: 99px;
 }
 
 .vitalia-select-list::-webkit-scrollbar-thumb:hover {
-  background: #c9bfe0;
+  background: var(--purple-border-hover, #c9bfe0);
 }
 
 /* ── Option item ───────────────────────────────────────────── */
@@ -153,6 +155,7 @@
   padding: 8px 11px;
   border: none;
   border-radius: var(--radius-sm, 8px);
+  corner-shape: var(--corner-squircle, squircle);
   background: transparent;
   font-family: var(--font-primary);
   font-size: 0.85rem;
@@ -166,7 +169,7 @@
 }
 
 .vitalia-select-item.is-selected {
-  color: var(--purple, #5b408c);
+  color: var(--purple, #7b46b8);
   font-weight: 500;
 }
 
@@ -189,7 +192,7 @@
 
 .vitalia-select-check {
   flex-shrink: 0;
-  color: var(--purple, #5b408c);
+  color: var(--purple, #7b46b8);
 }
 
 .vitalia-menu-highlight {
@@ -197,6 +200,7 @@
   inset: 0;
   z-index: -1;
   border-radius: var(--radius-sm, 8px);
+  corner-shape: var(--corner-squircle, squircle);
   background: rgba(181, 113, 222, 0.1);
 }
 

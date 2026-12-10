@@ -5,17 +5,17 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth, isLocalDev } from '@/lib/auth-context';
 import VitaliaAvatar from '@/components/ui/VitaliaAvatar';
+import { useIconHover } from '@animateicons/react';
 import {
-  UisHouseUser,
-  UisDocumentLayoutLeft,
-  UisApps,
-  UisSignout,
-  UisMultiply,
-  UisBars,
-  UisStar,
-  UisFavorite,
-} from '@iconscout/react-unicons-solid';
-import { UilUser } from '@iconscout/react-unicons';
+  HouseIcon,
+  PanelLeftIcon,
+  LayoutGridIcon,
+  LogOutIcon,
+  XIcon,
+  StarIcon,
+  HeartIcon,
+  UserIcon,
+} from '@animateicons/react/lucide';
 
 export default function Header() {
   const { user, loading, logout } = useAuth();
@@ -26,7 +26,29 @@ export default function Header() {
   const [mobileMounted, setMobileMounted] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [interstitialOpen, setInterstitialOpen] = useState(false);
+  const [prevPathname, setPrevPathname] = useState(pathname);
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const navHomeHover = useIconHover();
+  const navBlogHover = useIconHover();
+  const navEspacioHover = useIconHover();
+  const dropConfigHover = useIconHover();
+  const dropPlanHover = useIconHover();
+  const dropLogoutHover = useIconHover();
+  const mobileCloseHover = useIconHover();
+  const mobileHomeHover = useIconHover();
+  const mobileBlogHover = useIconHover();
+  const mobileEspacioHover = useIconHover();
+  const mobileConfigHover = useIconHover();
+  const mobileLogoutHover = useIconHover();
+  const interstitialCloseHover = useIconHover();
+
+  if (pathname !== prevPathname) {
+    setPrevPathname(pathname);
+    setMobileOpen(false);
+    setDropdownOpen(false);
+    setInterstitialOpen(false);
+  }
 
   // Scroll handler
   useEffect(() => {
@@ -45,13 +67,6 @@ export default function Header() {
     document.addEventListener('mousedown', handler);
     return () => document.removeEventListener('mousedown', handler);
   }, []);
-
-  // Cerrar paneles al navegar
-  useEffect(() => { 
-    setMobileOpen(false); 
-    setDropdownOpen(false);
-    setInterstitialOpen(false);
-  }, [pathname]);
 
   // Bloquear scroll cuando el panel móvil está abierto
   useEffect(() => {
@@ -122,20 +137,21 @@ export default function Header() {
 
           {/* Nav desktop */}
           <nav className="header-nav" aria-label="Navegación principal">
-            <Link className={`header-nav-link${isActive('/') ? ' active' : ''}`} href="/">
-              <UisHouseUser size={18} aria-hidden />
+            <Link className={`header-nav-link${isActive('/') ? ' active' : ''}`} href="/" {...navHomeHover.triggerProps}>
+              <HouseIcon ref={navHomeHover.ref} size={18} aria-hidden />
               Inicio
             </Link>
-            <Link className={`header-nav-link${isActive('/blog') ? ' active' : ''}`} href="/blog">
-              <UisDocumentLayoutLeft size={18} aria-hidden />
+            <Link className={`header-nav-link${isActive('/blog') ? ' active' : ''}`} href="/blog" {...navBlogHover.triggerProps}>
+              <PanelLeftIcon ref={navBlogHover.ref} size={18} aria-hidden />
               Blog
             </Link>
             <Link
               className={`header-nav-link header-nav-link--espacio${isActive('/mi-espacio') ? ' active' : ''}${!user ? ' is-guest' : ''}`}
               href="/mi-espacio"
               onClick={handleEspacioClick}
+              {...navEspacioHover.triggerProps}
             >
-              <UisApps size={18} aria-hidden className="espacio-icon" />
+              <LayoutGridIcon ref={navEspacioHover.ref} size={18} aria-hidden className="espacio-icon" />
               Mi espacio
             </Link>
           </nav>
@@ -169,17 +185,17 @@ export default function Header() {
                         </div>
                       </div>
                       <div className="nav-dropdown-divider" />
-                      <Link className="nav-dropdown-item" href="/perfil" role="menuitem" onClick={() => setDropdownOpen(false)}>
-                        <UilUser size={18} aria-hidden />
+                      <Link className="nav-dropdown-item" href="/perfil" role="menuitem" onClick={() => setDropdownOpen(false)} {...dropConfigHover.triggerProps}>
+                        <UserIcon ref={dropConfigHover.ref} size={18} aria-hidden />
                         Configuración
                       </Link>
-                      <Link className="nav-dropdown-item nav-dropdown-item--plan" href="/#premium" role="menuitem" onClick={() => setDropdownOpen(false)}>
-                        <UisStar size={18} aria-hidden className="nav-plan-icon" />
+                      <Link className="nav-dropdown-item nav-dropdown-item--plan" href="/#premium" role="menuitem" onClick={() => setDropdownOpen(false)} {...dropPlanHover.triggerProps}>
+                        <StarIcon ref={dropPlanHover.ref} size={14} aria-hidden className="nav-plan-icon" />
                         Mejorar plan
                       </Link>
                       <div className="nav-dropdown-divider" />
-                      <button className="nav-dropdown-item nav-dropdown-item--danger" role="menuitem" onClick={async () => { await logout(); router.push('/'); router.refresh(); }}>
-                        <UisSignout size={18} aria-hidden />
+                      <button className="nav-dropdown-item nav-dropdown-item--danger" role="menuitem" onClick={async () => { await logout(); router.push('/'); router.refresh(); }} {...dropLogoutHover.triggerProps}>
+                        <LogOutIcon ref={dropLogoutHover.ref} size={18} aria-hidden />
                         Cerrar sesión
                       </button>
                     </div>
@@ -231,8 +247,8 @@ export default function Header() {
         <div className="nav-mobile-panel-header">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/assets/images/ui/vitalia-logo.svg" alt="Vitalia" className="nav-mobile-logo" width={110} height={28} />
-          <button className="nav-mobile-close" aria-label="Cerrar menú" onClick={() => setMobileOpen(false)}>
-            <UisMultiply size={20} aria-hidden />
+          <button className="nav-mobile-close" aria-label="Cerrar menú" onClick={() => setMobileOpen(false)} {...mobileCloseHover.triggerProps}>
+            <XIcon ref={mobileCloseHover.ref} size={20} aria-hidden />
           </button>
         </div>
 
@@ -258,20 +274,21 @@ export default function Header() {
         <div className="nav-mobile-divider" />
 
         <nav className="nav-mobile-nav" aria-label="Navegación móvil">
-          <Link className={`nav-mobile-link${isActive('/') ? ' active' : ''}`} href="/">
-            <UisHouseUser size={20} aria-hidden />
+          <Link className={`nav-mobile-link${isActive('/') ? ' active' : ''}`} href="/" {...mobileHomeHover.triggerProps}>
+            <HouseIcon ref={mobileHomeHover.ref} size={20} aria-hidden />
             Inicio
           </Link>
-          <Link className={`nav-mobile-link${isActive('/blog') ? ' active' : ''}`} href="/blog">
-            <UisDocumentLayoutLeft size={20} aria-hidden />
+          <Link className={`nav-mobile-link${isActive('/blog') ? ' active' : ''}`} href="/blog" {...mobileBlogHover.triggerProps}>
+            <PanelLeftIcon ref={mobileBlogHover.ref} size={20} aria-hidden />
             Blog
           </Link>
           <Link
             className={`nav-mobile-link nav-mobile-link--espacio${isActive('/mi-espacio') ? ' active' : ''}`}
             href="/mi-espacio"
             onClick={handleEspacioClick}
+            {...mobileEspacioHover.triggerProps}
           >
-            <UisApps size={20} aria-hidden className="espacio-icon" />
+            <LayoutGridIcon ref={mobileEspacioHover.ref} size={20} aria-hidden className="espacio-icon" />
             Mi espacio
           </Link>
         </nav>
@@ -279,12 +296,12 @@ export default function Header() {
         {!loading && user && (
           <div className="nav-mobile-user-actions" style={{ display: 'flex' }}>
             <div className="nav-mobile-divider" />
-            <Link className="nav-mobile-link" href="/perfil">
-              <UilUser size={20} aria-hidden />
+            <Link className="nav-mobile-link" href="/perfil" {...mobileConfigHover.triggerProps}>
+              <UserIcon ref={mobileConfigHover.ref} size={20} aria-hidden />
               Configuración
             </Link>
-            <button className="nav-mobile-link nav-mobile-link--danger" onClick={async () => { await logout(); router.push('/'); router.refresh(); }}>
-              <UisSignout size={20} aria-hidden />
+            <button className="nav-mobile-link nav-mobile-link--danger" onClick={async () => { await logout(); router.push('/'); router.refresh(); }} {...mobileLogoutHover.triggerProps}>
+              <LogOutIcon ref={mobileLogoutHover.ref} size={20} aria-hidden />
               Cerrar sesión
             </button>
           </div>
@@ -306,11 +323,12 @@ export default function Header() {
               className="espacio-interstitial-close"
               aria-label="Cerrar"
               onClick={() => setInterstitialOpen(false)}
+              {...interstitialCloseHover.triggerProps}
             >
-              <UisMultiply size={20} aria-hidden />
+              <XIcon ref={interstitialCloseHover.ref} size={20} aria-hidden />
             </button>
             <div className="espacio-interstitial-icon" aria-hidden>
-              <UisFavorite size={24} />
+              <HeartIcon size={24} />
             </div>
             <h2 className="espacio-interstitial-title" id="espacio-interstitial-title">Tu espacio personalizado te espera</h2>
             <p className="espacio-interstitial-desc">Accede a lecturas, rutinas de ejercicio, meditaciones y planes de alimentación diseñados especialmente para ti.</p>

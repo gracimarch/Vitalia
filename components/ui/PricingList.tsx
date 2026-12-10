@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useCallback } from 'react';
+import { CheckIcon } from '@animateicons/react/lucide';
+import { Button } from './Button';
 import { ParticleCard } from './MagicBento';
 
 const pricingData = [
@@ -127,8 +129,8 @@ const PricingCard = ({ plan }: { plan: typeof pricingData[0] }) => {
                 fontSize: '0.85rem',
               }}
             >
-              <span style={{ color: `rgba(${glowColor}, 1)`, marginRight: '8px', fontSize: '0.9rem' }}>
-                ✔
+              <span style={{ color: `rgba(${glowColor}, 1)`, marginRight: '8px', display: 'inline-flex' }}>
+                <CheckIcon size={16} aria-hidden />
               </span>
               {feature}
             </li>
@@ -136,19 +138,18 @@ const PricingCard = ({ plan }: { plan: typeof pricingData[0] }) => {
         </ul>
       </div>
 
-      <button
-        className="btn"
+      <Button
+        variant="primary"
+        shape="pill"
+        fullWidth
         style={{
           marginTop: '1.5rem',
-          width: '100%',
-          justifyContent: 'center',
-          cursor: 'pointer',
           fontSize: '0.9rem',
           padding: '10px 16px',
         }}
       >
         {plan.buttonText}
-      </button>
+      </Button>
     </ParticleCard>
   );
 };

@@ -13,13 +13,10 @@ import {
 import { auth } from "@/lib/firebase";
 import { useAuth, isLocalDev } from "@/lib/auth-context";
 import AuthGuard from "@/components/auth/AuthGuard";
+import { Button } from "@/components/ui/Button";
+import { FieldError, TextInput } from "@/components/ui/FormControls";
 import HeroBotanicalLandscape from "@/components/ui/HeroBotanicalLandscape";
-import { UisFavorite, UisStar, UisCheck } from "@iconscout/react-unicons-solid";
-import { UilEye, UilEyeSlash } from "@iconscout/react-unicons";
 import "../auth.css";
-
-const EyeOpen = () => <UilEye size={20} aria-hidden />;
-const EyeClosed = () => <UilEyeSlash size={20} aria-hidden />;
 
 function mapFirebaseError(code: string): string {
   const map: Record<string, string> = {
@@ -42,21 +39,11 @@ type LoginErrors = {
   form?: string;
 };
 
-function FieldError({ message }: { message?: string }) {
-  if (!message) return null;
-  return (
-    <p className="auth-field-error" role="alert">
-      {message}
-    </p>
-  );
-}
-
 function LoginForm() {
   const router = useRouter();
   const { loginAsDev } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [showPw, setShowPw] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<LoginErrors>({});
@@ -222,53 +209,35 @@ function LoginForm() {
                 </p>
               </div>
 
-              <div className="auth-field">
-                <input
-                  ref={emailRef}
-                  id="loginEmail"
-                  type="email"
-                  className={`auth-input${errors.email ? " has-error" : ""}`}
-                  placeholder=" "
-                  autoComplete="email"
-                  required
-                  value={email}
-                  onChange={(e) => handleEmailChange(e.target.value)}
-                />
-                <label htmlFor="loginEmail">Correo electrónico</label>
-                <FieldError message={errors.email} />
-                {resetSent && (
-                  <p className="auth-field-success" role="status">
-                    Revisa tu bandeja de entrada para restablecer tu contraseña.
-                  </p>
-                )}
-              </div>
+              <TextInput
+                id="loginEmail"
+                label="Correo electrónico"
+                type="email"
+                variant="floating"
+                autoComplete="email"
+                required
+                inputRef={emailRef}
+                value={email}
+                onChange={handleEmailChange}
+                error={errors.email}
+                successMessage={
+                  resetSent
+                    ? "Revisa tu bandeja de entrada para restablecer tu contraseña."
+                    : undefined
+                }
+              />
 
-              <div className="auth-field">
-                <div className="auth-input-wrap">
-                  <input
-                    id="loginPassword"
-                    type={showPw ? "text" : "password"}
-                    className={`auth-input${errors.password ? " has-error" : ""}`}
-                    placeholder=" "
-                    autoComplete="current-password"
-                    required
-                    value={password}
-                    onChange={(e) => handlePasswordChange(e.target.value)}
-                  />
-                  <label htmlFor="loginPassword">Contraseña</label>
-                  <button
-                    type="button"
-                    className="auth-toggle-pw"
-                    onClick={() => setShowPw((p) => !p)}
-                    aria-label={
-                      showPw ? "Ocultar contraseña" : "Mostrar contraseña"
-                    }
-                  >
-                    {showPw ? <EyeClosed /> : <EyeOpen />}
-                  </button>
-                </div>
-                <FieldError message={errors.password} />
-              </div>
+              <TextInput
+                id="loginPassword"
+                label="Contraseña"
+                variant="floating"
+                passwordToggle
+                autoComplete="current-password"
+                required
+                value={password}
+                onChange={handlePasswordChange}
+                error={errors.password}
+              />
 
               <div className="auth-options">
                 <label className="reg-terms">
@@ -290,27 +259,19 @@ function LoginForm() {
             </div>
 
             <div className="auth-right-footer">
-              {errors.form && (
-                <p className="auth-field-error auth-form-error" role="alert">
-                  {errors.form}
-                </p>
-              )}
+              <FieldError message={errors.form} className="auth-form-error" />
               <nav className="reg-nav" aria-label="Acciones del formulario">
-                <button
+                <Button
                   type="submit"
                   id="loginBtn"
-                  className="auth-btn"
-                  disabled={loading}
+                  variant="primary"
+                  shape="rounded"
+                  fullWidth
+                  loading={loading}
+                  loadingText="Iniciando..."
                 >
-                  {loading ? (
-                    <>
-                      <span className="btn-spinner" />
-                      Iniciando...
-                    </>
-                  ) : (
-                    "Iniciar sesión"
-                  )}
-                </button>
+                  Iniciar sesión
+                </Button>
               </nav>
 
               <p className="reg-login-row">
@@ -323,16 +284,18 @@ function LoginForm() {
       </div>
 
       {isLocalDev() && (
-        <button
+        <Button
           type="button"
+          variant="primary"
+          shape="rounded"
           onClick={() => {
             loginAsDev();
             router.push("/mi-espacio");
           }}
-          className="auth-btn auth-dev-btn"
+          className="auth-dev-btn"
         >
           ⚡ Entrar como Usuario Dev (Modo Local)
-        </button>
+        </Button>
       )}
     </main>
   );

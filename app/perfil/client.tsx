@@ -1,271 +1,930 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useAuth, isLocalDev } from '@/lib/auth-context';
-import { db } from '@/lib/firebase';
-import { doc, getDoc } from 'firebase/firestore';
+import {
+  sendEmailVerification,
+  sendPasswordResetEmail,
+  updateProfile,
+} from 'firebase/auth';
+import { useIconHover } from '@animateicons/react';
+import {
+  CircleAlertIcon,
+  HeartPulseIcon,
+  RefreshCwIcon,
+  ShieldCheckIcon,
+  SlidersHorizontalIcon,
+  SparklesIcon,
+  UserRoundIcon,
+} from '@animateicons/react/lucide';
+import { auth } from '@/lib/firebase';
+import { DEV_USER, isLocalDev, useAuth } from '@/lib/auth-context';
+import { getActiveStreak, getProgress } from '@/lib/progress';
 import AuthGuard from '@/components/auth/AuthGuard';
-import VitaliaAvatar from '@/components/ui/VitaliaAvatar';
+import {
+  DEFAULT_PREFERENCES,
+  NO_RESTRICTION,
+  OTHER_RESTRICTION,
+  diffProfile,
+  draftToProfile,
+  formatLongDate,
+  getFullName,
+  getPlanLabel,
+  getProfileCompletion,
+  normalizeProfile,
+  profileToDraft,
+  validatePersonal,
+  validatePreferences,
+  validateWellness,
+  type ProfileDraft,
+  type ProfilePreferences,
+  type UserProfile,
+} from '@/lib/user-profile';
+import {
+  saveUserProfile,
+  subscribeToUserProfile,
+} from '@/lib/user-profile-service';
+import { Button } from '@/components/ui/Button';
+import ProfileHero from './components/ProfileHero';
+import PersonalTab, { type PersonalField } from './components/PersonalTab';
+import WellnessTab, { type WellnessField } from './components/WellnessTab';
+import PreferencesTab from './components/PreferencesTab';
+import AccountTab, { type AsyncActionState } from './components/AccountTab';
+import {
+  ProfileBanner,
+  ProfileToast,
+  SaveBar,
+} from './components/controls';
 import './profile.css';
 
-const ACTIVITY_LABELS: Record<string, string> = {
-  'sedentario': 'Muy poca o ninguna actividad física',
-  'ligero': 'Actividad ligera (1-2 veces por semana)',
-  'moderado': 'Actividad moderada (3-5 veces por semana)',
-  'activo': 'Actividad frecuente (6-7 veces por semana)',
-  'muy-activo': 'Muy alta actividad (varias veces al día)',
-  'ninguna': 'Sin actividad física regular',
-  'muy activo': 'Muy alta actividad',
-};
+const DEV_PROFILE_KEY = 'vitalia-dev-profile-v1';
 
-const DIET_LABELS: Record<string, string> = {
-  'omnivora': 'Omnívora',
-  'vegetariana': 'Vegetariana',
-  'vegana': 'Vegana',
-  'sin-gluten': 'Sin gluten',
-  'cetogenica': 'Cetogénica',
-  'paleo': 'Paleo',
-  'sin restricciones': 'Sin restricciones',
-};
+const TABS = [
+  {
+    id: 'personal',
+    label: 'Perfil',
+    Icon: UserRoundIcon,
+    panelIcon: <UserRoundIcon size={22} aria-hidden />,
+    tone: 'purple',
+    panelTitle: 'Datos personales',
+    panelDescription:
+      'Actualiza tu información básica y revisa los datos asociados a tu cuenta.',
+  },
+  {
+    id: 'wellness',
+    label: 'Bienestar',
+    Icon: HeartPulseIcon,
+    panelIcon: <HeartPulseIcon size={22} aria-hidden />,
+    tone: 'teal',
+    panelTitle: 'Preferencias de bienestar',
+    panelDescription:
+      'Cuéntanos cómo te mueves, cómo te alimentas y qué necesitas para sentirte mejor.',
+  },
+  {
+    id: 'preferences',
+    label: 'Preferencias',
+    Icon: SlidersHorizontalIcon,
+    panelIcon: <SlidersHorizontalIcon size={22} aria-hidden />,
+    tone: 'orange',
+    panelTitle: 'Recordatorios y comunicaciones',
+    panelDescription:
+      'Elige cómo quieres que te acompañemos y qué tipo de mensajes prefieres recibir.',
+  },
+  {
+    id: 'account',
+    label: 'Cuenta',
+    Icon: ShieldCheckIcon,
+    panelIcon: <ShieldCheckIcon size={22} aria-hidden />,
+    tone: 'gold',
+    panelTitle: 'Cuenta y seguridad',
+    panelDescription:
+      'Gestiona tu acceso, tu plan y la seguridad de tu cuenta Vitalia.',
+  },
+] as const;
 
-const SLEEP_LABELS: Record<string, string> = {
-  'excelente': 'Excelente',
-  'bueno': 'Bueno',
-  'regular': 'Regular',
-  'malo': 'Malo',
-  'muy malo': 'Muy malo',
-  'muy-malo': 'Muy malo',
-};
+type TabId = (typeof TABS)[number]['id'];
+type ToastState = { type: 'success' | 'error' | 'info'; message: string };
 
-const STRESS_LABELS: Record<string, string> = {
-  'bajo': 'Bajo',
-  'moderado': 'Moderado',
-  'alto': 'Alto',
-  'muy-alto': 'Muy alto',
-  'muy alto': 'Muy alto',
-};
-
-function labelOf(obj: Record<string, string>, key?: string) {
-  if (!key) return null;
-  const k = key.toLowerCase().trim();
-  return obj[k] || key;
+function buildDemoProfile(user: {
+  email?: string | null;
+  displayName?: string | null;
+}): UserProfile {
+  return {
+    email: user.email ?? 'dev@vitalia.local',
+    firstName: 'Dev',
+    lastName: 'Vitalia',
+    country: 'España',
+    age: 32,
+    gender: 'Otro / Prefiero no decirlo',
+    disability: 'No',
+    physicalActivity: 'Moderado',
+    diet: 'Omnívora',
+    restrictions: [NO_RESTRICTION],
+    otherRestriction: '',
+    objetivos: [
+      'Reducir el estrés',
+      'Mejorar el sueño',
+      'Aumentar mi calidad de vida',
+    ],
+    obstaculos: ['Falta de tiempo'],
+    sleepQuality: 'Duermo entre 5 y 7 horas por noche',
+    stress: 'Alto',
+    dailyRoutine: 'Tengo tiempo libre moderado',
+    lifestyle: 'Soy una persona centrada en el equilibrio personal',
+    plan: 'free',
+    preferences: { ...DEFAULT_PREFERENCES },
+    createdAt: new Date('2024-01-01').toISOString(),
+  };
 }
 
-function formatDate(dateValue: any) {
-  if (!dateValue) return null;
+function buildEmptyProfile(user: {
+  email?: string | null;
+  displayName?: string | null;
+}): UserProfile {
+  const nameParts = (user.displayName ?? '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+
+  return {
+    email: user.email ?? '',
+    firstName: nameParts[0] ?? '',
+    lastName: nameParts.slice(1).join(' '),
+    plan: 'free',
+    preferences: { ...DEFAULT_PREFERENCES },
+  };
+}
+
+function readDevProfile(): UserProfile | null {
+  if (typeof window === 'undefined') return null;
   try {
-    const d = dateValue.toDate ? dateValue.toDate() : new Date(dateValue);
-    return d.toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric' });
+    const raw = window.localStorage.getItem(DEV_PROFILE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as unknown;
+    if (!parsed || typeof parsed !== 'object') return null;
+    return normalizeProfile(parsed as UserProfile);
   } catch {
     return null;
   }
 }
 
+function writeDevProfile(profile: UserProfile) {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(
+      DEV_PROFILE_KEY,
+      JSON.stringify({ ...profile, updatedAt: new Date().toISOString() }),
+    );
+  } catch {
+    /* ignore unavailable storage */
+  }
+}
+
+function ProfileSkeleton() {
+  return (
+    <main className="profile-page">
+      <div className="profile-container" aria-busy="true" aria-live="polite">
+        <span className="profile-sr-only">Cargando tu perfil…</span>
+        <div className="profile-skeleton profile-skeleton--hero" />
+        <div className="profile-skeleton-stats">
+          <div className="profile-skeleton profile-skeleton--stat" />
+          <div className="profile-skeleton profile-skeleton--stat" />
+          <div className="profile-skeleton profile-skeleton--stat" />
+        </div>
+        <div className="profile-skeleton profile-skeleton--tabs" />
+        <div className="profile-skeleton-panel">
+          <div className="profile-skeleton profile-skeleton--title" />
+          <div className="profile-skeleton profile-skeleton--text" />
+          <div className="profile-skeleton-grid">
+            <div className="profile-skeleton profile-skeleton--field" />
+            <div className="profile-skeleton profile-skeleton--field" />
+            <div className="profile-skeleton profile-skeleton--field" />
+            <div className="profile-skeleton profile-skeleton--field" />
+          </div>
+          <div className="profile-skeleton profile-skeleton--block" />
+        </div>
+      </div>
+    </main>
+  );
+}
+
+function ProfileTabButton({
+  tab,
+  selected,
+  tabDirty,
+  onSelect,
+  onKeyDown,
+}: {
+  tab: (typeof TABS)[number];
+  selected: boolean;
+  tabDirty: boolean;
+  onSelect: () => void;
+  onKeyDown: (event: React.KeyboardEvent<HTMLButtonElement>) => void;
+}) {
+  const tabHover = useIconHover();
+  const Icon = tab.Icon;
+
+  return (
+    <button
+      type="button"
+      role="tab"
+      id={`profile-tab-${tab.id}`}
+      aria-selected={selected}
+      aria-controls={`profile-panel-${tab.id}`}
+      tabIndex={selected ? 0 : -1}
+      className={`profile-tab${selected ? ' is-active' : ''}`}
+      onClick={onSelect}
+      onKeyDown={onKeyDown}
+      {...tabHover.triggerProps}
+    >
+      <Icon ref={tabHover.ref} size={16} aria-hidden />
+      <span>{tab.label}</span>
+      {tabDirty ? (
+        <span
+          className="profile-tab-dirty"
+          aria-label="Cambios sin guardar"
+        />
+      ) : null}
+    </button>
+  );
+}
+
 function ProfileContent() {
+  const retryHover = useIconHover();
   const { user, logout } = useAuth();
   const router = useRouter();
-  const [data, setData] = useState<any>(null);
-  const [loadingData, setLoadingData] = useState(true);
+  const isDemoUser = Boolean(user && isLocalDev() && user.uid === DEV_USER.uid);
+
+  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [draft, setDraft] = useState<ProfileDraft | null>(null);
+  const [baseline, setBaseline] = useState<ProfileDraft | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [isNewProfile, setIsNewProfile] = useState(false);
+  const [devFallback, setDevFallback] = useState(false);
+  const [retryKey, setRetryKey] = useState(0);
+
+  const [activeTab, setActiveTab] = useState<TabId>('personal');
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [toast, setToast] = useState<ToastState | null>(null);
+
+  const [progress, setProgress] = useState({ activeDays: 0, streak: 0 });
+  const [resetState, setResetState] = useState<AsyncActionState>('idle');
+  const [verificationState, setVerificationState] =
+    useState<AsyncActionState>('idle');
   const [loggingOut, setLoggingOut] = useState(false);
 
+  const dirtyRef = useRef(false);
+
+  const showToast = useCallback(
+    (type: ToastState['type'], message: string) => {
+      setToast({ type, message });
+    },
+    [],
+  );
+
+  /**
+   * Commits a profile snapshot to state and re-aligns the editable draft.
+   * Only replaces the draft when the user has no unsaved changes, so a
+   * real-time update never discards in-progress editing.
+   */
+  const applyProfile = useCallback((nextProfile: UserProfile) => {
+    const normalized = normalizeProfile(nextProfile);
+    const nextDraft = profileToDraft(normalized);
+    setProfile(normalized);
+    setBaseline(nextDraft);
+    if (!dirtyRef.current) {
+      setDraft(nextDraft);
+    }
+  }, []);
+
+  /* ── Real-time Firestore sync ─────────────────────────────── */
   useEffect(() => {
     if (!user) return;
-    const fetchProfile = async () => {
-      try {
-        const userRef = doc(db, 'users', user.uid);
-        const userSnap = await getDoc(userRef);
-        if (userSnap.exists()) {
-          setData(userSnap.data());
-        } else if (isLocalDev()) {
-          setData({
-            firstName: 'Dev',
-            lastName: 'Vitalia',
-            wellbeingGoals: ['Mejorar sueño', 'Reducir estrés', 'Actividad física diaria'],
-            createdAt: new Date('2024-01-01').toISOString(),
-          });
-        }
-      } catch (error) {
-        console.error('Error fetching profile:', error);
-        if (isLocalDev()) {
-          setData({
-            firstName: 'Dev',
-            lastName: 'Vitalia',
-            wellbeingGoals: ['Mejorar sueño', 'Reducir estrés', 'Actividad física diaria'],
-            createdAt: new Date('2024-01-01').toISOString(),
-          });
-        }
-      } finally {
-        setLoadingData(false);
-      }
-    };
-    fetchProfile();
-  }, [user]);
 
-  if (!user) return null;
+    let active = true;
+    let settled = false;
+
+    const applyDevFallback = () => {
+      const local = readDevProfile();
+      applyProfile(local ?? buildDemoProfile(user));
+      setIsNewProfile(false);
+      setDevFallback(true);
+      setLoading(false);
+    };
+
+    const unsubscribe = subscribeToUserProfile(
+      user.uid,
+      (data) => {
+        if (!active) return;
+        settled = true;
+
+        if (data) {
+          applyProfile(data);
+          setIsNewProfile(false);
+          setDevFallback(false);
+        } else if (isDemoUser) {
+          applyDevFallback();
+        } else {
+          applyProfile(buildEmptyProfile(user));
+          setIsNewProfile(true);
+          setDevFallback(false);
+        }
+
+        setLoading(false);
+      },
+      (error) => {
+        if (!active) return;
+        settled = true;
+        console.error('[Perfil] Error loading profile:', error);
+        if (isDemoUser) {
+          applyDevFallback();
+        } else {
+          setLoadError(
+            'No pudimos cargar tu perfil. Revisa tu conexión e inténtalo de nuevo.',
+          );
+          setLoading(false);
+        }
+      },
+    );
+
+    // Firestore can stay silent for a long time when the network is unavailable.
+    // Give it a moment, then surface a recovery path instead of an endless skeleton.
+    const timeout = window.setTimeout(() => {
+      if (!active || settled) return;
+      settled = true;
+      if (isDemoUser) {
+        applyDevFallback();
+      } else {
+        setLoadError(
+          'Estamos tardando en cargar tu perfil. Comprueba tu conexión y vuelve a intentarlo.',
+        );
+        setLoading(false);
+      }
+    }, 6000);
+
+    return () => {
+      active = false;
+      settled = true;
+      window.clearTimeout(timeout);
+      unsubscribe();
+    };
+  }, [user, isDemoUser, retryKey, applyProfile]);
+
+  const diff = useMemo(() => {
+    if (!draft || !baseline) {
+      return { personal: false, wellness: false, preferences: false, any: false };
+    }
+    return diffProfile(draft, baseline);
+  }, [draft, baseline]);
+
+  useEffect(() => {
+    dirtyRef.current = diff.any;
+  }, [diff.any]);
+
+  /* ── Local progress stats ─────────────────────────────────── */
+  useEffect(() => {
+    const syncProgress = () => {
+      const { diasActivos } = getProgress();
+      setProgress({
+        activeDays: diasActivos.length,
+        streak: getActiveStreak(diasActivos),
+      });
+    };
+
+    syncProgress();
+    window.addEventListener('vitalia-progress-updated', syncProgress);
+    return () =>
+      window.removeEventListener('vitalia-progress-updated', syncProgress);
+  }, []);
+
+  /* ── Toast auto-dismiss ───────────────────────────────────── */
+  useEffect(() => {
+    if (!toast) return;
+    const timeout = window.setTimeout(
+      () => setToast(null),
+      toast.type === 'error' ? 6500 : 4200,
+    );
+    return () => window.clearTimeout(timeout);
+  }, [toast]);
+
+  /* ── Protect unsaved work on reload/close ─────────────────── */
+  useEffect(() => {
+    if (!diff.any) return;
+    const handler = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    window.addEventListener('beforeunload', handler);
+    return () => window.removeEventListener('beforeunload', handler);
+  }, [diff.any]);
+
+  const mutateDraft = useCallback(
+    (updater: (current: ProfileDraft) => ProfileDraft) => {
+      setDraft((current) => {
+        if (!current) return current;
+        dirtyRef.current = true;
+        return updater(current);
+      });
+    },
+    [],
+  );
+
+  const clearError = useCallback((key: string) => {
+    setErrors((current) => {
+      if (!current[key]) return current;
+      const next = { ...current };
+      delete next[key];
+      return next;
+    });
+    setSaveError(null);
+  }, []);
+
+  const handlePersonalChange = (field: PersonalField, value: string) => {
+    const nextValue =
+      field === 'age' ? value.replace(/[^\d]/g, '').slice(0, 3) : value;
+    mutateDraft((current) => ({ ...current, [field]: nextValue }));
+    clearError(field);
+  };
+
+  const handleWellnessChange = (field: WellnessField, value: string) => {
+    mutateDraft((current) => ({ ...current, [field]: value }));
+    clearError(field);
+  };
+
+  const toggleArrayValue = (
+    field: 'objetivos' | 'obstaculos',
+    value: string,
+  ) => {
+    mutateDraft((current) => {
+      const values = current[field];
+      return {
+        ...current,
+        [field]: values.includes(value)
+          ? values.filter((item) => item !== value)
+          : [...values, value],
+      };
+    });
+    clearError(field);
+  };
+
+  const handleToggleRestriction = (value: string) => {
+    mutateDraft((current) => {
+      let restrictions: string[];
+
+      if (value === NO_RESTRICTION) {
+        restrictions = current.restrictions.includes(NO_RESTRICTION)
+          ? []
+          : [NO_RESTRICTION];
+      } else {
+        const withoutNone = current.restrictions.filter(
+          (item) => item !== NO_RESTRICTION,
+        );
+        restrictions = withoutNone.includes(value)
+          ? withoutNone.filter((item) => item !== value)
+          : [...withoutNone, value];
+      }
+
+      return {
+        ...current,
+        restrictions,
+        otherRestriction: restrictions.includes(OTHER_RESTRICTION)
+          ? current.otherRestriction
+          : '',
+      };
+    });
+    clearError('restrictions');
+    clearError('otherRestriction');
+  };
+
+  const handleOtherRestrictionChange = (value: string) => {
+    mutateDraft((current) => ({ ...current, otherRestriction: value }));
+    clearError('otherRestriction');
+  };
+
+  const handlePreferenceChange = (
+    key: keyof ProfilePreferences,
+    value: boolean | string,
+  ) => {
+    mutateDraft((current) => ({
+      ...current,
+      preferences: {
+        ...current.preferences,
+        [key]: value,
+      } as ProfilePreferences,
+    }));
+    clearError(key === 'reminderTime' ? 'reminderTime' : 'preferences');
+  };
+
+  const handleReset = () => {
+    if (!baseline) return;
+    dirtyRef.current = false;
+    setDraft(baseline);
+    setErrors({});
+    setSaveError(null);
+    showToast('info', 'Cambios descartados. Tu perfil sigue como estaba.');
+  };
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!user || !draft || !baseline || saving) return;
+
+    const personalErrors = diff.personal ? validatePersonal(draft) : {};
+    const wellnessErrors = diff.wellness ? validateWellness(draft) : {};
+    const preferenceErrors = diff.preferences ? validatePreferences(draft) : {};
+    const allErrors = {
+      ...personalErrors,
+      ...wellnessErrors,
+      ...preferenceErrors,
+    };
+
+    if (Object.keys(allErrors).length > 0) {
+      setErrors(allErrors);
+      if (Object.keys(personalErrors).length > 0) setActiveTab('personal');
+      else if (Object.keys(wellnessErrors).length > 0) setActiveTab('wellness');
+      else setActiveTab('preferences');
+      setSaveError('Revisa los campos marcados antes de guardar.');
+      showToast('error', 'Hay campos que necesitan tu atención.');
+      return;
+    }
+
+    setSaving(true);
+    setSaveError(null);
+    setErrors({});
+
+    const nextProfile = draftToProfile(draft);
+    const savedAt = new Date().toISOString();
+    const savedProfile: UserProfile = {
+      ...(profile ?? {}),
+      ...nextProfile,
+      email: profile?.email || user.email || '',
+      plan: profile?.plan || 'free',
+      createdAt: profile?.createdAt ?? savedAt,
+      updatedAt: savedAt,
+    };
+    const shouldUseLocalFallback = isDemoUser && devFallback;
+
+    try {
+      if (shouldUseLocalFallback) {
+        writeDevProfile(savedProfile);
+      } else {
+        try {
+          await saveUserProfile(user.uid, nextProfile, {
+            isNew: isNewProfile,
+            email: user.email,
+          });
+        } catch (error) {
+          if (isDemoUser) {
+            console.warn(
+              '[Perfil] Firestore no disponible, guardando en local:',
+              error,
+            );
+            writeDevProfile(savedProfile);
+            setDevFallback(true);
+          } else {
+            throw error;
+          }
+        }
+      }
+
+      const nameChanged =
+        draft.firstName !== baseline.firstName ||
+        draft.lastName !== baseline.lastName;
+
+      if (nameChanged && !isDemoUser) {
+        try {
+          await updateProfile(user, {
+            displayName: [draft.firstName.trim(), draft.lastName.trim()]
+              .filter(Boolean)
+              .join(' '),
+          });
+        } catch (error) {
+          console.warn(
+            '[Perfil] No se pudo actualizar el nombre en Firebase Auth:',
+            error,
+          );
+        }
+      }
+
+      const normalizedSaved = normalizeProfile(savedProfile);
+      dirtyRef.current = false;
+      applyProfile(normalizedSaved);
+      setIsNewProfile(false);
+      showToast(
+        'success',
+        shouldUseLocalFallback
+          ? 'Perfil guardado localmente en este dispositivo.'
+          : 'Perfil actualizado y sincronizado con tu cuenta.',
+      );
+    } catch (error) {
+      console.error('[Perfil] Error saving profile:', error);
+      const code =
+        typeof error === 'object' &&
+        error !== null &&
+        'code' in error &&
+        typeof (error as { code?: unknown }).code === 'string'
+          ? (error as { code: string }).code
+          : '';
+      const message =
+        code === 'permission-denied'
+          ? 'No tenemos permiso para guardar este perfil. Vuelve a iniciar sesión.'
+          : 'No pudimos guardar los cambios. Revisa tu conexión e inténtalo de nuevo.';
+      setSaveError(message);
+      showToast('error', message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleResetPassword = async () => {
+    if (!user?.email) {
+      showToast('error', 'Tu cuenta no tiene un correo asociado.');
+      return;
+    }
+    if (isDemoUser) {
+      showToast('info', 'Esta acción estará disponible con una cuenta real.');
+      return;
+    }
+
+    setResetState('sending');
+    try {
+      await sendPasswordResetEmail(auth, user.email);
+      setResetState('sent');
+      showToast('success', `Te enviamos un enlace seguro a ${user.email}.`);
+    } catch (error) {
+      console.error('[Perfil] Error sending password reset:', error);
+      setResetState('error');
+      showToast('error', 'No pudimos enviar el correo de restablecimiento.');
+    }
+  };
+
+  const handleSendVerification = async () => {
+    if (!user || isDemoUser || verificationState === 'sending') return;
+    setVerificationState('sending');
+    try {
+      await sendEmailVerification(user);
+      setVerificationState('sent');
+      showToast('success', 'Te enviamos un correo para verificar tu cuenta.');
+    } catch (error) {
+      console.error('[Perfil] Error sending verification email:', error);
+      setVerificationState('error');
+      showToast('error', 'No pudimos enviar el correo de verificación.');
+    }
+  };
 
   const handleLogout = async () => {
     setLoggingOut(true);
     try {
       await logout();
       router.push('/');
-    } catch (e) {
-      console.error(e);
+      router.refresh();
+    } catch (error) {
+      console.error('[Perfil] Error signing out:', error);
       setLoggingOut(false);
+      showToast('error', 'No pudimos cerrar la sesión. Inténtalo de nuevo.');
     }
   };
 
-  const email = user.email || '';
-  const displayName = user.displayName || email.split('@')[0] || 'Usuario';
-  const firstName = data?.firstName || '';
-  const lastName = data?.lastName || '';
-  const fullName = [firstName, lastName].filter(Boolean).join(' ') || displayName;
+  const handleTabKeyDown = (
+    event: React.KeyboardEvent<HTMLButtonElement>,
+    index: number,
+  ) => {
+    if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
 
-  const creationDate = formatDate(data?.createdAt) || formatDate(user.metadata?.creationTime) || 'Sin especificar';
-  
-  const wellbeingGoals = data?.wellbeingGoals || [];
+    let nextIndex = index;
+    if (event.key === 'ArrowRight') nextIndex = (index + 1) % TABS.length;
+    if (event.key === 'ArrowLeft')
+      nextIndex = (index - 1 + TABS.length) % TABS.length;
+    if (event.key === 'Home') nextIndex = 0;
+    if (event.key === 'End') nextIndex = TABS.length - 1;
+
+    const nextTab = TABS[nextIndex];
+    setActiveTab(nextTab.id);
+    requestAnimationFrame(() => {
+      document.getElementById(`profile-tab-${nextTab.id}`)?.focus();
+    });
+  };
+
+  if (!user) return null;
+  if (loading) return <ProfileSkeleton />;
+
+  if (loadError) {
+    return (
+      <main className="profile-page">
+        <div className="profile-container">
+          <div className="profile-state">
+            <span className="profile-state-icon profile-state-icon--error" aria-hidden>
+              <CircleAlertIcon size={28} />
+            </span>
+            <h1>No pudimos cargar tu perfil</h1>
+            <p>{loadError}</p>
+            <div className="profile-state-actions">
+              <Button
+                type="button"
+                variant="gradient"
+                onClick={() => {
+                  setLoadError(null);
+                  setLoading(true);
+                  setRetryKey((key) => key + 1);
+                }}
+                {...retryHover.triggerProps}
+              >
+                <RefreshCwIcon ref={retryHover.ref} size={15} aria-hidden />
+                Volver a intentar
+              </Button>
+            </div>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  if (!draft || !baseline) return <ProfileSkeleton />;
+
+  const email = user.email || profile?.email || '';
+  const displayName =
+    getFullName(profile) ||
+    user.displayName ||
+    email.split('@')[0] ||
+    'Usuario';
+  const memberSince =
+    formatLongDate(profile?.createdAt) ??
+    formatLongDate(user.metadata?.creationTime) ??
+    'Sin fecha';
+  const planLabel = getPlanLabel(profile?.plan);
+  const completion = getProfileCompletion(profile);
+  const goalsCount = profile?.objetivos?.length ?? 0;
+  const activeTabMeta = TABS.find((tab) => tab.id === activeTab) ?? TABS[0];
+  const errorCount = Object.keys(errors).length;
 
   return (
     <main className="profile-page">
       <div className="profile-container">
-        
-        {/* HERO */}
-        <section className="profile-hero">
-          <div className="profile-hero-avatar">
-            <VitaliaAvatar seed={user.uid} size={84} style={{ borderRadius: '50%' }} />
-          </div>
-          <div className="profile-hero-info">
-            <h1>{fullName}</h1>
-            <p className="profile-hero-email">{email}</p>
-            <div className="profile-hero-badges">
-              <span className="profile-hero-badge">Plan Gratuito</span>
-              <span className="profile-hero-badge">Miembro desde {new Date(user.metadata?.creationTime || Date.now()).getFullYear()}</span>
-            </div>
-          </div>
-        </section>
+        <ProfileHero
+          seed={user.uid}
+          name={displayName}
+          email={email}
+          planLabel={planLabel}
+          memberSince={memberSince}
+          completion={completion}
+          goalsCount={goalsCount}
+          activeDays={progress.activeDays}
+          streak={progress.streak}
+          isNewProfile={isNewProfile}
+        />
 
-        {/* STATS */}
-        <section className="profile-stats">
-          <div className="profile-stat-card">
-            <div className="profile-stat-icon"><i className="fa-solid fa-bullseye"></i></div>
-            <div className="profile-stat-value">{wellbeingGoals.length || '0'}</div>
-            <div className="profile-stat-label">Objetivos</div>
-          </div>
-          <div className="profile-stat-card">
-            <div className="profile-stat-icon"><i className="fa-regular fa-calendar-check"></i></div>
-            <div className="profile-stat-value">0</div>
-            <div className="profile-stat-label">Días Activos</div>
-          </div>
-          <div className="profile-stat-card">
-            <div className="profile-stat-icon"><i className="fa-solid fa-fire"></i></div>
-            <div className="profile-stat-value">0</div>
-            <div className="profile-stat-label">Racha</div>
-          </div>
-        </section>
+        <div className="profile-tabs-wrap">
+          <nav
+            className="profile-tabs"
+            role="tablist"
+            aria-label="Configuración del perfil"
+          >
+            {TABS.map((tab, index) => {
+              const selected = activeTab === tab.id;
+              const tabDirty =
+                (tab.id === 'personal' && diff.personal) ||
+                (tab.id === 'wellness' && diff.wellness) ||
+                (tab.id === 'preferences' && diff.preferences);
 
-        {/* DETAILS CARDS */}
-        <section className="profile-card profile-card-purple">
-          <h2 className="profile-card-title">
-            <div className="profile-card-title-icon"><i className="fa-solid fa-user"></i></div> Datos Personales
-          </h2>
-          <div className="profile-field">
-            <div className="profile-field-icon"><i className="fa-solid fa-id-card"></i></div>
-            <div className="profile-field-content">
-              <div className="profile-field-label">Nombre Completo</div>
-              <div className={`profile-field-value ${!fullName ? 'text-muted' : ''}`}>{fullName || 'Sin especificar'}</div>
-            </div>
-          </div>
-          <div className="profile-field">
-            <div className="profile-field-icon"><i className="fa-solid fa-envelope"></i></div>
-            <div className="profile-field-content">
-              <div className="profile-field-label">Correo Electrónico</div>
-              <div className="profile-field-value">{email}</div>
-            </div>
-          </div>
-          <div className="profile-field">
-            <div className="profile-field-icon"><i className="fa-solid fa-earth-americas"></i></div>
-            <div className="profile-field-content">
-              <div className="profile-field-label">País</div>
-              <div className={`profile-field-value ${!data?.country ? 'text-muted' : ''}`}>{data?.country || 'Sin especificar'}</div>
-            </div>
-          </div>
-          <div className="profile-field">
-            <div className="profile-field-icon"><i className="fa-regular fa-calendar-days"></i></div>
-            <div className="profile-field-content">
-              <div className="profile-field-label">Fecha de Registro</div>
-              <div className="profile-field-value">{creationDate}</div>
-            </div>
-          </div>
-        </section>
+              return (
+                <ProfileTabButton
+                  key={tab.id}
+                  tab={tab}
+                  selected={selected}
+                  tabDirty={tabDirty}
+                  onSelect={() => setActiveTab(tab.id)}
+                  onKeyDown={(event) => handleTabKeyDown(event, index)}
+                />
+              );
+            })}
+          </nav>
+        </div>
 
-        <section className="profile-card profile-card-cyan">
-          <h2 className="profile-card-title">
-            <div className="profile-card-title-icon"><i className="fa-solid fa-heart-pulse"></i></div> Bienestar y Hábitos
-          </h2>
-          <div className="profile-field">
-            <div className="profile-field-icon"><i className="fa-solid fa-person-running"></i></div>
-            <div className="profile-field-content">
-              <div className="profile-field-label">Actividad Física</div>
-              <div className={`profile-field-value ${!data?.physicalActivity ? 'text-muted' : ''}`}>
-                {loadingData ? <div className="profile-skeleton"></div> : (labelOf(ACTIVITY_LABELS, data?.physicalActivity) || 'Sin especificar')}
-              </div>
+        <form className="profile-panel" onSubmit={handleSubmit} noValidate>
+          <header className="profile-panel-head">
+            <span
+              className={`profile-panel-icon profile-panel-icon--${activeTabMeta.tone}`}
+              aria-hidden
+            >
+              {activeTabMeta.panelIcon}
+            </span>
+            <div className="profile-panel-copy">
+              <h2 className="profile-panel-title">{activeTabMeta.panelTitle}</h2>
+              <p className="profile-panel-desc">
+                {activeTabMeta.panelDescription}
+              </p>
             </div>
-          </div>
-          <div className="profile-field">
-            <div className="profile-field-icon"><i className="fa-solid fa-leaf"></i></div>
-            <div className="profile-field-content">
-              <div className="profile-field-label">Alimentación preferida</div>
-              <div className={`profile-field-value ${!data?.diet ? 'text-muted' : ''}`}>
-                {loadingData ? <div className="profile-skeleton wide"></div> : (labelOf(DIET_LABELS, data?.diet) || 'Sin especificar')}
-              </div>
-            </div>
-          </div>
-          <div className="profile-field">
-            <div className="profile-field-icon"><i className="fa-solid fa-moon"></i></div>
-            <div className="profile-field-content">
-              <div className="profile-field-label">Calidad de sueño</div>
-              <div className={`profile-field-value ${!data?.sleepQuality ? 'text-muted' : ''}`}>
-                {loadingData ? <div className="profile-skeleton"></div> : (labelOf(SLEEP_LABELS, data?.sleepQuality) || 'Sin especificar')}
-              </div>
-            </div>
-          </div>
-          <div className="profile-field">
-            <div className="profile-field-icon"><i className="fa-solid fa-brain"></i></div>
-            <div className="profile-field-content">
-              <div className="profile-field-label">Nivel de estrés</div>
-              <div className={`profile-field-value ${!data?.stressLevel ? 'text-muted' : ''}`}>
-                {loadingData ? <div className="profile-skeleton"></div> : (labelOf(STRESS_LABELS, data?.stressLevel) || 'Sin especificar')}
-              </div>
-            </div>
-          </div>
-        </section>
+          </header>
 
-        <section className="profile-card profile-card-orange">
-          <h2 className="profile-card-title">
-            <div className="profile-card-title-icon"><i className="fa-solid fa-bullseye"></i></div> Tus Objetivos
-          </h2>
-          {loadingData ? (
-             <div className="profile-tags"><div className="profile-skeleton"></div></div>
-          ) : (
-            <div className="profile-tags">
-              {wellbeingGoals.length > 0 ? (
-                wellbeingGoals.slice(0, 6).map((g: string, i: number) => (
-                  <span key={i} className="profile-tag">{g}</span>
-                ))
-              ) : (
-                <span className="text-muted" style={{fontSize: '0.9rem'}}>Aún sin definir</span>
-              )}
-            </div>
-          )}
-        </section>
+          {isNewProfile ? (
+            <ProfileBanner
+              tone="info"
+              title="Tu perfil todavía no tiene datos de bienestar"
+              icon={<SparklesIcon size={18} />}
+            >
+              Completa tu información y preferencias. Al guardar, crearemos tu
+              perfil en tu cuenta para personalizar tu experiencia.
+            </ProfileBanner>
+          ) : null}
 
-        {/* ACTIONS */}
-        <section className="profile-actions">
-          <button className="profile-btn profile-btn-danger" onClick={handleLogout} disabled={loggingOut}>
-            {loggingOut ? <><i className="fa-solid fa-spinner fa-spin"></i> Cerrando sesión...</> : <><i className="fa-solid fa-right-from-bracket"></i> Cerrar sesión</>}
-          </button>
-        </section>
+          {devFallback ? (
+            <ProfileBanner tone="warning" title="Guardado local activo">
+              Firestore no está disponible en este entorno. Los cambios se
+              guardarán en este dispositivo para que puedas seguir probando.
+            </ProfileBanner>
+          ) : null}
+
+          {saveError ? (
+            <ProfileBanner tone="error" title="No se pudieron guardar los cambios">
+              {saveError}
+            </ProfileBanner>
+          ) : null}
+
+          <div
+            role="tabpanel"
+            id="profile-panel-personal"
+            aria-labelledby="profile-tab-personal"
+            hidden={activeTab !== 'personal'}
+          >
+            <PersonalTab
+              draft={draft}
+              errors={errors}
+              email={email}
+              memberSince={memberSince}
+              onChange={handlePersonalChange}
+            />
+          </div>
+
+          <div
+            role="tabpanel"
+            id="profile-panel-wellness"
+            aria-labelledby="profile-tab-wellness"
+            hidden={activeTab !== 'wellness'}
+          >
+            <WellnessTab
+              draft={draft}
+              errors={errors}
+              onChange={handleWellnessChange}
+              onToggleGoal={(value) => toggleArrayValue('objetivos', value)}
+              onToggleObstacle={(value) => toggleArrayValue('obstaculos', value)}
+              onToggleRestriction={handleToggleRestriction}
+              onOtherRestrictionChange={handleOtherRestrictionChange}
+            />
+          </div>
+
+          <div
+            role="tabpanel"
+            id="profile-panel-preferences"
+            aria-labelledby="profile-tab-preferences"
+            hidden={activeTab !== 'preferences'}
+          >
+            <PreferencesTab
+              draft={draft}
+              errors={errors}
+              onChange={handlePreferenceChange}
+            />
+          </div>
+
+          <div
+            role="tabpanel"
+            id="profile-panel-account"
+            aria-labelledby="profile-tab-account"
+            hidden={activeTab !== 'account'}
+          >
+            <AccountTab
+              email={email}
+              emailVerified={Boolean(user.emailVerified)}
+              planLabel={planLabel}
+              memberSince={memberSince}
+              isDemoUser={isDemoUser}
+              resetState={resetState}
+              verificationState={verificationState}
+              loggingOut={loggingOut}
+              onResetPassword={handleResetPassword}
+              onSendVerification={handleSendVerification}
+              onLogout={handleLogout}
+            />
+          </div>
+
+          <SaveBar
+            dirty={diff.any}
+            saving={saving}
+            errorCount={errorCount}
+            onReset={handleReset}
+          />
+        </form>
       </div>
+
+      {toast ? (
+        <ProfileToast
+          type={toast.type}
+          message={toast.message}
+          onClose={() => setToast(null)}
+        />
+      ) : null}
     </main>
   );
 }
