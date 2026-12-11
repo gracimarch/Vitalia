@@ -48,6 +48,15 @@ export default function Header() {
     setInterstitialOpen(false);
   }
 
+  const handleLogout = useCallback(async () => {
+    setDropdownOpen(false);
+    setMobileOpen(false);
+    await logout();
+    if (pathname !== '/iniciar-sesion') {
+      router.replace('/iniciar-sesion');
+    }
+  }, [logout, pathname, router]);
+
   // Scroll handler
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -204,7 +213,7 @@ export default function Header() {
                         Mejorar plan
                       </Link>
                       <div className="nav-dropdown-divider" />
-                      <button className="nav-dropdown-item nav-dropdown-item--danger" role="menuitem" onClick={async () => { await logout(); router.push('/'); router.refresh(); }} {...dropLogoutHover.triggerProps}>
+                      <button className="nav-dropdown-item nav-dropdown-item--danger" role="menuitem" onClick={handleLogout} {...dropLogoutHover.triggerProps}>
                         <LogOutIcon ref={dropLogoutHover.ref} size={18} aria-hidden />
                         Cerrar sesión
                       </button>
@@ -310,7 +319,7 @@ export default function Header() {
               <UserIcon ref={mobileConfigHover.ref} size={20} aria-hidden />
               Configuración
             </Link>
-            <button className="nav-mobile-link nav-mobile-link--danger" onClick={async () => { await logout(); router.push('/'); router.refresh(); }} {...mobileLogoutHover.triggerProps}>
+            <button className="nav-mobile-link nav-mobile-link--danger" onClick={handleLogout} {...mobileLogoutHover.triggerProps}>
               <LogOutIcon ref={mobileLogoutHover.ref} size={20} aria-hidden />
               Cerrar sesión
             </button>

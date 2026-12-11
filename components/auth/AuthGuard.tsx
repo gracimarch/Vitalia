@@ -12,6 +12,15 @@ interface AuthGuardProps {
   disableRedirect?: boolean;
 }
 
+function AuthLoader() {
+  return (
+    <div className="loader-container">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/assets/favicons/vitalia-favicon.svg" alt="" aria-hidden className="loader-logo" />
+    </div>
+  );
+}
+
 export default function AuthGuard({
   children,
   redirectIfAuthenticated = false,
@@ -20,29 +29,20 @@ export default function AuthGuard({
   const { user, loading } = useAuth();
   const router = useRouter();
 
+  const shouldRedirectToLogin = !loading && !user && !redirectIfAuthenticated;
+  const shouldRedirectToSpace = !loading && Boolean(user) && redirectIfAuthenticated && !disableRedirect;
+
   useEffect(() => {
-    if (loading) return;
-
-    if (!user && !redirectIfAuthenticated) {
+    if (shouldRedirectToLogin) {
       router.replace('/iniciar-sesion');
-    }
-
-    if (user && redirectIfAuthenticated && !disableRedirect) {
+    } else if (shouldRedirectToSpace) {
       router.replace('/mi-espacio');
     }
-  }, [user, loading, router, redirectIfAuthenticated, disableRedirect]);
+  }, [shouldRedirectToLogin, shouldRedirectToSpace, router]);
 
-  if (loading) {
-    return (
-      <div className="loader-container">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/assets/favicons/vitalia-favicon.svg" alt="" aria-hidden className="loader-logo" />
-      </div>
-    );
+  if (loading || shouldRedirectToLogin || shouldRedirectToSpace) {
+    return <AuthLoader />;
   }
-
-  if (!user && !redirectIfAuthenticated) return null;
-  if (user && redirectIfAuthenticated && !disableRedirect) return null;
 
   return <>{children}</>;
 }
