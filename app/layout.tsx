@@ -7,6 +7,8 @@ import Header from '@/components/layout/Header';
 import FooterWrapper from '@/components/layout/FooterWrapper';
 import MainWrapper from '@/components/layout/MainWrapper';
 import IconHoverBridge from '@/components/ui/IconHoverBridge';
+import NavigationHistory from '@/components/layout/NavigationHistory';
+import BackToEspacio from '@/components/layout/BackToEspacio';
 import CookieConsent from '@/components/consent/CookieConsent';
 import ConsentAnalytics from '@/components/analytics/ConsentAnalytics';
 import '@/styles/globals.css';
@@ -82,6 +84,8 @@ export default function RootLayout({
       </head>
       <body>
         <AuthProvider>
+          <NavigationHistory />
+          <BackToEspacio />
           <Header />
           <MainWrapper>{children}</MainWrapper>
           <FooterWrapper />

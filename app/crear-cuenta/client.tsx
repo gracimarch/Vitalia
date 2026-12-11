@@ -12,6 +12,10 @@ import {
 import { doc, setDoc, serverTimestamp } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
 import { useAuth, isLocalDev } from "@/lib/auth-context";
+import {
+  DEV_DEFAULT_PREFERENCES,
+  DEV_USER,
+} from "@/lib/local-dev";
 import { generateAndPersistPlan } from "@/lib/plan-service";
 import {
   CONTENT_INTEREST_OPTIONS,
@@ -49,6 +53,7 @@ import {
   ArrowLeftIcon,
   ArrowRightIcon,
   CheckIcon,
+  ChevronDownIcon,
 } from "@animateicons/react/lucide";
 import "../auth.css";
 
@@ -203,6 +208,83 @@ function RegisterForm({
   } | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const rightRef = useRef<HTMLDivElement>(null);
+  const [unlockedSteps, setUnlockedSteps] = useState<Set<number>>(
+    () => new Set(),
+  );
+  const [scrollState, setScrollState] = useState({
+    hasOverflow: false,
+    atBottom: true,
+  });
+
+  /* ── Scroll affordance + progressive unlocking ────────────── */
+  const syncScrollState = useCallback(() => {
+    const el = rightRef.current;
+    if (!el) return;
+
+    const overflow = el.scrollHeight - el.clientHeight > 4;
+    const atBottom =
+      !overflow || el.scrollHeight - el.scrollTop - el.clientHeight <= 8;
+
+    if (atBottom) {
+      setUnlockedSteps((prev) => {
+        if (prev.has(step)) return prev;
+        const next = new Set(prev);
+        next.add(step);
+        return next;
+      });
+    }
+
+    setScrollState((prev) =>
+      prev.hasOverflow === overflow && prev.atBottom === atBottom
+        ? prev
+        : { hasOverflow: overflow, atBottom },
+    );
+  }, [step]);
+
+  const scrollLocked = scrollState.hasOverflow && !unlockedSteps.has(step);
+  const showScrollCue = scrollState.hasOverflow && !scrollState.atBottom;
+
+  const scrollDown = useCallback(() => {
+    const el = rightRef.current;
+    if (!el) return;
+    const reduceMotion =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollBy({
+      top: Math.max(180, Math.round(el.clientHeight * 0.75)),
+      behavior: reduceMotion ? "auto" : "smooth",
+    });
+  }, []);
+
+  useEffect(() => {
+    const el = rightRef.current;
+    if (!el) return;
+
+    el.scrollTop = 0;
+    const frame = requestAnimationFrame(syncScrollState);
+
+    return () => cancelAnimationFrame(frame);
+  }, [step, syncScrollState]);
+
+  useEffect(() => {
+    const el = rightRef.current;
+    if (!el) return;
+
+    syncScrollState();
+
+    const observer =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(() => syncScrollState())
+        : null;
+    observer?.observe(el);
+    if (el.firstElementChild) observer?.observe(el.firstElementChild);
+
+    window.addEventListener("resize", syncScrollState);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", syncScrollState);
+    };
+  }, [step, syncScrollState]);
 
   useEffect(() => {
     let timeoutId: NodeJS.Timeout;
@@ -256,11 +338,13 @@ function RegisterForm({
     const errs: Record<string, string> = {};
 
     if (targetStep === 0) {
-      if (!data.email.trim()) errs.email = "Ingresa tu correo electrónico.";
-      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email))
-        errs.email = "Revisa el formato de tu correo.";
-      if (data.password.length < 8)
-        errs.password = "Usa al menos 8 caracteres.";
+      if (!isLocalDev()) {
+        if (!data.email.trim()) errs.email = "Ingresa tu correo electrónico.";
+        else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email))
+          errs.email = "Revisa el formato de tu correo.";
+        if (data.password.length < 8)
+          errs.password = "Usa al menos 8 caracteres.";
+      }
       if (!data.terms)
         errs.terms =
           "Para continuar, acepta los términos y la política de privacidad.";
@@ -307,6 +391,7 @@ function RegisterForm({
   };
 
   const next = () => {
+    if (scrollLocked) return;
     const stepErrors = validateStep(step);
     if (Object.keys(stepErrors).length > 0) {
       setErrors(stepErrors);
@@ -325,11 +410,15 @@ function RegisterForm({
   };
 
   const runPlanGeneration = useCallback(
-    async (uid: string, profile: UserProfile) => {
+    async (uid: string, profile: UserProfile, localOnly = false) => {
       setPlanPhase("creating");
       setPlanError(null);
       try {
-        await generateAndPersistPlan({ uid, profile });
+        await generateAndPersistPlan({
+          uid,
+          profile,
+          skipFirestoreWrite: localOnly,
+        });
         router.replace("/mi-espacio");
       } catch (err) {
         console.error("[CrearCuenta] Error generando plan personalizado:", err);
@@ -371,17 +460,7 @@ function RegisterForm({
     setErrors({});
     onOnboardingChange(true);
 
-    try {
-      await setPersistence(auth, browserLocalPersistence);
-      const { user } = await createUserWithEmailAndPassword(
-        auth,
-        data.email,
-        data.password,
-      );
-      await updateProfile(user, {
-        displayName: data.firstName.trim(),
-      });
-
+    const buildProfilePayload = (): UserProfile => {
       const mobilityNeeds = normalizeExclusiveSelection(
         data.mobilityNeeds,
         NO_MOBILITY_LIMIT,
@@ -408,7 +487,9 @@ function RegisterForm({
             : "Moderado";
 
       const rawPayload: UserProfile = {
-        email: data.email.trim(),
+        // In local dev mode the email is ignored: the profile always belongs
+        // to the isolated "dev" user, never to the entered address.
+        email: isLocalDev() ? (DEV_USER.email ?? "") : data.email.trim(),
         firstName: data.firstName.trim(),
         age: +data.age,
         mobilityNeeds,
@@ -436,9 +517,37 @@ function RegisterForm({
         restrictions: dietaryRestrictions,
         stress: legacyStress,
         plan: "free",
+        ...(isLocalDev()
+          ? { preferences: { ...DEV_DEFAULT_PREFERENCES } }
+          : {}),
       };
 
-      const profilePayload = normalizeProfile(rawPayload);
+      return normalizeProfile(rawPayload);
+    };
+
+    try {
+      // Local testing mode: never touch Firebase Authentication. The form
+      // always signs in as the fixed "dev" user, using the selected onboarding
+      // answers to build the local profile and personalized plan.
+      if (isLocalDev()) {
+        const profilePayload = buildProfilePayload();
+        setPendingAccount({ uid: DEV_USER.uid, profile: profilePayload });
+        loginAsDev(profilePayload);
+        await runPlanGeneration(DEV_USER.uid, profilePayload, true);
+        return;
+      }
+
+      await setPersistence(auth, browserLocalPersistence);
+      const { user } = await createUserWithEmailAndPassword(
+        auth,
+        data.email,
+        data.password,
+      );
+      await updateProfile(user, {
+        displayName: data.firstName.trim(),
+      });
+
+      const profilePayload = buildProfilePayload();
 
       await setDoc(doc(db, "users", user.uid), {
         ...profilePayload,
@@ -467,6 +576,7 @@ function RegisterForm({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (step < TOTAL_STEPS - 1) return;
+    if (scrollLocked) return;
     await submitRegistration(false);
   };
 
@@ -779,7 +889,8 @@ function RegisterForm({
       </div>
 
       <p className="reg-question">
-        ¿En qué momento del día prefieres cuidarte?
+        ¿En qué momento del día prefieres dedicar tiempo a tu rutina de
+        bienestar en Vitalia?
       </p>
       <div className="reg-choices reg-choices--grid">
         {PEAK_MOMENT_OPTIONS.map((opt) => (
@@ -837,7 +948,9 @@ function RegisterForm({
         ))}
       </div>
 
-      <p className="reg-question">¿Qué te ayudaría más en lo emocional?</p>
+      <p className="reg-question">
+        A nivel emocional, ¿qué es lo que más te ayudaría?
+      </p>
       <div className="reg-choices reg-choices--grid">
         {EMOTIONAL_NEED_OPTIONS.map((opt) => (
           <Choice
@@ -918,7 +1031,7 @@ function RegisterForm({
       </div>
 
       <p className="reg-question">
-        ¿Qué suele dificultar que mantengas una rutina?
+        ¿Qué suele dificultar que mantengas una rutina de autocuidado?
       </p>
       <div className="reg-choices reg-choices--grid">
         {OBSTACLE_OPTIONS.map((opt) => (
@@ -1078,12 +1191,53 @@ function RegisterForm({
             noValidate
             className="auth-right-form"
           >
-            <div className="auth-right-scroll-area" ref={rightRef}>
-              {stepContent[step]}
+            <div
+              className={`auth-right-scroll-wrap${showScrollCue ? " has-scroll-cue" : ""}`}
+            >
+              <div
+                className="auth-right-scroll-area"
+                ref={rightRef}
+                tabIndex={0}
+                role="region"
+                aria-label={`Contenido del paso ${step + 1} de ${TOTAL_STEPS}`}
+                aria-describedby={
+                  scrollLocked ? "reg-scroll-lock-hint" : undefined
+                }
+                onScroll={syncScrollState}
+              >
+                <div className="auth-step-content">{stepContent[step]}</div>
+              </div>
+
+              <div className="auth-scroll-fade" aria-hidden="true" />
+              <button
+                type="button"
+                className="auth-scroll-cue"
+                onClick={scrollDown}
+                tabIndex={showScrollCue ? 0 : -1}
+                aria-hidden={!showScrollCue}
+                aria-label="Desplazarse hacia abajo para ver más contenido"
+              >
+                <ChevronDownIcon size={16} aria-hidden />
+              </button>
             </div>
 
             <div className="auth-right-footer">
               <FieldError message={errors.form} className="auth-form-error" />
+              <div
+                id="reg-scroll-lock-hint"
+                className={`reg-scroll-lock${scrollLocked ? " is-visible" : ""}`}
+                aria-hidden={!scrollLocked}
+              >
+                <ChevronDownIcon size={14} aria-hidden />
+                Desplázate hasta el final para continuar
+              </div>
+              <span className="auth-sr-only" role="status" aria-live="polite">
+                {scrollLocked
+                  ? "Desplázate hasta el final del contenido para continuar."
+                  : scrollState.hasOverflow
+                    ? "Ya puedes continuar."
+                    : ""}
+              </span>
               <nav
                 className={`reg-nav${step === TOTAL_STEPS - 1 ? " reg-nav--triple" : ""}`}
                 aria-label="Navegación del formulario"
@@ -1107,6 +1261,12 @@ function RegisterForm({
                     variant="primary"
                     shape="rounded"
                     onClick={next}
+                    disabled={scrollLocked}
+                    title={
+                      scrollLocked
+                        ? "Desplázate hasta el final para continuar"
+                        : undefined
+                    }
                     {...nextHover.triggerProps}
                   >
                     Continuar{" "}
@@ -1129,6 +1289,12 @@ function RegisterForm({
                       shape="rounded"
                       loading={loading}
                       loadingText="Creando perfil..."
+                      disabled={scrollLocked}
+                      title={
+                        scrollLocked
+                          ? "Desplázate hasta el final para continuar"
+                          : undefined
+                      }
                       {...submitHover.triggerProps}
                     >
                       <CheckIcon ref={submitHover.ref} size={16} aria-hidden />{" "}

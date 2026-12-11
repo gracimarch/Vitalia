@@ -9,6 +9,7 @@ import {
   type PlanEngagementSignals,
 } from './plan-engine';
 import { getLocalEngagementSnapshot, syncUserEngagement } from './progress-service';
+import { isDevUserId } from './local-dev';
 import type { UserProfile } from './user-profile';
 import type { ScoreData } from '@/components/mi-espacio/types';
 
@@ -60,7 +61,10 @@ export function shouldRegeneratePlan(
 export async function generateAndPersistPlan(
   options: GenerateAndSavePlanOptions,
 ): Promise<GeneratedPlanResult> {
-  const { uid, skipFirestoreWrite = false } = options;
+  const { uid } = options;
+  // The local dev user must never read or write real Firestore data, even if
+  // a caller forgets to pass `skipFirestoreWrite`.
+  const skipFirestoreWrite = options.skipFirestoreWrite === true || isDevUserId(uid);
 
   let resolvedProfile = options.profile ?? null;
   if (!resolvedProfile && !skipFirestoreWrite) {
