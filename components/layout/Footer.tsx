@@ -9,6 +9,7 @@ import {
   MailIcon,
 } from '@animateicons/react/lucide';
 import { useAuth, isLocalDev } from '@/lib/auth-context';
+import { openCookieSettings } from '@/lib/consent';
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
@@ -87,6 +88,13 @@ export default function Footer() {
               <div className="footer-legal-links">
                 <Link href="/privacidad" className="footer-legal-link">Privacidad</Link>
                 <Link href="/terminos" className="footer-legal-link">Términos</Link>
+                <button
+                  type="button"
+                  className="footer-legal-link footer-legal-btn"
+                  onClick={openCookieSettings}
+                >
+                  Gestionar cookies
+                </button>
               </div>
             </div>
           </div>

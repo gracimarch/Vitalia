@@ -3,7 +3,12 @@
 import { useState, useCallback, useRef, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
+import {
+  browserLocalPersistence,
+  createUserWithEmailAndPassword,
+  setPersistence,
+  updateProfile,
+} from "firebase/auth";
 import { doc, setDoc, serverTimestamp } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
 import { useAuth, isLocalDev } from "@/lib/auth-context";
@@ -367,6 +372,7 @@ function RegisterForm({
     onOnboardingChange(true);
 
     try {
+      await setPersistence(auth, browserLocalPersistence);
       const { user } = await createUserWithEmailAndPassword(
         auth,
         data.email,
