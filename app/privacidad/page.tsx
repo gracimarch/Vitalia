@@ -1,11 +1,11 @@
 import React from 'react';
-import Link from 'next/link';
 import {
   InfoIcon,
   ListIcon,
   ShieldCheckIcon,
 } from '@animateicons/react/lucide';
 import { LegalContactLink, LegalCrossLink } from '@/components/ui/LegalHoverLinks';
+import ManageCookiesButton from '@/components/consent/ManageCookiesButton';
 import '../legal.css';
 
 export const metadata = {
@@ -111,42 +111,46 @@ export default function PrivacidadPage() {
             automáticamente, incluyendo el tipo de dispositivo, ID único del dispositivo, dirección IP, sistema
             operativo y tipo de navegador móvil.
           </p>
-          <h3 className="legal-subsection-title">Tecnologías de Rastreo y Cookies</h3>
+          <h3 className="legal-subsection-title" id="cookies">Tecnologías de Rastreo y Cookies</h3>
           <p>
-            Utilizamos cookies y tecnologías de rastreo similares para rastrear la actividad en nuestro servicio
-            y almacenar cierta información. Las tecnologías pueden incluir:
+            Utilizamos cookies, almacenamiento local del navegador y tecnologías equivalentes únicamente según
+            las categorías que hayas autorizado. Puedes modificar o retirar tu consentimiento en cualquier momento.
           </p>
           <ul className="legal-list">
-            <li><strong>Cookies del Navegador.</strong> Un pequeño archivo colocado en tu dispositivo. Puedes indicar a tu navegador que rechace todas las cookies; si no las aceptas, es posible que no puedas utilizar algunas partes de nuestro servicio.</li>
-            <li><strong>Balizas Web.</strong> Pequeños archivos electrónicos que permiten a la Compañía contar usuarios que visitaron esas páginas o abrieron un correo electrónico, y obtener estadísticas relacionadas con el sitio web.</li>
+            <li><strong>Cookies y almacenamiento necesario.</strong> Imprescindibles para la autenticación con Firebase Auth, la seguridad de tu cuenta y recordar tu decisión de consentimiento.</li>
+            <li><strong>Almacenamiento de preferencias (opcional).</strong> Permite recordar en este dispositivo ajustes opcionales como la voz seleccionada para las rutinas guiadas.</li>
+            <li><strong>Analítica anónima (opcional).</strong> Solo se activa si otorgas tu consentimiento expreso para medir rendimiento y uso agregado (por ejemplo, Google Analytics 4 y métricas web), sin incluir datos de salud, respuestas de cuestionarios ni información personal identificable.</li>
           </ul>
           <div className="legal-table-wrapper">
             <table className="legal-table">
               <thead>
                 <tr>
-                  <th>Tipo de Cookie</th>
-                  <th>Tipo</th>
+                  <th>Categoría</th>
+                  <th>Duración</th>
                   <th>Propósito</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td>Cookies esenciales</td>
-                  <td>Sesión</td>
-                  <td>Autenticar usuarios y prevenir el uso fraudulento de cuentas.</td>
+                  <td>Necesarias (siempre activas)</td>
+                  <td>Sesión / 180 días</td>
+                  <td>Mantener tu sesión segura en Firebase Auth y guardar tu elección de consentimiento (<code>vitalia_consent</code>).</td>
                 </tr>
                 <tr>
-                  <td>Cookies de aceptación</td>
-                  <td>Persistentes</td>
-                  <td>Identificar si los usuarios aceptaron el uso de cookies.</td>
+                  <td>Preferencias (opcional)</td>
+                  <td>Persistente en el dispositivo</td>
+                  <td>Recordar tus ajustes locales opcionales, como la voz preferida en las rutinas guiadas.</td>
                 </tr>
                 <tr>
-                  <td>Cookies de funcionalidad</td>
-                  <td>Persistentes</td>
-                  <td>Recordar tus preferencias de inicio de sesión e idioma.</td>
+                  <td>Analítica (opcional)</td>
+                  <td>Según configuración del proveedor</td>
+                  <td>Obtener estadísticas anónimas agregadas de navegación y rendimiento sin datos personales ni de salud.</td>
                 </tr>
               </tbody>
             </table>
+          </div>
+          <div className="legal-cookie-action">
+            <ManageCookiesButton />
           </div>
           <h3 className="legal-subsection-title">Uso de tus Datos Personales</h3>
           <p>La Compañía puede usar los Datos Personales para los siguientes propósitos:</p>
