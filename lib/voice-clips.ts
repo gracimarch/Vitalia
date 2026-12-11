@@ -29,9 +29,9 @@ export const VOICE_OPTIONS: VoiceOption[] = [
 
 export const DEFAULT_VOICE: VoiceId = 'dalia';
 
-export const VOICE_STORAGE_KEY = 'vitalia-voice';
+const VOICE_STORAGE_KEY = 'vitalia-voice';
 
-export const VOICE_PREFERENCE_EVENT = 'vitalia-voice-changed';
+const VOICE_PREFERENCE_EVENT = 'vitalia-voice-changed';
 
 export function isVoiceId(value: unknown): value is VoiceId {
   return value === 'dalia' || value === 'jorge';

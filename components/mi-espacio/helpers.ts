@@ -1,6 +1,5 @@
 import type {
   DietaItem,
-  LecturaItem,
   MeditacionItem,
   MoodValue,
   RutinaItem,
@@ -25,22 +24,6 @@ export function getTimeGreeting(name: string): string {
   if (h >= 6 && h < 12) return `Buenos días, ${name}`;
   if (h >= 12 && h < 19) return `Buenas tardes, ${name}`;
   return `Buenas noches, ${name}`;
-}
-
-export function stripHtml(html?: string, maxLength = 135): string {
-  if (!html) return "";
-  const clean = html
-    .replace(/<[^>]+>/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
-  if (clean.length <= maxLength) return clean;
-  return `${clean.slice(0, maxLength).trimEnd()}…`;
-}
-
-export function normalizeImageUrl(raw?: string): string {
-  if (!raw) return "";
-  if (raw.startsWith("http") || raw.startsWith("/")) return raw;
-  return `/${raw.replace(/^\.\.\//, "")}`;
 }
 
 /**
@@ -613,8 +596,4 @@ export function pickGentlestRoutine(rutinas: RutinaItem[]): RutinaItem | null {
       getMinutesFromDuration(a.duration) - getMinutesFromDuration(b.duration),
   );
   return sorted[0];
-}
-
-export function getShortReading(lecturas: LecturaItem[]): LecturaItem | null {
-  return getDailyPick(lecturas);
 }
