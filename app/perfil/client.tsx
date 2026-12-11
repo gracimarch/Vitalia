@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
+  GoogleAuthProvider,
+  linkWithPopup,
   sendEmailVerification,
   sendPasswordResetEmail,
   updateProfile,
@@ -21,6 +23,7 @@ import { auth } from '@/lib/firebase';
 import { DEV_USER, isLocalDev, useAuth } from '@/lib/auth-context';
 import { getActiveStreak, getProgress } from '@/lib/progress';
 import AuthGuard from '@/components/auth/AuthGuard';
+import { ToggleSelection } from '@/components/ui/ToggleSelection';
 import {
   DEFAULT_PREFERENCES,
   NO_MOBILITY_LIMIT,
@@ -259,7 +262,7 @@ function ProfileTabButton({
 
 function ProfileContent() {
   const retryHover = useIconHover();
-  const { user, logout } = useAuth();
+  const { user, logout, refreshUser } = useAuth();
   const router = useRouter();
   const isDemoUser = Boolean(user && isLocalDev() && user.uid === DEV_USER.uid);
 
@@ -282,7 +285,17 @@ function ProfileContent() {
   const [resetState, setResetState] = useState<AsyncActionState>('idle');
   const [verificationState, setVerificationState] =
     useState<AsyncActionState>('idle');
+  const [googleLinkState, setGoogleLinkState] =
+    useState<AsyncActionState>('idle');
+  const [googleLinkError, setGoogleLinkError] = useState<string | null>(null);
   const [loggingOut, setLoggingOut] = useState(false);
+
+  const providerIds = useMemo(
+    () => (user?.providerData ?? []).map((p) => p?.providerId).filter(Boolean),
+    [user?.providerData],
+  );
+  const hasPasswordProvider = isDemoUser || providerIds.includes('password');
+  const hasGoogleProvider = providerIds.includes('google.com');
 
   const dirtyRef = useRef(false);
 
@@ -731,6 +744,44 @@ function ProfileContent() {
     }
   };
 
+  const handleLinkGoogle = async () => {
+    if (!user || isDemoUser || hasGoogleProvider || googleLinkState === 'sending') return;
+    setGoogleLinkState('sending');
+    setGoogleLinkError(null);
+    try {
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      await linkWithPopup(user, provider);
+      await refreshUser();
+      setGoogleLinkState('sent');
+      showToast('success', 'Tu cuenta de Google quedó conectada correctamente.');
+    } catch (error) {
+      const code = (error as { code?: string }).code ?? '';
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+        setGoogleLinkState('idle');
+        return;
+      }
+      console.error('[Perfil] Error linking Google account:', error);
+      const messageMap: Record<string, string> = {
+        'auth/credential-already-in-use':
+          'Esa cuenta de Google ya está vinculada a otro usuario de Vitalia.',
+        'auth/email-already-in-use':
+          'Ese correo de Google ya está en uso en otra cuenta.',
+        'auth/requires-recent-login':
+          'Por seguridad, vuelve a iniciar sesión antes de conectar Google.',
+        'auth/popup-blocked':
+          'Tu navegador bloqueó la ventana de Google. Permite las ventanas emergentes e inténtalo de nuevo.',
+        'auth/network-request-failed':
+          'Sin conexión. Revisa tu conexión a internet e inténtalo de nuevo.',
+      };
+      const message =
+        messageMap[code] ?? 'No pudimos conectar tu cuenta de Google. Inténtalo de nuevo.';
+      setGoogleLinkError(message);
+      setGoogleLinkState('error');
+      showToast('error', message);
+    }
+  };
+
   const handleLogout = async () => {
     setLoggingOut(true);
     try {
@@ -833,40 +884,28 @@ function ProfileContent() {
         />
 
         <div className="profile-tabs-wrap">
-          <nav
+          <ToggleSelection
             className="profile-tabs"
             role="tablist"
-            aria-label="Configuración del perfil"
-          >
-            {TABS.map((tab, index) => {
-              const selected = activeTab === tab.id;
-              const tabDirty =
-                (tab.id === 'personal' && diff.personal) ||
-                (tab.id === 'wellness' && diff.wellness) ||
-                (tab.id === 'preferences' && diff.preferences);
-
-              return (
-                <ProfileTabButton
-                  key={tab.id}
-                  tab={tab}
-                  selected={selected}
-                  tabDirty={tabDirty}
-                  onSelect={() => setActiveTab(tab.id)}
-                  onKeyDown={(event) => handleTabKeyDown(event, index)}
-                />
-              );
+            ariaLabel="Configuración del perfil"
+            itemClassName="profile-tab"
+            activeClassName="is-active"
+            items={TABS.map((tab) => {
+              const Icon = tab.Icon;
+              return {
+                id: tab.id,
+                domId: `profile-tab-${tab.id}`,
+                label: tab.label,
+                active: activeTab === tab.id,
+                icon: (ref) => <Icon ref={ref} size={16} aria-hidden />,
+                onClick: () => setActiveTab(tab.id),
+              };
             })}
-          </nav>
+          />
         </div>
 
         <form className="profile-panel" onSubmit={handleSubmit} noValidate>
           <header className="profile-panel-head">
-            <span
-              className={`profile-panel-icon profile-panel-icon--${activeTabMeta.tone}`}
-              aria-hidden
-            >
-              {activeTabMeta.panelIcon}
-            </span>
             <div className="profile-panel-copy">
               <h2 className="profile-panel-title">{activeTabMeta.panelTitle}</h2>
               <p className="profile-panel-desc">
@@ -966,14 +1005,19 @@ function ProfileContent() {
             <AccountTab
               email={email}
               emailVerified={Boolean(user.emailVerified)}
+              hasPasswordProvider={hasPasswordProvider}
+              hasGoogleProvider={hasGoogleProvider}
               planLabel={planLabel}
               memberSince={memberSince}
               isDemoUser={isDemoUser}
               resetState={resetState}
               verificationState={verificationState}
+              googleLinkState={googleLinkState}
+              googleLinkError={googleLinkError}
               loggingOut={loggingOut}
               onResetPassword={handleResetPassword}
               onSendVerification={handleSendVerification}
+              onLinkGoogle={handleLinkGoogle}
               onLogout={handleLogout}
             />
           </div>

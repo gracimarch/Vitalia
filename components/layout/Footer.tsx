@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import { useIconHover } from '@animateicons/react';
 import {
   FacebookIcon,
@@ -13,7 +14,8 @@ import { openCookieSettings } from '@/lib/consent';
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
-  const { user } = useAuth();
+  const router = useRouter();
+  const { user, emailVerified, hasProfile } = useAuth();
   const fbHover = useIconHover();
   const igHover = useIconHover();
   const mailHover = useIconHover();
@@ -23,6 +25,16 @@ export default function Footer() {
     if (!user && !isLocalDev()) {
       e.preventDefault();
       window.dispatchEvent(new CustomEvent('vitalia:open-interstitial'));
+      return;
+    }
+    if (user && !emailVerified) {
+      e.preventDefault();
+      router.push('/verificar-correo?redirect=%2Fmi-espacio');
+      return;
+    }
+    if (user && emailVerified && hasProfile === false) {
+      e.preventDefault();
+      router.push('/completar-perfil?redirect=%2Fmi-espacio');
     }
   };
 
