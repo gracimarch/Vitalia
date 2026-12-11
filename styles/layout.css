@@ -127,6 +127,18 @@ main {
   box-shadow: 0 2px 8px rgba(90, 40, 70, 0.08);
 }
 
+.header--transparent .header-nav.ts-rubber-container .ts-rubber-thumb {
+  background: rgba(255, 255, 255, 0.28);
+  box-shadow: 0 2px 8px rgba(90, 40, 70, 0.08);
+}
+
+.header--transparent .header-nav.ts-rubber-container .header-nav-link.active,
+.header--transparent .header-nav.ts-rubber-container .header-nav-link.active:hover {
+  background: transparent;
+  color: var(--surface-white);
+  box-shadow: none;
+}
+
 .header--transparent .nav-login-link {
   color: rgba(255, 255, 255, 0.92);
   border-color: rgba(255, 255, 255, 0.6);
@@ -160,6 +172,7 @@ main {
   justify-content: space-between;
   position: relative;
   max-width: 1200px;
+  min-height: 72px;
   margin-inline: auto;
   padding: 0.875rem clamp(1.5rem, 5vw, 2.5rem);
   gap: 1rem;
@@ -198,6 +211,10 @@ main {
     box-shadow var(--transition-slow);
 }
 
+.header-nav.ts-rubber-container {
+  position: absolute;
+}
+
 @media (min-width: 768px) {
   .header-nav {
     display: flex;
@@ -228,6 +245,18 @@ main {
   background: rgba(255, 255, 255, 0.92);
   color: var(--purple);
   box-shadow: 0 1px 6px rgba(91, 64, 140, 0.1);
+}
+
+.header-nav.ts-rubber-container .ts-rubber-thumb {
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 1px 6px rgba(91, 64, 140, 0.1);
+}
+
+.header-nav.ts-rubber-container .header-nav-link.active,
+.header-nav.ts-rubber-container .header-nav-link.active:hover {
+  background: transparent;
+  color: var(--purple);
+  box-shadow: none;
 }
 
 .header-auth {
@@ -273,8 +302,10 @@ main {
   padding: 0.45rem 1.25rem;
   border-radius: var(--radius-full);
   corner-shape: squircle;
+  border: 1.5px solid var(--purple-dark);
   transition:
     background var(--transition-base),
+    border-color var(--transition-slow),
     transform var(--transition-base);
 }
 
