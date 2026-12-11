@@ -21,6 +21,9 @@ export interface ProfilePreferences {
   newsletter: boolean;
 }
 
+export const LEGAL_TERMS_VERSION = '2026-04-01';
+export const LEGAL_PRIVACY_VERSION = '2026-04-01';
+
 export interface UserProfile {
   email?: string;
   firstName?: string;
@@ -51,6 +54,12 @@ export interface UserProfile {
   cookingTimePref?: string;
   plan?: string;
   preferences?: Partial<ProfilePreferences>;
+  /** Legal consent metadata recorded at account/profile creation. */
+  termsAccepted?: boolean;
+  termsAcceptedAt?: unknown;
+  termsVersion?: string;
+  privacyVersion?: string;
+  authProvider?: string;
   /** Legacy fields kept for backward compatibility with older documents. */
   disability?: string;
   diet?: string;

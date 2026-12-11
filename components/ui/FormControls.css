@@ -402,10 +402,10 @@
   width: 46px;
   height: 26px;
   padding: 3px;
-  border-radius: var(--radius-pill);
-  corner-shape: var(--corner-squircle, squircle);
-  background: #ddd6e8;
-  transition: background var(--transition-base);
+  border-radius: 9999px;
+  corner-shape: round;
+  background-color: #ddd6e8;
+  transition: background-color 0.22s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .ui-switch-thumb {
@@ -414,11 +414,12 @@
   border-radius: 50%;
   background: var(--surface-white);
   box-shadow: 0 1px 4px rgba(35, 20, 60, 0.22);
-  transition: transform 0.2s var(--ease-spring);
+  will-change: transform;
+  transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .ui-switch > input:checked + .ui-switch-track {
-  background: linear-gradient(135deg, var(--purple), #6b8ec4);
+  background-color: var(--purple);
 }
 
 .ui-switch > input:checked + .ui-switch-track .ui-switch-thumb {

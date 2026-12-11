@@ -3,7 +3,6 @@ import {
   CalendarCheckIcon,
   CalendarDaysIcon,
   FlameIcon,
-  SparklesIcon,
   StarIcon,
   TargetIcon,
 } from '@animateicons/react/lucide';
@@ -72,12 +71,6 @@ export default function ProfileHero({
                 <CalendarDaysIcon size={12} aria-hidden />
                 Miembro desde {memberSince}
               </span>
-              {safeCompletion >= 100 ? (
-                <span className="profile-badge profile-badge--complete">
-                  <SparklesIcon size={12} aria-hidden />
-                  Perfil completo
-                </span>
-              ) : null}
             </div>
           </div>
 

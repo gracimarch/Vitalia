@@ -24,26 +24,36 @@ export type AsyncActionState = 'idle' | 'sending' | 'sent' | 'error';
 export default function AccountTab({
   email,
   emailVerified,
+  hasPasswordProvider,
+  hasGoogleProvider,
   planLabel,
   memberSince,
   isDemoUser,
   resetState,
   verificationState,
+  googleLinkState,
+  googleLinkError,
   loggingOut,
   onResetPassword,
   onSendVerification,
+  onLinkGoogle,
   onLogout,
 }: {
   email: string;
   emailVerified: boolean;
+  hasPasswordProvider: boolean;
+  hasGoogleProvider: boolean;
   planLabel: string;
   memberSince: string;
   isDemoUser: boolean;
   resetState: AsyncActionState;
   verificationState: AsyncActionState;
+  googleLinkState: AsyncActionState;
+  googleLinkError: string | null;
   loggingOut: boolean;
   onResetPassword: () => void;
   onSendVerification: () => void;
+  onLinkGoogle: () => void;
   onLogout: () => void;
 }) {
   const isFreePlan = planLabel.toLowerCase().includes('gratuito');
@@ -129,37 +139,106 @@ export default function AccountTab({
         description="Protege tu cuenta y mantén tu acceso al día."
         tone="teal"
       >
+        {hasPasswordProvider ? (
+          <div className="profile-setting-row">
+            <div className="profile-setting-copy">
+              <strong>Contraseña</strong>
+              <p>
+                Te enviaremos un enlace seguro a tu correo para restablecer tu
+                contraseña.
+              </p>
+              {resetState === 'sent' ? (
+                <span className="profile-inline-status profile-inline-status--ok">
+                  <CircleCheckIcon size={13} aria-hidden />
+                  Enlace enviado. Revisa tu bandeja de entrada y la carpeta de spam.
+                </span>
+              ) : resetState === 'error' ? (
+                <span className="profile-inline-status profile-inline-status--error">
+                  <CircleAlertIcon size={13} aria-hidden />
+                  No pudimos enviar el correo. Inténtalo de nuevo.
+                </span>
+              ) : null}
+            </div>
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={onResetPassword}
+              disabled={isDemoUser}
+              loading={resetState === 'sending'}
+              loadingText="Enviando…"
+              {...resetPwHover.triggerProps}
+            >
+              <SendIcon ref={resetPwHover.ref} size={15} aria-hidden />
+              Restablecer contraseña
+            </Button>
+          </div>
+        ) : (
+          <div className="profile-setting-row">
+            <div className="profile-setting-copy">
+              <strong>Contraseña</strong>
+              <p>
+                Tu cuenta utiliza inicio de sesión con Google. La seguridad y
+                contraseña se gestionan directamente desde tu cuenta de Google.
+              </p>
+            </div>
+          </div>
+        )}
+
         <div className="profile-setting-row">
           <div className="profile-setting-copy">
-            <strong>Contraseña</strong>
+            <strong>Cuenta de Google</strong>
             <p>
-              Te enviaremos un enlace seguro a tu correo para restablecer tu
-              contraseña.
+              {hasGoogleProvider
+                ? 'Puedes iniciar sesión en Vitalia directamente con tu cuenta de Google.'
+                : 'Conecta tu cuenta de Google para poder iniciar sesión con un clic.'}
             </p>
-            {resetState === 'sent' ? (
+            {googleLinkState === 'sent' && hasGoogleProvider ? (
               <span className="profile-inline-status profile-inline-status--ok">
                 <CircleCheckIcon size={13} aria-hidden />
-                Enlace enviado. Revisa tu bandeja de entrada y la carpeta de spam.
+                Cuenta de Google vinculada correctamente.
               </span>
-            ) : resetState === 'error' ? (
+            ) : googleLinkState === 'error' && googleLinkError ? (
               <span className="profile-inline-status profile-inline-status--error">
                 <CircleAlertIcon size={13} aria-hidden />
-                No pudimos enviar el correo. Inténtalo de nuevo.
+                {googleLinkError}
               </span>
             ) : null}
           </div>
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={onResetPassword}
-            disabled={isDemoUser}
-            loading={resetState === 'sending'}
-            loadingText="Enviando…"
-            {...resetPwHover.triggerProps}
-          >
-            <SendIcon ref={resetPwHover.ref} size={15} aria-hidden />
-            Restablecer contraseña
-          </Button>
+          {hasGoogleProvider ? (
+            <span className="profile-status profile-status--ok">
+              <CircleCheckIcon size={12} aria-hidden />
+              Conectado
+            </span>
+          ) : (
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={onLinkGoogle}
+              disabled={isDemoUser}
+              loading={googleLinkState === 'sending'}
+              loadingText="Conectando…"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  fill="#4285F4"
+                  d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+                />
+                <path
+                  fill="#34A853"
+                  d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.1.74-2.51 1.18-4.22 1.18-3.25 0-6-2.19-6.98-5.14H1.01v3.14C3.02 21.18 7.21 24 12 24Z"
+                />
+                <path
+                  fill="#FBBC05"
+                  d="M5.02 14.03c-.25-.74-.39-1.53-.39-2.34 0-.81.14-1.6.39-2.34V6.21H1.01C.37 7.49 0 8.95 0 10.5c0 1.55.37 3.01 1.01 4.29l4.01-2.76Z"
+                />
+                <path
+                  fill="#EA4335"
+                  d="M12 4.75c1.8 0 3.41.62 4.68 1.84l3.51-3.51C18.07 1.19 15.3 0 12 0 7.21 0 3.02 2.82 1.01 6.91l4.01 3.14c.98-2.95 3.73-5.3 6.98-5.3Z"
+                />
+              </svg>
+              Conectar con Google
+            </Button>
+          )}
         </div>
 
         {!emailVerified ? (
