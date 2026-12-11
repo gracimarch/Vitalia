@@ -336,12 +336,16 @@
 /* ── Table ── */
 .legal-table-wrapper {
     overflow-x: auto;
-    margin: 2rem 0;
+    margin: 2rem 0 1.25rem;
     border-radius: 14px;
     corner-shape: squircle;
     border: 1px solid rgba(181, 113, 222, 0.18);
     box-shadow: 0 4px 20px rgba(0,0,0,0.04);
     background: var(--white);
+}
+
+.legal-cookie-action {
+    margin: 0 0 2rem;
 }
 
 .legal-table {

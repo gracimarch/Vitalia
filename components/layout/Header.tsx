@@ -30,9 +30,6 @@ export default function Header() {
   const [prevPathname, setPrevPathname] = useState(pathname);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const navHomeHover = useIconHover();
-  const navBlogHover = useIconHover();
-  const navEspacioHover = useIconHover();
   const dropConfigHover = useIconHover();
   const dropPlanHover = useIconHover();
   const dropLogoutHover = useIconHover();

@@ -1,16 +1,16 @@
 import { notFound } from 'next/navigation';
-import Link from 'next/link';
 import type { Metadata } from 'next';
 import {
   ClockIcon,
   ListIcon,
 } from '@animateicons/react/lucide';
+import AuthGuard from '@/components/auth/AuthGuard';
 import BackIconLink from '@/components/ui/BackIconLink';
+import { normalizeImg } from '@/lib/content-helpers';
 import dietasData from '@/public/data/dietas.json';
 import recetasData from '@/public/data/recetas.json';
 import './dieta.css';
 import DietaViewer from './DietaViewer';
-import AuthWrapper from './AuthWrapper';
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -41,10 +41,7 @@ export default async function DietaPage({ params }: Props) {
     notFound();
   }
 
-  const imgUrl =
-    dieta.image.startsWith('http') || dieta.image.startsWith('/')
-      ? dieta.image
-      : `/${dieta.image.replace(/^\.\.\//, '')}`;
+  const imgUrl = normalizeImg(dieta.image);
 
   const scheduleCount = dieta.schedule?.length || 0;
   const isSinglePlanDiario =
@@ -56,7 +53,7 @@ export default async function DietaPage({ params }: Props) {
       : `${scheduleCount} comidas`;
 
   return (
-    <AuthWrapper>
+    <AuthGuard>
       <div className="diet-page">
         <section className="diet-hero">
           <img className="diet-hero__img" src={imgUrl} alt={dieta.title} />
@@ -86,6 +83,6 @@ export default async function DietaPage({ params }: Props) {
 
         <DietaViewer dieta={dieta} globalRecipes={recetasData.meals} />
       </div>
-    </AuthWrapper>
+    </AuthGuard>
   );
 }

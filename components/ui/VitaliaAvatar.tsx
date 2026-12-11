@@ -16,7 +16,7 @@ export interface VitaliaAvatarProps {
 /**
  * FNV-1a 32-bit hash function for deterministic seed-to-integer conversion.
  */
-export function fnv1a(str: string): number {
+function fnv1a(str: string): number {
   let hash = 0x811c9dc5;
   for (let i = 0; i < str.length; i++) {
     hash ^= str.charCodeAt(i);
@@ -28,7 +28,7 @@ export function fnv1a(str: string): number {
 /**
  * Mulberry32 deterministic PRNG returning floats in [0, 1).
  */
-export function mulberry32(seed: number): () => number {
+function mulberry32(seed: number): () => number {
   let a = seed >>> 0;
   return function () {
     a |= 0;

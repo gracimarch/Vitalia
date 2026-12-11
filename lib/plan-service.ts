@@ -21,7 +21,7 @@ export interface GenerateAndSavePlanOptions {
   skipFirestoreWrite?: boolean;
 }
 
-export function isPlanComplete(score?: ScoreData | null): boolean {
+function isPlanComplete(score?: ScoreData | null): boolean {
   if (!score) return false;
   return (
     (score.rutinas?.length ?? 0) >= PLAN_ITEMS_PER_CATEGORY &&

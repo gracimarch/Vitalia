@@ -1,5 +1,5 @@
 export const PROGRESS_KEY = 'vitalia-progress';
-export const LAST_VISIT_KEY = 'vitalia-last-visit';
+const LAST_VISIT_KEY = 'vitalia-last-visit';
 
 export interface ProgressData {
   diasActivos: string[];

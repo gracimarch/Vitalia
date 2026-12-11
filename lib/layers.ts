@@ -49,11 +49,6 @@ export function inLayerAbove(layer: Layer, target: Node) {
   return stack.slice(index + 1).some((above) => above.contains(target));
 }
 
-export function trapAbove(layer: Layer) {
-  const index = stack.indexOf(layer);
-  return stack.slice(index + 1).some((above) => above.traps);
-}
-
 export function inOtherLayer(layer: Layer, target: Node, { traps = true } = {}) {
   return stack.some(
     (other) => other !== layer && (traps || !other.traps) && other.contains(target),
