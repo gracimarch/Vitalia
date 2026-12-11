@@ -735,8 +735,7 @@ function ProfileContent() {
     setLoggingOut(true);
     try {
       await logout();
-      router.push('/');
-      router.refresh();
+      router.replace('/iniciar-sesion');
     } catch (error) {
       console.error('[Perfil] Error signing out:', error);
       setLoggingOut(false);
