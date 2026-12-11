@@ -24,7 +24,7 @@ export type MobilityNeedId =
   | 'sensory_fatigue';
 
 export type SessionDurationBucket = 'short' | 'medium' | 'long';
-export type WorkoutEnvironmentId = 'home_no_gear' | 'outdoor' | 'chair_adapted';
+export type WorkoutEnvironmentId = 'home_no_gear' | 'gym_equipment' | 'outdoor' | 'chair_adapted';
 export type DietTypeId = 'omnivore' | 'flexitarian' | 'pescatarian' | 'vegetarian' | 'vegan';
 export type DietaryRestrictionId = 'lactose_free' | 'gluten_free' | 'nut_free' | 'low_sugar';
 export type CookingTimeId = 'minimal' | 'moderate' | 'enjoy_cooking';

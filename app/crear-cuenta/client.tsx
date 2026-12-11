@@ -1053,7 +1053,10 @@ function RegisterForm({
 
             <div className="auth-right-footer">
               <FieldError message={errors.form} className="auth-form-error" />
-              <nav className="reg-nav" aria-label="Navegación del formulario">
+              <nav
+                className={`reg-nav${step === TOTAL_STEPS - 1 ? " reg-nav--triple" : ""}`}
+                aria-label="Navegación del formulario"
+              >
                 {step > 0 && (
                   <Button
                     type="button"

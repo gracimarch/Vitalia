@@ -254,6 +254,11 @@ export const WORKOUT_ENVIRONMENT_OPTIONS: ProfileOption[] = [
     description: 'Solo con el peso corporal o una esterilla.',
   },
   {
+    value: 'gym_equipment',
+    label: 'Gimnasio / Cuento con equipo',
+    description: 'Pesas, bandas, máquinas o equipamiento deportivo.',
+  },
+  {
     value: 'outdoor',
     label: 'Al aire libre',
     description: 'Parques, terrazas o espacios abiertos.',
@@ -461,7 +466,7 @@ export const SLEEP_CHALLENGE_OPTIONS: ProfileOption[] = [
 export const MEDITATION_EXPERIENCE_OPTIONS: ProfileOption[] = [
   {
     value: 'beginner',
-    label: 'Estoy empezando',
+    label: 'Sin experiencia',
     description: 'Nunca he meditado o busco guías muy breves.',
   },
   {
