@@ -85,6 +85,17 @@ function LoginForm() {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    // Local testing mode: credentials are intentionally ignored and the form
+    // always authenticates as the fixed "dev" user. No Firebase Auth call.
+    if (isLocalDev()) {
+      setErrors({});
+      setLoading(true);
+      loginAsDev();
+      router.push("/mi-espacio");
+      setLoading(false);
+      return;
+    }
+
     const nextErrors: LoginErrors = {};
     if (!email.trim()) nextErrors.email = "Ingresa tu correo electrónico.";
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
@@ -124,6 +135,13 @@ function LoginForm() {
   };
 
   const handleForgotPassword = async () => {
+    if (isLocalDev()) {
+      setErrors({
+        form: "Modo local: el restablecimiento de contraseña está desactivado.",
+      });
+      return;
+    }
+
     setResetSent(false);
     const target = email.trim();
     if (!target) {

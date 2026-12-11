@@ -7,7 +7,7 @@ import {
   TriangleIcon,
 } from '@animateicons/react/lucide';
 import AuthGuard from '@/components/auth/AuthGuard';
-import BackIconLink from '@/components/ui/BackIconLink';
+import BackPill from '@/components/ui/BackPill';
 import rutinaData from '@/public/data/rutina.json';
 import ejerciciosData from '@/public/data/ejercicios.json';
 import { formatRoutineLevel, normalizeImg } from '@/lib/content-helpers';
@@ -73,7 +73,7 @@ export default async function RutinaPage({ params }: Props) {
           <img src={imgUrl} alt={rutina.title} className="overview-hero__img" />
           <div className="overview-hero__overlay" />
 
-          <BackIconLink href="/rutinas" className="overview-back-btn" ariaLabel="Volver a Rutinas" />
+          <BackPill fallbackHref="/rutinas" />
 
           <div className="overview-hero__content">
             <span className="overview-eyebrow">Rutina guiada</span>

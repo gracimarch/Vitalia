@@ -10,54 +10,21 @@ import {
   ReactNode,
 } from 'react';
 import type { User } from 'firebase/auth';
+import {
+  DEV_USER,
+  ensureDevProfile,
+  isLocalDevMode,
+  saveDevProfile,
+} from './local-dev';
+import type { UserProfile } from './user-profile';
 
-/**
- * Returns true if running in local development mode and dev bypass is enabled.
- */
-export const isLocalDev = (): boolean => {
-  if (process.env.NEXT_PUBLIC_DEV_BYPASS_AUTH === 'false') return false;
-  return process.env.NODE_ENV === 'development';
-};
-
-/**
- * Mock user object used in local dev mode to allow exploring protected pages
- * like "Mi Espacio" without needing real Firebase credentials.
- */
-export const DEV_USER = {
-  uid: 'dev-user-local',
-  email: 'dev@vitalia.local',
-  displayName: 'Dev Vitalia',
-  photoURL: null,
-  emailVerified: true,
-  isAnonymous: false,
-  phoneNumber: null,
-  providerId: 'firebase',
-  tenantId: null,
-  metadata: {
-    creationTime: '2024-01-01T00:00:00.000Z',
-    lastSignInTime: new Date().toISOString(),
-  },
-  providerData: [],
-  refreshToken: '',
-  delete: async () => {},
-  getIdToken: async () => 'mock-dev-token',
-  getIdTokenResult: async () => ({
-    token: 'mock-dev-token',
-    signInProvider: 'custom',
-    claims: {},
-    authTime: '2024-01-01T00:00:00.000Z',
-    issuedAtTime: '2024-01-01T00:00:00.000Z',
-    expirationTime: '2099-01-01T00:00:00.000Z',
-  } as any),
-  reload: async () => {},
-  toJSON: () => ({ uid: 'dev-user-local', email: 'dev@vitalia.local' }),
-} as unknown as User;
+export { DEV_USER, isLocalDevMode, isLocalDev } from './local-dev';
 
 interface AuthContextValue {
   user: User | null;
   loading: boolean;
   logout: () => Promise<void>;
-  loginAsDev: () => void;
+  loginAsDev: (profile?: UserProfile) => void;
   isDev: boolean;
 }
 
@@ -70,16 +37,25 @@ const AuthContext = createContext<AuthContextValue>({
 });
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const isDev = isLocalDev();
-  const [user, setUser] = useState<User | null>(isDev ? DEV_USER : null);
+  const isDev = isLocalDevMode();
+  const [user, setUser] = useState<User | null>(() => {
+    if (!isDev) return null;
+    // Seed the fixed dev profile once, and honour the "logged out" flag.
+    ensureDevProfile();
+    if (
+      typeof window !== 'undefined' &&
+      sessionStorage.getItem('vitalia_dev_logged_out') === 'true'
+    ) {
+      return null;
+    }
+    return DEV_USER;
+  });
   const [loading, setLoading] = useState(!isDev);
 
   useEffect(() => {
-    if (isDev && typeof window !== 'undefined') {
-      if (sessionStorage.getItem('vitalia_dev_logged_out') === 'true') {
-        setUser(null);
-      }
-    }
+    // Local dev bypass is completely isolated from Firebase Authentication:
+    // no listener, no sign-in/sign-out calls, no real user data.
+    if (isDev) return;
 
     let cancelled = false;
     let unsubscribe: (() => void) | undefined;
@@ -90,11 +66,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
           if (firebaseUser) {
             setUser(firebaseUser);
-          } else if (isDev) {
-            const loggedOut =
-              typeof window !== 'undefined' &&
-              sessionStorage.getItem('vitalia_dev_logged_out') === 'true';
-            setUser(loggedOut ? null : DEV_USER);
           } else {
             setUser(null);
           }
@@ -112,9 +83,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [isDev]);
 
   const logout = useCallback(async () => {
-    if (isDev && typeof window !== 'undefined') {
-      sessionStorage.setItem('vitalia_dev_logged_out', 'true');
+    if (isDev) {
+      if (typeof window !== 'undefined') {
+        sessionStorage.setItem('vitalia_dev_logged_out', 'true');
+      }
+      setUser(null);
+      return;
     }
+
     setUser(null);
     try {
       const [{ signOut }, { auth }] = await Promise.all([
@@ -127,9 +103,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [isDev]);
 
-  const loginAsDev = useCallback(() => {
+  const loginAsDev = useCallback((profile?: UserProfile) => {
     if (typeof window !== 'undefined') {
       sessionStorage.removeItem('vitalia_dev_logged_out');
+    }
+    if (profile) {
+      saveDevProfile(profile);
+    } else {
+      ensureDevProfile();
     }
     setUser(DEV_USER);
   }, []);

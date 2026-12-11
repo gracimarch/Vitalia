@@ -1,0 +1,57 @@
+/* ═══════════════════════════════════════════════════════════════
+   COMPONENT: Pill
+   Solid dark-teal rounded pill atom with white text/icon.
+   ═══════════════════════════════════════════════════════════════ */
+
+.ui-atom-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border-radius: var(--radius-pill, 9999px);
+  background: var(--teal-dark, #122026);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 2px 12px rgba(18, 32, 38, 0.35);
+  font-family: var(--font-primary);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.ui-atom-pill--sm {
+  padding: 0.4rem 0.7rem;
+  font-size: 0.75rem;
+}
+
+.ui-atom-pill--md {
+  padding: 0.55rem 1rem;
+  font-size: 0.85rem;
+}
+
+.ui-atom-pill-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  transition: transform 0.25s var(--ease-spring);
+}
+
+.ui-atom-pill-label {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Sliding RubberSegment thumb: visuals come from the atom, spacing does not. */
+.ui-atom-pill--thumb {
+  padding: 0;
+  gap: 0;
+  font-size: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-atom-pill-icon {
+    transition: none;
+  }
+}

@@ -108,388 +108,394 @@ export type ProfileDiff = {
   any: boolean;
 };
 
-export const NO_RESTRICTION = 'none';
-export const OTHER_RESTRICTION = 'other';
-export const NO_MOBILITY_LIMIT = 'none';
-export const NO_SLEEP_CHALLENGE = 'none';
-const LEGACY_NO_RESTRICTION = 'Ninguna restricción';
-const LEGACY_OTHER_RESTRICTION = 'Otros';
+export const NO_RESTRICTION = "none";
+export const OTHER_RESTRICTION = "other";
+export const NO_MOBILITY_LIMIT = "none";
+export const NO_SLEEP_CHALLENGE = "none";
+const LEGACY_NO_RESTRICTION = "Ninguna restricción";
+const LEGACY_OTHER_RESTRICTION = "Otros";
 
 export const DEFAULT_PREFERENCES: ProfilePreferences = {
   dailyReminder: false,
-  reminderTime: '08:00',
+  reminderTime: "08:00",
   weeklySummary: true,
   personalizedTips: true,
   newsletter: false,
 };
 
 export const COUNTRY_OPTIONS: ProfileOption[] = [
-  'Argentina',
-  'Bolivia',
-  'Brasil',
-  'Canadá',
-  'Chile',
-  'Colombia',
-  'Costa Rica',
-  'Cuba',
-  'Ecuador',
-  'El Salvador',
-  'España',
-  'Estados Unidos',
-  'Francia',
-  'Guatemala',
-  'Honduras',
-  'Italia',
-  'México',
-  'Nicaragua',
-  'Panamá',
-  'Paraguay',
-  'Perú',
-  'Portugal',
-  'Puerto Rico',
-  'República Dominicana',
-  'Uruguay',
-  'Venezuela',
-  'Otro país',
+  "Argentina",
+  "Bolivia",
+  "Brasil",
+  "Canadá",
+  "Chile",
+  "Colombia",
+  "Costa Rica",
+  "Cuba",
+  "Ecuador",
+  "El Salvador",
+  "España",
+  "Estados Unidos",
+  "Francia",
+  "Guatemala",
+  "Honduras",
+  "Italia",
+  "México",
+  "Nicaragua",
+  "Panamá",
+  "Paraguay",
+  "Perú",
+  "Portugal",
+  "Puerto Rico",
+  "República Dominicana",
+  "Uruguay",
+  "Venezuela",
+  "Otro país",
 ].map((country) => ({ value: country, label: country }));
 
 export const GENDER_OPTIONS: ProfileOption[] = [
-  { value: 'Masculino', label: 'Masculino' },
-  { value: 'Femenino', label: 'Femenino' },
-  { value: 'No binario', label: 'No binario' },
-  { value: 'Otro / Prefiero no decirlo', label: 'Otro / Prefiero no decirlo' },
+  { value: "Masculino", label: "Masculino" },
+  { value: "Femenino", label: "Femenino" },
+  { value: "No binario", label: "No binario" },
+  { value: "Otro / Prefiero no decirlo", label: "Otro / Prefiero no decirlo" },
 ];
 
 export const MOBILITY_OPTIONS: ProfileOption[] = [
   {
     value: NO_MOBILITY_LIMIT,
-    label: 'Sin limitaciones que adaptar',
-    description: 'Puedo realizar movimientos generales con normalidad.',
+    label: "Sin limitaciones que adaptar",
+    description: "Puedo realizar movimientos generales con normalidad.",
   },
   {
-    value: 'seated_wheelchair',
-    label: 'Entreno sentado o en silla de ruedas',
-    description: 'Priorizamos fuerza de tren superior y movilidad adaptada.',
+    value: "seated_wheelchair",
+    label: "Entreno sentado o en silla de ruedas",
+    description: "Priorizamos fuerza de tren superior y movilidad adaptada.",
   },
   {
-    value: 'low_impact_joints',
-    label: 'Cuidado articular y bajo impacto',
-    description: 'Evitamos saltos o cargas bruscas en rodillas y tobillos.',
+    value: "low_impact_joints",
+    label: "Cuidado articular y bajo impacto",
+    description: "Evitamos saltos o cargas bruscas en rodillas y tobillos.",
   },
   {
-    value: 'back_posture',
-    label: 'Molestias de espalda, cuello o postura',
-    description: 'Incluimos fortalecimiento suave de core y espalda.',
+    value: "back_posture",
+    label: "Molestias de espalda, cuello o postura",
+    description: "Incluimos fortalecimiento suave de core y espalda.",
   },
   {
-    value: 'gentle_pace',
-    label: 'Movilidad reducida o ritmo muy gradual',
-    description: 'Avanzamos con ejercicios seguros y pausados.',
+    value: "gentle_pace",
+    label: "Movilidad reducida o ritmo muy gradual",
+    description: "Avanzamos con ejercicios seguros y pausados.",
   },
   {
-    value: 'sensory_fatigue',
-    label: 'Fatiga frecuente o sensibilidad sensorial',
-    description: 'Priorizamos sesiones breves y de baja exigencia.',
+    value: "sensory_fatigue",
+    label: "Fatiga frecuente o sensibilidad sensorial",
+    description: "Priorizamos sesiones breves y de baja exigencia.",
   },
 ];
 
 export const PHYSICAL_ACTIVITY_OPTIONS: ProfileOption[] = [
   {
-    value: 'Sedentario',
-    label: 'Actividad física nula',
-    description: 'Paso la mayor parte del día sin ejercicio programado.',
+    value: "Sedentario",
+    label: "Actividad física nula",
+    description: "Paso la mayor parte del día sin ejercicio programado.",
   },
   {
-    value: 'Quiero retomar o empezar poco a poco',
-    label: 'Muy poca actividad, pero con interés en empezar',
+    value: "Quiero retomar o empezar poco a poco",
+    label: "Muy poca actividad, pero con interés en empezar",
     description:
-      'Practico actividad física muy poco tiempo y tengo interés en empezar',
+      "Practico actividad física muy poco tiempo y tengo interés en empezar",
   },
   {
-    value: 'Moderado',
-    label: 'Actividad moderada',
-    description: 'Me muevo o entreno de forma ocasional.',
+    value: "Moderado",
+    label: "Actividad moderada",
+    description: "Me muevo o entreno de forma ocasional.",
   },
   {
-    value: 'Activo',
-    label: 'Actividad frecuente',
-    description: 'Hago ejercicio de manera regular.',
+    value: "Activo",
+    label: "Actividad frecuente",
+    description: "Hago ejercicio de manera regular.",
   },
 ];
 
 export const SESSION_DURATION_OPTIONS: ProfileOption[] = [
   {
-    value: 'short',
-    label: '5 a 15 minutos',
-    description: 'Bloques breves fáciles de encajar en cualquier día.',
+    value: "short",
+    label: "5 a 15 minutos",
+    description: "Bloques breves fáciles de encajar en cualquier día.",
   },
   {
-    value: 'medium',
-    label: '20 a 30 minutos',
-    description: 'Duración equilibrada para avanzar sin prisas.',
+    value: "medium",
+    label: "20 a 30 minutos",
+    description: "Duración equilibrada para avanzar sin prisas.",
   },
   {
-    value: 'long',
-    label: '35 minutos o más',
-    description: 'Sesiones completas para profundizar en el entrenamiento.',
+    value: "long",
+    label: "35 minutos o más",
+    description: "Sesiones completas para profundizar en el entrenamiento.",
   },
 ];
 
 export const WORKOUT_ENVIRONMENT_OPTIONS: ProfileOption[] = [
   {
-    value: 'home_no_gear',
-    label: 'En casa, sin equipo',
-    description: 'Solo con el peso corporal o una esterilla.',
+    value: "home_no_gear",
+    label: "En casa, sin equipo",
+    description: "Solo con el peso corporal o una esterilla.",
   },
   {
-    value: 'gym_equipment',
-    label: 'Gimnasio / Cuento con equipo',
-    description: 'Pesas, bandas, máquinas o equipamiento deportivo.',
+    value: "gym_equipment",
+    label: "Gimnasio / Cuento con equipo",
+    description: "Pesas, bandas, máquinas o equipamiento deportivo.",
   },
   {
-    value: 'outdoor',
-    label: 'Al aire libre',
-    description: 'Parques, terrazas o espacios abiertos.',
+    value: "outdoor",
+    label: "Al aire libre",
+    description: "Parques, terrazas o espacios abiertos.",
   },
   {
-    value: 'chair_adapted',
-    label: 'En silla o espacio reducido',
-    description: 'Movimientos adaptados sin necesidad de estar de pie.',
+    value: "chair_adapted",
+    label: "En silla o espacio reducido",
+    description: "Movimientos adaptados sin necesidad de estar de pie.",
   },
 ];
 
 export const DIET_TYPE_OPTIONS: ProfileOption[] = [
   {
-    value: 'omnivore',
-    label: 'Omnívora',
-    description: 'Incluyo todo tipo de alimentos.',
+    value: "omnivore",
+    label: "Omnívora",
+    description: "Incluyo todo tipo de alimentos.",
   },
   {
-    value: 'flexitarian',
-    label: 'Flexitariana',
-    description: 'Priorizo lo vegetal y consumo carne de forma ocasional.',
+    value: "flexitarian",
+    label: "Flexitariana",
+    description: "Priorizo lo vegetal y consumo carne de forma ocasional.",
   },
   {
-    value: 'pescatarian',
-    label: 'Pescetariana',
-    description: 'Incluyo pescados y mariscos, pero sin carnes.',
+    value: "pescatarian",
+    label: "Pescetariana",
+    description: "Incluyo pescados y mariscos, pero sin carnes.",
   },
   {
-    value: 'vegetarian',
-    label: 'Vegetariana',
-    description: 'Sin carnes ni pescados (incluye lácteos o huevo).',
+    value: "vegetarian",
+    label: "Vegetariana",
+    description: "Sin carnes ni pescados (incluye lácteos o huevo).",
   },
   {
-    value: 'vegan',
-    label: 'Vegana',
-    description: '100% de origen vegetal.',
+    value: "vegan",
+    label: "Vegana",
+    description: "100% de origen vegetal.",
   },
 ];
 
 export const DIETARY_RESTRICTION_OPTIONS: ProfileOption[] = [
   {
     value: NO_RESTRICTION,
-    label: 'Ninguna restricción',
-    description: 'Puedo comer de todo sin inconvenientes.',
+    label: "Ninguna restricción",
+    description: "Puedo comer de todo sin inconvenientes.",
   },
   {
-    value: 'lactose_free',
-    label: 'Sin lactosa / lácteos',
-    description: 'Evito o limito la leche y derivados.',
+    value: "lactose_free",
+    label: "Sin lactosa / lácteos",
+    description: "Evito o limito la leche y derivados.",
   },
   {
-    value: 'gluten_free',
-    label: 'Sin gluten (celiaquía)',
-    description: 'Necesito opciones libres de gluten.',
+    value: "gluten_free",
+    label: "Sin gluten (celiaquía)",
+    description: "Necesito opciones libres de gluten.",
   },
   {
-    value: 'nut_free',
-    label: 'Sin frutos secos',
-    description: 'Alergia o sensibilidad a frutos secos.',
+    value: "nut_free",
+    label: "Sin frutos secos",
+    description: "Alergia o sensibilidad a frutos secos.",
   },
   {
-    value: 'low_sugar',
-    label: 'Bajo en azúcar añadida',
-    description: 'Prefiero comidas de carga glucémica estable.',
+    value: "low_sugar",
+    label: "Bajo en azúcar añadida",
+    description: "Prefiero comidas de carga glucémica estable.",
   },
   {
     value: OTHER_RESTRICTION,
-    label: 'Otra alergia o restricción',
-    description: 'Tengo otra intolerancia o indicación específica.',
+    label: "Otra alergia o restricción",
+    description: "Tengo otra intolerancia o indicación específica.",
   },
 ];
 
 export const GOAL_OPTIONS: ProfileOption[] = [
-  { value: 'reduce_stress', label: 'Reducir estrés y ansiedad' },
-  { value: 'improve_sleep', label: 'Mejorar la calidad del sueño' },
-  { value: 'more_energy', label: 'Tener más energía y vitalidad' },
-  { value: 'physical_strength', label: 'Ganar fuerza, postura y movilidad' },
-  { value: 'mindful_eating', label: 'Cuidar mis hábitos alimenticios' },
-  { value: 'focus_productivity', label: 'Mejorar el enfoque y claridad mental' },
-  { value: 'spiritual_connection', label: 'Conectar con mi bienestar interior' },
+  { value: "reduce_stress", label: "Reducir estrés y ansiedad" },
+  { value: "improve_sleep", label: "Mejorar la calidad del sueño" },
+  { value: "more_energy", label: "Tener más energía y vitalidad" },
+  { value: "physical_strength", label: "Ganar fuerza, postura y movilidad" },
+  { value: "mindful_eating", label: "Cuidar mis hábitos alimenticios" },
+  {
+    value: "focus_productivity",
+    label: "Mejorar el enfoque y claridad mental",
+  },
+  {
+    value: "spiritual_connection",
+    label: "Conectar con mi bienestar interior",
+  },
 ];
 
 export const OBSTACLE_OPTIONS: ProfileOption[] = [
-  { value: 'lack_of_time', label: 'Falta de tiempo' },
-  { value: 'fatigue', label: 'Cansancio o fatiga' },
-  { value: 'perfectionism', label: 'Niveles altos de autoexigencia' },
-  { value: 'lack_of_guidance', label: 'No saber por dónde empezar' },
-  { value: 'inconsistency', label: 'Mantener la constancia' },
+  { value: "lack_of_time", label: "Falta de tiempo" },
+  { value: "fatigue", label: "Cansancio o fatiga" },
+  { value: "perfectionism", label: "Niveles altos de autoexigencia" },
+  { value: "lack_of_guidance", label: "No saber por dónde empezar" },
+  { value: "inconsistency", label: "Mantener la constancia" },
 ];
 
 export const STRESS_LEVEL_OPTIONS: ProfileOption[] = [
   {
-    value: 'low',
-    label: 'Bajo',
-    description: 'Rara vez siento sobrecarga o tensión sostenida.',
+    value: "low",
+    label: "Bajo",
+    description: "Rara vez siento sobrecarga o tensión sostenida.",
   },
   {
-    value: 'moderate',
-    label: 'Moderado',
-    description: 'Aparece por etapas, según la carga de la semana.',
+    value: "moderate",
+    label: "Moderado",
+    description: "Aparece por etapas, según la carga de la semana.",
   },
   {
-    value: 'high',
-    label: 'Frecuente o alto',
-    description: 'Siento estrés o ansiedad de forma habitual.',
+    value: "high",
+    label: "Frecuente o alto",
+    description: "Siento estrés o ansiedad de forma habitual.",
   },
 ];
 
 export const ENERGY_LEVEL_OPTIONS: ProfileOption[] = [
   {
-    value: 'low',
-    label: 'Baja',
-    description: 'Me cuesta arrancar o termino el día con agotamiento.',
+    value: "low",
+    label: "Baja",
+    description: "Me cuesta arrancar o termino el día con agotamiento.",
   },
   {
-    value: 'variable',
-    label: 'Variable',
-    description: 'Tengo altibajos notorios a lo largo del día.',
+    value: "variable",
+    label: "Variable",
+    description: "Tengo altibajos notorios a lo largo del día.",
   },
   {
-    value: 'steady',
-    label: 'Estable o alta',
-    description: 'En general cuento con buena vitalidad diaria.',
+    value: "steady",
+    label: "Estable o alta",
+    description: "En general cuento con buena vitalidad diaria.",
   },
 ];
 
 export const PEAK_MOMENT_OPTIONS: ProfileOption[] = [
   {
-    value: 'morning',
-    label: 'Por la mañana',
-    description: 'Prefiero activar cuerpo y mente al empezar el día.',
+    value: "morning",
+    label: "Por la mañana",
+    description: "Prefiero activar cuerpo y mente al empezar el día.",
   },
   {
-    value: 'midday',
-    label: 'Mediodía o tarde',
-    description: 'Me sienta bien hacer una pausa activa a mitad de jornada.',
+    value: "midday",
+    label: "Mediodía o tarde",
+    description: "Me sienta bien hacer una pausa activa a mitad de jornada.",
   },
   {
-    value: 'evening',
-    label: 'Por la noche',
-    description: 'Busco desconectar y preparar el descanso al final del día.',
+    value: "evening",
+    label: "Por la noche",
+    description: "Busco desconectar y preparar el descanso al final del día.",
   },
   {
-    value: 'flexible',
-    label: 'Sin horario fijo',
-    description: 'Adapto el momento según cómo vaya mi semana.',
+    value: "flexible",
+    label: "Sin horario fijo",
+    description: "Adapto el momento según cómo vaya mi semana.",
   },
 ];
 
 export const SLEEP_CHALLENGE_OPTIONS: ProfileOption[] = [
   {
     value: NO_SLEEP_CHALLENGE,
-    label: 'Descanso bien en general',
+    label: "Descanso bien en general",
   },
   {
-    value: 'trouble_falling_asleep',
-    label: 'Me cuesta conciliar el sueño',
+    value: "trouble_falling_asleep",
+    label: "Me cuesta conciliar el sueño",
   },
   {
-    value: 'waking_up',
-    label: 'Me despierto durante la noche',
+    value: "waking_up",
+    label: "Me despierto durante la noche",
   },
   {
-    value: 'unrested',
-    label: 'Despierto sin sensación de descanso',
+    value: "unrested",
+    label: "Despierto sin sensación de descanso",
   },
 ];
 
 export const MEDITATION_EXPERIENCE_OPTIONS: ProfileOption[] = [
   {
-    value: 'beginner',
-    label: 'Sin experiencia',
-    description: 'Nunca he meditado o busco guías muy breves.',
+    value: "beginner",
+    label: "Sin experiencia",
+    description: "Nunca he meditado o busco guías muy breves.",
   },
   {
-    value: 'occasional',
-    label: 'Ocasional',
-    description: 'He probado algunas sesiones cuando lo necesito.',
+    value: "occasional",
+    label: "Ocasional",
+    description: "He probado algunas sesiones cuando lo necesito.",
   },
   {
-    value: 'regular',
-    label: 'Habitual',
-    description: 'Ya tengo práctica y disfruto sesiones más largas.',
+    value: "regular",
+    label: "Habitual",
+    description: "Ya tengo práctica y disfruto sesiones más largas.",
   },
 ];
 
 export const EMOTIONAL_NEED_OPTIONS: ProfileOption[] = [
-  { value: 'calm_anxiety', label: 'Calmar la mente acelerada' },
-  { value: 'release_tension', label: 'Soltar tensión acumulada' },
-  { value: 'mood_boost', label: 'Elevar el ánimo y la motivación' },
-  { value: 'self_compassion', label: 'Bajar la autoexigencia' },
+  { value: "calm_anxiety", label: "Calmar la mente acelerada" },
+  { value: "release_tension", label: "Soltar tensión acumulada" },
+  { value: "mood_boost", label: "Elevar el ánimo y la motivación" },
+  { value: "self_compassion", label: "Bajar la autoexigencia" },
 ];
 
 export const CONTENT_INTEREST_OPTIONS: ProfileOption[] = [
-  { value: 'mental_health', label: 'Salud mental y descanso' },
-  { value: 'nutrition', label: 'Alimentación consciente' },
-  { value: 'movement', label: 'Movimiento y postura' },
-  { value: 'productivity', label: 'Enfoque y hábitos diarios' },
-  { value: 'sustainability', label: 'Vida sostenible y entorno' },
+  { value: "mental_health", label: "Autocuidado y descanso" },
+  { value: "nutrition", label: "Alimentación consciente" },
+  { value: "movement", label: "Ejercicio, movimiento y postura" },
+  { value: "productivity", label: "Enfoque y hábitos diarios" },
+  { value: "sustainability", label: "Vida sostenible y entorno" },
 ];
 
 export const LIFESTYLE_TAG_OPTIONS: ProfileOption[] = [
-  { value: 'work_study_intense', label: 'Trabajo o estudio intenso' },
-  { value: 'active_movement', label: 'Entusiasta del movimiento' },
-  { value: 'balance_calm', label: 'Equilibrio y calma diaria' },
-  { value: 'spiritual', label: 'Conexión espiritual' },
-  { value: 'sustainable', label: 'Estilo de vida ecológico' },
+  { value: "work_study_intense", label: "Trabajo o estudio intenso" },
+  { value: "active_movement", label: "Entusiasta del movimiento" },
+  { value: "balance_calm", label: "Equilibrio y calma diaria" },
+  { value: "spiritual", label: "Conexión espiritual" },
+  { value: "sustainable", label: "Estilo de vida ecológico" },
 ];
 
 export const COOKING_TIME_OPTIONS: ProfileOption[] = [
   {
-    value: 'minimal',
-    label: 'Mínima preparación',
-    description: 'Opciones listas en pocos minutos o sin cocinar.',
+    value: "minimal",
+    label: "Mínima preparación",
+    description: "Opciones listas en pocos minutos o sin cocinar.",
   },
   {
-    value: 'moderate',
-    label: 'Práctico y variado',
-    description: 'Recetas sencillas de 15 a 25 minutos.',
+    value: "moderate",
+    label: "Práctico y variado",
+    description: "Recetas sencillas de 15 a 25 minutos.",
   },
   {
-    value: 'enjoy_cooking',
-    label: 'Disfruto cocinar',
-    description: 'Puedo dedicar más tiempo a preparar mis comidas.',
+    value: "enjoy_cooking",
+    label: "Disfruto cocinar",
+    description: "Puedo dedicar más tiempo a preparar mis comidas.",
   },
 ];
 
 function asString(value: unknown): string {
-  if (typeof value === 'string') return value;
-  if (typeof value === 'number' && Number.isFinite(value)) return String(value);
-  return '';
+  if (typeof value === "string") return value;
+  if (typeof value === "number" && Number.isFinite(value)) return String(value);
+  return "";
 }
 
 function asStringArray(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
   return value
-    .filter((item): item is string => typeof item === 'string')
+    .filter((item): item is string => typeof item === "string")
     .map((item) => item.trim())
     .filter(Boolean);
 }
 
 function asBoolean(value: unknown, fallback: boolean): boolean {
-  return typeof value === 'boolean' ? value : fallback;
+  return typeof value === "boolean" ? value : fallback;
 }
 
 function isValidTime(value?: string): boolean {
@@ -519,7 +525,10 @@ export function normalizeExclusiveSelection(
 }
 
 export function normalizeRestrictionSelection(values: string[]): string[] {
-  if (values.includes(NO_RESTRICTION) || values.includes(LEGACY_NO_RESTRICTION)) {
+  if (
+    values.includes(NO_RESTRICTION) ||
+    values.includes(LEGACY_NO_RESTRICTION)
+  ) {
     return [NO_RESTRICTION];
   }
   return values.filter(
@@ -528,26 +537,29 @@ export function normalizeRestrictionSelection(values: string[]): string[] {
 }
 
 const LEGACY_GOAL_MAP: Record<string, string> = {
-  'Reducir el estrés': 'reduce_stress',
-  'Mejorar el sueño': 'improve_sleep',
-  'Aumentar mi calidad de vida': 'more_energy',
-  'Conectar más con mi lado espiritual': 'spiritual_connection',
+  "Reducir el estrés": "reduce_stress",
+  "Mejorar el sueño": "improve_sleep",
+  "Aumentar mi calidad de vida": "more_energy",
+  "Conectar más con mi lado espiritual": "spiritual_connection",
 };
 
 const LEGACY_OBSTACLE_MAP: Record<string, string> = {
-  'Falta de tiempo': 'lack_of_time',
-  'Cansancio o fatiga': 'fatigue',
-  'Niveles altos de autoexigencia': 'perfectionism',
+  "Falta de tiempo": "lack_of_time",
+  "Cansancio o fatiga": "fatigue",
+  "Niveles altos de autoexigencia": "perfectionism",
 };
 
 const LEGACY_RESTRICTION_MAP: Record<string, string> = {
   [LEGACY_NO_RESTRICTION]: NO_RESTRICTION,
-  'Intolerancia a la lactosa': 'lactose_free',
-  'Celiaquía (intolerancia al gluten)': 'gluten_free',
+  "Intolerancia a la lactosa": "lactose_free",
+  "Celiaquía (intolerancia al gluten)": "gluten_free",
   [LEGACY_OTHER_RESTRICTION]: OTHER_RESTRICTION,
 };
 
-function mapUnique(values: string[], mapping: Record<string, string>): string[] {
+function mapUnique(
+  values: string[],
+  mapping: Record<string, string>,
+): string[] {
   const out: string[] = [];
   for (const val of values) {
     const mapped = mapping[val] ?? val;
@@ -559,7 +571,9 @@ function mapUnique(values: string[], mapping: Record<string, string>): string[] 
 export function normalizeProfile(raw?: UserProfile | null): UserProfile {
   const data = raw ?? {};
   const parsedAge =
-    typeof data.age === 'number' ? data.age : Number.parseInt(asString(data.age), 10);
+    typeof data.age === "number"
+      ? data.age
+      : Number.parseInt(asString(data.age), 10);
   const age =
     Number.isFinite(parsedAge) && parsedAge >= 13 && parsedAge <= 120
       ? parsedAge
@@ -572,11 +586,11 @@ export function normalizeProfile(raw?: UserProfile | null): UserProfile {
   let mobilityNeeds = asStringArray(data.mobilityNeeds);
   if (mobilityNeeds.length === 0) {
     if (
-      legacyDisability === 'Sí' ||
-      legacyObstaculos.some((o) => o.toLowerCase().includes('movilidad'))
+      legacyDisability === "Sí" ||
+      legacyObstaculos.some((o) => o.toLowerCase().includes("movilidad"))
     ) {
-      mobilityNeeds = ['gentle_pace'];
-    } else if (legacyDisability === 'No') {
+      mobilityNeeds = ["gentle_pace"];
+    } else if (legacyDisability === "No") {
       mobilityNeeds = [NO_MOBILITY_LIMIT];
     }
   }
@@ -586,8 +600,8 @@ export function normalizeProfile(raw?: UserProfile | null): UserProfile {
   let dietType = asString(data.dietType);
   if (!dietType) {
     const legacyDiet = asString(data.diet);
-    if (legacyDiet === 'Vegetariana') dietType = 'vegetarian';
-    else if (legacyDiet === 'Omnívora') dietType = 'omnivore';
+    if (legacyDiet === "Vegetariana") dietType = "vegetarian";
+    else if (legacyDiet === "Omnívora") dietType = "omnivore";
   }
 
   // Dietary restrictions: prefer structured field, fallback to legacy restrictions
@@ -604,20 +618,23 @@ export function normalizeProfile(raw?: UserProfile | null): UserProfile {
   let stressLevel = asString(data.stressLevel);
   if (!stressLevel) {
     const legacyStress = asString(data.stress);
-    if (legacyStress === 'Alto') stressLevel = 'high';
-    else if (legacyStress === 'Bajo') stressLevel = 'low';
+    if (legacyStress === "Alto") stressLevel = "high";
+    else if (legacyStress === "Bajo") stressLevel = "low";
   }
 
   // Session duration: infer from legacy dailyRoutine if not explicitly set
   let sessionDurationPref = asString(data.sessionDurationPref);
   if (!sessionDurationPref) {
     const legacyRoutine = asString(data.dailyRoutine).toLowerCase();
-    if (legacyRoutine.includes('ocupada') || legacyRoutine.includes('ajustado')) {
-      sessionDurationPref = 'short';
-    } else if (legacyRoutine.includes('moderado')) {
-      sessionDurationPref = 'medium';
-    } else if (legacyRoutine.includes('flexibilidad')) {
-      sessionDurationPref = 'long';
+    if (
+      legacyRoutine.includes("ocupada") ||
+      legacyRoutine.includes("ajustado")
+    ) {
+      sessionDurationPref = "short";
+    } else if (legacyRoutine.includes("moderado")) {
+      sessionDurationPref = "medium";
+    } else if (legacyRoutine.includes("flexibilidad")) {
+      sessionDurationPref = "long";
     }
   }
 
@@ -625,25 +642,28 @@ export function normalizeProfile(raw?: UserProfile | null): UserProfile {
   let sleepChallenges = asStringArray(data.sleepChallenges);
   if (sleepChallenges.length === 0) {
     const legacySleep = asString(data.sleepQuality).toLowerCase();
-    if (legacySleep.includes('menos de 5')) {
-      sleepChallenges = ['trouble_falling_asleep', 'unrested'];
-    } else if (legacySleep.includes('entre 5 y 7')) {
-      sleepChallenges = ['unrested'];
-    } else if (legacySleep.includes('más de 7')) {
+    if (legacySleep.includes("menos de 5")) {
+      sleepChallenges = ["trouble_falling_asleep", "unrested"];
+    } else if (legacySleep.includes("entre 5 y 7")) {
+      sleepChallenges = ["unrested"];
+    } else if (legacySleep.includes("más de 7")) {
       sleepChallenges = [NO_SLEEP_CHALLENGE];
     }
   }
-  sleepChallenges = normalizeExclusiveSelection(sleepChallenges, NO_SLEEP_CHALLENGE);
+  sleepChallenges = normalizeExclusiveSelection(
+    sleepChallenges,
+    NO_SLEEP_CHALLENGE,
+  );
 
   // Lifestyle tags: infer from legacy lifestyle if not explicitly set
   let lifestyleTags = asStringArray(data.lifestyleTags);
   if (lifestyleTags.length === 0 && data.lifestyle) {
     const ls = asString(data.lifestyle).toLowerCase();
-    if (ls.includes('espiritual')) lifestyleTags = ['spiritual'];
-    else if (ls.includes('fitness')) lifestyleTags = ['active_movement'];
-    else if (ls.includes('equilibrio')) lifestyleTags = ['balance_calm'];
-    else if (ls.includes('ecológico')) lifestyleTags = ['sustainable'];
-    else if (ls.includes('laboral')) lifestyleTags = ['work_study_intense'];
+    if (ls.includes("espiritual")) lifestyleTags = ["spiritual"];
+    else if (ls.includes("fitness")) lifestyleTags = ["active_movement"];
+    else if (ls.includes("equilibrio")) lifestyleTags = ["balance_calm"];
+    else if (ls.includes("ecológico")) lifestyleTags = ["sustainable"];
+    else if (ls.includes("laboral")) lifestyleTags = ["work_study_intense"];
   }
 
   const rawObjetivos = asStringArray(data.objetivos ?? data.wellbeingGoals);
@@ -652,8 +672,8 @@ export function normalizeProfile(raw?: UserProfile | null): UserProfile {
   const obstaculos = mapUnique(
     legacyObstaculos.filter(
       (o) =>
-        !o.toLowerCase().includes('movilidad') &&
-        !o.toLowerCase().includes('edad'),
+        !o.toLowerCase().includes("movilidad") &&
+        !o.toLowerCase().includes("edad"),
     ),
     LEGACY_OBSTACLE_MAP,
   );
@@ -691,7 +711,7 @@ export function normalizeProfile(raw?: UserProfile | null): UserProfile {
     stress: asString(data.stress ?? data.stressLevel),
     dailyRoutine: asString(data.dailyRoutine),
     lifestyle: asString(data.lifestyle),
-    plan: asString(data.plan) || 'free',
+    plan: asString(data.plan) || "free",
     preferences: normalizePreferences(data.preferences),
   };
 }
@@ -700,43 +720,45 @@ export function profileToDraft(raw?: UserProfile | null): ProfileDraft {
   const profile = normalizeProfile(raw);
 
   return {
-    firstName: profile.firstName ?? '',
-    lastName: profile.lastName ?? '',
-    country: profile.country ?? '',
-    age: profile.age != null ? String(profile.age) : '',
-    gender: profile.gender ?? '',
+    firstName: profile.firstName ?? "",
+    lastName: profile.lastName ?? "",
+    country: profile.country ?? "",
+    age: profile.age != null ? String(profile.age) : "",
+    gender: profile.gender ?? "",
     mobilityNeeds: profile.mobilityNeeds ?? [],
-    physicalActivity: profile.physicalActivity ?? '',
-    sessionDurationPref: profile.sessionDurationPref ?? '',
+    physicalActivity: profile.physicalActivity ?? "",
+    sessionDurationPref: profile.sessionDurationPref ?? "",
     workoutEnvironment: profile.workoutEnvironment ?? [],
-    dietType: profile.dietType ?? '',
+    dietType: profile.dietType ?? "",
     dietaryRestrictions: profile.dietaryRestrictions ?? [],
-    otherRestriction: profile.otherRestriction ?? '',
+    otherRestriction: profile.otherRestriction ?? "",
     objetivos: profile.objetivos ?? [],
     obstaculos: profile.obstaculos ?? [],
-    stressLevel: profile.stressLevel ?? '',
-    energyLevel: profile.energyLevel ?? '',
-    peakMoment: profile.peakMoment ?? '',
+    stressLevel: profile.stressLevel ?? "",
+    energyLevel: profile.energyLevel ?? "",
+    peakMoment: profile.peakMoment ?? "",
     sleepChallenges: profile.sleepChallenges ?? [],
-    meditationExperience: profile.meditationExperience ?? '',
+    meditationExperience: profile.meditationExperience ?? "",
     emotionalNeeds: profile.emotionalNeeds ?? [],
     contentInterests: profile.contentInterests ?? [],
     lifestyleTags: profile.lifestyleTags ?? [],
-    cookingTimePref: profile.cookingTimePref ?? '',
-    disability: profile.disability ?? '',
-    diet: profile.diet ?? '',
+    cookingTimePref: profile.cookingTimePref ?? "",
+    disability: profile.disability ?? "",
+    diet: profile.diet ?? "",
     restrictions: profile.restrictions ?? [],
-    sleepQuality: profile.sleepQuality ?? '',
-    stress: profile.stress ?? '',
-    dailyRoutine: profile.dailyRoutine ?? '',
-    lifestyle: profile.lifestyle ?? '',
+    sleepQuality: profile.sleepQuality ?? "",
+    stress: profile.stress ?? "",
+    dailyRoutine: profile.dailyRoutine ?? "",
+    lifestyle: profile.lifestyle ?? "",
     preferences: { ...DEFAULT_PREFERENCES, ...(profile.preferences ?? {}) },
   };
 }
 
 export function draftToProfile(draft: ProfileDraft): UserProfile {
   const parsedAge = Number.parseInt(draft.age, 10);
-  const dietaryRestrictions = normalizeRestrictionSelection(draft.dietaryRestrictions);
+  const dietaryRestrictions = normalizeRestrictionSelection(
+    draft.dietaryRestrictions,
+  );
   const mobilityNeeds = normalizeExclusiveSelection(
     draft.mobilityNeeds,
     NO_MOBILITY_LIMIT,
@@ -749,24 +771,24 @@ export function draftToProfile(draft: ProfileDraft): UserProfile {
   // Sync legacy-compatible fields cleanly for any downstream readers
   const legacyDisability =
     mobilityNeeds.length === 0
-      ? ''
+      ? ""
       : mobilityNeeds.includes(NO_MOBILITY_LIMIT)
-        ? 'No'
-        : 'Sí';
+        ? "No"
+        : "Sí";
   const legacyDiet =
-    draft.dietType === 'vegetarian' || draft.dietType === 'vegan'
-      ? 'Vegetariana'
+    draft.dietType === "vegetarian" || draft.dietType === "vegan"
+      ? "Vegetariana"
       : draft.dietType
-        ? 'Omnívora'
-        : '';
+        ? "Omnívora"
+        : "";
   const legacyStress =
-    draft.stressLevel === 'high'
-      ? 'Alto'
-      : draft.stressLevel === 'low'
-        ? 'Bajo'
-        : draft.stressLevel === 'moderate'
-          ? 'Moderado'
-          : '';
+    draft.stressLevel === "high"
+      ? "Alto"
+      : draft.stressLevel === "low"
+        ? "Bajo"
+        : draft.stressLevel === "moderate"
+          ? "Moderado"
+          : "";
 
   return {
     firstName: draft.firstName.trim(),
@@ -782,7 +804,7 @@ export function draftToProfile(draft: ProfileDraft): UserProfile {
     dietaryRestrictions,
     otherRestriction: dietaryRestrictions.includes(OTHER_RESTRICTION)
       ? draft.otherRestriction.trim()
-      : '',
+      : "",
     objetivos: [...draft.objetivos],
     obstaculos: [...draft.obstaculos],
     stressLevel: draft.stressLevel,
@@ -810,19 +832,20 @@ export function validatePersonal(draft: ProfileDraft): FieldErrors {
   const firstName = draft.firstName.trim();
   const lastName = draft.lastName.trim();
 
-  if (!firstName) errors.firstName = 'Ingresa tu nombre.';
-  else if (firstName.length > 60) errors.firstName = 'Usa 60 caracteres como máximo.';
+  if (!firstName) errors.firstName = "Ingresa tu nombre.";
+  else if (firstName.length > 60)
+    errors.firstName = "Usa 60 caracteres como máximo.";
 
-  if (lastName.length > 80) errors.lastName = 'Usa 80 caracteres como máximo.';
+  if (lastName.length > 80) errors.lastName = "Usa 80 caracteres como máximo.";
 
   if (!draft.age.trim()) {
-    errors.age = 'Ingresa tu edad.';
+    errors.age = "Ingresa tu edad.";
   } else if (!/^\d+$/.test(draft.age.trim())) {
-    errors.age = 'La edad debe ser un número.';
+    errors.age = "La edad debe ser un número.";
   } else {
     const age = Number(draft.age);
     if (age < 13 || age > 120) {
-      errors.age = 'Ingresa una edad entre 13 y 120 años.';
+      errors.age = "Ingresa una edad entre 13 y 120 años.";
     }
   }
 
@@ -833,15 +856,15 @@ export function validateWellness(draft: ProfileDraft): FieldErrors {
   const errors: FieldErrors = {};
 
   if (draft.mobilityNeeds.length === 0) {
-    errors.mobilityNeeds = 'Indícanos cómo adaptar tus rutinas.';
+    errors.mobilityNeeds = "Indícanos cómo adaptar tus rutinas.";
   }
 
   if (!draft.physicalActivity) {
-    errors.physicalActivity = 'Selecciona tu nivel de actividad actual.';
+    errors.physicalActivity = "Selecciona tu nivel de actividad actual.";
   }
 
   if (!draft.dietType) {
-    errors.dietType = 'Selecciona tu tipo de alimentación.';
+    errors.dietType = "Selecciona tu tipo de alimentación.";
   }
 
   if (draft.dietaryRestrictions.length === 0) {
@@ -851,11 +874,11 @@ export function validateWellness(draft: ProfileDraft): FieldErrors {
     draft.dietaryRestrictions.includes(OTHER_RESTRICTION) &&
     !draft.otherRestriction.trim()
   ) {
-    errors.otherRestriction = 'Cuéntanos cuál es tu restricción alimentaria.';
+    errors.otherRestriction = "Cuéntanos cuál es tu restricción alimentaria.";
   }
 
   if (!draft.stressLevel) {
-    errors.stressLevel = 'Indícanos cómo sueles sentir el estrés.';
+    errors.stressLevel = "Indícanos cómo sueles sentir el estrés.";
   }
 
   return errors;
@@ -864,8 +887,11 @@ export function validateWellness(draft: ProfileDraft): FieldErrors {
 export function validatePreferences(draft: ProfileDraft): FieldErrors {
   const errors: FieldErrors = {};
 
-  if (draft.preferences.dailyReminder && !isValidTime(draft.preferences.reminderTime)) {
-    errors.reminderTime = 'Elige una hora válida para tu recordatorio.';
+  if (
+    draft.preferences.dailyReminder &&
+    !isValidTime(draft.preferences.reminderTime)
+  ) {
+    errors.reminderTime = "Elige una hora válida para tu recordatorio.";
   }
 
   return errors;
@@ -878,7 +904,10 @@ function sameStringArray(a: string[], b: string[]): boolean {
   return left.every((value, index) => value === right[index]);
 }
 
-export function diffProfile(draft: ProfileDraft, baseline: ProfileDraft): ProfileDiff {
+export function diffProfile(
+  draft: ProfileDraft,
+  baseline: ProfileDraft,
+): ProfileDiff {
   const personal =
     draft.firstName !== baseline.firstName ||
     draft.lastName !== baseline.lastName ||
@@ -947,21 +976,22 @@ export function getProfileCompletion(raw?: UserProfile | null): number {
 
 export function getFullName(raw?: UserProfile | null): string {
   const profile = normalizeProfile(raw);
-  return [profile.firstName, profile.lastName].filter(Boolean).join(' ').trim();
+  return [profile.firstName, profile.lastName].filter(Boolean).join(" ").trim();
 }
 
 export function getPlanLabel(plan?: string): string {
-  const normalized = (plan ?? 'free').toLowerCase();
-  if (normalized === 'premium' || normalized === 'pro') return 'Plan Premium';
-  if (normalized === 'plus') return 'Plan Plus';
-  return 'Plan Gratuito';
+  const normalized = (plan ?? "free").toLowerCase();
+  if (normalized === "premium" || normalized === "pro") return "Plan Premium";
+  if (normalized === "plus") return "Plan Plus";
+  return "Plan Gratuito";
 }
 
 export function ensureOption(
   options: ProfileOption[],
   value?: string,
 ): ProfileOption[] {
-  if (!value || options.some((option) => option.value === value)) return options;
+  if (!value || options.some((option) => option.value === value))
+    return options;
   return [...options, { value, label: value }];
 }
 
@@ -982,10 +1012,10 @@ function toDate(value: unknown): Date | null {
     return Number.isNaN(value.getTime()) ? null : value;
   }
   if (
-    typeof value === 'object' &&
+    typeof value === "object" &&
     value !== null &&
-    'toDate' in value &&
-    typeof (value as { toDate: () => Date }).toDate === 'function'
+    "toDate" in value &&
+    typeof (value as { toDate: () => Date }).toDate === "function"
   ) {
     try {
       const date = (value as { toDate: () => Date }).toDate();
@@ -994,7 +1024,7 @@ function toDate(value: unknown): Date | null {
       return null;
     }
   }
-  if (typeof value === 'string' || typeof value === 'number') {
+  if (typeof value === "string" || typeof value === "number") {
     const date = new Date(value);
     return Number.isNaN(date.getTime()) ? null : date;
   }
@@ -1004,9 +1034,9 @@ function toDate(value: unknown): Date | null {
 export function formatLongDate(value: unknown): string | null {
   const date = toDate(value);
   if (!date) return null;
-  return date.toLocaleDateString('es-ES', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
+  return date.toLocaleDateString("es-ES", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
   });
 }
