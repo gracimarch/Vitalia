@@ -16,6 +16,7 @@ import {
 } from '@/lib/botanical/canvasRenderer';
 import { HERO_BAKED_ATLASES } from '@/lib/botanical/spriteAtlas';
 import { clamp, SpringState, stepSpring } from '@/lib/botanical/springPhysics';
+import { useSkyPeriod } from '@/lib/hooks/use-sky-period';
 import HeroClouds from '@/components/ui/HeroClouds';
 
 export type HeroBotanicalVariant = 'hero' | 'auth';
@@ -69,6 +70,9 @@ export default function HeroBotanicalLandscape({
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [ready, setReady] = useState(false);
+  // The landing Hero follows the visitor's local time; the auth panel keeps
+  // the original warm sky.
+  const skyPeriod = useSkyPeriod(variant === 'hero');
 
   const pointerRef = useRef<PointerFieldState>({
     active: false,
@@ -405,7 +409,12 @@ export default function HeroBotanicalLandscape({
   }, [variant, windStrength]);
 
   return (
-    <div ref={containerRef} className={`hero-botanical ${className}`.trim()} aria-hidden="true">
+    <div
+      ref={containerRef}
+      className={`hero-botanical ${className}`.trim()}
+      data-sky-period={skyPeriod}
+      aria-hidden="true"
+    >
       {/* Soft, painterly drifting-cloud WebGL sky backdrop */}
       <HeroClouds
         anchor="top"
@@ -413,6 +422,7 @@ export default function HeroBotanicalLandscape({
         billow={0.45}
         resolution={0.18}
         interactive={false}
+        skyPeriod={skyPeriod}
       />
 
       {/* Single DPR-capped (<= 1.5) 2D Canvas rendering hills & skeletal-rigged plants */}

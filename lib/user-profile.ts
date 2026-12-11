@@ -196,13 +196,14 @@ export const MOBILITY_OPTIONS: ProfileOption[] = [
 export const PHYSICAL_ACTIVITY_OPTIONS: ProfileOption[] = [
   {
     value: 'Sedentario',
-    label: 'Muy poca o ninguna actividad física',
+    label: 'Actividad física nula',
     description: 'Paso la mayor parte del día sin ejercicio programado.',
   },
   {
-    value: 'En transición',
-    label: 'En transición',
-    description: 'Quiero retomar o empezar poco a poco.',
+    value: 'Quiero retomar o empezar poco a poco',
+    label: 'Muy poca actividad, pero con interés en empezar',
+    description:
+      'Practico actividad física muy poco tiempo y tengo interés en empezar',
   },
   {
     value: 'Moderado',

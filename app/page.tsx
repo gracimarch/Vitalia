@@ -3,6 +3,7 @@ import { preload } from "react-dom";
 import dynamic from "next/dynamic";
 import type { Metadata } from "next";
 import HeroCtaLink from "@/components/ui/HeroCtaLink";
+import HeroSecondaryCta from "@/components/ui/HeroSecondaryCta";
 import RotatingText from "@/components/ui/RotatingText";
 import HeroBotanicalLandscape from "@/components/ui/HeroBotanicalLandscape";
 import "./landing.css";
@@ -56,7 +57,10 @@ export default function Home() {
                 Planes de bienestar que evolucionan contigo hacia una vida
                 saludable.
               </h4>
-              <HeroCtaLink />
+              <div className="hero-cta-group">
+                <HeroCtaLink />
+                <HeroSecondaryCta />
+              </div>
             </div>
           </div>
         </div>

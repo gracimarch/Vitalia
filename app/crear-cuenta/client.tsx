@@ -193,7 +193,9 @@ function RegisterForm({
   const [step, setStep] = useState(0); // 0..3
   const [data, setData] = useState<FormData>(INITIAL);
   const [loading, setLoading] = useState(false);
-  const [planPhase, setPlanPhase] = useState<"idle" | "creating" | "error">("idle");
+  const [planPhase, setPlanPhase] = useState<"idle" | "creating" | "error">(
+    "idle",
+  );
   const [planError, setPlanError] = useState<string | null>(null);
   const [pendingAccount, setPendingAccount] = useState<{
     uid: string;
@@ -278,13 +280,11 @@ function RegisterForm({
       if (!data.physicalActivity)
         errs.physicalActivity = "Selecciona tu nivel de actividad actual.";
       if (!data.sessionDurationPref)
-        errs.sessionDurationPref =
-          "Elige la duración ideal para tus sesiones.";
+        errs.sessionDurationPref = "Elige la duración ideal para tus sesiones.";
     }
 
     if (targetStep === 2) {
-      if (!data.dietType)
-        errs.dietType = "Selecciona tu tipo de alimentación.";
+      if (!data.dietType) errs.dietType = "Selecciona tu tipo de alimentación.";
       const restrictions = normalizeRestrictionSelection(
         data.dietaryRestrictions,
       );
@@ -609,7 +609,8 @@ function RegisterForm({
       <FieldError message={errors.physicalActivity} />
 
       <p className="reg-question">
-        ¿Cuánto tiempo realista tienes por sesión?
+        ¿Cuántos minutos diarios podrías dedicarle a tu bienestar dentro de la
+        app?
       </p>
       <div className="reg-choices inline">
         {SESSION_DURATION_OPTIONS.map((opt) => (
@@ -628,7 +629,8 @@ function RegisterForm({
       <FieldError message={errors.sessionDurationPref} />
 
       <p className="reg-question">
-        ¿Dónde prefieres moverte? <span style={{ fontWeight: 400, opacity: 0.7 }}>(opcional)</span>
+        ¿Dónde prefieres moverte?{" "}
+        <span style={{ fontWeight: 400, opacity: 0.7 }}>(opcional)</span>
       </p>
       <div className="reg-choices inline">
         {WORKOUT_ENVIRONMENT_OPTIONS.map((opt) => (
@@ -656,7 +658,8 @@ function RegisterForm({
       <div className="reg-section-header">
         <h2 className="reg-title">Alimentación y metas</h2>
         <p className="reg-subtitle">
-          Cuidamos que tus planes de comidas y objetivos encajen con tu realidad.
+          Cuidamos que tus planes de comidas y objetivos encajen con tu
+          realidad.
         </p>
       </div>
 
@@ -729,7 +732,9 @@ function RegisterForm({
       </div>
       <FieldError message={errors.objetivos} />
 
-      <p className="reg-question">¿Cómo describirías tu nivel de estrés actual?</p>
+      <p className="reg-question">
+        ¿Cómo describirías tu nivel de estrés actual?
+      </p>
       <div className="reg-choices inline">
         {STRESS_LEVEL_OPTIONS.map((opt) => (
           <Choice
@@ -773,7 +778,9 @@ function RegisterForm({
         ))}
       </div>
 
-      <p className="reg-question">¿En qué momento del día prefieres cuidarte?</p>
+      <p className="reg-question">
+        ¿En qué momento del día prefieres cuidarte?
+      </p>
       <div className="reg-choices reg-choices--grid">
         {PEAK_MOMENT_OPTIONS.map((opt) => (
           <Choice
@@ -946,7 +953,14 @@ function RegisterForm({
             textAlign: "center",
           }}
         >
-          <div style={{ maxWidth: 440, display: "grid", gap: 16, justifyItems: "center" }}>
+          <div
+            style={{
+              maxWidth: 440,
+              display: "grid",
+              gap: 16,
+              justifyItems: "center",
+            }}
+          >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/assets/favicons/vitalia-favicon.svg"
@@ -961,8 +975,8 @@ function RegisterForm({
                   Creando tu plan personalizado…
                 </h1>
                 <p className="reg-subtitle" style={{ margin: 0 }}>
-                  Estamos seleccionando tus 4 rutinas, 4 meditaciones, 4 planes de
-                  alimentación y 4 lecturas según tus respuestas.
+                  Estamos seleccionando tus 4 rutinas, 4 meditaciones, 4 planes
+                  de alimentación y 4 lecturas según tus respuestas.
                 </p>
               </>
             ) : (
@@ -974,14 +988,25 @@ function RegisterForm({
                   {planError ??
                     "Ocurrió un problema al generar tus recomendaciones. Tu cuenta ya está guardada; intenta nuevamente."}
                 </p>
-                <div style={{ display: "flex", gap: 12, flexWrap: "wrap", justifyContent: "center", marginTop: 8 }}>
+                <div
+                  style={{
+                    display: "flex",
+                    gap: 12,
+                    flexWrap: "wrap",
+                    justifyContent: "center",
+                    marginTop: 8,
+                  }}
+                >
                   <Button
                     type="button"
                     variant="primary"
                     shape="rounded"
                     onClick={() => {
                       if (pendingAccount) {
-                        void runPlanGeneration(pendingAccount.uid, pendingAccount.profile);
+                        void runPlanGeneration(
+                          pendingAccount.uid,
+                          pendingAccount.profile,
+                        );
                       }
                     }}
                   >
@@ -1072,7 +1097,8 @@ function RegisterForm({
                     disabled={loading}
                     {...backHover.triggerProps}
                   >
-                    <ArrowLeftIcon ref={backHover.ref} size={16} aria-hidden /> Atrás
+                    <ArrowLeftIcon ref={backHover.ref} size={16} aria-hidden />{" "}
+                    Atrás
                   </Button>
                 )}
                 {step < TOTAL_STEPS - 1 ? (
@@ -1083,7 +1109,8 @@ function RegisterForm({
                     onClick={next}
                     {...nextHover.triggerProps}
                   >
-                    Continuar <ArrowRightIcon ref={nextHover.ref} size={16} aria-hidden />
+                    Continuar{" "}
+                    <ArrowRightIcon ref={nextHover.ref} size={16} aria-hidden />
                   </Button>
                 ) : (
                   <>
@@ -1104,7 +1131,8 @@ function RegisterForm({
                       loadingText="Creando perfil..."
                       {...submitHover.triggerProps}
                     >
-                      <CheckIcon ref={submitHover.ref} size={16} aria-hidden /> Crear perfil
+                      <CheckIcon ref={submitHover.ref} size={16} aria-hidden />{" "}
+                      Crear perfil
                     </Button>
                   </>
                 )}
