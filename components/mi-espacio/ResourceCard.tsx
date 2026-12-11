@@ -15,8 +15,6 @@ export type ResourceKind = 'routine' | 'diet' | 'reading';
 interface ResourceCardProps {
   kind: ResourceKind;
   title: string;
-  excerpt?: string;
-  image?: string;
   badge?: string;
   meta: string;
   href: string;

@@ -1,6 +1,5 @@
 import React from "react";
 import { preload } from "react-dom";
-import Link from "next/link";
 import dynamic from "next/dynamic";
 import type { Metadata } from "next";
 import HeroCtaLink from "@/components/ui/HeroCtaLink";

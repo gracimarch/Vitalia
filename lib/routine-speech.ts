@@ -16,7 +16,7 @@ export const REST_PHRASES = [
   '¡Increíble esfuerzo! Prepárate para lo que sigue.',
 ];
 
-export const EXERCISE_INTROS = [
+const EXERCISE_INTROS = [
   'Vamos con:',
   'Ahora:',
   'Siguiente ejercicio:',
@@ -30,7 +30,7 @@ export const COUNTDOWN_SECONDS = ['3', '2', '1'];
 export const COMPLETION_SPEECH =
   '¡Rutina completada! Excelente trabajo. Tómate un momento para hidratarte y relajarte.';
 
-export const WARMUP_LEAD = '¿Preparado?';
+const WARMUP_LEAD = '¿Preparado?';
 
 export const SQUARE_BREATHING_INTRO = 'Respiración cuadrada, sigue el ritmo.';
 

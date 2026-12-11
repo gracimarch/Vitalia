@@ -93,9 +93,3 @@ export interface ReadingMetadata {
   lifestyleFit: LifestyleTagId[];
   suitableGroups: string[];
 }
-
-export function getDurationBucket(minutes: number): SessionDurationBucket {
-  if (minutes <= 18) return 'short';
-  if (minutes <= 32) return 'medium';
-  return 'long';
-}

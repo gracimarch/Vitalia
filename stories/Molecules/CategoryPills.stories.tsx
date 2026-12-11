@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { useState } from 'react';
 import CategoryPills from '@/components/blog/CategoryPills';
-import '@/app/blog/blog.css';
 
 const meta: Meta<typeof CategoryPills> = {
   title: 'Molecules/CategoryPills',
