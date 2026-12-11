@@ -2,12 +2,13 @@ import type { Metadata } from 'next';
 import { Inter, Zilla_Slab } from 'next/font/google';
 // Fraunces is kept here for reference; Zilla Slab is used instead.
 // import { Inter, Fraunces } from 'next/font/google';
-import { SpeedInsights } from '@vercel/speed-insights/next';
 import { AuthProvider } from '@/lib/auth-context';
 import Header from '@/components/layout/Header';
 import FooterWrapper from '@/components/layout/FooterWrapper';
 import MainWrapper from '@/components/layout/MainWrapper';
 import IconHoverBridge from '@/components/ui/IconHoverBridge';
+import CookieConsent from '@/components/consent/CookieConsent';
+import ConsentAnalytics from '@/components/analytics/ConsentAnalytics';
 import '@/styles/globals.css';
 
 const inter = Inter({
@@ -84,9 +85,10 @@ export default function RootLayout({
           <Header />
           <MainWrapper>{children}</MainWrapper>
           <FooterWrapper />
+          <CookieConsent />
         </AuthProvider>
         <IconHoverBridge />
-        <SpeedInsights />
+        <ConsentAnalytics />
       </body>
     </html>
   );

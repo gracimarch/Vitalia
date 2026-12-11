@@ -126,7 +126,7 @@ export const DEFAULT_BLOG_CATEGORIES: BlogCategoryConfig[] = [
 /**
  * Normalizes strings by lowercasing, removing diacritics / accents, and trimming.
  */
-export function normalizeCategory(str: string): string {
+function normalizeCategory(str: string): string {
   return (str || '')
     .toLowerCase()
     .normalize('NFD')

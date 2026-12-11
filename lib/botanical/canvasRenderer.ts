@@ -7,7 +7,7 @@ import {
   stepSpring,
   WindSample,
 } from './springPhysics';
-import { HERO_BAKED_ATLASES, PLANT_ATLASES, PlantAtlas, SpriteFrame } from './spriteAtlas';
+import { HERO_BAKED_ATLASES, PlantAtlas, SpriteFrame } from './spriteAtlas';
 
 export type BotanicalPlantId =
   | 'bell-flower-left'
@@ -15,21 +15,6 @@ export type BotanicalPlantId =
   | 'tulip-large'
   | 'tulip-small'
   | 'daisy-center';
-
-export const HERO_NOISE_ASSET_SRC = '/assets/images/hero/webp/noise.webp';
-
-export const LAND_ASSETS = {
-  left: {
-    src: '/assets/images/hero/webp/land_v1.webp?v=2',
-    width: 1400,
-    height: 920,
-  },
-  right: {
-    src: '/assets/images/hero/webp/land_v2.webp?v=2',
-    width: 1600,
-    height: 1052,
-  },
-} as const;
 
 export const HERO_BAKED_LAND_ASSETS = {
   left: {
@@ -933,95 +918,6 @@ export function loadCanvasTexture(src: string): Promise<CanvasImageSource> {
   return promise;
 }
 
-function getTextureSize(tex: CanvasImageSource): { width: number; height: number } {
-  if (typeof HTMLImageElement !== 'undefined' && tex instanceof HTMLImageElement) {
-    return { width: tex.naturalWidth || tex.width, height: tex.naturalHeight || tex.height };
-  }
-  if ('width' in tex && 'height' in tex) {
-    return { width: Number(tex.width) || 0, height: Number(tex.height) || 0 };
-  }
-  return { width: 0, height: 0 };
-}
-
-/**
- * Bakes a repeating 256x256 noise texture with `soft-light` onto an asset's
- * opaque pixels once on load, preserving exact original alpha so grain never
- * bleeds onto background layers and incurs zero per-frame compositing cost.
- */
-export async function bakeNoiseIntoTexture(
-  tex: CanvasImageSource,
-  noiseTex: CanvasImageSource,
-  opacity: number
-): Promise<CanvasImageSource> {
-  const alpha = clamp(opacity, 0, 1);
-  if (alpha <= 0) return tex;
-
-  const { width, height } = getTextureSize(tex);
-  if (width <= 0 || height <= 0) return tex;
-
-  const outCanvas = document.createElement('canvas');
-  outCanvas.width = width;
-  outCanvas.height = height;
-  const outCtx = outCanvas.getContext('2d');
-  if (!outCtx) return tex;
-
-  const maskCanvas = document.createElement('canvas');
-  maskCanvas.width = width;
-  maskCanvas.height = height;
-  const maskCtx = maskCanvas.getContext('2d');
-  if (!maskCtx) return tex;
-
-  const pattern = maskCtx.createPattern(noiseTex, 'repeat');
-  if (!pattern) return tex;
-
-  // 1. Tile repeating noise and clip strictly to the asset's alpha channel.
-  maskCtx.fillStyle = pattern;
-  maskCtx.fillRect(0, 0, width, height);
-  maskCtx.globalCompositeOperation = 'destination-in';
-  maskCtx.drawImage(tex, 0, 0, width, height);
-
-  // 2. Composite masked noise onto the asset using soft-light for a luminous paper-grain feel.
-  outCtx.drawImage(tex, 0, 0, width, height);
-  outCtx.globalCompositeOperation = 'soft-light';
-  outCtx.globalAlpha = alpha;
-  outCtx.drawImage(maskCanvas, 0, 0, width, height);
-
-  // 3. Restore exact original alpha on anti-aliased edges.
-  outCtx.globalCompositeOperation = 'destination-in';
-  outCtx.globalAlpha = 1;
-  outCtx.drawImage(tex, 0, 0, width, height);
-
-  if (typeof createImageBitmap === 'function') {
-    try {
-      return await createImageBitmap(outCanvas);
-    } catch {
-      // Fallback to offscreen canvas
-    }
-  }
-  return outCanvas;
-}
-
-const bakedTextureCache = new Map<string, Promise<CanvasImageSource>>();
-
-export function loadBakedCanvasTexture(
-  src: string,
-  noiseSrc: string,
-  opacity: number
-): Promise<CanvasImageSource> {
-  const alpha = clamp(opacity, 0, 1);
-  if (alpha <= 0) return loadCanvasTexture(src);
-
-  const cacheKey = `${src}@${alpha.toFixed(3)}`;
-  const existing = bakedTextureCache.get(cacheKey);
-  if (existing) return existing;
-
-  const promise = Promise.all([loadCanvasTexture(src), loadCanvasTexture(noiseSrc)]).then(
-    ([tex, noiseTex]) => bakeNoiseIntoTexture(tex, noiseTex, alpha)
-  );
-  bakedTextureCache.set(cacheKey, promise);
-  return promise;
-}
-
 export interface PointerFieldState {
   active: boolean;
   x: number;
@@ -1067,11 +963,10 @@ const DEG_TO_RAD = Math.PI / 180;
 
 export function createPlantSim(
   id: BotanicalPlantId,
-  options: PlantAnimOptions,
-  useHeroBaked = false
+  options: PlantAnimOptions
 ): PlantSim {
   const spec = RIG_SPECS[id];
-  const atlas = useHeroBaked ? HERO_BAKED_ATLASES[id] : PLANT_ATLASES[id];
+  const atlas = HERO_BAKED_ATLASES[id];
   return {
     id,
     spec,

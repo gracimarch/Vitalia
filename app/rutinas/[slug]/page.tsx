@@ -1,5 +1,4 @@
 import { notFound } from 'next/navigation';
-import Link from 'next/link';
 import type { Metadata } from 'next';
 import {
   ClockIcon,
@@ -7,13 +6,13 @@ import {
   TimerIcon,
   TriangleIcon,
 } from '@animateicons/react/lucide';
+import AuthGuard from '@/components/auth/AuthGuard';
 import BackIconLink from '@/components/ui/BackIconLink';
 import rutinaData from '@/public/data/rutina.json';
 import ejerciciosData from '@/public/data/ejercicios.json';
-import { formatRoutineLevel } from '@/lib/content-helpers';
+import { formatRoutineLevel, normalizeImg } from '@/lib/content-helpers';
 import './rutina.css';
 import RoutinePlayer from './RoutinePlayer';
-import AuthWrapper from './AuthWrapper';
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -55,10 +54,7 @@ export default async function RutinaPage({ params }: Props) {
     notFound();
   }
 
-  const imgUrl =
-    rutina.image.startsWith('http') || rutina.image.startsWith('/')
-      ? rutina.image
-      : `/${rutina.image.replace(/^\.\.\//, '')}`;
+  const imgUrl = normalizeImg(rutina.image);
 
   let totalSeconds = 0;
   let totalExercisesCount = 0;
@@ -70,7 +66,7 @@ export default async function RutinaPage({ params }: Props) {
   const totalMin = Math.max(1, Math.ceil(totalSeconds / 60));
 
   return (
-    <AuthWrapper>
+    <AuthGuard>
       <div className="routine-page">
         {/* Hero */}
         <section className="overview-hero">
@@ -163,6 +159,6 @@ export default async function RutinaPage({ params }: Props) {
           )}
         </main>
       </div>
-    </AuthWrapper>
+    </AuthGuard>
   );
 }

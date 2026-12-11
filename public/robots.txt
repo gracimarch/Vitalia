@@ -6,9 +6,4 @@ Disallow: /mi-espacio
 Disallow: /iniciar-sesion
 Disallow: /perfil
 
-# Bloquear recursos internos no indexables
-Disallow: /assets/shared/partials/
-Disallow: /assets/data/
-Disallow: /dev/
-
 Sitemap: https://vitalia-selfcare.vercel.app/sitemap.xml

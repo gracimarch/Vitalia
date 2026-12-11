@@ -14,6 +14,7 @@ import {
   UtensilsIcon,
 } from '@animateicons/react/lucide';
 import DietCalendar, { SavedSchedule } from './DietCalendar';
+import { normalizeImg } from '@/lib/content-helpers';
 
 interface Recipe {
   id: string;
@@ -181,7 +182,7 @@ export default function DietaViewer({ dieta, globalRecipes }: DietaViewerProps) 
   const getImageUrl = (recipe?: Recipe | null) => {
     const raw = recipe?.image || recipe?.url;
     if (!raw) return '/assets/images/ui/icono-comida.webp';
-    return raw.startsWith('http') || raw.startsWith('/') ? raw : `/${raw.replace(/^\.\.\//, '')}`;
+    return normalizeImg(raw);
   };
 
   const getRecipeTime = (recipe?: Recipe | null) => {

@@ -113,8 +113,7 @@ export default function HeroBotanicalLandscape({
           windStrength,
           maxWindDeg: cfg.maxWindDeg,
           maxPointerDeg: cfg.maxPointerDeg,
-        },
-        true
+        }
       )
     );
     const behindLandSims = sims.filter((sim) => BEHIND_LAND_IDS.has(sim.id));

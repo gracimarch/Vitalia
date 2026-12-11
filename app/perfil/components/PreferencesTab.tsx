@@ -4,10 +4,17 @@ import { useSyncExternalStore } from 'react';
 import {
   BellRingIcon,
   ClockIcon,
+  CookieIcon,
   MailIcon,
   SparklesIcon,
   Volume2Icon,
 } from '@animateicons/react/lucide';
+import {
+  getConsentServerSnapshot,
+  getConsentSnapshot,
+  openCookieSettings,
+  subscribeConsent,
+} from '@/lib/consent';
 import type {
   FieldErrors,
   ProfileDraft,
@@ -45,6 +52,12 @@ export default function PreferencesTab({
     getVoicePreference,
     () => DEFAULT_VOICE,
   );
+  const consent = useSyncExternalStore(
+    subscribeConsent,
+    getConsentSnapshot,
+    getConsentServerSnapshot,
+  );
+  const canPersistDevicePreferences = Boolean(consent?.preferences);
 
   const changeVoice = (value: string) => {
     if (!isVoiceId(value)) return;
@@ -168,8 +181,37 @@ export default function PreferencesTab({
             Escuchar muestra
           </Button>
           <span className="profile-inline-note">
-            Se guarda en este dispositivo y se aplica al instante.
+            {canPersistDevicePreferences
+              ? 'Se guarda en este dispositivo y se aplica al instante.'
+              : 'Se aplica durante esta sesión. Activa la categoría Preferencias en cookies para recordarla en este dispositivo.'}
           </span>
+        </div>
+      </ProfileSection>
+
+      <ProfileSection
+        icon={<CookieIcon size={17} />}
+        title="Privacidad y cookies"
+        description="Revisa o modifica el consentimiento para preferencias locales y analítica anónima."
+        tone="teal"
+      >
+        <div className="profile-setting-row">
+          <div className="profile-setting-copy">
+            <strong>Estado actual del consentimiento</strong>
+            <p>
+              Necesarias: activas · Preferencias:{' '}
+              {consent?.preferences ? 'activas' : 'desactivadas'} · Analítica:{' '}
+              {consent?.analytics ? 'activa' : 'desactivada'}
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={openCookieSettings}
+          >
+            <CookieIcon size={15} aria-hidden />
+            Gestionar cookies
+          </Button>
         </div>
       </ProfileSection>
 
