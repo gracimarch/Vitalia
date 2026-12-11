@@ -199,9 +199,6 @@ function Dashboard({
   lecturas,
 }: DashboardProps) {
   const { user } = useAuth();
-  const hoyTabHover = useIconHover();
-  const planTabHover = useIconHover();
-  const progresoTabHover = useIconHover();
   const rutinasLinkHover = useIconHover();
   const meditacionesLinkHover = useIconHover();
   const dietasLinkHover = useIconHover();
@@ -662,7 +659,6 @@ function Dashboard({
                         key={r.slug}
                         kind="routine"
                         title={r.title}
-                        excerpt={r.introduction}
                         badge={formatRoutineLevel(r.level) || "Rutina"}
                         meta={`${getMinutesFromDuration(r.duration)} min`}
                         href={`/rutinas/${r.slug}`}
@@ -748,7 +744,6 @@ function Dashboard({
                         key={d.slug}
                         kind="diet"
                         title={d.title}
-                        excerpt={d.introduction}
                         badge={
                           d.type?.replace("Tipo de Alimentación: ", "") ||
                           "Alimentación"
@@ -799,7 +794,6 @@ function Dashboard({
                         key={l.slug}
                         kind="reading"
                         title={l.title}
-                        excerpt={l.introduction || l.description || l.excerpt}
                         badge={l.category ?? "Lectura"}
                         meta={l.readingTime ?? "Lectura breve"}
                         href={`/blog/${l.slug}`}

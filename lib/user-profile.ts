@@ -112,8 +112,8 @@ export const NO_RESTRICTION = 'none';
 export const OTHER_RESTRICTION = 'other';
 export const NO_MOBILITY_LIMIT = 'none';
 export const NO_SLEEP_CHALLENGE = 'none';
-export const LEGACY_NO_RESTRICTION = 'Ninguna restricción';
-export const LEGACY_OTHER_RESTRICTION = 'Otros';
+const LEGACY_NO_RESTRICTION = 'Ninguna restricción';
+const LEGACY_OTHER_RESTRICTION = 'Otros';
 
 export const DEFAULT_PREFERENCES: ProfilePreferences = {
   dailyReminder: false,
@@ -190,19 +190,6 @@ export const MOBILITY_OPTIONS: ProfileOption[] = [
     value: 'sensory_fatigue',
     label: 'Fatiga frecuente o sensibilidad sensorial',
     description: 'Priorizamos sesiones breves y de baja exigencia.',
-  },
-];
-
-export const DISABILITY_OPTIONS: ProfileOption[] = [
-  {
-    value: 'No',
-    label: 'No',
-    description: 'Sin limitaciones físicas que adaptar.',
-  },
-  {
-    value: 'Sí',
-    label: 'Sí',
-    description: 'Quiero que mis rutinas respeten mi movilidad.',
   },
 ];
 
@@ -298,19 +285,6 @@ export const DIET_TYPE_OPTIONS: ProfileOption[] = [
   },
 ];
 
-export const DIET_OPTIONS: ProfileOption[] = [
-  {
-    value: 'Vegetariana',
-    label: 'Vegetariana o vegana',
-    description: 'Sin carnes ni pescados.',
-  },
-  {
-    value: 'Omnívora',
-    label: 'Omnívora',
-    description: 'Incluyo alimentos de origen animal.',
-  },
-];
-
 export const DIETARY_RESTRICTION_OPTIONS: ProfileOption[] = [
   {
     value: NO_RESTRICTION,
@@ -341,29 +315,6 @@ export const DIETARY_RESTRICTION_OPTIONS: ProfileOption[] = [
     value: OTHER_RESTRICTION,
     label: 'Otra alergia o restricción',
     description: 'Tengo otra intolerancia o indicación específica.',
-  },
-];
-
-export const RESTRICTION_OPTIONS: ProfileOption[] = [
-  {
-    value: LEGACY_NO_RESTRICTION,
-    label: LEGACY_NO_RESTRICTION,
-    description: 'Puedo comer de todo sin problemas.',
-  },
-  {
-    value: 'Intolerancia a la lactosa',
-    label: 'Intolerancia a la lactosa',
-    description: 'Evito o limito los lácteos.',
-  },
-  {
-    value: 'Celiaquía (intolerancia al gluten)',
-    label: 'Celiaquía (intolerancia al gluten)',
-    description: 'Necesito una alimentación sin gluten.',
-  },
-  {
-    value: LEGACY_OTHER_RESTRICTION,
-    label: LEGACY_OTHER_RESTRICTION,
-    description: 'Tengo otra alergia o restricción.',
   },
 ];
 
@@ -522,83 +473,6 @@ export const COOKING_TIME_OPTIONS: ProfileOption[] = [
   },
 ];
 
-export const SLEEP_OPTIONS: ProfileOption[] = [
-  {
-    value: 'Duermo entre 5 y 7 horas por noche',
-    label: 'Entre 5 y 7 horas',
-    description: 'Duermo entre 5 y 7 horas por noche.',
-  },
-  {
-    value: 'Duermo más de 7 horas por noche',
-    label: 'Más de 7 horas',
-    description: 'Duermo más de 7 horas por noche.',
-  },
-  {
-    value: 'Duermo menos de 5 horas por noche',
-    label: 'Menos de 5 horas',
-    description: 'Duermo menos de 5 horas por noche.',
-  },
-];
-
-export const STRESS_OPTIONS: ProfileOption[] = [
-  {
-    value: 'Alto',
-    label: 'Sí, con frecuencia',
-    description: 'Siento estrés o ansiedad de forma habitual.',
-  },
-  {
-    value: 'Bajo',
-    label: 'No, casi nunca',
-    description: 'Mi nivel de estrés suele ser bajo.',
-  },
-];
-
-export const DAILY_ROUTINE_OPTIONS: ProfileOption[] = [
-  {
-    value: 'Tengo mucho tiempo libre y puedo organizar mi día con flexibilidad',
-    label: 'Mucho tiempo libre',
-    description: 'Puedo organizar mi día con flexibilidad.',
-  },
-  {
-    value: 'Tengo tiempo libre moderado',
-    label: 'Tiempo libre moderado',
-    description: 'Tengo algunos espacios para mí entre mis responsabilidades.',
-  },
-  {
-    value: 'Soy una persona ocupada con un horario ajustado',
-    label: 'Agenda ajustada',
-    description: 'Soy una persona ocupada con un horario ajustado.',
-  },
-];
-
-export const LIFESTYLE_OPTIONS: ProfileOption[] = [
-  {
-    value: 'Soy una persona espiritual',
-    label: 'Espiritual',
-    description: 'Conecto con mi bienestar interior y mi lado espiritual.',
-  },
-  {
-    value: 'Soy entusiasta del fitness y la vida saludable',
-    label: 'Fitness y vida saludable',
-    description: 'Me motiva el movimiento y cuidar mi cuerpo.',
-  },
-  {
-    value: 'Soy una persona centrada en el equilibrio personal',
-    label: 'Equilibrio personal',
-    description: 'Busco armonía entre cuerpo, mente y vida cotidiana.',
-  },
-  {
-    value: 'Soy una persona enfocada en un estilo de vida ecológico',
-    label: 'Estilo de vida ecológico',
-    description: 'Priorizo lo natural y el cuidado del entorno.',
-  },
-  {
-    value: 'Soy una persona con una vida laboral intensa',
-    label: 'Vida laboral intensa',
-    description: 'Mis días están marcados por el trabajo y necesito compensar.',
-  },
-];
-
 function asString(value: unknown): string {
   if (typeof value === 'string') return value;
   if (typeof value === 'number' && Number.isFinite(value)) return String(value);
@@ -617,11 +491,11 @@ function asBoolean(value: unknown, fallback: boolean): boolean {
   return typeof value === 'boolean' ? value : fallback;
 }
 
-export function isValidTime(value?: string): boolean {
+function isValidTime(value?: string): boolean {
   return Boolean(value && /^([01]\d|2[0-3]):[0-5]\d$/.test(value));
 }
 
-export function normalizePreferences(
+function normalizePreferences(
   raw?: Partial<ProfilePreferences> | null,
 ): ProfilePreferences {
   return {
@@ -1082,11 +956,6 @@ export function getPlanLabel(plan?: string): string {
   return 'Plan Gratuito';
 }
 
-export function getOptionLabel(options: ProfileOption[], value?: string): string {
-  if (!value) return '';
-  return options.find((option) => option.value === value)?.label ?? value;
-}
-
 export function ensureOption(
   options: ProfileOption[],
   value?: string,
@@ -1106,7 +975,7 @@ export function ensureOptions(
   return [...options, ...missing.map((value) => ({ value, label: value }))];
 }
 
-export function toDate(value: unknown): Date | null {
+function toDate(value: unknown): Date | null {
   if (!value) return null;
   if (value instanceof Date) {
     return Number.isNaN(value.getTime()) ? null : value;
