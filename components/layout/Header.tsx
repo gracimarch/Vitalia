@@ -19,7 +19,7 @@ import {
 } from '@animateicons/react/lucide';
 
 export default function Header() {
-  const { user, loading, logout } = useAuth();
+  const { user, emailVerified, hasProfile, loading, logout } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
@@ -115,7 +115,11 @@ export default function Header() {
     [pathname]
   );
 
-  const isAuthPage = pathname?.startsWith('/iniciar-sesion') || pathname?.startsWith('/crear-cuenta');
+  const isAuthPage =
+    pathname?.startsWith('/iniciar-sesion') ||
+    pathname?.startsWith('/crear-cuenta') ||
+    pathname?.startsWith('/verificar-correo') ||
+    pathname?.startsWith('/completar-perfil');
 
   if (isAuthPage) return null;
 
@@ -124,6 +128,18 @@ export default function Header() {
       e.preventDefault();
       setInterstitialOpen(true);
       setMobileOpen(false);
+      return;
+    }
+    if (user && !emailVerified) {
+      e.preventDefault();
+      setMobileOpen(false);
+      router.push('/verificar-correo?redirect=%2Fmi-espacio');
+      return;
+    }
+    if (user && emailVerified && hasProfile === false) {
+      e.preventDefault();
+      setMobileOpen(false);
+      router.push('/completar-perfil?redirect=%2Fmi-espacio');
     }
   };
 
@@ -204,9 +220,25 @@ export default function Header() {
                         </div>
                       </div>
                       <div className="nav-dropdown-divider" />
-                      <Link className="nav-dropdown-item" href="/perfil" role="menuitem" onClick={() => setDropdownOpen(false)} {...dropConfigHover.triggerProps}>
+                      <Link
+                        className="nav-dropdown-item"
+                        href={
+                          !emailVerified
+                            ? '/verificar-correo'
+                            : hasProfile === false
+                              ? '/completar-perfil'
+                              : '/perfil'
+                        }
+                        role="menuitem"
+                        onClick={() => setDropdownOpen(false)}
+                        {...dropConfigHover.triggerProps}
+                      >
                         <UserIcon ref={dropConfigHover.ref} size={18} aria-hidden />
-                        Configuración
+                        {!emailVerified
+                          ? 'Verificar correo'
+                          : hasProfile === false
+                            ? 'Completar perfil'
+                            : 'Configuración'}
                       </Link>
                       <Link className="nav-dropdown-item nav-dropdown-item--plan" href="/#premium" role="menuitem" onClick={() => setDropdownOpen(false)} {...dropPlanHover.triggerProps}>
                         <StarIcon ref={dropPlanHover.ref} size={14} aria-hidden className="nav-plan-icon" />
@@ -315,9 +347,23 @@ export default function Header() {
         {!loading && user && (
           <div className="nav-mobile-user-actions" style={{ display: 'flex' }}>
             <div className="nav-mobile-divider" />
-            <Link className="nav-mobile-link" href="/perfil" {...mobileConfigHover.triggerProps}>
+            <Link
+              className="nav-mobile-link"
+              href={
+                !emailVerified
+                  ? '/verificar-correo'
+                  : hasProfile === false
+                    ? '/completar-perfil'
+                    : '/perfil'
+              }
+              {...mobileConfigHover.triggerProps}
+            >
               <UserIcon ref={mobileConfigHover.ref} size={20} aria-hidden />
-              Configuración
+              {!emailVerified
+                ? 'Verificar correo'
+                : hasProfile === false
+                  ? 'Completar perfil'
+                  : 'Configuración'}
             </Link>
             <button className="nav-mobile-link nav-mobile-link--danger" onClick={handleLogout} {...mobileLogoutHover.triggerProps}>
               <LogOutIcon ref={mobileLogoutHover.ref} size={20} aria-hidden />
