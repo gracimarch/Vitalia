@@ -6,6 +6,8 @@
  * playback no longer depends on the voices installed in the user's browser.
  */
 
+import { CONSENT_CHANGED_EVENT, hasCategoryConsent } from './consent';
+
 export type VoiceId = 'dalia' | 'jorge';
 
 export interface VoiceOption {
@@ -33,26 +35,39 @@ const VOICE_STORAGE_KEY = 'vitalia-voice';
 
 const VOICE_PREFERENCE_EVENT = 'vitalia-voice-changed';
 
+let sessionVoice: VoiceId | null = null;
+
 export function isVoiceId(value: unknown): value is VoiceId {
   return value === 'dalia' || value === 'jorge';
 }
 
 export function getVoicePreference(): VoiceId {
   if (typeof window === 'undefined') return DEFAULT_VOICE;
+  if (!hasCategoryConsent('preferences')) {
+    return sessionVoice ?? DEFAULT_VOICE;
+  }
   try {
     const stored = window.localStorage.getItem(VOICE_STORAGE_KEY);
-    return isVoiceId(stored) ? stored : DEFAULT_VOICE;
-  } catch {
+    if (isVoiceId(stored)) return stored;
+    if (sessionVoice) {
+      window.localStorage.setItem(VOICE_STORAGE_KEY, sessionVoice);
+      return sessionVoice;
+    }
     return DEFAULT_VOICE;
+  } catch {
+    return sessionVoice ?? DEFAULT_VOICE;
   }
 }
 
 export function setVoicePreference(voice: VoiceId) {
   if (typeof window === 'undefined') return;
-  try {
-    window.localStorage.setItem(VOICE_STORAGE_KEY, voice);
-  } catch {
-    /* storage unavailable: the choice still applies for this session */
+  sessionVoice = voice;
+  if (hasCategoryConsent('preferences')) {
+    try {
+      window.localStorage.setItem(VOICE_STORAGE_KEY, voice);
+    } catch {
+      /* storage unavailable: the choice still applies for this session */
+    }
   }
   window.dispatchEvent(
     new CustomEvent<VoiceId>(VOICE_PREFERENCE_EVENT, { detail: voice }),
@@ -65,11 +80,19 @@ export function subscribeVoicePreference(onChange: () => void): () => void {
   const handleStorage = (event: StorageEvent) => {
     if (event.key === VOICE_STORAGE_KEY) onChange();
   };
+  const handleConsentChange = () => {
+    if (!hasCategoryConsent('preferences')) {
+      sessionVoice = null;
+    }
+    onChange();
+  };
   window.addEventListener('storage', handleStorage);
   window.addEventListener(VOICE_PREFERENCE_EVENT, onChange);
+  window.addEventListener(CONSENT_CHANGED_EVENT, handleConsentChange);
   return () => {
     window.removeEventListener('storage', handleStorage);
     window.removeEventListener(VOICE_PREFERENCE_EVENT, onChange);
+    window.removeEventListener(CONSENT_CHANGED_EVENT, handleConsentChange);
   };
 }
 
