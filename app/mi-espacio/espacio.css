@@ -78,14 +78,14 @@
 }
 
 .me-tabs.ts-rubber-container .ts-rubber-thumb {
-  background: #ffffff;
-  box-shadow: 0 2px 8px rgba(123, 70, 184, 0.12);
+  background: var(--teal-dark, #264653);
+  box-shadow: 0 2px 10px rgba(15, 92, 92, 0.28);
 }
 
 .me-tabs.ts-rubber-container .me-tab.is-active,
 .me-tabs.ts-rubber-container .me-tab.is-active:hover {
   background: transparent;
-  color: var(--purple);
+  color: #ffffff;
   box-shadow: none;
 }
 
