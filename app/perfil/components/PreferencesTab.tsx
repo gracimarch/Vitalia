@@ -1,12 +1,12 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import {
   BellRingIcon,
   ClockIcon,
   CookieIcon,
   MailIcon,
-  SparklesIcon,
+  SquareIcon,
   Volume2Icon,
 } from '@animateicons/react/lucide';
 import {
@@ -58,20 +58,34 @@ export default function PreferencesTab({
     getConsentServerSnapshot,
   );
   const canPersistDevicePreferences = Boolean(consent?.preferences);
+  const [isPreviewPlaying, setIsPreviewPlaying] = useState(false);
+
+  useEffect(() => {
+    VoiceService.onSpeakingStateChange = setIsPreviewPlaying;
+    return () => {
+      if (VoiceService.onSpeakingStateChange === setIsPreviewPlaying) {
+        VoiceService.onSpeakingStateChange = null;
+      }
+      VoiceService.stop();
+    };
+  }, []);
 
   const changeVoice = (value: string) => {
     if (!isVoiceId(value)) return;
+    if (isPreviewPlaying) {
+      VoiceService.stop();
+    }
     setVoicePreference(value);
   };
 
-  const summaryParts = [
-    preferences.dailyReminder
-      ? `Recordatorio diario a las ${preferences.reminderTime}`
-      : 'Sin recordatorio diario',
-    preferences.weeklySummary ? 'resumen semanal' : null,
-    preferences.personalizedTips ? 'consejos personalizados' : null,
-    preferences.newsletter ? 'novedades por correo' : null,
-  ].filter(Boolean);
+  const handleToggleVoicePreview = () => {
+    if (isPreviewPlaying) {
+      VoiceService.stop();
+      setIsPreviewPlaying(false);
+    } else {
+      VoiceService.speak(VOICE_DEMO_TEXT);
+    }
+  };
 
   return (
     <>
@@ -140,16 +154,6 @@ export default function PreferencesTab({
             onChange={(checked) => onChange('newsletter', checked)}
           />
         </div>
-
-        <div className="profile-pref-summary">
-          <span className="profile-pref-summary-icon" aria-hidden>
-            <SparklesIcon size={18} />
-          </span>
-          <div>
-            <strong>Tu experiencia ahora</strong>
-            <p>{summaryParts.join(' · ')}.</p>
-          </div>
-        </div>
       </ProfileSection>
 
       <ProfileSection
@@ -175,10 +179,15 @@ export default function PreferencesTab({
             type="button"
             variant="soft"
             size="sm"
-            onClick={() => VoiceService.speak(VOICE_DEMO_TEXT)}
+            onClick={handleToggleVoicePreview}
+            aria-pressed={isPreviewPlaying}
           >
-            <Volume2Icon size={15} aria-hidden />
-            Escuchar muestra
+            {isPreviewPlaying ? (
+              <SquareIcon size={14} aria-hidden />
+            ) : (
+              <Volume2Icon size={15} aria-hidden />
+            )}
+            {isPreviewPlaying ? 'Detener muestra' : 'Escuchar muestra'}
           </Button>
           <span className="profile-inline-note">
             {canPersistDevicePreferences
@@ -214,11 +223,6 @@ export default function PreferencesTab({
           </Button>
         </div>
       </ProfileSection>
-
-      <p className="profile-inline-note">
-        El resto de preferencias se guardan junto a tu perfil y puedes
-        cambiarlas cuando quieras.
-      </p>
     </>
   );
 }

@@ -293,25 +293,6 @@ body.consent-scroll-lock {
   line-height: 1.5;
 }
 
-.cookie-category .ui-switch-track {
-  border-radius: 9999px;
-  corner-shape: round;
-  background-image: none;
-  background-color: #ddd6e8;
-  transition: background-color 0.22s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.cookie-category .ui-switch-thumb {
-  border-radius: 50%;
-  will-change: transform;
-  transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.cookie-category .ui-switch > input:checked + .ui-switch-track {
-  background-image: none;
-  background-color: var(--purple);
-}
-
 .cookie-modal-note {
   margin: 0.15rem 0 0;
   font-size: 0.77rem;

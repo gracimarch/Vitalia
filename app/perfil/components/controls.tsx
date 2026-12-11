@@ -73,18 +73,17 @@ export function SaveBar({
 }) {
   const resetHover = useIconHover();
   const saveHover = useIconHover();
+
+  if (!dirty && !saving) return null;
+
   const statusTitle = saving
     ? 'Guardando cambios…'
-    : dirty
-      ? 'Tienes cambios sin guardar'
-      : 'Todo está guardado';
+    : 'Tienes cambios sin guardar';
   const statusText = saving
     ? 'Sincronizando con tu cuenta'
-    : dirty
-      ? errorCount > 0
-        ? `${errorCount} campo${errorCount === 1 ? '' : 's'} por revisar`
-        : 'Guarda cuando estés listo'
-      : 'Tu perfil está actualizado';
+    : errorCount > 0
+      ? `${errorCount} campo${errorCount === 1 ? '' : 's'} por revisar`
+      : 'Guarda cuando estés listo';
 
   return (
     <div
@@ -93,12 +92,6 @@ export function SaveBar({
       }`}
     >
       <div className="profile-savebar-status" role="status" aria-live="polite">
-        <span
-          className={`profile-savebar-dot${dirty ? ' is-dirty' : ''}${
-            errorCount > 0 ? ' has-errors' : ''
-          }`}
-          aria-hidden
-        />
         <div>
           <strong>{statusTitle}</strong>
           <span>{statusText}</span>

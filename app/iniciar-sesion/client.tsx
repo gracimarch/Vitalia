@@ -11,8 +11,18 @@ import {
   browserSessionPersistence,
 } from "firebase/auth";
 import { auth } from "@/lib/firebase";
-import { useAuth, isLocalDev } from "@/lib/auth-context";
+import {
+  useAuth,
+  isLocalDev,
+  isUserEmailVerified,
+  sanitizeRedirectPath,
+} from "@/lib/auth-context";
 import AuthGuard from "@/components/auth/AuthGuard";
+import {
+  authenticateWithGoogle,
+  GoogleAuthButton,
+  mapGoogleAuthError,
+} from "@/components/auth/GoogleAuthButton";
 import { Button } from "@/components/ui/Button";
 import { FieldError, TextInput } from "@/components/ui/FormControls";
 import HeroBotanicalLandscape from "@/components/ui/HeroBotanicalLandscape";
@@ -46,6 +56,7 @@ function LoginForm() {
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(true);
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [errors, setErrors] = useState<LoginErrors>({});
   const [resetSent, setResetSent] = useState(false);
   const [lastResetTime, setLastResetTime] = useState<number>(0);
@@ -103,8 +114,23 @@ function LoginForm() {
         ? browserLocalPersistence
         : browserSessionPersistence;
       await setPersistence(auth, persistence);
-      await signInWithEmailAndPassword(auth, email, password);
-      router.push("/mi-espacio");
+      const credential = await signInWithEmailAndPassword(auth, email, password);
+      const redirectParam =
+        typeof window !== "undefined"
+          ? new URLSearchParams(window.location.search).get("redirect")
+          : null;
+      const target = sanitizeRedirectPath(redirectParam, "/mi-espacio");
+
+      if (!isUserEmailVerified(credential.user)) {
+        const verifyUrl =
+          target !== "/mi-espacio"
+            ? `/verificar-correo?redirect=${encodeURIComponent(target)}`
+            : "/verificar-correo";
+        router.replace(verifyUrl);
+        return;
+      }
+
+      router.push(target);
     } catch (err) {
       const code = (err as { code?: string }).code ?? "";
       const message = mapFirebaseError(code);
@@ -120,6 +146,40 @@ function LoginForm() {
       }
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleGoogleLogin = async () => {
+    setErrors({});
+    setGoogleLoading(true);
+    try {
+      const persistence = rememberMe
+        ? browserLocalPersistence
+        : browserSessionPersistence;
+      await setPersistence(auth, persistence);
+      const { hasProfile } = await authenticateWithGoogle();
+      const redirectParam =
+        typeof window !== "undefined"
+          ? new URLSearchParams(window.location.search).get("redirect")
+          : null;
+      const safeRedirect = sanitizeRedirectPath(redirectParam, "");
+
+      if (hasProfile) {
+        router.replace(safeRedirect || "/mi-espacio");
+      } else {
+        const query = safeRedirect
+          ? `?redirect=${encodeURIComponent(safeRedirect)}`
+          : "";
+        router.replace(`/completar-perfil${query}`);
+      }
+    } catch (err) {
+      const code = (err as { code?: string }).code ?? "";
+      const message = mapGoogleAuthError(code);
+      if (message) {
+        setErrors({ form: message });
+      }
+    } finally {
+      setGoogleLoading(false);
     }
   };
 
@@ -209,6 +269,17 @@ function LoginForm() {
                 </p>
               </div>
 
+              <GoogleAuthButton
+                label="Continuar con Google"
+                loading={googleLoading}
+                disabled={loading || googleLoading}
+                onClick={handleGoogleLogin}
+              />
+
+              <div className="auth-divider" aria-hidden="true">
+                <span>o con tu correo</span>
+              </div>
+
               <TextInput
                 id="loginEmail"
                 label="Correo electrónico"
@@ -269,6 +340,7 @@ function LoginForm() {
                   fullWidth
                   loading={loading}
                   loadingText="Iniciando..."
+                  disabled={loading || googleLoading}
                 >
                   Iniciar sesión
                 </Button>
@@ -276,7 +348,7 @@ function LoginForm() {
 
               <p className="reg-login-row">
                 ¿No tienes cuenta?{" "}
-                <Link href="/crear-cuenta">Crear cuenta gratis</Link>
+                <Link href="/crear-cuenta">Crear cuenta</Link>
               </p>
             </div>
           </form>
