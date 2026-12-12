@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
+import { SKY_PALETTES, type SkyPeriod } from "@/lib/sky";
 
 export interface HeroCloudsProps {
   /** Where the cloud clusters are anchored vertically (default 'top'). */
@@ -13,6 +14,8 @@ export interface HeroCloudsProps {
   resolution?: number;
   /** Whether pointer movement subtly influences the clouds (default false). */
   interactive?: boolean;
+  /** Time-of-day sky palette (default 'noon'). */
+  skyPeriod?: SkyPeriod;
   className?: string;
   style?: React.CSSProperties;
 }
@@ -63,6 +66,9 @@ uniform float uWind;
 uniform float uBillow;
 uniform float uAnchorMode; // 0.0 = top, 1.0 = bottom, 2.0 = full
 uniform vec2 uPointer;
+uniform vec3 uSkyTop;
+uniform vec3 uSkyMid;
+uniform vec3 uSkyBottom;
 
 // Lightweight 2D hash & value noise for normalized 4-octave FBM
 float hash21(vec2 p) {
@@ -147,12 +153,9 @@ void main() {
   float cloudAlpha = smoothstep(0.50, 0.68, field) * anchorMask;
   cloudAlpha = smoothstep(0.0, 1.0, cloudAlpha);
 
-  // Clean, soft warm orange-apricot sky gradient (richer at top for crisp white text contrast)
-  vec3 skyTop = vec3(0.910, 0.459, 0.314);    // #e87550
-  vec3 skyMid = vec3(0.957, 0.596, 0.431);    // #f4986e
-  vec3 skyBottom = vec3(0.988, 0.788, 0.635); // #fcc9a2
-  vec3 skyColor = mix(skyBottom, skyMid, smoothstep(0.0, 0.55, vUv.y));
-  skyColor = mix(skyColor, skyTop, smoothstep(0.55, 1.0, vUv.y));
+  // Time-of-day sky gradient (richer at top for crisp white text contrast)
+  vec3 skyColor = mix(uSkyBottom, uSkyMid, smoothstep(0.0, 0.55, vUv.y));
+  skyColor = mix(skyColor, uSkyTop, smoothstep(0.55, 1.0, vUv.y));
 
   // Crisp pure-white clouds with subtle cool-white volume shading, toned down at the very top edge
   vec3 cloudWhite = vec3(1.000, 1.000, 1.000);    // #ffffff
@@ -193,15 +196,36 @@ export default function HeroClouds({
   billow = 0.45,
   resolution = 0.18,
   interactive = false,
+  skyPeriod = "noon",
   className = "",
   style,
 }: HeroCloudsProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const propsRef = useRef({ anchor, wind, billow, resolution, interactive });
+  const renderFrameRef = useRef<(() => void) | null>(null);
+  const propsRef = useRef({
+    anchor,
+    wind,
+    billow,
+    resolution,
+    interactive,
+    skyPeriod,
+  });
 
   useEffect(() => {
-    propsRef.current = { anchor, wind, billow, resolution, interactive };
-  }, [anchor, wind, billow, resolution, interactive]);
+    propsRef.current = {
+      anchor,
+      wind,
+      billow,
+      resolution,
+      interactive,
+      skyPeriod,
+    };
+  }, [anchor, wind, billow, resolution, interactive, skyPeriod]);
+
+  // Repaint with the new palette when the time-of-day period changes.
+  useEffect(() => {
+    renderFrameRef.current?.();
+  }, [skyPeriod]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -286,6 +310,9 @@ export default function HeroClouds({
     const uBillowLoc = gl.getUniformLocation(program, "uBillow");
     const uAnchorModeLoc = gl.getUniformLocation(program, "uAnchorMode");
     const uPointerLoc = gl.getUniformLocation(program, "uPointer");
+    const uSkyTopLoc = gl.getUniformLocation(program, "uSkyTop");
+    const uSkyMidLoc = gl.getUniformLocation(program, "uSkyMid");
+    const uSkyBottomLoc = gl.getUniformLocation(program, "uSkyBottom");
 
     gl.useProgram(program);
 
@@ -336,8 +363,10 @@ export default function HeroClouds({
         wind: w,
         billow: b,
         interactive: inter,
+        skyPeriod: period,
       } = propsRef.current;
       const anchorCode = a === "top" ? 0.0 : a === "bottom" ? 1.0 : 2.0;
+      const palette = SKY_PALETTES[period];
 
       if (inter) {
         pointer.x += (pointer.tx - pointer.x) * 0.05;
@@ -353,9 +382,18 @@ export default function HeroClouds({
       gl.uniform1f(uBillowLoc, b);
       gl.uniform1f(uAnchorModeLoc, anchorCode);
       gl.uniform2f(uPointerLoc, pointer.x, pointer.y);
+      gl.uniform3f(uSkyTopLoc, palette.top[0], palette.top[1], palette.top[2]);
+      gl.uniform3f(uSkyMidLoc, palette.mid[0], palette.mid[1], palette.mid[2]);
+      gl.uniform3f(
+        uSkyBottomLoc,
+        palette.bottom[0],
+        palette.bottom[1],
+        palette.bottom[2],
+      );
 
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
+    renderFrameRef.current = renderFrame;
 
     const tick = (now: number) => {
       if (cancelled || !isVisible || document.hidden) {
@@ -420,6 +458,7 @@ export default function HeroClouds({
 
     return () => {
       cancelled = true;
+      renderFrameRef.current = null;
       if (rafId) window.cancelAnimationFrame(rafId);
       intersectionObs.disconnect();
       resizeObs.disconnect();
@@ -434,6 +473,8 @@ export default function HeroClouds({
     };
   }, [interactive]);
 
+  const palette = SKY_PALETTES[skyPeriod];
+
   return (
     <canvas
       ref={canvasRef}
@@ -447,8 +488,8 @@ export default function HeroClouds({
         display: "block",
         pointerEvents: "none",
         zIndex: 0,
-        backgroundColor: "#a6e9ff",
-        backgroundImage: "linear-gradient(180deg, #9be4ff 0%, #b8efff 100%)",
+        backgroundColor: palette.cssMid,
+        backgroundImage: `linear-gradient(180deg, ${palette.cssTop} 0%, ${palette.cssMid} 48%, ${palette.cssBottom} 100%)`,
         ...style,
       }}
     />

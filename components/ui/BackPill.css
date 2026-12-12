@@ -1,0 +1,103 @@
+/* ═══════════════════════════════════════════════════════════════
+   COMPONENT: BackPill
+   Black, pill-shaped back control used on resource detail views.
+   ═══════════════════════════════════════════════════════════════ */
+
+.back-pill {
+  position: fixed;
+  top: 84px;
+  left: clamp(16px, 3vw, 28px);
+  z-index: 60;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 42px;
+  padding: 0.5rem 1.05rem 0.5rem 0.85rem;
+
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius-pill, 999px);
+  corner-shape: squircle;
+
+  background: #121016;
+  color: #fff;
+  font-family: var(--font-primary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+
+  box-shadow:
+    0 10px 28px rgba(8, 6, 14, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+
+  transition:
+    background-color 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.25s var(--ease-spring, ease);
+}
+
+.back-pill__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.25s var(--ease-spring, ease);
+}
+
+.back-pill__label {
+  display: inline-block;
+}
+
+.back-pill:hover {
+  background: #211d27;
+  box-shadow:
+    0 12px 34px rgba(8, 6, 14, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transform: translateY(-1px);
+}
+
+.back-pill:hover .back-pill__icon {
+  transform: translateX(-2px);
+}
+
+.back-pill:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.back-pill:focus-visible {
+  outline: 2px solid var(--purple, #b571de);
+  outline-offset: 3px;
+}
+
+.back-pill--inline {
+  position: static;
+  top: auto;
+  left: auto;
+}
+
+@media (max-width: 640px) {
+  .back-pill {
+    top: 76px;
+    min-height: 38px;
+    padding: 0.42rem 0.9rem 0.42rem 0.72rem;
+    font-size: 0.78rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .back-pill,
+  .back-pill__icon {
+    transition: none;
+  }
+
+  .back-pill:hover {
+    transform: none;
+  }
+
+  .back-pill:hover .back-pill__icon {
+    transform: none;
+  }
+}

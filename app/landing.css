@@ -25,12 +25,34 @@
 /* ── Botanical Landscape Background ── */
 .hero-botanical {
   --hero-noise-opacity: 0.28;
+  --hero-sky-top: #e87550;
+  --hero-sky-mid: #f4986e;
+  --hero-sky-bottom: #fcc9a2;
   position: absolute;
   inset: 0;
   overflow: hidden;
   pointer-events: none;
   user-select: none;
-  background: linear-gradient(180deg, #c96f5e 0%, #d88876 48%, #f5b99e 100%);
+  background: linear-gradient(
+    180deg,
+    var(--hero-sky-top) 0%,
+    var(--hero-sky-mid) 48%,
+    var(--hero-sky-bottom) 100%
+  );
+}
+
+/* Time-of-day skies (mirrors lib/sky.ts). The WebGL canvas paints the same
+   palette; these variables keep the pre-canvas fallback in sync. */
+.hero-botanical[data-sky-period="morning"] {
+  --hero-sky-top: #4bb8a6;
+  --hero-sky-mid: #8adfce;
+  --hero-sky-bottom: #c9fff3;
+}
+
+.hero-botanical[data-sky-period="night"] {
+  --hero-sky-top: #111c33;
+  --hero-sky-mid: var(--indigo-dark);
+  --hero-sky-bottom: var(--indigo);
 }
 
 .hero-botanical-canvas {
@@ -235,16 +257,64 @@
   transform: translateX(3px);
 }
 
+.hero-cta-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 30px;
+  --hero-cta-height: calc(1.05rem * 1.6 + 0.85rem * 2);
+}
+.hero-cta-group .btn-hero {
+  margin-top: 0;
+}
+.hero-cta-group .ui-btn {
+  text-shadow: none;
+}
+.hero-cta-group .ui-btn--secondary,
+.hero-cta-group .ui-btn--secondary:hover:not(:disabled) {
+  border-color: #fffdfb;
+  color: #fffdfb;
+}
+.hero-cta-group .ui-btn--secondary {
+  height: var(--hero-cta-height);
+  min-height: 0;
+  padding-block: 0;
+  padding-inline: 2.25rem;
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+.hero-cta-group .ui-btn--secondary:hover:not(:disabled) {
+  background-color: rgba(255, 253, 251, 0.12);
+  box-shadow: 0 4px 16px rgba(58, 38, 84, 0.18);
+}
+
 @media (max-width: 768px) {
   .btn-hero {
     margin-top: 24px;
     padding: 0.65rem 1.5rem;
     font-size: 16px;
   }
+  .hero-cta-group {
+    margin-top: 24px;
+    gap: 0.75rem;
+    --hero-cta-height: calc(1rem * 1.6 + 0.65rem * 2);
+  }
+  .hero-cta-group .ui-btn--secondary {
+    padding-inline: 1.5rem;
+    font-size: 16px;
+  }
 }
 @media (max-width: 480px) {
   .btn-hero {
     padding: 0.6rem 1.35rem;
+  }
+  .hero-cta-group {
+    --hero-cta-height: calc(1rem * 1.6 + 0.6rem * 2);
+  }
+  .hero-cta-group .ui-btn--secondary {
+    padding-inline: 1.35rem;
   }
 }
 
@@ -259,6 +329,7 @@
 
 #magic-bento-root {
   margin-bottom: 1rem;
+  scroll-margin-top: 80px;
 }
 
 .landing-bento-inner {

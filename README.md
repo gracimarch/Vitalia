@@ -94,6 +94,23 @@ La plataforma está diseñada para cualquier persona que quiera mejorar sus háb
 | `pnpm voice:check` | Verifica que existan todos los clips de voz de las rutinas |
 | `pnpm voice:generate` | Genera los clips que falten para Dalia y Jorge (`--force` para regenerar todo) |
 
+### Modo de desarrollo local (pruebas)
+
+El modo de pruebas está estrictamente aislado y solo se activa con
+`NODE_ENV=development` y la variable `NEXT_PUBLIC_LOCAL_DEV_MODE="true"` (la
+definen en `.env.local`). En ese modo:
+
+- La aplicación se autentica siempre como el usuario fijo `dev`; los
+  formularios de `/crear-cuenta` e `/iniciar-sesion` ignoran el correo y la
+  contraseña introducidos.
+- El usuario `dev` tiene preferencias por defecto fijas y sus cambios se
+  guardan en el dispositivo (localStorage).
+- Cualquier cambio en preferencias del perfil (`/perfil`) regenera el plan
+  personalizado automáticamente.
+- No se toca Firebase Authentication ni Firestore para el usuario `dev`.
+
+Nunca actives `NEXT_PUBLIC_LOCAL_DEV_MODE` en producción.
+
 ### Voces de las rutinas
 
 La guía por voz usa clips MP3 pregrabados (`public/assets/audios/voces/`), no

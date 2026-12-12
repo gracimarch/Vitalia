@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import CategoryPills from "@/components/blog/CategoryPills";
 import { Button } from "@/components/ui/Button";
+import { Pill } from "@/components/ui/Pill";
 import { ContentEmptyState, ContentHubShell } from "@/components/ui/ContentHub";
 import { normalizeImg, stripHtml } from "@/lib/content-helpers";
 import {
@@ -107,12 +108,14 @@ function FeaturedArticle({ article }: { article: Article }) {
             </div>
           )}
           <div className="blog-featured-scrim" aria-hidden="true" />
-          <span className="blog-featured-cta">
+          <Pill
+            size="sm"
+            icon={<ArrowRightIcon ref={arrowHover.ref} size={14} />}
+            iconPosition="right"
+            className="blog-featured-cta"
+          >
             Leer artículo
-            <span className="blog-featured-cta-arrow" aria-hidden="true">
-              <ArrowRightIcon ref={arrowHover.ref} size={14} />
-            </span>
-          </span>
+          </Pill>
         </div>
       </Link>
     </>
@@ -191,12 +194,14 @@ function ArticleCard({ article, index }: { article: Article; index: number }) {
             </div>
           )}
           <div className="blog-article-card-scrim" aria-hidden="true" />
-          <span className="blog-article-card-cta">
+          <Pill
+            size="sm"
+            icon={<ArrowRightIcon ref={arrowHover.ref} size={14} />}
+            iconPosition="right"
+            className="blog-article-card-cta"
+          >
             Leer artículo
-            <span className="blog-article-card-cta-arrow" aria-hidden="true">
-              <ArrowRightIcon ref={arrowHover.ref} size={14} />
-            </span>
-          </span>
+          </Pill>
         </div>
       </Link>
     </article>

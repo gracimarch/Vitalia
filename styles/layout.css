@@ -139,6 +139,24 @@ main {
   box-shadow: none;
 }
 
+/* On the transparent hero header the RubberSegment thumb is the only
+   active background: keep it dark teal and stop the item's translucent
+   white highlight from painting over (and lightening) it. */
+.header--transparent .header-nav .ts-rubber-thumb.ui-pill {
+  background: var(--teal-dark);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 2px 12px rgba(18, 32, 38, 0.35);
+}
+
+.header--transparent .header-nav .ts-rubber-item.active,
+.header--transparent .header-nav .ts-rubber-item.is-active,
+.header--transparent .header-nav .ts-rubber-item.active:hover,
+.header--transparent .header-nav .ts-rubber-item.is-active:hover {
+  background: transparent;
+  box-shadow: none;
+  color: #ffffff;
+}
+
 .header--transparent .nav-login-link {
   color: rgba(255, 255, 255, 0.92);
   border-color: rgba(255, 255, 255, 0.6);

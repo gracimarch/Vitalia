@@ -135,7 +135,7 @@ export function computeHeroLayout(width: number, height: number): HeroLayoutRect
       landRight: { x: width - landRightW + 0.16 * width, y: safeH - landRightH + 0.34 * safeH, width: landRightW, height: landRightH },
       plants: {
         'bell-flower-left': { x: -0.04 * width, y: safeH - bellLeftH + 0.015 * safeH, width: bellLeftW, height: bellLeftH },
-        'tulip-small': { x: 0.3 * width, y: safeH - tulipSmallH - 0.13 * safeH, width: tulipSmallW, height: tulipSmallH },
+        'tulip-small': { x: 0.27 * width, y: safeH - tulipSmallH - 0.16 * safeH, width: tulipSmallW, height: tulipSmallH },
         'daisy-center': { x: 0.45 * width, y: safeH - daisyH + 0.01 * safeH, width: daisyW, height: daisyH },
         'tulip-large': { x: width - tulipLargeW - 0.1 * width, y: safeH - tulipLargeH + 0.01 * safeH, width: tulipLargeW, height: tulipLargeH },
         'bell-flower-right': { x: width - bellRightW + 0.065 * width, y: safeH - bellRightH + 0.015 * safeH, width: bellRightW, height: bellRightH },
@@ -165,7 +165,7 @@ export function computeHeroLayout(width: number, height: number): HeroLayoutRect
     landRight: { x: width - landRightW + 0.12 * width, y: safeH - landRightH + 0.42 * safeH, width: landRightW, height: landRightH },
     plants: {
       'bell-flower-left': { x: -0.025 * width, y: safeH - bellLeftH + 0.02 * safeH, width: bellLeftW, height: bellLeftH },
-      'tulip-small': { x: 0.33 * width, y: safeH - tulipSmallH - 0.1 * safeH, width: tulipSmallW, height: tulipSmallH },
+      'tulip-small': { x: 0.3 * width, y: safeH - tulipSmallH - 0.13 * safeH, width: tulipSmallW, height: tulipSmallH },
       'daisy-center': { x: 0.465 * width, y: safeH - daisyH + 0.015 * safeH, width: daisyW, height: daisyH },
       'tulip-large': { x: width - tulipLargeW - 0.12 * width, y: safeH - tulipLargeH + 0.015 * safeH, width: tulipLargeW, height: tulipLargeH },
       'bell-flower-right': { x: width - bellRightW + 0.09 * width, y: safeH - bellRightH + 0.02 * safeH, width: bellRightW, height: bellRightH },

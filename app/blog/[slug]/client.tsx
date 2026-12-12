@@ -5,6 +5,7 @@ import { useIconHover } from '@animateicons/react';
 import { useState, useEffect, useMemo } from 'react';
 import { getCategoryColor } from '@/lib/blog-categories';
 import { normalizeImg } from '@/lib/content-helpers';
+import BackPill from '@/components/ui/BackPill';
 import {
   ClockIcon,
   HeartIcon,
@@ -107,7 +108,6 @@ function useActiveSection(ids: string[]) {
    ARTICLE CLIENT
    ══════════════════════════════════════════════════════════════ */
 export default function ArticleClient({ article }: { article: Article }) {
-  const breadcrumbBackHover = useIconHover();
   const tocSummaryHover = useIconHover({
     trigger: [
       { icon: 'list', trigger: 'hover' },
@@ -165,6 +165,7 @@ export default function ArticleClient({ article }: { article: Article }) {
 
         {/* ── Hero banner ────────────────────────────────── */}
         <header className="article-hero">
+          <BackPill fallbackHref="/blog" />
           {!imgErr ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -178,9 +179,6 @@ export default function ArticleClient({ article }: { article: Article }) {
           )}
           <div className="article-hero-overlay" style={{ background: `linear-gradient(to top, rgba(10,6,20,0.9) 0%, rgba(10,6,20,0.52) 48%, rgba(10,6,20,0.08) 100%)` }} />
           <div className="article-hero-content">
-            <nav className="article-breadcrumb" aria-label="Ruta de navegación">
-              <Link href="/blog" {...breadcrumbBackHover.triggerProps}><ArrowLeftIcon ref={breadcrumbBackHover.ref} size={14} aria-hidden /> Volver al blog</Link>
-            </nav>
             <h1 className="article-hero-title">{article.title}</h1>
             <div className="article-hero-meta">
               <span className="article-cat-badge">

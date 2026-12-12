@@ -14,6 +14,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { animate, motion, useMotionValue, useReducedMotion } from 'framer-motion';
 import { useIconHover } from '@animateicons/react';
+import './Pill.css';
 import './ToggleSelection.css';
 
 /**
@@ -427,7 +428,12 @@ export function ToggleSelection<T extends string = string>({
       {rubberEnabled && thumbReady && activeIndex >= 0 && (
         <motion.div
           aria-hidden="true"
-          className={['ts-rubber-thumb', rubber?.thumbClassName]
+          className={[
+            'ts-rubber-thumb',
+            'ui-atom-pill',
+            'ui-atom-pill--thumb',
+            rubber?.thumbClassName,
+          ]
             .filter(Boolean)
             .join(' ')}
           style={{
