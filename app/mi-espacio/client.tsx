@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useIconHover } from "@animateicons/react";
@@ -21,10 +21,15 @@ import { ToggleSelection } from "@/components/ui/ToggleSelection";
 import { db } from "@/lib/firebase";
 import { DEV_USER, isLocalDev, useAuth } from "@/lib/auth-context";
 import {
+  createDevProfile,
+  readDevProfile,
+} from "@/lib/local-dev";
+import {
   generateAndPersistPlan,
   shouldRegeneratePlan,
 } from "@/lib/plan-service";
 import {
+  getLocalEngagementSnapshot,
   recordMoodInFirestore,
   syncUserEngagement,
 } from "@/lib/progress-service";
@@ -47,6 +52,11 @@ import {
   getMinutesFromDuration,
   getTimeGreeting,
 } from "@/components/mi-espacio/helpers";
+import {
+  clearMiEspacioReturn,
+  readMiEspacioReturn,
+  writeMiEspacioReturn,
+} from "@/lib/mi-espacio-return";
 import type {
   ChecklistItem,
   DietaItem,
@@ -209,6 +219,157 @@ function Dashboard({
   const [activeTab, setActiveTab] = useState<EspacioTab>(initialNav.tab);
   const [planFilter, setPlanFilter] = useState<PlanFilter>(initialNav.filter);
 
+  // ── Return-to-Mi-Espacio context ──────────────────────────────────────
+  // Keep the current view in a ref so link clicks and unmounts can snapshot
+  // exactly what the user was looking at before opening a resource.
+  const returnStateRef = useRef({ tab: activeTab, filter: planFilter });
+  const pendingScrollRestore = useRef<number | null>(null);
+  const [restoreNonce, forceRestore] = useState(0);
+
+  useEffect(() => {
+    returnStateRef.current = { tab: activeTab, filter: planFilter };
+  }, [activeTab, planFilter]);
+
+  const persistReturnState = useCallback(() => {
+    writeMiEspacioReturn({
+      ...returnStateRef.current,
+      scrollY: window.scrollY,
+    });
+  }, []);
+
+  // Capture any in-app navigation out of Mi Espacio (resource cards, hero
+  // actions, header/footer links) before the route changes.
+  useEffect(() => {
+    const handleDocumentClick = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0) return;
+      if (!(event.target instanceof Element)) return;
+
+      const anchor = event.target.closest<HTMLAnchorElement>("a[href]");
+      if (!anchor) return;
+      if (anchor.target && anchor.target !== "_self") return;
+      if (anchor.hasAttribute("download")) return;
+
+      const href = anchor.getAttribute("href");
+      if (
+        !href ||
+        href.startsWith("#") ||
+        href.startsWith("mailto:") ||
+        href.startsWith("tel:")
+      ) {
+        return;
+      }
+
+      try {
+        const url = new URL(anchor.href, window.location.origin);
+        if (url.origin !== window.location.origin) return;
+        if (url.pathname === "/mi-espacio") return;
+
+        persistReturnState();
+      } catch {
+        /* ignore malformed URLs */
+      }
+    };
+
+    document.addEventListener("click", handleDocumentClick, true);
+    return () => document.removeEventListener("click", handleDocumentClick, true);
+  }, [persistReturnState]);
+
+  // Safety net for programmatic navigation or history navigation.
+  useEffect(() => {
+    return () => persistReturnState();
+  }, [persistReturnState]);
+
+  // Restore tab, filter and scroll when returning from another screen.
+  useEffect(() => {
+    let cancelled = false;
+
+    // Defer so the initial client render matches the server markup, then
+    // hydrate the return snapshot without a synchronous setState-in-effect.
+    queueMicrotask(() => {
+      if (cancelled) return;
+
+      const saved = readMiEspacioReturn();
+      if (!saved) return;
+
+      pendingScrollRestore.current = saved.scrollY;
+      setActiveTab(saved.tab);
+      setPlanFilter(saved.filter);
+      // Ensure the scroll effect runs even when tab/filter are unchanged.
+      forceRestore((value) => value + 1);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    void restoreNonce;
+    const target = pendingScrollRestore.current;
+    if (target == null) return;
+
+    const root = document.documentElement;
+    const previousScrollBehavior = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
+
+    let cancelled = false;
+    let attempts = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    const applyScroll = () => {
+      if (cancelled) return;
+
+      window.scrollTo(0, target);
+      attempts += 1;
+
+      const reachedTarget = Math.abs(window.scrollY - target) <= 2;
+      if (!reachedTarget && attempts < 16) {
+        timer = setTimeout(applyScroll, 60);
+        return;
+      }
+
+      root.style.scrollBehavior = previousScrollBehavior;
+      pendingScrollRestore.current = null;
+      clearMiEspacioReturn();
+    };
+
+    const frame = requestAnimationFrame(() =>
+      requestAnimationFrame(applyScroll),
+    );
+
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(frame);
+      if (timer) clearTimeout(timer);
+      root.style.scrollBehavior = previousScrollBehavior;
+    };
+  }, [activeTab, planFilter, restoreNonce]);
+
+  // Keep the URL in sync (without a navigation/reload) so the browser history
+  // entry also remembers the exact tab and filter.
+  useEffect(() => {
+    const tabParam =
+      activeTab === "plan"
+        ? planFilter === "todo"
+          ? "plan"
+          : planFilter
+        : activeTab;
+
+    const url = new URL(window.location.href);
+    if (tabParam === "hoy") {
+      url.searchParams.delete("tab");
+    } else {
+      url.searchParams.set("tab", tabParam);
+    }
+
+    const nextUrl = `${url.pathname}${url.search}${url.hash}`;
+    const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+
+    if (nextUrl !== currentUrl) {
+      window.history.replaceState(window.history.state, "", nextUrl);
+    }
+  }, [activeTab, planFilter]);
+
   // Personalization & scores
   const [scoreState, setScoreState] = useState<ScoreState>("loading");
   const [generating, setGenerating] = useState(false);
@@ -359,6 +520,26 @@ function Dashboard({
       setPlanError(null);
 
       try {
+        if (isDemoUser) {
+          // Local dev mode is fully isolated: no Firestore reads/writes.
+          // The dev profile comes from the local dev profile (seeded with the
+          // fixed defaults), and the plan is generated without persistence.
+          const resolvedProfile = readDevProfile() ?? createDevProfile();
+          setProfile(resolvedProfile);
+          setGenerating(true);
+          const generated = await generateAndPersistPlan({
+            uid: user.uid,
+            profile: resolvedProfile,
+            engagement: getLocalEngagementSnapshot(),
+            rotationStep: 0,
+            skipFirestoreWrite: true,
+          });
+          if (!cancelled) {
+            applyScoreToState(generated);
+          }
+          return;
+        }
+
         const [scoreSnap, userSnap, engagement] = await Promise.all([
           getDoc(doc(db, "scores", user.uid)),
           getDoc(doc(db, "users", user.uid)),
@@ -371,16 +552,6 @@ function Dashboard({
         if (userSnap.exists()) {
           resolvedProfile = userSnap.data() as UserProfileData;
           setProfile(resolvedProfile);
-        } else if (isDemoUser && typeof window !== "undefined") {
-          try {
-            const rawLocal = window.localStorage.getItem("vitalia-dev-profile-v1");
-            if (rawLocal) {
-              resolvedProfile = JSON.parse(rawLocal) as UserProfileData;
-              setProfile(resolvedProfile);
-            }
-          } catch {
-            /* ignore local dev profile parse error */
-          }
         }
 
         const existingScore = scoreSnap.exists()

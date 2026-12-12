@@ -21,6 +21,11 @@ import {
 } from '@animateicons/react/lucide';
 import { auth } from '@/lib/firebase';
 import { DEV_USER, isLocalDev, useAuth } from '@/lib/auth-context';
+import {
+  createDevProfile,
+  writeDevProfile,
+  readDevProfile,
+} from '@/lib/local-dev';
 import { getActiveStreak, getProgress } from '@/lib/progress';
 import AuthGuard from '@/components/auth/AuthGuard';
 import { ToggleSelection } from '@/components/ui/ToggleSelection';
@@ -65,8 +70,6 @@ import {
   SaveBar,
 } from './components/controls';
 import './profile.css';
-
-const DEV_PROFILE_KEY = 'vitalia-dev-profile-v1';
 
 const TABS = [
   {
@@ -118,32 +121,8 @@ function buildDemoProfile(user: {
   email?: string | null;
   displayName?: string | null;
 }): UserProfile {
-  return normalizeProfile({
+  return createDevProfile({
     email: user.email ?? 'dev@vitalia.local',
-    firstName: 'Dev',
-    lastName: 'Vitalia',
-    country: 'España',
-    age: 32,
-    mobilityNeeds: [NO_MOBILITY_LIMIT],
-    physicalActivity: 'Moderado',
-    sessionDurationPref: 'medium',
-    workoutEnvironment: ['home_no_gear'],
-    dietType: 'omnivore',
-    dietaryRestrictions: [NO_RESTRICTION],
-    otherRestriction: '',
-    objetivos: ['reduce_stress', 'improve_sleep', 'more_energy'],
-    obstaculos: ['lack_of_time'],
-    stressLevel: 'moderate',
-    energyLevel: 'variable',
-    peakMoment: 'evening',
-    sleepChallenges: ['unrested'],
-    meditationExperience: 'occasional',
-    emotionalNeeds: ['calm_anxiety'],
-    contentInterests: ['mental_health', 'nutrition'],
-    lifestyleTags: ['balance_calm'],
-    cookingTimePref: 'moderate',
-    plan: 'free',
-    preferences: { ...DEFAULT_PREFERENCES },
     createdAt: new Date('2024-01-01').toISOString(),
   });
 }
@@ -164,31 +143,6 @@ function buildEmptyProfile(user: {
     plan: 'free',
     preferences: { ...DEFAULT_PREFERENCES },
   };
-}
-
-function readDevProfile(): UserProfile | null {
-  if (typeof window === 'undefined') return null;
-  try {
-    const raw = window.localStorage.getItem(DEV_PROFILE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as unknown;
-    if (!parsed || typeof parsed !== 'object') return null;
-    return normalizeProfile(parsed as UserProfile);
-  } catch {
-    return null;
-  }
-}
-
-function writeDevProfile(profile: UserProfile) {
-  if (typeof window === 'undefined') return;
-  try {
-    window.localStorage.setItem(
-      DEV_PROFILE_KEY,
-      JSON.stringify({ ...profile, updatedAt: new Date().toISOString() }),
-    );
-  } catch {
-    /* ignore unavailable storage */
-  }
 }
 
 function ProfileSkeleton() {
@@ -335,6 +289,16 @@ function ProfileContent() {
       setDevFallback(true);
       setLoading(false);
     };
+
+    // The local dev user is fully isolated from Firestore: never subscribe to
+    // (or write into) a potentially real `users/dev` document.
+    if (isDemoUser) {
+      applyDevFallback();
+      return () => {
+        active = false;
+        settled = true;
+      };
+    }
 
     const unsubscribe = subscribeToUserProfile(
       user.uid,
@@ -664,12 +628,14 @@ function ProfileContent() {
       setIsNewProfile(false);
 
       let planUpdated = false;
-      if (diff.wellness) {
+      // Any change to wellness or preference settings automatically refreshes
+      // the personalized plan, so the user never has to regenerate it by hand.
+      if (diff.wellness || diff.preferences) {
         try {
           await generateAndPersistPlan({
             uid: user.uid,
             profile: normalizedSaved,
-            skipFirestoreWrite: shouldUseLocalFallback,
+            skipFirestoreWrite: shouldUseLocalFallback || isDemoUser,
           });
           planUpdated = true;
         } catch (planErr) {
