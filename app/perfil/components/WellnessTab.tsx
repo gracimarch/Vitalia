@@ -1,13 +1,13 @@
-'use client';
+"use client";
 
-import { useMemo } from 'react';
+import { useMemo } from "react";
 import {
   DumbbellIcon,
   MoonIcon,
   SproutIcon,
   TargetIcon,
   UtensilsIcon,
-} from '@animateicons/react/lucide';
+} from "@animateicons/react/lucide";
 import {
   CONTENT_INTEREST_OPTIONS,
   COOKING_TIME_OPTIONS,
@@ -31,7 +31,7 @@ import {
   ensureOptions,
   type FieldErrors,
   type ProfileDraft,
-} from '@/lib/user-profile';
+} from "@/lib/user-profile";
 import {
   CheckboxCards,
   CheckboxChips,
@@ -40,25 +40,25 @@ import {
   Field,
   ProfileSection,
   TextInput,
-} from './controls';
+} from "./controls";
 
 export type WellnessField =
-  | 'physicalActivity'
-  | 'sessionDurationPref'
-  | 'dietType'
-  | 'stressLevel'
-  | 'energyLevel'
-  | 'peakMoment'
-  | 'meditationExperience'
-  | 'cookingTimePref';
+  | "physicalActivity"
+  | "sessionDurationPref"
+  | "dietType"
+  | "stressLevel"
+  | "energyLevel"
+  | "peakMoment"
+  | "meditationExperience"
+  | "cookingTimePref";
 
 export type WellnessArrayField =
-  | 'objetivos'
-  | 'obstaculos'
-  | 'workoutEnvironment'
-  | 'emotionalNeeds'
-  | 'contentInterests'
-  | 'lifestyleTags';
+  | "objetivos"
+  | "obstaculos"
+  | "workoutEnvironment"
+  | "emotionalNeeds"
+  | "contentInterests"
+  | "lifestyleTags";
 
 export default function WellnessTab({
   draft,
@@ -124,7 +124,8 @@ export default function WellnessTab({
     [draft.sleepChallenges],
   );
   const meditationOptions = useMemo(
-    () => ensureOption(MEDITATION_EXPERIENCE_OPTIONS, draft.meditationExperience),
+    () =>
+      ensureOption(MEDITATION_EXPERIENCE_OPTIONS, draft.meditationExperience),
     [draft.meditationExperience],
   );
   const emotionalOptions = useMemo(
@@ -187,7 +188,7 @@ export default function WellnessTab({
             name="physicalActivity"
             options={activityOptions}
             value={draft.physicalActivity}
-            onChange={(value) => onChange('physicalActivity', value)}
+            onChange={(value) => onChange("physicalActivity", value)}
             ariaLabel="Nivel de actividad física"
           />
         </Field>
@@ -202,7 +203,7 @@ export default function WellnessTab({
             name="sessionDurationPref"
             options={durationOptions}
             value={draft.sessionDurationPref}
-            onChange={(value) => onChange('sessionDurationPref', value)}
+            onChange={(value) => onChange("sessionDurationPref", value)}
             ariaLabel="Duración de sesión"
           />
         </Field>
@@ -217,7 +218,7 @@ export default function WellnessTab({
             name="workoutEnvironment"
             options={environmentOptions}
             values={draft.workoutEnvironment}
-            onToggle={(value) => onToggleArray('workoutEnvironment', value)}
+            onToggle={(value) => onToggleArray("workoutEnvironment", value)}
             ariaLabel="Entorno de entrenamiento"
           />
         </Field>
@@ -240,7 +241,7 @@ export default function WellnessTab({
             name="dietType"
             options={dietOptions}
             value={draft.dietType}
-            onChange={(value) => onChange('dietType', value)}
+            onChange={(value) => onChange("dietType", value)}
             ariaLabel="Tipo de alimentación"
           />
         </Field>
@@ -285,7 +286,7 @@ export default function WellnessTab({
             name="cookingTimePref"
             options={cookingOptions}
             value={draft.cookingTimePref}
-            onChange={(value) => onChange('cookingTimePref', value)}
+            onChange={(value) => onChange("cookingTimePref", value)}
             ariaLabel="Tiempo de cocina"
           />
         </Field>
@@ -308,7 +309,7 @@ export default function WellnessTab({
             name="stressLevel"
             options={stressOptions}
             value={draft.stressLevel}
-            onChange={(value) => onChange('stressLevel', value)}
+            onChange={(value) => onChange("stressLevel", value)}
             ariaLabel="Nivel de estrés"
           />
         </Field>
@@ -323,14 +324,14 @@ export default function WellnessTab({
             name="energyLevel"
             options={energyOptions}
             value={draft.energyLevel}
-            onChange={(value) => onChange('energyLevel', value)}
+            onChange={(value) => onChange("energyLevel", value)}
             ariaLabel="Nivel de energía"
           />
         </Field>
 
         <Field
           id="wellness-peak"
-          label="¿En qué momento del día prefieres cuidarte?"
+          label="¿En qué momento del día podrías dedicar tiempo a tu rutina de bienestar en Vitalia?"
           hint="Opcional."
           group
         >
@@ -338,7 +339,7 @@ export default function WellnessTab({
             name="peakMoment"
             options={peakOptions}
             value={draft.peakMoment}
-            onChange={(value) => onChange('peakMoment', value)}
+            onChange={(value) => onChange("peakMoment", value)}
             ariaLabel="Momento preferido"
           />
         </Field>
@@ -368,14 +369,14 @@ export default function WellnessTab({
             name="meditationExperience"
             options={meditationOptions}
             value={draft.meditationExperience}
-            onChange={(value) => onChange('meditationExperience', value)}
+            onChange={(value) => onChange("meditationExperience", value)}
             ariaLabel="Experiencia en meditación"
           />
         </Field>
 
         <Field
           id="wellness-emotional"
-          label="¿Qué te ayudaría más en lo emocional?"
+          label="A nivel emocional, ¿qué te ayudaría más?"
           hint="Opcional."
           group
         >
@@ -383,7 +384,7 @@ export default function WellnessTab({
             name="emotionalNeeds"
             options={emotionalOptions}
             values={draft.emotionalNeeds}
-            onToggle={(value) => onToggleArray('emotionalNeeds', value)}
+            onToggle={(value) => onToggleArray("emotionalNeeds", value)}
             ariaLabel="Necesidades emocionales"
           />
         </Field>
@@ -405,14 +406,14 @@ export default function WellnessTab({
             name="objetivos"
             options={goalOptions}
             values={draft.objetivos}
-            onToggle={(value) => onToggleArray('objetivos', value, 3)}
+            onToggle={(value) => onToggleArray("objetivos", value, 3)}
             ariaLabel="Objetivos de bienestar"
           />
         </Field>
 
         <Field
           id="wellness-obstacles"
-          label="¿Qué suele dificultar que mantengas una rutina?"
+          label="¿Qué suele dificultar que mantengas una rutina de autocuidado?"
           hint="Opcional. Puedes elegir varias opciones."
           group
         >
@@ -420,7 +421,7 @@ export default function WellnessTab({
             name="obstaculos"
             options={obstacleOptions}
             values={draft.obstaculos}
-            onToggle={(value) => onToggleArray('obstaculos', value)}
+            onToggle={(value) => onToggleArray("obstaculos", value)}
             ariaLabel="Obstáculos para mantener una rutina"
           />
         </Field>
@@ -442,7 +443,7 @@ export default function WellnessTab({
             name="contentInterests"
             options={interestOptions}
             values={draft.contentInterests}
-            onToggle={(value) => onToggleArray('contentInterests', value)}
+            onToggle={(value) => onToggleArray("contentInterests", value)}
             ariaLabel="Intereses de lectura"
           />
         </Field>
@@ -457,7 +458,7 @@ export default function WellnessTab({
             name="lifestyleTags"
             options={lifestyleOptions}
             values={draft.lifestyleTags}
-            onToggle={(value) => onToggleArray('lifestyleTags', value, 2)}
+            onToggle={(value) => onToggleArray("lifestyleTags", value, 2)}
             ariaLabel="Estilo de vida"
           />
         </Field>

@@ -5,7 +5,7 @@ import {
   ListIcon,
 } from '@animateicons/react/lucide';
 import AuthGuard from '@/components/auth/AuthGuard';
-import BackIconLink from '@/components/ui/BackIconLink';
+import BackPill from '@/components/ui/BackPill';
 import { normalizeImg } from '@/lib/content-helpers';
 import dietasData from '@/public/data/dietas.json';
 import recetasData from '@/public/data/recetas.json';
@@ -59,7 +59,7 @@ export default async function DietaPage({ params }: Props) {
           <img className="diet-hero__img" src={imgUrl} alt={dieta.title} />
           <div className="diet-hero__overlay" />
 
-          <BackIconLink href="/dietas" className="diet-back-btn" ariaLabel="Volver a Dietas" />
+          <BackPill fallbackHref="/dietas" />
 
           <div className="diet-hero__content">
             {dieta.type && <p className="diet-hero__type">{dieta.type}</p>}

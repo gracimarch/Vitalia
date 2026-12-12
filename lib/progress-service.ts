@@ -1,5 +1,6 @@
 import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { db } from './firebase';
+import { isDevUserId } from './local-dev';
 import { getLocalDateKey, getProgress, PROGRESS_KEY, type ProgressData } from './progress';
 
 export interface MoodEntry {
@@ -72,6 +73,7 @@ export function getLocalEngagementSnapshot(): UserEngagementData {
  */
 export async function syncUserEngagement(uid: string): Promise<UserEngagementData> {
   const local = getLocalEngagementSnapshot();
+  if (isDevUserId(uid)) return local;
 
   try {
     const ref = doc(db, 'userProgress', uid);
@@ -151,6 +153,8 @@ export async function recordMoodInFirestore(uid: string, mood: string): Promise<
   };
   writeLocalEngagement(next);
 
+  if (isDevUserId(uid)) return;
+
   try {
     await setDoc(
       doc(db, 'userProgress', uid),
@@ -203,6 +207,8 @@ export async function recordResourceCompletion(
   };
 
   writeLocalEngagement(next);
+
+  if (isDevUserId(uid)) return;
 
   try {
     await setDoc(

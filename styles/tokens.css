@@ -20,15 +20,22 @@
   --cyan: #58afbd;
   --cyan-hover: #68a5a7;
   --teal: #2bc4bc;
-  --teal-dark: #264653;
+  --teal-hover: #20b3ab;
+  --teal-light: #c9fff3;
+  --teal-dark: #122026;
 
   --navy: #1d3557;
   --navy-border: #345e8a;
 
   --indigo: #345187;
+  --indigo-dark: #22365f;
   --indigo-light: #5a80bb;
   --indigo-rgb: 52, 81, 135;
-  --indigo-gradient: linear-gradient(135deg, var(--indigo-light) 0%, var(--indigo) 100%);
+  --indigo-gradient: linear-gradient(
+    135deg,
+    var(--indigo-light) 0%,
+    var(--indigo) 100%
+  );
   --indigo-shadow: rgba(var(--indigo-rgb), 0.3);
   --indigo-glow: rgba(var(--indigo-rgb), 0.16);
   --indigo-glow-hover: rgba(var(--indigo-rgb), 0.3);
@@ -64,7 +71,8 @@
 
   /* ── Typography ── */
   --font-primary: var(--font-inter, "Inter"), "Inter", sans-serif;
-  --font-secondary: var(--font-zilla-slab, "Zilla Slab"), "Zilla Slab", Georgia, serif;
+  --font-secondary:
+    var(--font-zilla-slab, "Zilla Slab"), "Zilla Slab", Georgia, serif;
 
   /* ── Radii (always paired with `corner-shape: squircle`) ── */
   --radius-sm: 8px;

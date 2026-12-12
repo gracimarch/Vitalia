@@ -126,6 +126,7 @@ export function computeProfileSignature(rawProfile?: UserProfile | null): string
     contentInterests: [...(p.contentInterests ?? [])].sort(),
     lifestyleTags: [...(p.lifestyleTags ?? [])].sort(),
     cookingTimePref: p.cookingTimePref ?? '',
+    preferences: p.preferences ?? null,
   };
   return String(stableHash(JSON.stringify(relevant)));
 }
