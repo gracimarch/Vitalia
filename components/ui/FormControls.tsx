@@ -143,6 +143,22 @@ export function TextInput({
   const [showPw, setShowPw] = useState(false);
   const pwIconHover = useIconHover();
 
+  const passwordToggleButton = passwordToggle ? (
+    <button
+      type="button"
+      className="ui-toggle-pw"
+      onClick={() => setShowPw((prev) => !prev)}
+      aria-label={showPw ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+      {...pwIconHover.triggerProps}
+    >
+      {showPw ? (
+        <EyeOffIcon ref={pwIconHover.ref} size={20} aria-hidden />
+      ) : (
+        <EyeIcon ref={pwIconHover.ref} size={20} aria-hidden />
+      )}
+    </button>
+  ) : null;
+
   if (variant === 'floating') {
     const resolvedType = passwordToggle ? (showPw ? 'text' : 'password') : type;
     const inputEl = (
@@ -171,17 +187,7 @@ export function TextInput({
         >
           {inputEl}
           <label htmlFor={id}>{label}</label>
-          {passwordToggle ? (
-            <button
-              type="button"
-              className="ui-toggle-pw"
-              onClick={() => setShowPw((prev) => !prev)}
-              aria-label={showPw ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-              {...pwIconHover.triggerProps}
-            >
-              {showPw ? <EyeOffIcon ref={pwIconHover.ref} size={20} aria-hidden /> : <EyeIcon ref={pwIconHover.ref} size={20} aria-hidden />}
-            </button>
-          ) : null}
+          {passwordToggleButton}
         </div>
         <FieldError message={error} />
         {successMessage ? (
@@ -193,6 +199,22 @@ export function TextInput({
     );
   }
 
+  const resolvedType = passwordToggle ? (showPw ? 'text' : 'password') : type;
+  const inputEl = (
+    <input
+      {...inputProps}
+      ref={inputRef}
+      id={id}
+      type={resolvedType}
+      placeholder={placeholder}
+      className={`ui-input${error ? ' has-error' : ''}`}
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+      aria-invalid={error ? true : undefined}
+      required={required}
+    />
+  );
+
   return (
     <Field
       id={id}
@@ -202,17 +224,14 @@ export function TextInput({
       required={required}
       className={className}
     >
-      <input
-        {...inputProps}
-        ref={inputRef}
-        id={id}
-        type={type}
-        placeholder={placeholder}
-        className={`ui-input${error ? ' has-error' : ''}`}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        aria-invalid={error ? true : undefined}
-      />
+      {passwordToggle ? (
+        <div className="ui-input-wrap ui-input-wrap--pw">
+          {inputEl}
+          {passwordToggleButton}
+        </div>
+      ) : (
+        inputEl
+      )}
     </Field>
   );
 }

@@ -116,6 +116,11 @@
           "morning",
           "midday",
           "flexible"
+        ],
+        "lifestyleFit": [
+          "active_movement",
+          "social_connection",
+          "wellbeing_growth"
         ]
       }
     },
@@ -215,6 +220,9 @@
         "bestMoments": [
           "morning",
           "midday"
+        ],
+        "lifestyleFit": [
+          "work_study_intense"
         ]
       }
     },
@@ -306,6 +314,9 @@
           "morning",
           "midday",
           "flexible"
+        ],
+        "lifestyleFit": [
+          "wellbeing_growth"
         ]
       }
     },
@@ -432,6 +443,10 @@
           "morning",
           "midday",
           "flexible"
+        ],
+        "lifestyleFit": [
+          "active_movement",
+          "wellbeing_growth"
         ]
       }
     },
@@ -554,6 +569,11 @@
           "morning",
           "evening",
           "flexible"
+        ],
+        "lifestyleFit": [
+          "balance_calm",
+          "social_connection",
+          "wellbeing_growth"
         ]
       }
     },
@@ -692,6 +712,11 @@
         "bestMoments": [
           "morning",
           "midday"
+        ],
+        "lifestyleFit": [
+          "active_movement",
+          "social_connection",
+          "curious_explorer"
         ]
       }
     },
@@ -786,6 +811,10 @@
           "morning",
           "midday",
           "flexible"
+        ],
+        "lifestyleFit": [
+          "balance_calm",
+          "wellbeing_growth"
         ]
       }
     },
@@ -877,6 +906,9 @@
         "bestMoments": [
           "morning",
           "midday"
+        ],
+        "lifestyleFit": [
+          "active_movement"
         ]
       }
     },
@@ -969,6 +1001,10 @@
           "midday",
           "evening",
           "flexible"
+        ],
+        "lifestyleFit": [
+          "work_study_intense",
+          "wellbeing_growth"
         ]
       }
     },
@@ -1046,6 +1082,10 @@
         ],
         "bestMoments": [
           "evening"
+        ],
+        "lifestyleFit": [
+          "balance_calm",
+          "wellbeing_growth"
         ]
       }
     }

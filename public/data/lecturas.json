@@ -166,7 +166,8 @@
         "mobilityRelevance": [],
         "lifestyleFit": [
           "work_study_intense",
-          "balance_calm"
+          "balance_calm",
+          "wellbeing_growth"
         ],
         "suitableGroups": [
           "office_workers",
@@ -255,7 +256,7 @@
         "mobilityRelevance": [],
         "lifestyleFit": [
           "balance_calm",
-          "spiritual"
+          "wellbeing_growth"
         ],
         "suitableGroups": [
           "beginners",
@@ -424,7 +425,8 @@
         "mobilityRelevance": [],
         "lifestyleFit": [
           "balance_calm",
-          "work_study_intense"
+          "work_study_intense",
+          "social_connection"
         ],
         "suitableGroups": [
           "stressed",
@@ -502,7 +504,8 @@
         "mobilityRelevance": [],
         "lifestyleFit": [
           "balance_calm",
-          "spiritual"
+          "curious_explorer",
+          "wellbeing_growth"
         ],
         "suitableGroups": [
           "general"
@@ -582,7 +585,8 @@
           "low_impact_joints"
         ],
         "lifestyleFit": [
-          "balance_calm"
+          "balance_calm",
+          "wellbeing_growth"
         ],
         "suitableGroups": [
           "wheelchair_users",
@@ -664,7 +668,8 @@
         "readingMinutes": 10,
         "mobilityRelevance": [],
         "lifestyleFit": [
-          "sustainable"
+          "curious_explorer",
+          "wellbeing_growth"
         ],
         "suitableGroups": [
           "eco_conscious"
@@ -746,8 +751,9 @@
         "readingMinutes": 10,
         "mobilityRelevance": [],
         "lifestyleFit": [
-          "sustainable",
-          "active_movement"
+          "active_movement",
+          "curious_explorer",
+          "wellbeing_growth"
         ],
         "suitableGroups": [
           "vegetarian",
@@ -830,7 +836,8 @@
         "readingMinutes": 10,
         "mobilityRelevance": [],
         "lifestyleFit": [
-          "balance_calm"
+          "balance_calm",
+          "wellbeing_growth"
         ],
         "suitableGroups": [
           "sleep_support"
@@ -910,7 +917,8 @@
         "readingMinutes": 12,
         "mobilityRelevance": [],
         "lifestyleFit": [
-          "work_study_intense"
+          "work_study_intense",
+          "curious_explorer"
         ],
         "suitableGroups": [
           "busy_schedule",
@@ -980,7 +988,9 @@
           "gentle_pace"
         ],
         "lifestyleFit": [
-          "balance_calm"
+          "social_connection",
+          "curious_explorer",
+          "wellbeing_growth"
         ],
         "suitableGroups": [
           "older_adults",
@@ -1061,7 +1071,7 @@
           "low_impact_joints"
         ],
         "lifestyleFit": [
-          "balance_calm"
+          "wellbeing_growth"
         ],
         "suitableGroups": [
           "wheelchair_users",
@@ -1142,7 +1152,8 @@
           "low_impact_joints"
         ],
         "lifestyleFit": [
-          "balance_calm"
+          "balance_calm",
+          "wellbeing_growth"
         ],
         "suitableGroups": [
           "wheelchair_users",

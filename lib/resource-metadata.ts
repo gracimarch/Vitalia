@@ -46,8 +46,9 @@ export type LifestyleTagId =
   | 'work_study_intense'
   | 'active_movement'
   | 'balance_calm'
-  | 'spiritual'
-  | 'sustainable';
+  | 'social_connection'
+  | 'curious_explorer'
+  | 'wellbeing_growth';
 
 export interface RoutineMetadata {
   goals: WellnessGoalId[];
@@ -62,6 +63,8 @@ export interface RoutineMetadata {
   contraindications: string[];
   suitableGroups: string[];
   bestMoments: PeakMomentId[];
+  /** Optional lifestyle affinities used as a soft ranking signal. */
+  lifestyleFit?: LifestyleTagId[];
 }
 
 export interface MeditationMetadata {
@@ -73,6 +76,8 @@ export interface MeditationMetadata {
   bestMoments: PeakMomentId[];
   sleepSupport: boolean;
   sensoryLoad: 'very_gentle' | 'gentle' | 'immersive';
+  /** Optional lifestyle affinities used as a soft ranking signal. */
+  lifestyleFit?: LifestyleTagId[];
 }
 
 export interface DietMetadata {
@@ -83,6 +88,8 @@ export interface DietMetadata {
   physicalEffort: 'minimal' | 'moderate';
   energyProfile: 'light_focus' | 'steady_energy' | 'recovery' | 'calming';
   contraindications: string[];
+  /** Optional lifestyle affinities used as a soft ranking signal. */
+  lifestyleFit?: LifestyleTagId[];
 }
 
 export interface ReadingMetadata {

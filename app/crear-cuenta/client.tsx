@@ -235,7 +235,7 @@ function RegisterForm({
                 id="email"
                 label="Correo electrónico"
                 type="email"
-                variant="floating"
+                placeholder="nombre@ejemplo.com"
                 autoComplete="email"
                 required
                 value={email}
@@ -245,49 +245,43 @@ function RegisterForm({
                 }}
                 error={errors.email}
               />
-              <TextInput
-                id="password"
-                label="Contraseña (mínimo 8 caracteres)"
-                variant="floating"
-                passwordToggle
-                autoComplete="new-password"
-                required
-                value={password}
-                onChange={(v) => {
-                  setPassword(v);
-                  clearError("password");
-                  if (confirmPassword && v === confirmPassword) {
-                    clearError("confirmPassword");
-                  }
-                }}
-                error={errors.password}
-              />
-              <TextInput
-                id="confirmPassword"
-                label="Confirmar contraseña"
-                variant="floating"
-                passwordToggle
-                autoComplete="new-password"
-                required
-                value={confirmPassword}
-                onChange={(v) => {
-                  setConfirmPassword(v);
-                  clearError("confirmPassword");
-                }}
-                error={errors.confirmPassword}
-              />
 
-              <p className="auth-legal-note">
-                Al crear una cuenta, aceptas nuestros{" "}
-                <Link href="/terminos" target="_blank" rel="noopener noreferrer">
-                  Términos y Condiciones
-                </Link>{" "}
-                y nuestra{" "}
-                <Link href="/privacidad" target="_blank" rel="noopener noreferrer">
-                  Política de Privacidad
-                </Link>
-                .
-              </p>
+              <div className="reg-password-row">
+                <TextInput
+                  id="password"
+                  label="Contraseña"
+                  placeholder="••••••••"
+                  hint="Mínimo 8 caracteres"
+                  passwordToggle
+                  autoComplete="new-password"
+                  required
+                  value={password}
+                  onChange={(v) => {
+                    setPassword(v);
+                    clearError("password");
+                    if (confirmPassword && v === confirmPassword) {
+                      clearError("confirmPassword");
+                    }
+                  }}
+                  error={errors.password}
+                  className="reg-password-col"
+                />
+                <TextInput
+                  id="confirmPassword"
+                  label="Confirmar contraseña"
+                  placeholder="••••••••"
+                  passwordToggle
+                  autoComplete="new-password"
+                  required
+                  value={confirmPassword}
+                  onChange={(v) => {
+                    setConfirmPassword(v);
+                    clearError("confirmPassword");
+                  }}
+                  error={errors.confirmPassword}
+                  className="reg-password-col"
+                />
+              </div>
             </div>
 
             <div className="auth-right-footer">
@@ -309,6 +303,18 @@ function RegisterForm({
               <p className="reg-login-row">
                 ¿Ya tienes una cuenta?{" "}
                 <Link href="/iniciar-sesion">Iniciar sesión</Link>
+              </p>
+
+              <p className="auth-legal-note auth-legal-note--footer">
+                Al crear una cuenta, aceptas nuestros{" "}
+                <Link href="/terminos" target="_blank" rel="noopener noreferrer">
+                  Términos y Condiciones
+                </Link>{" "}
+                y nuestra{" "}
+                <Link href="/privacidad" target="_blank" rel="noopener noreferrer">
+                  Política de Privacidad
+                </Link>
+                .
               </p>
             </div>
           </form>

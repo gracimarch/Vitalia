@@ -15,6 +15,7 @@ import {
   useAuth,
   isLocalDev,
   isUserEmailVerified,
+  resolveUserProfileExists,
   sanitizeRedirectPath,
 } from "@/lib/auth-context";
 import AuthGuard from "@/components/auth/AuthGuard";
@@ -141,7 +142,20 @@ function LoginForm() {
         return;
       }
 
-      router.push(target);
+      // Distinguish returning users from accounts that signed up but never
+      // finished the questionnaire. Firestore is the source of truth, and a
+      // token refresh inside the helper handles freshly-verified accounts.
+      const hasProfile = await resolveUserProfileExists(credential.user);
+      if (!hasProfile) {
+        const query =
+          target !== "/mi-espacio"
+            ? `?redirect=${encodeURIComponent(target)}`
+            : "";
+        router.replace(`/completar-perfil${query}`);
+        return;
+      }
+
+      router.replace(target);
     } catch (err) {
       const code = (err as { code?: string }).code ?? "";
       const message = mapFirebaseError(code);
@@ -302,7 +316,7 @@ function LoginForm() {
                 id="loginEmail"
                 label="Correo electrónico"
                 type="email"
-                variant="floating"
+                placeholder="nombre@ejemplo.com"
                 autoComplete="email"
                 required
                 inputRef={emailRef}
@@ -319,7 +333,7 @@ function LoginForm() {
               <TextInput
                 id="loginPassword"
                 label="Contraseña"
-                variant="floating"
+                placeholder="••••••••"
                 passwordToggle
                 autoComplete="current-password"
                 required

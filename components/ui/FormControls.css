@@ -38,6 +38,14 @@
   color: var(--color-error);
 }
 
+.ui-field > .ui-input-wrap {
+  position: relative;
+}
+
+.ui-field .ui-input-wrap--pw .ui-input {
+  padding-right: 48px;
+}
+
 .ui-input {
   width: 100%;
   min-height: 48px;

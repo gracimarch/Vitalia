@@ -454,11 +454,12 @@ export default function WellnessTab({
           hint="Opcional."
           group
         >
-          <CheckboxChips
+          <CheckboxCards
             name="lifestyleTags"
             options={lifestyleOptions}
             values={draft.lifestyleTags}
             onToggle={(value) => onToggleArray("lifestyleTags", value, 2)}
+            columns={1}
             ariaLabel="Estilo de vida"
           />
         </Field>

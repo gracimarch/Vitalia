@@ -44,7 +44,9 @@ function getSafeRedirectTarget(): string {
 
 function getVerifiedDestination(hasProfile: boolean | null): string {
   const safeTarget = getSafeRedirectTarget();
-  if (hasProfile === false) {
+  // Only users with a confirmed onboarding profile may continue to their
+  // destination. A missing/failed profile check must go through onboarding.
+  if (hasProfile !== true) {
     return safeTarget !== '/mi-espacio'
       ? `/completar-perfil?redirect=${encodeURIComponent(safeTarget)}`
       : '/completar-perfil';
@@ -74,6 +76,8 @@ export default function VerificarCorreoClient() {
   });
 
   const lastAutoCheckRef = useRef(0);
+  const checkingRef = useRef(false);
+  const initialCheckRef = useRef(false);
 
   // Redirect unauthenticated users to login and already-verified users to onboarding or destination
   useEffect(() => {
@@ -98,7 +102,8 @@ export default function VerificarCorreoClient() {
 
   const checkVerification = useCallback(
     async (silent = false) => {
-      if (!user || checking) return;
+      if (!user || checkingRef.current) return;
+      checkingRef.current = true;
       if (!silent) {
         setChecking(true);
         setFeedback(null);
@@ -129,13 +134,26 @@ export default function VerificarCorreoClient() {
           });
         }
       } finally {
+        checkingRef.current = false;
         if (!silent) {
           setChecking(false);
         }
       }
     },
-    [user, checking, refreshUser],
+    [user, refreshUser],
   );
+
+  // Check once on mount: a verified email may already be stored in Firebase
+  // while the cached token still says otherwise (e.g. after returning to the
+  // tab or reloading this page).
+  useEffect(() => {
+    if (loading || !user || emailVerified || initialCheckRef.current) return;
+    initialCheckRef.current = true;
+    const timer = window.setTimeout(() => {
+      void checkVerification(true);
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [loading, user, emailVerified, checkVerification]);
 
   // Automatically check when the user returns to this tab after clicking the verification link
   useEffect(() => {

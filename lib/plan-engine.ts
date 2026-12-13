@@ -17,7 +17,7 @@ import type {
 } from './resource-metadata';
 
 export const PLAN_ITEMS_PER_CATEGORY = 4;
-export const PLAN_ENGINE_VERSION = 3;
+export const PLAN_ENGINE_VERSION = 4;
 
 export interface PlanEngagementSignals {
   diasActivos?: string[];
@@ -173,35 +173,56 @@ function determineWorkload(
   return 'equilibrado';
 }
 
+function buildLifestyleFocus(profile: UserProfile): string {
+  const tags = profile.lifestyleTags ?? [];
+  if (tags.includes('work_study_intense')) {
+    return 'Incluimos sesiones breves y comidas prácticas para encajar en tu día.';
+  }
+  if (tags.includes('active_movement')) {
+    return 'Sumamos movimiento y recuperación para acompañar tu energía.';
+  }
+  if (tags.includes('balance_calm')) {
+    return 'Damos espacio a pausas y rutinas suaves para bajar el ritmo.';
+  }
+  if (tags.includes('social_connection')) {
+    return 'Añadimos propuestas fáciles de compartir y disfrutar con otras personas.';
+  }
+  if (tags.includes('curious_explorer')) {
+    return 'Incluimos variedad y nuevas experiencias para seguir descubriendo.';
+  }
+  if (tags.includes('wellbeing_growth')) {
+    return 'Reforzamos hábitos de autocuidado y conocimiento personal.';
+  }
+  return '';
+}
+
 function buildFocusSummary(
   profile: UserProfile,
   workload: 'suave' | 'equilibrado' | 'progresivo',
 ): string {
   const mobility = profile.mobilityNeeds ?? [];
   const goals = profile.objetivos ?? [];
+  let base = 'Plan equilibrado entre movimiento, calma, nutrición y lectura.';
 
   if (mobility.includes('seated_wheelchair')) {
-    return 'Plan adaptado con fuerza en silla, movilidad segura y adherencia diaria.';
-  }
-  if (mobility.some((m) => m !== NO_MOBILITY_LIMIT)) {
-    return 'Plan cuidado para tu movilidad y articulaciones con ritmo gradual.';
-  }
-  if (goals.includes('reduce_stress') || profile.stressLevel === 'high') {
-    return 'Plan orientado a calmar el sistema nervioso con carga realista.';
-  }
-  if (
+    base = 'Plan adaptado con fuerza en silla, movilidad segura y adherencia diaria.';
+  } else if (mobility.some((m) => m !== NO_MOBILITY_LIMIT)) {
+    base = 'Plan cuidado para tu movilidad y articulaciones con ritmo gradual.';
+  } else if (goals.includes('reduce_stress') || profile.stressLevel === 'high') {
+    base = 'Plan orientado a calmar el sistema nervioso con carga realista.';
+  } else if (
     goals.includes('improve_sleep') ||
     (profile.sleepChallenges ?? []).some((s) => s !== NO_SLEEP_CHALLENGE)
   ) {
-    return 'Plan enfocado en descanso reparador, pausas y hábitos nocturnos.';
+    base = 'Plan enfocado en descanso reparador, pausas y hábitos nocturnos.';
+  } else if (workload === 'progresivo') {
+    base = 'Plan progresivo con variedad de fuerza, enfoque y recuperación.';
+  } else if (workload === 'suave') {
+    base = 'Plan gradual de bajo impacto para sostener el hábito sin sobrecarga.';
   }
-  if (workload === 'progresivo') {
-    return 'Plan progresivo con variedad de fuerza, enfoque y recuperación.';
-  }
-  if (workload === 'suave') {
-    return 'Plan gradual de bajo impacto para sostener el hábito sin sobrecarga.';
-  }
-  return 'Plan equilibrado entre movimiento, calma, nutrición y lectura.';
+
+  const lifestyleFocus = buildLifestyleFocus(profile);
+  return lifestyleFocus ? `${base} ${lifestyleFocus}` : base;
 }
 
 interface ScoredCandidate {
@@ -278,6 +299,12 @@ export function generatePersonalizedPlan(params: {
   const emotionalNeeds = profile.emotionalNeeds ?? [];
   const contentInterests = profile.contentInterests ?? [];
   const lifestyleTags = profile.lifestyleTags ?? [];
+  const lifestyleBusy = lifestyleTags.includes('work_study_intense');
+  const lifestyleActive = lifestyleTags.includes('active_movement');
+  const lifestyleCalm = lifestyleTags.includes('balance_calm');
+  const lifestyleSocial = lifestyleTags.includes('social_connection');
+  const lifestyleCurious = lifestyleTags.includes('curious_explorer');
+  const lifestyleGrowth = lifestyleTags.includes('wellbeing_growth');
 
   const isBusy =
     profile.sessionDurationPref === 'short' || obstacles.includes('lack_of_time');
@@ -367,6 +394,28 @@ export function generatePersonalizedPlan(params: {
         score += 10;
       }
 
+      // Lifestyle is a soft signal: it never removes the mobility, workload or
+      // contraindication rules above. It only helps order resources that are
+      // already safe and aligned with explicit goals.
+      const lifestyleMatches = countIntersection(lifestyleTags, m.lifestyleFit ?? []);
+      if (lifestyleMatches > 0) {
+        score += lifestyleMatches * 16;
+        reasonParts.push('Afín a tu estilo de vida');
+      }
+      if (lifestyleBusy && !profile.sessionDurationPref) {
+        if (m.durationBucket === 'short') score += 10;
+        else if (m.durationBucket === 'long') score -= 6;
+      }
+      if (lifestyleActive && !hasMobilityAdaptation && workload !== 'suave') {
+        if (m.intensity === 'high' || m.intensity === 'moderate') score += 6;
+      }
+      if (lifestyleCalm && m.intensity === 'low') score += 6;
+      if (lifestyleSocial && m.suitableGroups.includes('general')) score += 4;
+      if (lifestyleCurious && m.difficulty !== 'beginner' && !hasMobilityAdaptation) {
+        score += 6;
+      }
+      if (lifestyleGrowth && m.suitableGroups.includes('spiritual')) score += 6;
+
       return {
         score,
         reason: reasonParts[0] ?? 'Equilibrada para tu nivel actual',
@@ -426,6 +475,24 @@ export function generatePersonalizedPlan(params: {
 
       score += countIntersection(goals, m.goals) * 14;
 
+      const lifestyleMatches = countIntersection(lifestyleTags, m.lifestyleFit ?? []);
+      if (lifestyleMatches > 0) {
+        score += lifestyleMatches * 14;
+        reasonParts.push('Afín a tu estilo de vida');
+      }
+      if (lifestyleBusy && (m.durationBucket === 'micro' || m.durationBucket === 'short')) {
+        score += 8;
+      }
+      if (lifestyleCalm && m.sensoryLoad === 'very_gentle') score += 8;
+      if (lifestyleSocial && m.emotionalNeeds.includes('mood_boost')) score += 6;
+      if (lifestyleCurious && (m.experienceLevel === 'regular' || m.sensoryLoad === 'immersive')) {
+        score += 6;
+      }
+      if (lifestyleGrowth && m.emotionalNeeds.includes('self_compassion')) score += 6;
+      if (lifestyleActive && (m.emotionalNeeds.includes('release_tension') || m.sleepSupport)) {
+        score += 6;
+      }
+
       return {
         score,
         reason: reasonParts[0] ?? 'Pausa guiada para tu momento del día',
@@ -460,12 +527,17 @@ export function generatePersonalizedPlan(params: {
         score -= 70;
       }
 
-      // Restrictions
+      // Restrictions are a safety signal, not a preference: a plan that cannot
+      // satisfy them is pushed below compatible options.
       if (restrictions.length > 0) {
         const restMatches = countIntersection(restrictions, m.satisfiesRestrictions);
         if (restMatches > 0) {
           score += restMatches * 65;
           reasonParts.push('Respeta tus restricciones alimentarias');
+        }
+        const missingRestrictions = restrictions.length - restMatches;
+        if (missingRestrictions > 0) {
+          score -= missingRestrictions * 60;
         }
       }
 
@@ -491,8 +563,22 @@ export function generatePersonalizedPlan(params: {
 
       if (wantsSleep && m.energyProfile === 'calming') score += 20;
       if (wantsCalm && m.energyProfile === 'calming') score += 18;
-      if (lifestyleTags.includes('work_study_intense') && m.energyProfile === 'light_focus') score += 22;
-      if (lifestyleTags.includes('active_movement') && m.energyProfile === 'recovery') score += 22;
+
+      // Lifestyle affinities are additive only. Dietary compatibility and
+      // restrictions above remain decisive, so a preference can never make an
+      // unsafe or incompatible plan rank first.
+      const lifestyleMatches = countIntersection(lifestyleTags, m.lifestyleFit ?? []);
+      if (lifestyleMatches > 0) {
+        score += lifestyleMatches * 16;
+        reasonParts.push('Afín a tu estilo de vida');
+      }
+      if (lifestyleBusy && m.energyProfile === 'light_focus') score += 18;
+      if (lifestyleBusy && m.cookingTime === 'minimal') score += 8;
+      if (lifestyleActive && m.energyProfile === 'recovery') score += 18;
+      if (lifestyleCalm && m.energyProfile === 'calming') score += 10;
+      if (lifestyleSocial && m.energyProfile === 'steady_energy') score += 4;
+      if (lifestyleCurious && m.cookingTime !== 'minimal') score += 4;
+      if (lifestyleGrowth && m.goals.includes('mindful_eating')) score += 6;
 
       return {
         score,
@@ -551,6 +637,18 @@ export function generatePersonalizedPlan(params: {
       if (wantsSleep && m.suitableGroups.includes('sleep_support')) {
         score += 26;
       }
+
+      if (lifestyleBusy && m.readingMinutes <= 8) score += 8;
+      if (lifestyleSocial && m.topics.includes('mental_health')) score += 4;
+      if (lifestyleCurious && (
+        m.topics.includes('sustainability') ||
+        m.topics.includes('nutrition') ||
+        m.topics.includes('movement')
+      )) {
+        score += 6;
+      }
+      if (lifestyleGrowth && m.topics.includes('mental_health')) score += 5;
+      if (lifestyleCalm && m.topics.includes('mental_health')) score += 3;
 
       return {
         score,

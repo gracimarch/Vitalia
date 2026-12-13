@@ -23,7 +23,12 @@
           "flexible"
         ],
         "sleepSupport": false,
-        "sensoryLoad": "gentle"
+        "sensoryLoad": "gentle",
+        "lifestyleFit": [
+          "work_study_intense",
+          "active_movement",
+          "social_connection"
+        ]
       }
     },
     {
@@ -49,7 +54,12 @@
           "morning"
         ],
         "sleepSupport": false,
-        "sensoryLoad": "gentle"
+        "sensoryLoad": "gentle",
+        "lifestyleFit": [
+          "social_connection",
+          "curious_explorer",
+          "wellbeing_growth"
+        ]
       }
     },
     {
@@ -75,7 +85,11 @@
           "flexible"
         ],
         "sleepSupport": true,
-        "sensoryLoad": "very_gentle"
+        "sensoryLoad": "very_gentle",
+        "lifestyleFit": [
+          "work_study_intense",
+          "balance_calm"
+        ]
       }
     },
     {
@@ -103,7 +117,12 @@
           "flexible"
         ],
         "sleepSupport": true,
-        "sensoryLoad": "gentle"
+        "sensoryLoad": "gentle",
+        "lifestyleFit": [
+          "work_study_intense",
+          "balance_calm",
+          "active_movement"
+        ]
       }
     },
     {
@@ -129,7 +148,12 @@
           "evening"
         ],
         "sleepSupport": true,
-        "sensoryLoad": "very_gentle"
+        "sensoryLoad": "very_gentle",
+        "lifestyleFit": [
+          "balance_calm",
+          "active_movement",
+          "wellbeing_growth"
+        ]
       }
     },
     {
@@ -157,7 +181,12 @@
           "flexible"
         ],
         "sleepSupport": true,
-        "sensoryLoad": "immersive"
+        "sensoryLoad": "immersive",
+        "lifestyleFit": [
+          "balance_calm",
+          "curious_explorer",
+          "wellbeing_growth"
+        ]
       }
     },
     {
@@ -184,7 +213,11 @@
           "flexible"
         ],
         "sleepSupport": false,
-        "sensoryLoad": "immersive"
+        "sensoryLoad": "immersive",
+        "lifestyleFit": [
+          "curious_explorer",
+          "wellbeing_growth"
+        ]
       }
     },
     {
@@ -212,7 +245,11 @@
           "flexible"
         ],
         "sleepSupport": false,
-        "sensoryLoad": "very_gentle"
+        "sensoryLoad": "very_gentle",
+        "lifestyleFit": [
+          "work_study_intense",
+          "social_connection"
+        ]
       }
     }
   ]

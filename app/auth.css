@@ -427,7 +427,7 @@
 .reg-choices--grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 
 .reg-choice {
-  display: flex; align-items: center; gap: 10px;
+  display: flex; align-items: flex-start; gap: 10px;
   padding: 10px 14px;
   border: 1px solid #ece7f6;
   background: #fcfbff;
@@ -446,7 +446,11 @@
   color: var(--purple);
   font-weight: 500;
 }
-.reg-choice input { accent-color: var(--purple); width: 16px; height: 16px; cursor: pointer; flex-shrink: 0; }
+.reg-choice input { accent-color: var(--purple); width: 16px; height: 16px; margin-top: 1px; cursor: pointer; flex-shrink: 0; }
+.reg-choice-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.reg-choice-label { font-weight: 600; }
+.reg-choice-desc { font-size: 0.76rem; font-weight: 400; line-height: 1.4; color: var(--text-muted); }
+.reg-choice:has(input:checked) .reg-choice-desc { color: color-mix(in srgb, var(--purple) 78%, var(--text-muted)); }
 
 /* Terms checkbox */
 .reg-terms {
@@ -503,9 +507,14 @@
 }
 .auth-card--compact .auth-right-form {
   flex: 0 1 auto;
+  /* Allow the panel to shrink below its content on short viewports so the
+     scroll area can scroll instead of clipping the form. */
+  min-height: 0;
+  max-height: 100%;
 }
 .auth-card--compact .auth-right-scroll-area {
   flex: 0 1 auto;
+  min-height: 0;
   padding-bottom: 0;
 }
 .auth-card--compact .reg-section-header {
@@ -672,12 +681,59 @@
   font-size: 0.82rem;
 }
 
+/* ── Register form — top-aligned field labels ──────────────── */
+.auth-right .ui-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text-color);
+}
+
+.auth-right-scroll-area > .ui-field:not(.ui-field--floating) {
+  margin-bottom: 16px;
+}
+
+.reg-password-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.reg-password-row > .ui-field {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
 /* ── Google Auth & Legal Notice ────────────────────────────── */
-.auth-google-btn {
+.ui-btn.auth-google-btn {
   gap: 10px;
   min-height: 46px;
   font-size: 0.9rem;
+  background: #fff;
+  color: #1e293b;
+  border: 1px solid #e2e8f0;
+  box-shadow: none;
 }
+
+.ui-btn.auth-google-btn:hover:not(:disabled) {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #0f172a;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+  transform: translateY(-1px);
+}
+
+.ui-btn.auth-google-btn:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+}
+
+.auth-google-btn .ui-btn-spinner {
+  border-color: rgba(100, 116, 139, 0.3);
+  border-top-color: #475569;
+}
+
 .auth-google-icon {
   flex-shrink: 0;
 }
@@ -700,6 +756,13 @@
   margin: 6px 0 18px;
   font-size: 0.78rem;
   line-height: 1.5;
+  color: var(--text-muted);
+}
+.auth-legal-note--footer {
+  margin: 14px 0 0;
+  font-size: 12px;
+  line-height: 1.55;
+  text-align: center;
   color: var(--text-muted);
 }
 .auth-legal-note a {

@@ -50,6 +50,10 @@ export interface UserProfile {
   meditationExperience?: string;
   emotionalNeeds?: string[];
   contentInterests?: string[];
+  /**
+   * Canonical IDs from `LIFESTYLE_TAG_OPTIONS`. Older documents using the
+   * retired `spiritual`, `sustainable` or label values are normalized on read.
+   */
   lifestyleTags?: string[];
   cookingTimePref?: string;
   plan?: string;
@@ -464,12 +468,62 @@ export const CONTENT_INTEREST_OPTIONS: ProfileOption[] = [
 ];
 
 export const LIFESTYLE_TAG_OPTIONS: ProfileOption[] = [
-  { value: "work_study_intense", label: "Trabajo o estudio intenso" },
-  { value: "active_movement", label: "Entusiasta del movimiento" },
-  { value: "balance_calm", label: "Equilibrio y calma diaria" },
-  { value: "spiritual", label: "Conexión espiritual" },
-  { value: "sustainable", label: "Estilo de vida ecológico" },
+  {
+    value: "work_study_intense",
+    label: "Con una rutina intensa y muchas responsabilidades",
+    description:
+      "Tengo días ocupados entre trabajo, estudio y otras actividades. Valoro soluciones prácticas que se adaptan a mi tiempo.",
+  },
+  {
+    value: "active_movement",
+    label: "Activo y en constante movimiento",
+    description:
+      "Disfruto hacer ejercicio, explorar actividades físicas y descubrir formas de cuidar mi cuerpo.",
+  },
+  {
+    value: "balance_calm",
+    label: "Tranquilo y en busca de equilibrio",
+    description:
+      "Valoro la calma, las pausas y las actividades que me permiten bajar el ritmo.",
+  },
+  {
+    value: "social_connection",
+    label: "Social y conectado con los demás",
+    description:
+      "Disfruto compartir experiencias, realizar actividades con otras personas y fortalecer vínculos.",
+  },
+  {
+    value: "curious_explorer",
+    label: "Curioso y abierto a nuevas experiencias",
+    description:
+      "Me gusta aprender, experimentar y descubrir actividades e ideas nuevas.",
+  },
+  {
+    value: "wellbeing_growth",
+    label: "Enfocado en mi bienestar y crecimiento personal",
+    description:
+      "Me interesa conocerme, escuchar mis necesidades y desarrollar hábitos saludables.",
+  },
 ];
+
+/**
+ * Older documents stored lifestyle values that are no longer shown in the
+ * onboarding catalog. Map them onto the closest current option so existing
+ * users keep their personalization without having to answer again.
+ */
+const LIFESTYLE_TAG_ALIASES: Record<string, string> = {
+  spiritual: "wellbeing_growth",
+  sustainable: "wellbeing_growth",
+  "Conexión espiritual": "wellbeing_growth",
+  "Estilo de vida ecológico": "wellbeing_growth",
+  "Trabajo o estudio intenso": "work_study_intense",
+  "Entusiasta del movimiento": "active_movement",
+  "Equilibrio y calma diaria": "balance_calm",
+};
+
+function normalizeLifestyleTags(values: string[]): string[] {
+  return mapUnique(values, LIFESTYLE_TAG_ALIASES);
+}
 
 export const COOKING_TIME_OPTIONS: ProfileOption[] = [
   {
@@ -664,15 +718,24 @@ export function normalizeProfile(raw?: UserProfile | null): UserProfile {
     NO_SLEEP_CHALLENGE,
   );
 
-  // Lifestyle tags: infer from legacy lifestyle if not explicitly set
-  let lifestyleTags = asStringArray(data.lifestyleTags);
+  // Lifestyle tags: rewrite old catalog values and infer from legacy text.
+  let lifestyleTags = normalizeLifestyleTags(asStringArray(data.lifestyleTags));
   if (lifestyleTags.length === 0 && data.lifestyle) {
     const ls = asString(data.lifestyle).toLowerCase();
-    if (ls.includes("espiritual")) lifestyleTags = ["spiritual"];
-    else if (ls.includes("fitness")) lifestyleTags = ["active_movement"];
-    else if (ls.includes("equilibrio")) lifestyleTags = ["balance_calm"];
-    else if (ls.includes("ecológico")) lifestyleTags = ["sustainable"];
-    else if (ls.includes("laboral")) lifestyleTags = ["work_study_intense"];
+    if (ls.includes("espiritual") || ls.includes("bienestar") || ls.includes("crecimiento"))
+      lifestyleTags = ["wellbeing_growth"];
+    else if (ls.includes("fitness") || ls.includes("activo") || ls.includes("deport"))
+      lifestyleTags = ["active_movement"];
+    else if (ls.includes("equilibrio") || ls.includes("calma") || ls.includes("tranquil"))
+      lifestyleTags = ["balance_calm"];
+    else if (ls.includes("ecológico") || ls.includes("sostenible"))
+      lifestyleTags = ["wellbeing_growth"];
+    else if (ls.includes("curios"))
+      lifestyleTags = ["curious_explorer"];
+    else if (ls.includes("social") || ls.includes("conectado") || ls.includes("amigos"))
+      lifestyleTags = ["social_connection"];
+    else if (ls.includes("laboral") || ls.includes("ocupad") || ls.includes("intens"))
+      lifestyleTags = ["work_study_intense"];
   }
 
   const rawObjetivos = asStringArray(data.objetivos ?? data.wellbeingGoals);
@@ -823,7 +886,7 @@ export function draftToProfile(draft: ProfileDraft): UserProfile {
     meditationExperience: draft.meditationExperience,
     emotionalNeeds: [...draft.emotionalNeeds],
     contentInterests: [...draft.contentInterests],
-    lifestyleTags: [...draft.lifestyleTags],
+    lifestyleTags: normalizeLifestyleTags(draft.lifestyleTags),
     cookingTimePref: draft.cookingTimePref,
     disability: legacyDisability,
     diet: legacyDiet,

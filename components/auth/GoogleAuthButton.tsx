@@ -1,8 +1,8 @@
 'use client';
 
 import { GoogleAuthProvider, signInWithPopup, type User } from 'firebase/auth';
-import { doc, getDoc } from 'firebase/firestore';
-import { auth, db } from '@/lib/firebase';
+import { auth } from '@/lib/firebase';
+import { resolveUserProfileExists } from '@/lib/auth-context';
 import { Button } from '@/components/ui/Button';
 
 export interface GoogleAuthResult {
@@ -19,11 +19,14 @@ export async function authenticateWithGoogle(): Promise<GoogleAuthResult> {
   provider.setCustomParameters({ prompt: 'select_account' });
 
   const credential = await signInWithPopup(auth, provider);
-  const snap = await getDoc(doc(db, 'users', credential.user.uid));
+  // Reuse the token-aware lookup: it retries with a fresh ID token when the
+  // first read is rejected, and treats transient read failures as "keep the
+  // existing account" instead of forcing onboarding.
+  const hasProfile = await resolveUserProfileExists(credential.user);
 
   return {
     user: credential.user,
-    hasProfile: snap.exists(),
+    hasProfile,
   };
 }
 

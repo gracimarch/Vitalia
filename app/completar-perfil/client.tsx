@@ -41,7 +41,7 @@ import { Button } from "@/components/ui/Button";
 import { FieldError, TextInput } from "@/components/ui/FormControls";
 import HeroBotanicalLandscape from "@/components/ui/HeroBotanicalLandscape";
 import { useIconHover } from "@animateicons/react";
-import { ArrowLeftIcon, ArrowRightIcon, CheckIcon } from "@animateicons/react/lucide";
+import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, ChevronDownIcon } from "@animateicons/react/lucide";
 import "../auth.css";
 
 interface FormData {
@@ -126,6 +126,7 @@ function Choice({
   id,
   value,
   label,
+  description,
   checked,
   onChange,
 }: {
@@ -134,6 +135,7 @@ function Choice({
   id: string;
   value: string;
   label: string;
+  description?: string;
   checked: boolean;
   onChange: () => void;
 }) {
@@ -147,7 +149,14 @@ function Choice({
         checked={checked}
         onChange={onChange}
       />
-      {label}
+      <span className="reg-choice-body">
+        <span className={description ? "reg-choice-label" : undefined}>
+          {label}
+        </span>
+        {description ? (
+          <span className="reg-choice-desc">{description}</span>
+        ) : null}
+      </span>
     </label>
   );
 }
@@ -169,6 +178,13 @@ export default function CompletarPerfilClient() {
   } | null>(null);
   const rightRef = useRef<HTMLDivElement>(null);
   const prefilledNameRef = useRef(false);
+  const [unlockedSteps, setUnlockedSteps] = useState<Set<number>>(
+    () => new Set(),
+  );
+  const [scrollState, setScrollState] = useState({
+    hasOverflow: false,
+    atBottom: true,
+  });
 
   const backHover = useIconHover();
   const nextHover = useIconHover();
@@ -199,6 +215,79 @@ export default function CompletarPerfilClient() {
       setData((prev) => (prev.firstName ? prev : { ...prev, firstName: first }));
     }
   }, [user?.displayName]);
+
+  /* ── Scroll affordance + progressive unlocking ────────────── */
+  // Restores the scroll cue/fade/lock that onboarding had before it was split
+  // out of the registration form. Each step must be read to the end before it
+  // can be submitted, and the fade + chevron signal that more content follows.
+  const syncScrollState = useCallback(() => {
+    const el = rightRef.current;
+    if (!el) return;
+
+    const overflow = el.scrollHeight - el.clientHeight > 4;
+    const atBottom =
+      !overflow || el.scrollHeight - el.scrollTop - el.clientHeight <= 8;
+
+    if (atBottom) {
+      setUnlockedSteps((prev) => {
+        if (prev.has(step)) return prev;
+        const next = new Set(prev);
+        next.add(step);
+        return next;
+      });
+    }
+
+    setScrollState((prev) =>
+      prev.hasOverflow === overflow && prev.atBottom === atBottom
+        ? prev
+        : { hasOverflow: overflow, atBottom },
+    );
+  }, [step]);
+
+  const scrollLocked = scrollState.hasOverflow && !unlockedSteps.has(step);
+  const showScrollCue = scrollState.hasOverflow && !scrollState.atBottom;
+
+  const scrollDown = useCallback(() => {
+    const el = rightRef.current;
+    if (!el) return;
+    const reduceMotion =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollBy({
+      top: Math.max(180, Math.round(el.clientHeight * 0.75)),
+      behavior: reduceMotion ? "auto" : "smooth",
+    });
+  }, []);
+
+  useEffect(() => {
+    const el = rightRef.current;
+    if (!el) return;
+
+    el.scrollTop = 0;
+    const frame = requestAnimationFrame(syncScrollState);
+
+    return () => cancelAnimationFrame(frame);
+  }, [step, syncScrollState]);
+
+  useEffect(() => {
+    const el = rightRef.current;
+    if (!el) return;
+
+    syncScrollState();
+
+    const observer =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(() => syncScrollState())
+        : null;
+    observer?.observe(el);
+    if (el.firstElementChild) observer?.observe(el.firstElementChild);
+
+    window.addEventListener("resize", syncScrollState);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", syncScrollState);
+    };
+  }, [step, syncScrollState]);
 
   const clearError = useCallback((key: string) => {
     setErrors((prev) => {
@@ -284,6 +373,7 @@ export default function CompletarPerfilClient() {
   };
 
   const next = () => {
+    if (scrollLocked) return;
     const stepErrors = validateStep(step);
     if (Object.keys(stepErrors).length > 0) {
       setErrors(stepErrors);
@@ -415,17 +505,24 @@ export default function CompletarPerfilClient() {
       };
 
       const profilePayload = normalizeProfile(rawPayload);
+      const isNewProfile = hasProfile !== true;
 
-      await setDoc(doc(db, "users", user.uid), {
-        ...profilePayload,
-        termsAccepted: true,
-        termsAcceptedAt: serverTimestamp(),
-        termsVersion: LEGAL_TERMS_VERSION,
-        privacyVersion: LEGAL_PRIVACY_VERSION,
-        authProvider: user.providerData?.[0]?.providerId ?? "password",
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
+      // Merge so returning users never lose fields owned by other features
+      // (plan, legal metadata) if they ever re-submit the questionnaire.
+      await setDoc(
+        doc(db, "users", user.uid),
+        {
+          ...profilePayload,
+          termsAccepted: true,
+          termsAcceptedAt: serverTimestamp(),
+          termsVersion: LEGAL_TERMS_VERSION,
+          privacyVersion: LEGAL_PRIVACY_VERSION,
+          authProvider: user.providerData?.[0]?.providerId ?? "password",
+          ...(isNewProfile ? { createdAt: serverTimestamp() } : {}),
+          updatedAt: serverTimestamp(),
+        },
+        { merge: true },
+      );
 
       setPendingAccount({ uid: user.uid, profile: profilePayload });
       await runPlanGeneration(user.uid, profilePayload);
@@ -442,6 +539,7 @@ export default function CompletarPerfilClient() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (step < TOTAL_STEPS - 1) return;
+    if (scrollLocked) return;
     await submitProfile(false);
   };
 
@@ -897,6 +995,7 @@ export default function CompletarPerfilClient() {
             id={`ls-${opt.value}`}
             value={opt.value}
             label={opt.label}
+            description={opt.description}
             checked={data.lifestyleTags.includes(opt.value)}
             onChange={() =>
               set(
@@ -985,12 +1084,53 @@ export default function CompletarPerfilClient() {
             noValidate
             className="auth-right-form"
           >
-            <div className="auth-right-scroll-area" ref={rightRef}>
-              {stepContent[step]}
+            <div
+              className={`auth-right-scroll-wrap${showScrollCue ? " has-scroll-cue" : ""}`}
+            >
+              <div
+                className="auth-right-scroll-area"
+                ref={rightRef}
+                tabIndex={0}
+                role="region"
+                aria-label={`Contenido del paso ${step + 1} de ${TOTAL_STEPS}`}
+                aria-describedby={
+                  scrollLocked ? "reg-scroll-lock-hint" : undefined
+                }
+                onScroll={syncScrollState}
+              >
+                <div className="auth-step-content">{stepContent[step]}</div>
+              </div>
+
+              <div className="auth-scroll-fade" aria-hidden="true" />
+              <button
+                type="button"
+                className="auth-scroll-cue"
+                onClick={scrollDown}
+                tabIndex={showScrollCue ? 0 : -1}
+                aria-hidden={!showScrollCue}
+                aria-label="Desplazarse hacia abajo para ver más contenido"
+              >
+                <ChevronDownIcon size={16} aria-hidden />
+              </button>
             </div>
 
             <div className="auth-right-footer">
               <FieldError message={errors.form} className="auth-form-error" />
+              <div
+                id="reg-scroll-lock-hint"
+                className={`reg-scroll-lock${scrollLocked ? " is-visible" : ""}`}
+                aria-hidden={!scrollLocked}
+              >
+                <ChevronDownIcon size={14} aria-hidden />
+                Desplázate hasta el final para continuar
+              </div>
+              <span className="auth-sr-only" role="status" aria-live="polite">
+                {scrollLocked
+                  ? "Desplázate hasta el final del contenido para continuar."
+                  : scrollState.hasOverflow
+                    ? "Ya puedes continuar."
+                    : ""}
+              </span>
               <nav
                 className={`reg-nav${step === TOTAL_STEPS - 1 ? " reg-nav--triple" : ""}`}
                 aria-label="Navegación del cuestionario"
@@ -1013,6 +1153,12 @@ export default function CompletarPerfilClient() {
                     variant="primary"
                     shape="rounded"
                     onClick={next}
+                    disabled={scrollLocked}
+                    title={
+                      scrollLocked
+                        ? "Desplázate hasta el final para continuar"
+                        : undefined
+                    }
                     {...nextHover.triggerProps}
                   >
                     Continuar <ArrowRightIcon ref={nextHover.ref} size={16} aria-hidden />
@@ -1034,6 +1180,12 @@ export default function CompletarPerfilClient() {
                       shape="rounded"
                       loading={loading}
                       loadingText="Creando plan..."
+                      disabled={scrollLocked}
+                      title={
+                        scrollLocked
+                          ? "Desplázate hasta el final para continuar"
+                          : undefined
+                      }
                       {...submitHover.triggerProps}
                     >
                       <CheckIcon ref={submitHover.ref} size={16} aria-hidden /> Crear plan

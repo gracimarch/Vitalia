@@ -200,6 +200,10 @@
         "energyProfile": "calming",
         "contraindications": [
           "vegan"
+        ],
+        "lifestyleFit": [
+          "balance_calm",
+          "wellbeing_growth"
         ]
       }
     },
@@ -413,6 +417,9 @@
         "contraindications": [
           "vegetarian",
           "vegan"
+        ],
+        "lifestyleFit": [
+          "work_study_intense"
         ]
       }
     },
@@ -835,6 +842,10 @@
         "contraindications": [
           "vegetarian",
           "vegan"
+        ],
+        "lifestyleFit": [
+          "active_movement",
+          "wellbeing_growth"
         ]
       }
     },
@@ -1205,7 +1216,11 @@
         "cookingTime": "minimal",
         "physicalEffort": "minimal",
         "energyProfile": "steady_energy",
-        "contraindications": []
+        "contraindications": [],
+        "lifestyleFit": [
+          "work_study_intense",
+          "curious_explorer"
+        ]
       }
     },
     {
@@ -1380,7 +1395,11 @@
         "cookingTime": "moderate",
         "physicalEffort": "moderate",
         "energyProfile": "light_focus",
-        "contraindications": []
+        "contraindications": [],
+        "lifestyleFit": [
+          "social_connection",
+          "curious_explorer"
+        ]
       }
     },
     {
@@ -1760,6 +1779,9 @@
         "contraindications": [
           "vegetarian",
           "vegan"
+        ],
+        "lifestyleFit": [
+          "wellbeing_growth"
         ]
       }
     },
@@ -1920,7 +1942,11 @@
         "cookingTime": "moderate",
         "physicalEffort": "moderate",
         "energyProfile": "calming",
-        "contraindications": []
+        "contraindications": [],
+        "lifestyleFit": [
+          "balance_calm",
+          "wellbeing_growth"
+        ]
       }
     },
     {
@@ -2094,7 +2120,10 @@
         "cookingTime": "minimal",
         "physicalEffort": "minimal",
         "energyProfile": "light_focus",
-        "contraindications": []
+        "contraindications": [],
+        "lifestyleFit": [
+          "work_study_intense"
+        ]
       }
     },
     {
@@ -2191,6 +2220,9 @@
         "contraindications": [
           "vegetarian",
           "vegan"
+        ],
+        "lifestyleFit": [
+          "active_movement"
         ]
       }
     },
@@ -2365,6 +2397,9 @@
         "contraindications": [
           "vegetarian",
           "vegan"
+        ],
+        "lifestyleFit": [
+          "work_study_intense"
         ]
       }
     },
@@ -2462,7 +2497,11 @@
         "cookingTime": "moderate",
         "physicalEffort": "moderate",
         "energyProfile": "light_focus",
-        "contraindications": []
+        "contraindications": [],
+        "lifestyleFit": [
+          "work_study_intense",
+          "curious_explorer"
+        ]
       }
     },
     {
@@ -2563,7 +2602,12 @@
         "cookingTime": "moderate",
         "physicalEffort": "moderate",
         "energyProfile": "steady_energy",
-        "contraindications": []
+        "contraindications": [],
+        "lifestyleFit": [
+          "active_movement",
+          "balance_calm",
+          "wellbeing_growth"
+        ]
       }
     }
   ]

@@ -92,18 +92,66 @@ const AuthContext = createContext<AuthContextValue>({
   isDev: false,
 });
 
-async function checkUserProfileExists(uid: string): Promise<boolean> {
+type ProfileLookup = 'exists' | 'missing' | 'unknown';
+
+/**
+ * Reads the onboarding profile document without collapsing errors into a
+ * boolean. `permission-denied` right after verifying an email means the cached
+ * ID token still carries `email_verified: false`; it must not be interpreted as
+ * "the user already has a profile" or new users skip onboarding.
+ */
+async function lookupUserProfile(uid: string): Promise<ProfileLookup> {
   try {
     const [{ doc, getDoc }, { db }] = await Promise.all([
       import('firebase/firestore'),
       import('@/lib/firebase'),
     ]);
     const snap = await getDoc(doc(db, 'users', uid));
-    return snap.exists();
+    return snap.exists() ? 'exists' : 'missing';
   } catch (error) {
+    const code = (error as { code?: string }).code ?? '';
     console.warn('[AuthContext] Could not check profile existence:', error);
+    // Authentication/authorization failures are usually a stale token. Report
+    // the document as missing so the caller can refresh the token and retry.
+    if (code === 'permission-denied' || code === 'unauthenticated') {
+      return 'missing';
+    }
+    // Network/server failures should not force a returning user back through
+    // onboarding and overwrite an existing profile.
+    return 'unknown';
+  }
+}
+
+/**
+ * Backwards-compatible boolean helper. Unknown lookups default to `true` so a
+ * transient Firestore failure never sends an existing user to onboarding.
+ */
+export async function checkUserProfileExists(uid: string): Promise<boolean> {
+  const result = await lookupUserProfile(uid);
+  return result !== 'missing';
+}
+
+/**
+ * Resolves whether the user has completed onboarding, refreshing the ID token
+ * once when the first read is rejected/missing. This is what makes the email
+ * verification -> onboarding redirect reliable: the refreshed token includes
+ * `email_verified: true`, which Firestore rules require before reading
+ * `users/{uid}`.
+ */
+export async function resolveUserProfileExists(user: User): Promise<boolean> {
+  const first = await lookupUserProfile(user.uid);
+  if (first !== 'missing') return first === 'exists';
+
+  try {
+    await user.getIdToken(true);
+  } catch (error) {
+    console.warn('[AuthContext] Could not refresh ID token:', error);
+    // Offline or transient Auth failure: preserve access for returning users.
     return true;
   }
+
+  const retried = await lookupUserProfile(user.uid);
+  return retried !== 'missing';
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -150,18 +198,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     let cancelled = false;
     let unsubscribe: (() => void) | undefined;
+    let currentUid: string | null = null;
 
     Promise.all([import('firebase/auth'), import('@/lib/firebase-auth')])
       .then(([{ onAuthStateChanged }, { auth }]) => {
         if (cancelled) return;
         unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+          currentUid = firebaseUser?.uid ?? null;
+
           if (firebaseUser) {
             const verified = isUserEmailVerified(firebaseUser);
             setUser(firebaseUser);
             setEmailVerified(verified);
             if (verified) {
-              const exists = await checkUserProfileExists(firebaseUser.uid);
-              if (!cancelled) setHasProfile(exists);
+              setHasProfile(null);
+              const exists = await resolveUserProfileExists(firebaseUser);
+              // Ignore a late result if the signed-in user changed meanwhile.
+              if (cancelled || currentUid !== firebaseUser.uid) return;
+              setHasProfile(exists);
             } else {
               setHasProfile(null);
             }
@@ -255,7 +309,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(currentUser);
       setEmailVerified(verified);
       if (verified) {
-        const exists = await checkUserProfileExists(currentUser.uid);
+        // Signal that the profile lookup is in flight so route guards wait
+        // instead of briefly treating the account as onboarding-incomplete.
+        setHasProfile(null);
+        const exists = await resolveUserProfileExists(currentUser);
+        // Ignore the result if the session changed while the lookup ran.
+        if (auth.currentUser?.uid !== currentUser.uid) return verified;
         setHasProfile(exists);
       } else {
         setHasProfile(null);
