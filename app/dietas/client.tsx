@@ -22,7 +22,7 @@ interface Props {
   dietas: Dieta[];
 }
 
-const NUTRITION_ACCENT = '#E1947F';
+const NUTRITION_ACCENT = '#B84C32'; // --accent-nutrition (deep, AA on white)
 const FALLBACK_IMG =
   'https://images.unsplash.com/photo-1490645935967-10de6ba17061?q=80&w=600&auto=format&fit=crop';
 
@@ -30,9 +30,18 @@ export default function DietasClient({ dietas }: Props) {
   return (
     <AuthGuard>
       <ContentHubShell
+        library
         title="Planes de Nutrición"
         subtitle="Cuida tu alimentación con calma y equilibrio. Explora el plan que mejor se adapte a tus gustos y necesidades."
         sectionLabel="Planes de nutrición"
+        toolbar={
+          dietas.length > 0 ? (
+            <p className="hub-count">
+              <strong>{dietas.length}</strong>{' '}
+              {dietas.length === 1 ? 'plan disponible' : 'planes disponibles'}
+            </p>
+          ) : undefined
+        }
       >
         {dietas.length > 0 ? (
           <div className="hub-grid" role="feed" aria-busy="false">
@@ -40,6 +49,7 @@ export default function DietasClient({ dietas }: Props) {
               <ContentCard
                 key={dieta.slug}
                 index={i}
+                className={i === 0 ? 'hub-card--lead' : undefined}
                 title={dieta.title}
                 excerpt={`${stripHtml(dieta.introduction)}…`}
                 accentColor={NUTRITION_ACCENT}

@@ -10,7 +10,7 @@ import {
   useReducedMotion,
   useTransform,
   type Variants,
-} from "framer-motion";
+} from "motion/react";
 import {
   createContext,
   type ReactNode,

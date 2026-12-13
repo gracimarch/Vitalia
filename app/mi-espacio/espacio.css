@@ -569,6 +569,13 @@
   border-color: var(--purple);
 }
 
+.me-checklist-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+}
+
 .me-checklist-label {
   font-size: 0.84rem;
   font-weight: 500;
@@ -1303,11 +1310,11 @@
   color: #ffffff;
 }
 
-/* ── PROGRESO VIEW ────────────────────────────────────────────── */
+/* ── PROGRESO VIEW (pass 2 — editorial bento) ─────────────────── */
 .me-progress {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 20px;
 }
 
 .me-progress-empty {
@@ -1315,61 +1322,81 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 10px;
-  padding: 32px 24px;
-  background: #ffffff;
-  border: 1px solid rgba(123, 70, 184, 0.12);
+  gap: 12px;
+  padding: 44px 28px;
+  background: var(--wash-organic);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-xl, 28px);
   corner-shape: squircle;
+  box-shadow: var(--elevation-1);
 }
 
 .me-progress-empty-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--surface, #ffffff);
+  box-shadow: var(--elevation-1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   color: var(--purple);
 }
 
 .me-progress-empty h3 {
   margin: 0;
   font-family: var(--font-secondary);
-  font-size: 1.15rem;
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--text-color);
 }
 
 .me-progress-empty p {
-  margin: 0 0 6px;
-  max-width: 44ch;
-  font-size: 0.86rem;
+  margin: 0 0 8px;
+  max-width: 46ch;
+  font-size: 0.9rem;
+  line-height: 1.6;
   color: var(--text-muted);
 }
 
 .me-stats-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
+  gap: 16px;
 }
 
 .me-stat-card {
-  background: #ffffff;
-  border: 1px solid rgba(0, 0, 0, 0.07);
-  border-radius: var(--radius-lg, 20px);
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border-subtle);
+  border-radius: 24px;
   corner-shape: squircle;
-  padding: 20px;
+  padding: 24px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 6px;
+  gap: 8px;
+  box-shadow: var(--elevation-1);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.me-stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--elevation-2);
 }
 
 .me-stat-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
+  margin-bottom: 4px;
 }
 
 .me-stat-icon--orange {
   background: rgba(218, 123, 100, 0.14);
-  color: var(--purple);
+  color: #bd5b42;
 }
 
 .me-stat-icon--purple {
@@ -1378,21 +1405,25 @@
 }
 
 .me-stat-icon--teal {
-  background: rgba(88, 175, 189, 0.14);
-  color: var(--teal-dark);
+  background: rgba(88, 175, 189, 0.16);
+  color: var(--accent-teal-text, #177e78);
 }
 
 .me-stat-value {
   font-family: var(--font-secondary);
-  font-size: 1.9rem;
+  font-size: 2.35rem;
   font-weight: 600;
-  line-height: 1.05;
+  line-height: 1;
+  letter-spacing: -0.02em;
   color: var(--text-color);
   font-variant-numeric: tabular-nums;
 }
 
 .me-stat-label {
-  font-size: 0.8rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--text-muted);
 }
 
@@ -1400,18 +1431,20 @@
   display: grid;
   grid-template-columns: 1fr 1.15fr;
   gap: 18px;
+  align-items: start;
 }
 
 .me-week-card,
 .me-cal-card {
-  background: #ffffff;
-  border: 1px solid rgba(0, 0, 0, 0.07);
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-xl, 28px);
   corner-shape: squircle;
-  padding: 22px;
+  padding: 26px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
+  box-shadow: var(--elevation-1);
 }
 
 .me-week-strip {
@@ -1424,16 +1457,17 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  padding: 10px 4px;
-  border-radius: var(--radius-md, 12px);
-  background: var(--bg-main, #fcfbfd);
-  border: 1px solid rgba(0, 0, 0, 0.05);
+  gap: 8px;
+  padding: 12px 4px 10px;
+  border-radius: 16px;
+  background: var(--surface-sunken);
+  border: 1px solid transparent;
+  transition: background var(--transition-base), border-color var(--transition-base);
 }
 
 .me-week-day.is-active {
   background: rgba(123, 70, 184, 0.1);
-  border-color: rgba(123, 70, 184, 0.25);
+  border-color: rgba(123, 70, 184, 0.22);
 }
 
 .me-week-day.is-today {
@@ -1441,19 +1475,21 @@
 }
 
 .me-week-name {
-  font-size: 0.7rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--text-muted);
-  font-weight: 600;
 }
 
 .me-week-dot {
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--text-color);
@@ -1464,28 +1500,34 @@
   color: #ffffff;
 }
 
+.me-week-day.is-today .me-week-dot {
+  outline: 1.5px solid var(--purple);
+  outline-offset: 2px;
+}
+
 .me-goals-block {
-  padding-top: 12px;
-  border-top: 1px solid rgba(0, 0, 0, 0.06);
+  padding-top: 16px;
+  border-top: 1px solid var(--border-subtle);
 }
 
 .me-goals-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 8px;
+  gap: 8px;
+  margin-top: 10px;
 }
 
 .me-goal-pill {
-  padding: 5px 11px;
+  padding: 6px 13px;
   border-radius: var(--radius-full, 50px);
-  background: rgba(88, 175, 189, 0.1);
-  color: var(--teal-dark);
+  background: rgba(88, 175, 189, 0.12);
+  border: 1px solid rgba(88, 175, 189, 0.28);
+  color: var(--accent-teal-text, #177e78);
   font-size: 0.76rem;
   font-weight: 600;
 }
 
-/* Monthly Honest Calendar */
+/* Monthly calendar — iOS month view: quiet cells, tinted active days */
 .me-cal-top {
   display: flex;
   align-items: center;
@@ -1499,19 +1541,23 @@
 }
 
 .me-cal-btn {
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
-  border: 1px solid rgba(0, 0, 0, 0.1);
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--elevation-1);
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--text-color);
+  transition: border-color var(--transition-base), color var(--transition-base), transform var(--transition-base);
 }
 
 .me-cal-btn:hover {
   border-color: var(--purple);
   color: var(--purple);
+  transform: translateY(-1px);
 }
 
 .me-cal-grid {
@@ -1522,39 +1568,43 @@
 
 .me-cal-weekday {
   text-align: center;
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--text-muted);
-  padding-bottom: 4px;
+  padding-bottom: 6px;
 }
 
 .me-cal-day {
   aspect-ratio: 1;
-  max-height: 38px;
+  max-height: 40px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 10px;
-  font-size: 0.78rem;
+  border-radius: 12px;
+  font-size: 0.8rem;
   font-variant-numeric: tabular-nums;
-  color: var(--text-color);
-  background: var(--bg-main, #fcfbfd);
+  color: #555555;
+  background: transparent;
+  border: 1.5px solid transparent;
 }
 
 .me-cal-day.is-active {
   background: rgba(123, 70, 184, 0.14);
-  color: var(--purple);
+  color: var(--purple-dark);
   font-weight: 700;
 }
 
 .me-cal-day.is-today {
-  border: 1.5px solid var(--purple);
+  border-color: var(--purple);
+  color: var(--purple-dark);
   font-weight: 700;
 }
 
 .me-cal-legend {
   display: flex;
-  gap: 16px;
+  gap: 18px;
   font-size: 0.75rem;
   color: var(--text-muted);
 }
@@ -1566,17 +1616,30 @@
 }
 
 .me-legend-swatch {
-  width: 10px;
-  height: 10px;
-  border-radius: 3px;
+  width: 11px;
+  height: 11px;
+  border-radius: 4px;
+  border: 1.5px solid transparent;
 }
 
 .me-legend-swatch.is-active {
-  background: rgba(123, 70, 184, 0.35);
+  background: rgba(123, 70, 184, 0.4);
 }
 
 .me-legend-swatch.is-today {
-  border: 1.5px solid var(--purple);
+  border-color: var(--purple);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .me-stat-card,
+  .me-cal-btn {
+    transition: none;
+  }
+
+  .me-stat-card:hover,
+  .me-cal-btn:hover {
+    transform: none;
+  }
 }
 
 /* ── Skeletons ────────────────────────────────────────────────── */

@@ -1,7 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { SPRING_LAYOUT } from "@/lib/ease";
+import { LayoutHighlight } from "@/components/ui/motion-primitives";
 
 export interface MenuItemHighlightProps {
   layoutId: string;
@@ -18,15 +17,15 @@ export function MenuItemHighlight({
   instant = false,
 }: MenuItemHighlightProps) {
   return (
-    <motion.span
-      aria-hidden="true"
+    <LayoutHighlight
       layoutId={layoutId}
+      reduce={reduce}
+      instant={instant}
       className={
         tone === "destructive"
           ? "vitalia-menu-highlight is-destructive"
           : "vitalia-menu-highlight"
       }
-      transition={reduce || instant ? { duration: 0 } : SPRING_LAYOUT}
     />
   );
 }

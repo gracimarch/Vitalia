@@ -3,7 +3,9 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useAuth, isLocalDev } from '@/lib/auth-context';
+import { FADE_EXIT, SPRING_MODAL, SPRING_POPOVER, SPRING_SHEET } from '@/lib/ease';
 import VitaliaAvatar from '@/components/ui/VitaliaAvatar';
 import { ToggleSelection } from '@/components/ui/ToggleSelection';
 import { useIconHover } from '@animateicons/react';
@@ -22,9 +24,9 @@ export default function Header() {
   const { user, emailVerified, hasProfile, loading, logout } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
+  const reduce = useReducedMotion() ?? false;
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [mobileMounted, setMobileMounted] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [interstitialOpen, setInterstitialOpen] = useState(false);
   const [prevPathname, setPrevPathname] = useState(pathname);
@@ -211,45 +213,61 @@ export default function Header() {
                     >
                       <VitaliaAvatar seed={user.uid} size={44} style={{ borderRadius: '50%' }} />
                     </button>
-                    <div className={`nav-user-dropdown${dropdownOpen ? ' is-open' : ''}`} role="menu">
-                      <div className="nav-dropdown-header">
-                        <VitaliaAvatar seed={user.uid} size={44} style={{ borderRadius: '50%' }} />
-                        <div className="nav-dropdown-info">
-                          <span className="nav-dropdown-name">{shortName || user.email}</span>
-                          <span className="nav-dropdown-email">{user.email}</span>
-                        </div>
-                      </div>
-                      <div className="nav-dropdown-divider" />
-                      <Link
-                        className="nav-dropdown-item"
-                        href={
-                          !emailVerified
-                            ? '/verificar-correo'
-                            : hasProfile === false
-                              ? '/completar-perfil'
-                              : '/perfil'
-                        }
-                        role="menuitem"
-                        onClick={() => setDropdownOpen(false)}
-                        {...dropConfigHover.triggerProps}
-                      >
-                        <UserIcon ref={dropConfigHover.ref} size={18} aria-hidden />
-                        {!emailVerified
-                          ? 'Verificar correo'
-                          : hasProfile === false
-                            ? 'Completar perfil'
-                            : 'Configuración'}
-                      </Link>
-                      <Link className="nav-dropdown-item nav-dropdown-item--plan" href="/#premium" role="menuitem" onClick={() => setDropdownOpen(false)} {...dropPlanHover.triggerProps}>
-                        <StarIcon ref={dropPlanHover.ref} size={14} aria-hidden className="nav-plan-icon" />
-                        Mejorar plan
-                      </Link>
-                      <div className="nav-dropdown-divider" />
-                      <button className="nav-dropdown-item nav-dropdown-item--danger" role="menuitem" onClick={handleLogout} {...dropLogoutHover.triggerProps}>
-                        <LogOutIcon ref={dropLogoutHover.ref} size={18} aria-hidden />
-                        Cerrar sesión
-                      </button>
-                    </div>
+                    <AnimatePresence>
+                      {dropdownOpen ? (
+                        <motion.div
+                          className="nav-user-dropdown is-open"
+                          role="menu"
+                          initial={reduce ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.97 }}
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          exit={
+                            reduce
+                              ? { opacity: 0 }
+                              : { opacity: 0, y: -4, scale: 0.98, transition: FADE_EXIT }
+                          }
+                          transition={reduce ? { duration: 0 } : SPRING_POPOVER}
+                          style={{ transformOrigin: 'top right' }}
+                        >
+                          <div className="nav-dropdown-header">
+                            <VitaliaAvatar seed={user.uid} size={44} style={{ borderRadius: '50%' }} />
+                            <div className="nav-dropdown-info">
+                              <span className="nav-dropdown-name">{shortName || user.email}</span>
+                              <span className="nav-dropdown-email">{user.email}</span>
+                            </div>
+                          </div>
+                          <div className="nav-dropdown-divider" />
+                          <Link
+                            className="nav-dropdown-item"
+                            href={
+                              !emailVerified
+                                ? '/verificar-correo'
+                                : hasProfile === false
+                                  ? '/completar-perfil'
+                                  : '/perfil'
+                            }
+                            role="menuitem"
+                            onClick={() => setDropdownOpen(false)}
+                            {...dropConfigHover.triggerProps}
+                          >
+                            <UserIcon ref={dropConfigHover.ref} size={18} aria-hidden />
+                            {!emailVerified
+                              ? 'Verificar correo'
+                              : hasProfile === false
+                                ? 'Completar perfil'
+                                : 'Configuración'}
+                          </Link>
+                          <Link className="nav-dropdown-item nav-dropdown-item--plan" href="/#premium" role="menuitem" onClick={() => setDropdownOpen(false)} {...dropPlanHover.triggerProps}>
+                            <StarIcon ref={dropPlanHover.ref} size={14} aria-hidden className="nav-plan-icon" />
+                            Mejorar plan
+                          </Link>
+                          <div className="nav-dropdown-divider" />
+                          <button className="nav-dropdown-item nav-dropdown-item--danger" role="menuitem" onClick={handleLogout} {...dropLogoutHover.triggerProps}>
+                            <LogOutIcon ref={dropLogoutHover.ref} size={18} aria-hidden />
+                            Cerrar sesión
+                          </button>
+                        </motion.div>
+                      ) : null}
+                    </AnimatePresence>
                   </div>
                 )}
               </>
@@ -258,18 +276,11 @@ export default function Header() {
 
           {/* Hamburger */}
           <button
-            className="nav-hamburger"
+            className={`nav-hamburger${mobileOpen ? ' is-open' : ''}`}
             aria-expanded={mobileOpen}
             aria-controls="nav-mobile-panel"
             aria-label={mobileOpen ? 'Cerrar menú' : 'Abrir menú'}
-            onClick={() => {
-              if (!mobileMounted) {
-                setMobileMounted(true);
-                requestAnimationFrame(() => setMobileOpen(true));
-              } else {
-                setMobileOpen((o) => !o);
-              }
-            }}
+            onClick={() => setMobileOpen((open) => !open)}
           >
             <span className="hamburger-bar" />
             <span className="hamburger-bar" />
@@ -278,22 +289,31 @@ export default function Header() {
         </div>
       </header>
 
-      {/* Mobile overlay */}
-      {mobileOpen && (
-        <div
-          className="nav-mobile-overlay is-open"
-          aria-hidden
-          onClick={() => setMobileOpen(false)}
-        />
-      )}
+      <AnimatePresence>
+        {mobileOpen ? (
+          <motion.div
+            className="nav-mobile-overlay is-open"
+            aria-hidden
+            onClick={() => setMobileOpen(false)}
+            initial={reduce ? { opacity: 0 } : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={reduce ? { duration: 0 } : { duration: 0.2 }}
+          />
+        ) : null}
+      </AnimatePresence>
 
-      {/* Mobile panel (mounted on demand so desktop initial render skips duplicate DOM & avatars) */}
-      {mobileMounted && (
-        <aside
-          className={`nav-mobile-panel${mobileOpen ? ' is-open' : ''}`}
+      {/* Mobile panel is mounted on open so desktop renders skip duplicate DOM & avatars. */}
+      <AnimatePresence>
+      {mobileOpen && (
+        <motion.aside
+          className="nav-mobile-panel is-open"
           id="nav-mobile-panel"
           aria-label="Menú de navegación móvil"
-          aria-hidden={!mobileOpen}
+          initial={reduce ? { opacity: 0 } : { x: '100%' }}
+          animate={reduce ? { opacity: 1 } : { x: 0 }}
+          exit={reduce ? { opacity: 0 } : { x: '100%' }}
+          transition={reduce ? { duration: 0 } : SPRING_SHEET}
         >
         <div className="nav-mobile-panel-header">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -371,19 +391,38 @@ export default function Header() {
             </button>
           </div>
         )}
-        </aside>
+        </motion.aside>
       )}
+      </AnimatePresence>
 
       {/* Intersticial Mi Espacio */}
+      <AnimatePresence>
       {interstitialOpen && (
-        <div
+        <motion.div
           className="espacio-interstitial is-open"
           aria-modal="true"
           role="dialog"
           aria-labelledby="espacio-interstitial-title"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={reduce ? { duration: 0 } : { duration: 0.2 }}
         >
-          <div className="espacio-interstitial-backdrop" onClick={() => setInterstitialOpen(false)} />
-          <div className="espacio-interstitial-card">
+          <motion.div
+            className="espacio-interstitial-backdrop"
+            onClick={() => setInterstitialOpen(false)}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={reduce ? { duration: 0 } : { duration: 0.2 }}
+          />
+          <motion.div
+            className="espacio-interstitial-card"
+            initial={reduce ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.97, transition: FADE_EXIT }}
+            transition={reduce ? { duration: 0 } : SPRING_MODAL}
+          >
             <button
               className="espacio-interstitial-close"
               aria-label="Cerrar"
@@ -401,9 +440,10 @@ export default function Header() {
               <Link className="espacio-btn espacio-btn--primary" href="/crear-cuenta">Crear cuenta gratis</Link>
               <Link className="espacio-btn espacio-btn--ghost" href="/iniciar-sesion">Ya tengo cuenta</Link>
             </div>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       )}
+      </AnimatePresence>
     </>
   );
 }

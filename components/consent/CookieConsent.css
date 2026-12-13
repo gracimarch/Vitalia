@@ -136,18 +136,7 @@ body.consent-scroll-lock {
   overflow: hidden;
   isolation: isolate;
   contain: layout paint;
-  animation: cookieModalIn 0.24s var(--ease-spring) both;
-}
-
-@keyframes cookieModalIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.985);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+  will-change: transform, opacity;
 }
 
 .cookie-modal-head {

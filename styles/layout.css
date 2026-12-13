@@ -395,20 +395,8 @@ main {
   box-shadow: var(--shadow-md);
   min-width: 220px;
   padding: 0.5rem 0;
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(-8px);
-  transition:
-    opacity var(--transition-base),
-    transform var(--transition-base),
-    visibility var(--transition-base);
+  will-change: transform, opacity;
   z-index: var(--z-dropdown);
-}
-
-.nav-user-dropdown.is-open {
-  opacity: 1;
-  visibility: visible;
-  transform: translateY(0);
 }
 
 .nav-dropdown-header {
@@ -511,16 +499,24 @@ main {
     opacity var(--transition-base);
 }
 
+.nav-hamburger.is-open .hamburger-bar:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.nav-hamburger.is-open .hamburger-bar:nth-child(2) {
+  opacity: 0;
+  transform: scaleX(0.4);
+}
+
+.nav-hamburger.is-open .hamburger-bar:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
 .nav-mobile-overlay {
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.4);
   z-index: var(--z-overlay);
-  display: none;
-  transition: opacity var(--transition-slow);
-}
-
-.nav-mobile-overlay.is-open {
   display: block;
 }
 
@@ -533,16 +529,11 @@ main {
   background: var(--bg-main);
   z-index: var(--z-drawer);
   padding: 1.5rem;
-  transform: translateX(100%);
-  transition: transform var(--transition-slow);
   overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 1rem;
-}
-
-.nav-mobile-panel.is-open {
-  transform: translateX(0);
+  will-change: transform;
 }
 
 .nav-mobile-panel-header {

@@ -9,7 +9,9 @@
   background: var(--bg-main, #faf8ff);
 }
 
-/* ── Hero ── */
+/* ── Hero ──
+   Calm wash at the same restraint level as Mi espacio (.me-page):
+   two barely-there radial tints over the page background. */
 .hub-hero {
   position: relative;
   overflow: hidden;
@@ -17,20 +19,15 @@
   background:
     radial-gradient(
       ellipse 65% 70% at 2% 0%,
-      rgba(181, 113, 222, 0.16) 0%,
+      rgba(123, 70, 184, 0.07) 0%,
       transparent 60%
     ),
     radial-gradient(
       ellipse 55% 60% at 98% 5%,
-      rgba(128, 202, 205, 0.14) 0%,
+      rgba(88, 175, 189, 0.06) 0%,
       transparent 60%
     ),
-    linear-gradient(
-      to bottom,
-      #faf7ff 0%,
-      #fdf6fb 40%,
-      var(--bg-main, #faf8ff) 85%
-    );
+    linear-gradient(to bottom, #faf7ff 0%, var(--bg-main, #faf8ff) 85%);
   border-bottom: none;
 }
 
@@ -59,6 +56,23 @@
   grid-template-columns: 1fr 1fr;
   gap: 48px;
   align-items: center;
+}
+
+/* No aside: do not reserve an empty right column (Blog fills it with
+   the featured article; collection pages simply start narrower). */
+.hub-hero-inner--single {
+  grid-template-columns: minmax(0, 640px);
+}
+
+.hub-count {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin: 0 0 16px;
+}
+
+.hub-count strong {
+  color: var(--text-color);
+  font-weight: 600;
 }
 
 .hub-hero-content {
@@ -98,31 +112,29 @@
   align-items: stretch;
 }
 
-/* ── Content Card ── */
+/* ── Content Card ──
+   Opaque white surface, hairline neutral border, neutral elevation.
+   The accent color is for text/badge only — never for shadows. */
 .hub-card {
-  background: var(--surface-white, #ffffff);
-  border-radius: var(--radius-xl, 20px);
+  background: var(--surface, #ffffff);
+  border-radius: var(--radius-lg, 20px);
   corner-shape: var(--corner-squircle, squircle);
   overflow: hidden;
-  box-shadow:
-    0 2px 4px rgba(0, 0, 0, 0.03),
-    0 8px 24px rgba(var(--card-accent-rgb, 181, 113, 222), 0.07);
+  box-shadow: var(--elevation-1);
   transition:
     transform 0.28s var(--ease-spring),
     border-color 0.28s ease,
     box-shadow 0.28s ease;
   display: flex;
   flex-direction: column;
-  border: 1px solid rgba(var(--card-accent-rgb, 181, 113, 222), 0.08);
+  border: 1px solid var(--border-subtle);
   animation: hubCardFadeUp 0.5s var(--ease-spring) both;
 }
 
 .hub-card:hover {
-  transform: translateY(-6px);
-  border-color: rgba(var(--card-accent-rgb, 181, 113, 222), 0.2);
-  box-shadow:
-    0 4px 8px rgba(0, 0, 0, 0.04),
-    0 20px 48px rgba(var(--card-accent-rgb, 181, 113, 222), 0.14);
+  transform: translateY(-3px);
+  border-color: var(--border-default);
+  box-shadow: var(--elevation-2);
 }
 
 @keyframes hubCardFadeUp {
@@ -138,13 +150,9 @@
 
 .hub-card-thumb {
   position: relative;
-  height: 200px;
+  aspect-ratio: 16 / 9;
   overflow: hidden;
-  background: linear-gradient(
-    135deg,
-    rgba(181, 113, 222, 0.1),
-    rgba(128, 202, 205, 0.08)
-  );
+  background: var(--surface-sunken);
 }
 
 .hub-card-thumb img {
@@ -157,15 +165,15 @@
 }
 
 .hub-card:hover .hub-card-thumb img {
-  transform: scale(1.05);
+  transform: scale(1.04);
 }
 
 .hub-skeleton {
   background: linear-gradient(
     90deg,
-    rgba(181, 113, 222, 0.05) 25%,
-    rgba(181, 113, 222, 0.15) 50%,
-    rgba(181, 113, 222, 0.05) 75%
+    #f1eef6 25%,
+    #e6e1f0 50%,
+    #f1eef6 75%
   );
   background-size: 200% 100%;
   animation: hubSkeletonLoading 1.5s infinite linear;
@@ -186,7 +194,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: rgba(181, 113, 222, 0.35);
+  color: var(--text-muted);
+  opacity: 0.5;
 }
 
 .hub-card-thumb-fallback svg {
@@ -194,6 +203,8 @@
   height: 48px;
 }
 
+/* Solid white pill over the photo (Blog category-chip pattern):
+   accent ink text, no blur, no shadow. */
 .hub-card-badge {
   position: absolute;
   top: 12px;
@@ -201,11 +212,11 @@
   padding: 4px 12px;
   border-radius: var(--radius-full);
   corner-shape: var(--corner-squircle, squircle);
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
   font-size: 0.72rem;
   font-weight: 600;
-  color: var(--surface-white);
   letter-spacing: 0.04em;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
 .hub-card-body {
@@ -246,7 +257,7 @@
   justify-content: space-between;
   gap: 8px;
   padding-top: 14px;
-  border-top: 1px solid rgba(181, 113, 222, 0.08);
+  border-top: 1px solid var(--border-subtle);
 }
 
 .hub-card-meta {
@@ -273,6 +284,12 @@
 .hub-card-link:hover {
   gap: 8px;
   opacity: 0.8;
+}
+
+.hub-card-link:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
 }
 
 /* ── Empty State ── */
@@ -344,5 +361,246 @@
   .hub-card,
   .hub-skeleton {
     animation: none !important;
+  }
+
+  .hub-card,
+  .hub-card-thumb img,
+  .hub-card-link {
+    transition: none !important;
+  }
+
+  .hub-card:hover,
+  .hub-card:hover .hub-card-thumb img {
+    transform: none;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   PASS 2 — LIBRARY EDITORIAL LAYER (/dietas, /rutinas, /meditaciones)
+   Organic wash field, large serif hero, photography-led cards.
+   Blog (no .hub-page--library) keeps the original treatment.
+   ═══════════════════════════════════════════════════════════════ */
+
+.hub-page--library {
+  background: var(--wash-organic);
+}
+
+.hub-page--library .hub-hero {
+  background: transparent;
+  padding: 116px 24px 40px;
+}
+
+/* Wash flows straight into the grid — no fade seam needed. */
+.hub-page--library .hub-hero::after {
+  display: none;
+}
+
+.hub-page--library .hub-hero-title {
+  font-size: clamp(2.5rem, 5vw, 3.75rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  margin-bottom: 16px;
+}
+
+.hub-page--library .hub-hero-subtitle {
+  font-size: 1.06rem;
+  max-width: 52ch;
+}
+
+.hub-page--library .hub-count {
+  display: inline-flex;
+  align-items: center;
+  background: var(--glass-chip-bg);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: var(--radius-pill);
+  padding: 6px 14px;
+  margin: 0 0 24px;
+}
+
+.hub-page--library .hub-card {
+  border-radius: 24px;
+}
+
+.hub-page--library .hub-grid-wrap {
+  padding-top: 8px;
+}
+
+/* ── Meal plans: first plan leads as a full-width editorial feature ── */
+.hub-card--lead {
+  grid-column: 1 / -1;
+  flex-direction: row;
+}
+
+.hub-card--lead .hub-card-thumb {
+  /* Fixed ratio: source photos vary (some portrait) and must not
+     dictate the feature row height. */
+  aspect-ratio: 3 / 2;
+  width: 38%;
+  flex-shrink: 0;
+}
+
+.hub-card--lead .hub-card-body {
+  padding: 30px 30px 28px;
+  justify-content: center;
+}
+
+/* Excerpt must not stretch the feature card into a tall empty column. */
+.hub-card--lead .hub-card-excerpt {
+  flex: none;
+}
+
+.hub-card--lead .hub-card-title {
+  font-size: 1.45rem;
+}
+
+.hub-card--lead .hub-card-excerpt {
+  font-size: 0.92rem;
+  -webkit-line-clamp: 4;
+}
+
+@media (max-width: 768px) {
+  .hub-card--lead {
+    grid-column: auto;
+    flex-direction: column;
+  }
+
+  .hub-card--lead .hub-card-thumb {
+    aspect-ratio: 16 / 9;
+    width: auto;
+  }
+
+  .hub-card--lead .hub-card-body {
+    padding: 20px 22px 22px;
+  }
+
+  .hub-card--lead .hub-card-title {
+    font-size: 1.15rem;
+  }
+}
+
+/* ── Exercise library: photography-led portrait cards (ref. 2) ── */
+.hub-grid--photo {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 30px 20px;
+  align-items: start;
+}
+
+.hub-grid--photo .hub-card {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  overflow: visible;
+  border-radius: 0;
+}
+
+.hub-grid--photo .hub-card:hover {
+  transform: translateY(-3px);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.hub-grid--photo .hub-card-thumb {
+  aspect-ratio: 4 / 5;
+  border-radius: 22px;
+  corner-shape: var(--corner-squircle, squircle);
+  box-shadow: var(--elevation-1);
+}
+
+.hub-grid--photo .hub-card-badge {
+  top: auto;
+  bottom: 12px;
+  left: 12px;
+  background: var(--glass-chip-bg);
+  -webkit-backdrop-filter: blur(10px) saturate(1.3);
+  backdrop-filter: blur(10px) saturate(1.3);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.68rem;
+}
+
+.hub-grid--photo .hub-card-body {
+  padding: 16px 4px 0;
+}
+
+.hub-grid--photo .hub-card-title {
+  font-family: var(--font-primary);
+  font-size: 1.02rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin-bottom: 6px;
+  -webkit-line-clamp: 2;
+  transition: color var(--transition-base);
+}
+
+.hub-grid--photo .hub-card:hover .hub-card-title {
+  color: var(--card-accent, var(--purple));
+}
+
+.hub-grid--photo .hub-card-excerpt {
+  margin-bottom: 10px;
+  -webkit-line-clamp: 2;
+}
+
+.hub-grid--photo .hub-card-footer {
+  border-top: none;
+  padding-top: 2px;
+}
+
+/* CTA becomes a circular arrow affordance; the text label stays in the
+   accessibility tree via the link's aria-label. */
+.hub-grid--photo .hub-card-link {
+  font-size: 0;
+  gap: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-tint);
+  transition:
+    background var(--transition-base),
+    color var(--transition-base);
+}
+
+.hub-grid--photo .hub-card-link:hover {
+  gap: 0;
+  opacity: 1;
+  background: var(--card-accent, var(--purple));
+  color: #ffffff;
+}
+
+@media (max-width: 1200px) {
+  .hub-grid--photo {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1024px) {
+  .hub-grid--photo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .hub-page--library .hub-hero {
+    padding: 92px 20px 32px;
+  }
+
+  .hub-grid--photo {
+    grid-template-columns: 1fr;
+  }
+
+  .hub-grid--photo .hub-card-thumb {
+    aspect-ratio: 16 / 10;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hub-grid--photo .hub-card:hover {
+    transform: none;
   }
 }

@@ -22,7 +22,7 @@ interface Props {
   rutinas: Rutina[];
 }
 
-const ROUTINE_ACCENT = '#B571DE';
+const ROUTINE_ACCENT = '#7B46B8'; // --accent-routine (deep, AA on white)
 const FALLBACK_IMG =
   'https://images.unsplash.com/photo-1518611012118-696072aa579a?q=80&w=600&auto=format&fit=crop';
 
@@ -30,12 +30,21 @@ export default function RutinasClient({ rutinas }: Props) {
   return (
     <AuthGuard>
       <ContentHubShell
+        library
         title="Rutinas de Ejercicio"
         subtitle="Encuentra la rutina perfecta para activar tu cuerpo y mente a tu propio ritmo."
         sectionLabel="Rutinas de ejercicio"
+        toolbar={
+          rutinas.length > 0 ? (
+            <p className="hub-count">
+              <strong>{rutinas.length}</strong>{' '}
+              {rutinas.length === 1 ? 'rutina disponible' : 'rutinas disponibles'}
+            </p>
+          ) : undefined
+        }
       >
         {rutinas.length > 0 ? (
-          <div className="hub-grid" role="feed" aria-busy="false">
+          <div className="hub-grid hub-grid--photo" role="feed" aria-busy="false">
             {rutinas.map((rutina, i) => (
               <ContentCard
                 key={rutina.slug}

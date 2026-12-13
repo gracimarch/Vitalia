@@ -69,6 +69,56 @@
   --color-error: #e53e5a;
   --color-success: #20885a;
 
+  /* ── Semantic Surfaces, Borders & Elevation (UNSLOP layer) ──
+     Opaque surfaces are the default. Translucency is reserved for
+     scrims over photography and the modal backdrop only.
+     See docs/DESIGN_SYSTEM.md for usage rules. */
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-sunken: #f4f2f8;
+  --surface-tint: rgba(123, 70, 184, 0.06);
+  --border-subtle: rgba(58, 38, 84, 0.08);
+  --border-default: rgba(58, 38, 84, 0.14);
+  --border-strong: rgba(58, 38, 84, 0.24);
+  --text-primary: #333333;
+  --text-secondary: #707070;
+  --elevation-1:
+    0 1px 2px rgba(26, 18, 38, 0.04), 0 8px 24px -12px rgba(26, 18, 38, 0.1);
+  --elevation-2:
+    0 2px 4px rgba(26, 18, 38, 0.05), 0 16px 36px -12px rgba(26, 18, 38, 0.14);
+  --elevation-overlay: 0 24px 56px -16px rgba(26, 18, 38, 0.32);
+  --focus-ring: 0 0 0 4px rgba(123, 70, 184, 0.16);
+
+  /* Deep accents: safe for text/icons on white (WCAG AA). The pale
+     brand hues above (--turquoise, --orange-soft) are decorative only. */
+  --accent-routine: #7b46b8;
+  --accent-nutrition: #b84c32;
+  --accent-calm: #27858c;
+  --accent-teal-text: #177e78;
+
+  /* ── Organic washes (pass 2) — soft pastel fields for library/profile
+     pages. Washes sit behind opaque content; they are never card fills
+     behind text. Glass is for photo chips / floating bars only. */
+  --wash-organic:
+    radial-gradient(ellipse 60% 50% at 8% 0%, rgba(244, 162, 97, 0.16) 0%, transparent 60%),
+    radial-gradient(ellipse 55% 45% at 96% 6%, rgba(181, 113, 222, 0.15) 0%, transparent 62%),
+    radial-gradient(ellipse 50% 40% at 50% 100%, rgba(88, 175, 189, 0.12) 0%, transparent 65%),
+    var(--bg-main);
+  --wash-hero-light:
+    radial-gradient(circle at 88% 0%, rgba(244, 162, 97, 0.4) 0%, transparent 52%),
+    radial-gradient(circle at 6% 100%, rgba(88, 175, 189, 0.28) 0%, transparent 55%),
+    linear-gradient(128deg, #f3e9fd 0%, #fbeef3 48%, #e6f4f0 100%);
+  --glass-chip-bg: rgba(255, 255, 255, 0.82);
+  --glass-bar-bg: rgba(255, 255, 255, 0.86);
+
+  /* ── Spacing scale ── */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
   /* ── Typography ── */
   --font-primary: var(--font-inter, "Inter"), "Inter", sans-serif;
   --font-secondary:

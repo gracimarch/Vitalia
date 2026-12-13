@@ -62,6 +62,24 @@
   color: #111827;
 }
 
+/* Shared-layout tint that morphs between the active pill and its new slot. */
+.category-pill-active {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  corner-shape: squircle;
+  background: rgba(var(--pill-rgb, 181, 113, 222), 0.1);
+  pointer-events: none;
+}
+
+.category-pill > .pill-icon,
+.category-pill > .pill-text,
+.category-pill > .pill-count {
+  position: relative;
+  z-index: 1;
+}
+
 .pill-text {
   font-size: 0.9rem;
   font-weight: 400 !important;

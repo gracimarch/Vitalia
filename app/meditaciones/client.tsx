@@ -54,7 +54,7 @@ function MeditationCard({
       className={`hub-card meditation-card${isActive ? ' active-meditation' : ''}`}
       style={
         {
-          '--card-accent': '#80CACD',
+          '--card-accent': '#27858C', // --accent-calm (deep, AA on white)
           animationDelay: `${index * 0.06}s`,
         } as React.CSSProperties
       }
@@ -130,6 +130,7 @@ export default function MeditacionClient({ meditations }: Props) {
   return (
     <AuthGuard>
       <ContentHubShell
+        library
         title="Meditación y Mindfulness"
         subtitle="Un espacio de calma para pausar, respirar y reconectar contigo."
         sectionLabel="Meditaciones guiadas"

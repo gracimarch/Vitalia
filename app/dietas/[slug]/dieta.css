@@ -1,5 +1,7 @@
 /* =====================================================
-   DIET VIEW — Vitalia · Restored Legacy + Refined UI
+   DIET VIEW — Vitalia · Meal plan (UNSLOP pass)
+   Opaque token surfaces, solid accents, hairline borders.
+   See docs/DESIGN_SYSTEM.md.
    ===================================================== */
 
 .diet-page {
@@ -46,15 +48,14 @@
   z-index: 1;
 }
 
+/* Solid surfaces only — no backdrop blur (UNSLOP). */
 .diet-back-btn {
   position: fixed;
   top: 84px;
   left: 16px;
   z-index: 50;
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border-default);
   border-radius: 50%;
   width: 44px;
   height: 44px;
@@ -62,15 +63,21 @@
   align-items: center;
   justify-content: center;
   color: var(--text-color, #333);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+  box-shadow: var(--elevation-1);
   transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
   text-decoration: none;
 }
 
 .diet-back-btn:hover {
-  background: #ffffff;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
-  transform: scale(1.06);
+  background: var(--surface, #ffffff);
+  border-color: var(--border-strong);
+  box-shadow: var(--elevation-2);
+  transform: translateY(-1px);
+}
+
+.diet-back-btn:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: 2px;
 }
 
 .diet-hero__content {
@@ -118,18 +125,17 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: rgba(255, 255, 255, 0.92);
-  border: 1px solid rgba(0, 0, 0, 0.06);
-  border-radius: 30px;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
   padding: 6px 14px;
   font-size: 0.82rem;
   color: var(--text-color, #333);
   font-weight: 600;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
 }
 
 .diet-badge svg {
-  color: var(--teal, #2bc4bc);
+  color: var(--purple);
 }
 
 /* =====================================================
@@ -139,11 +145,8 @@
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgba(254, 251, 243, 0.92);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgba(128, 202, 205, 0.22);
-  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.04);
+  background: var(--surface, #ffffff);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .diet-tabs {
@@ -176,12 +179,17 @@
 }
 
 .diet-tab:hover {
-  color: var(--cyan, #58afbd);
+  color: var(--purple);
 }
 
 .diet-tab.active {
-  color: var(--teal, #2bc4bc);
-  border-bottom-color: var(--teal, #2bc4bc);
+  color: var(--purple);
+  border-bottom-color: var(--purple);
+}
+
+.diet-tab:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: -2px;
 }
 
 /* =====================================================
@@ -216,13 +224,12 @@
 /* Introduction card */
 .diet-intro-card {
   margin: 24px 0 28px;
-  background: rgba(255, 255, 255, 0.78);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(128, 202, 205, 0.22);
-  border-radius: 20px;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  corner-shape: var(--corner-squircle);
   padding: 22px 24px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+  box-shadow: var(--elevation-1);
 }
 
 .diet-intro-card p {
@@ -238,7 +245,7 @@
 
 .diet-intro-card strong,
 .diet-intro-card .underline {
-  color: var(--teal, #2bc4bc);
+  color: var(--purple);
   font-weight: 600;
 }
 
@@ -294,28 +301,31 @@
 .day-pill {
   flex-shrink: 0;
   padding: 8px 16px;
-  border-radius: 30px;
+  border-radius: var(--radius-pill);
   font-size: 0.78rem;
   font-weight: 600;
   font-family: var(--font-primary);
-  background: rgba(255, 255, 255, 0.78);
-  border: 1.5px solid rgba(128, 202, 205, 0.28);
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border-default);
   color: var(--text-muted, #707070);
-  transition: all 0.2s ease;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
   cursor: pointer;
 }
 
 .day-pill:hover {
-  border-color: var(--cyan, #58afbd);
-  color: var(--teal, #2bc4bc);
-  background: rgba(128, 202, 205, 0.08);
+  border-color: var(--purple);
+  color: var(--purple);
 }
 
 .day-pill.active {
-  background: linear-gradient(135deg, #80cacd 0%, var(--teal, #2bc4bc) 100%);
-  border-color: transparent;
+  background: var(--purple);
+  border-color: var(--purple);
   color: #ffffff;
-  box-shadow: 0 4px 12px rgba(43, 196, 188, 0.3);
+}
+
+.day-pill:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: 2px;
 }
 
 .day-panel.active {
@@ -341,45 +351,46 @@
   gap: 10px;
 }
 
+/* Solid tints with matching dark ink — hue identifies the meal,
+   no gradients, no colored shadows. */
 .meal-section__chip {
   display: inline-flex;
   align-items: center;
   gap: 7px;
   padding: 7px 13px;
-  border-radius: 30px;
+  border-radius: var(--radius-pill);
   font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 1px;
   line-height: 1;
   white-space: nowrap;
-  color: #ffffff;
   flex-shrink: 0;
 }
 
 .meal-section__chip--desayuno {
-  background: linear-gradient(135deg, #f9a04e 0%, #f4c06b 100%);
-  box-shadow: 0 3px 10px rgba(249, 160, 78, 0.28);
+  background: rgba(249, 160, 78, 0.18);
+  color: #8a520e;
 }
 
 .meal-section__chip--almuerzo {
-  background: linear-gradient(135deg, #80cacd 0%, #2bc4bc 100%);
-  box-shadow: 0 3px 10px rgba(43, 196, 188, 0.28);
+  background: rgba(43, 196, 188, 0.16);
+  color: var(--accent-teal-text, #177e78);
 }
 
 .meal-section__chip--snack {
-  background: linear-gradient(135deg, #a78bfa 0%, #b571de 100%);
-  box-shadow: 0 3px 10px rgba(181, 113, 222, 0.28);
+  background: rgba(123, 70, 184, 0.13);
+  color: var(--purple-dark);
 }
 
 .meal-section__chip--cena {
-  background: linear-gradient(135deg, #4a5fc1 0%, #6d4fc1 100%);
-  box-shadow: 0 3px 10px rgba(74, 95, 193, 0.24);
+  background: rgba(74, 95, 193, 0.15);
+  color: #37498f;
 }
 
 .meal-section__chip--default {
-  background: linear-gradient(135deg, #80cacd 0%, #b571de 100%);
-  box-shadow: 0 3px 10px rgba(128, 202, 205, 0.24);
+  background: rgba(123, 70, 184, 0.1);
+  color: var(--purple-dark);
 }
 
 .meal-section__time {
@@ -394,7 +405,7 @@
 .meal-section__line {
   flex: 1;
   height: 1px;
-  background: linear-gradient(to right, rgba(128, 202, 205, 0.35), transparent);
+  background: var(--border-subtle);
 }
 
 .meal-section__cards {
@@ -418,11 +429,10 @@
   align-items: center;
   gap: 14px;
   padding: 12px 16px;
-  background: rgba(255, 255, 255, 0.82);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(128, 202, 205, 0.18);
-  border-radius: 16px;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  corner-shape: var(--corner-squircle);
   transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s;
 }
 
@@ -431,9 +441,14 @@
 }
 
 .meal-item--recipe:hover {
-  transform: translateX(4px);
-  box-shadow: 0 6px 22px rgba(43, 196, 188, 0.12);
-  border-color: rgba(128, 202, 205, 0.45);
+  transform: translateX(2px);
+  box-shadow: var(--elevation-1);
+  border-color: var(--border-default);
+}
+
+.meal-item--recipe:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: 2px;
 }
 
 .meal-item--recipe:hover .meal-item__arrow {
@@ -444,8 +459,8 @@
 .meal-item__icon {
   width: 46px;
   height: 46px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, rgba(128, 202, 205, 0.18) 0%, rgba(181, 113, 222, 0.12) 100%);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -493,11 +508,11 @@
 }
 
 .meal-item__time svg {
-  color: var(--cyan, #58afbd);
+  color: var(--purple);
 }
 
 .meal-item__arrow {
-  color: var(--teal, #2bc4bc);
+  color: var(--purple);
   opacity: 0.35;
   transition: opacity 0.2s, transform 0.2s;
   flex-shrink: 0;
@@ -509,13 +524,12 @@
    CALENDAR SCHEDULING WIDGET
    ===================================================== */
 .diet-cal {
-  background: rgba(255, 255, 255, 0.78);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(128, 202, 205, 0.24);
-  border-radius: 22px;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  corner-shape: var(--corner-squircle);
   padding: 16px 14px 14px;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.05);
+  box-shadow: var(--elevation-1);
   user-select: none;
 }
 
@@ -532,7 +546,7 @@
   font-size: 0.62rem;
   text-transform: uppercase;
   letter-spacing: 1.3px;
-  color: var(--teal, #2bc4bc);
+  color: var(--purple);
   font-weight: 700;
   display: flex;
   align-items: center;
@@ -560,16 +574,22 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(128, 202, 205, 0.14);
-  border: 1px solid rgba(128, 202, 205, 0.24);
-  color: var(--teal, #2bc4bc);
+  background: var(--surface-sunken);
+  border: 1px solid var(--border-subtle);
+  color: var(--purple-ink);
   cursor: pointer;
   transition: background 0.2s, transform 0.15s;
 }
 
 .diet-cal__nav-btn:hover {
-  background: rgba(128, 202, 205, 0.28);
-  transform: scale(1.08);
+  background: var(--surface-tint);
+  transform: scale(1.06);
+}
+
+.diet-cal__nav-btn:focus-visible,
+.diet-cal__day:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: 1px;
 }
 
 .diet-cal__weekdays {
@@ -608,8 +628,8 @@
 }
 
 .diet-cal__day:hover:not(:disabled) {
-  background: rgba(128, 202, 205, 0.2);
-  transform: scale(1.1);
+  background: var(--surface-tint);
+  transform: scale(1.08);
 }
 
 .diet-cal__day--other-month,
@@ -623,15 +643,15 @@
   position: absolute;
   inset: 2px;
   border-radius: 50%;
-  border: 1.5px solid rgba(43, 196, 188, 0.55);
+  border: 1.5px solid rgba(123, 70, 184, 0.55);
   pointer-events: none;
 }
 
+/* iOS range-selection pattern: solid endpoints, flat tint between. */
 .diet-cal__day--selected {
-  background: linear-gradient(135deg, #80cacd 0%, var(--teal, #2bc4bc) 100%) !important;
+  background: var(--purple) !important;
   color: #ffffff !important;
   font-weight: 700;
-  box-shadow: 0 3px 10px rgba(43, 196, 188, 0.35);
 }
 
 .diet-cal__day--selected::after {
@@ -639,20 +659,20 @@
 }
 
 .diet-cal__day--week-mid {
-  background: rgba(181, 113, 222, 0.16) !important;
+  background: rgba(123, 70, 184, 0.12) !important;
   color: var(--purple-dark, #693a87) !important;
   border-radius: 0;
 }
 
 .diet-cal__day--week-start {
-  background: linear-gradient(135deg, #80cacd 0%, rgba(181, 113, 222, 0.75) 100%) !important;
+  background: var(--purple) !important;
   color: #ffffff !important;
   font-weight: 700;
   border-radius: 50% 0 0 50%;
 }
 
 .diet-cal__day--week-end {
-  background: linear-gradient(135deg, rgba(181, 113, 222, 0.75) 0%, #b571de 100%) !important;
+  background: var(--purple) !important;
   color: #ffffff !important;
   font-weight: 700;
   border-radius: 0 50% 50% 0;
@@ -664,11 +684,11 @@
   gap: 6px;
   margin-top: 12px;
   padding: 8px 10px;
-  background: rgba(43, 196, 188, 0.09);
-  border: 1px solid rgba(43, 196, 188, 0.25);
-  border-radius: 12px;
+  background: var(--surface-tint);
+  border: 1px solid rgba(123, 70, 184, 0.2);
+  border-radius: var(--radius-md);
   font-size: 0.7rem;
-  color: var(--teal, #2bc4bc);
+  color: var(--purple-dark);
   font-weight: 600;
 }
 
@@ -706,9 +726,9 @@
   align-items: center;
   gap: 7px;
   padding: 7px 14px;
-  background: rgba(255, 255, 255, 0.85);
-  border: 1px solid rgba(181, 113, 222, 0.28);
-  border-radius: 30px;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-pill);
   font-size: 0.78rem;
   font-weight: 600;
   color: var(--purple, #7b46b8);
@@ -726,6 +746,10 @@
   transition: transform 0.2s ease;
 }
 
+.diet-filter__toggle[aria-expanded="true"] .diet-filter__chevron {
+  transform: rotate(180deg);
+}
+
 .diet-filter[open] .diet-filter__chevron {
   transform: rotate(180deg);
 }
@@ -735,16 +759,15 @@
   right: 0;
   top: calc(100% + 8px);
   width: min(320px, 85vw);
-  background: rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(128, 202, 205, 0.24);
-  border-radius: 18px;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  corner-shape: var(--corner-squircle);
   padding: 14px 16px;
   display: flex;
   flex-direction: column;
   gap: 12px;
-  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.12);
+  box-shadow: var(--elevation-overlay);
   z-index: 30;
 }
 
@@ -777,19 +800,23 @@
   align-items: center;
   gap: 14px;
   padding: 12px 16px 12px 12px;
-  background: rgba(255, 255, 255, 0.82);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(128, 202, 205, 0.18);
-  border-radius: 18px;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  corner-shape: var(--corner-squircle);
   cursor: pointer;
   transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s;
 }
 
 .recipe-card:hover {
-  transform: translateX(4px);
-  box-shadow: 0 6px 22px rgba(43, 196, 188, 0.12);
-  border-color: rgba(128, 202, 205, 0.45);
+  transform: translateX(2px);
+  box-shadow: var(--elevation-1);
+  border-color: var(--border-default);
+}
+
+.recipe-card:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: 2px;
 }
 
 .recipe-card:hover .recipe-card__arrow {
@@ -800,10 +827,10 @@
 .recipe-card__thumb {
   width: 60px;
   height: 60px;
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   overflow: hidden;
   flex-shrink: 0;
-  background: linear-gradient(135deg, rgba(128, 202, 205, 0.25), rgba(181, 113, 222, 0.2));
+  background: var(--surface-sunken);
 }
 
 .recipe-card__img {
@@ -841,11 +868,11 @@
 }
 
 .recipe-card__meta svg {
-  color: var(--cyan, #58afbd);
+  color: var(--purple);
 }
 
 .recipe-card__arrow {
-  color: var(--teal, #2bc4bc);
+  color: var(--purple);
   opacity: 0.35;
   transition: opacity 0.2s, transform 0.2s;
   flex-shrink: 0;
@@ -859,9 +886,7 @@
 .diet-modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(10, 5, 25, 0.52);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(26, 18, 38, 0.48);
   z-index: 1000;
   display: flex;
   align-items: flex-end;
@@ -869,55 +894,17 @@
   padding: 0;
 }
 
-.diet-modal-backdrop.active {
-  animation: backdropFadeIn 0.25s ease forwards;
-}
-
-.diet-modal-backdrop.closing {
-  animation: backdropFadeOut 0.28s ease forwards;
-}
-
-@keyframes backdropFadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes backdropFadeOut {
-  from { opacity: 1; }
-  to { opacity: 0; }
-}
-
 .diet-modal-wrapper {
   width: 100%;
   max-width: 600px;
   max-height: 88vh;
-  background: rgba(254, 251, 243, 0.96);
-  backdrop-filter: blur(28px) saturate(1.5);
-  -webkit-backdrop-filter: blur(28px) saturate(1.5);
-  border-radius: 26px 26px 0 0;
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  box-shadow: 0 -10px 44px rgba(0, 0, 0, 0.18);
+  background: var(--surface, #ffffff);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--elevation-overlay);
   display: flex;
   flex-direction: column;
   overflow: hidden;
-}
-
-.diet-modal-wrapper.active {
-  animation: modalSlideUp 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.diet-modal-wrapper.closing {
-  animation: modalSlideDown 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@keyframes modalSlideUp {
-  from { transform: translateY(100%); }
-  to { transform: translateY(0); }
-}
-
-@keyframes modalSlideDown {
-  from { transform: translateY(0); }
-  to { transform: translateY(100%); }
 }
 
 .diet-modal {
@@ -936,21 +923,26 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.9);
+  background: var(--surface, #ffffff);
   color: #333;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--border-default);
   cursor: pointer;
   z-index: 10;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+  box-shadow: var(--elevation-1);
   transition: transform 0.18s, background 0.18s;
 }
 
 .diet-modal__close:hover {
-  background: #ffffff;
-  transform: scale(1.06);
+  background: var(--surface, #ffffff);
+  transform: scale(1.05);
+}
+
+.diet-modal__close:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: 2px;
 }
 
 .diet-modal__img-wrap {
@@ -972,7 +964,7 @@
   flex: 1;
   overflow-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: rgba(128, 202, 205, 0.4) transparent;
+  scrollbar-color: #cfc9dd transparent;
 }
 
 .diet-modal__header {
@@ -997,11 +989,11 @@
   font-weight: 500;
   margin-bottom: 18px;
   padding-bottom: 14px;
-  border-bottom: 1px solid rgba(128, 202, 205, 0.22);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .diet-modal__time svg {
-  color: var(--cyan, #58afbd);
+  color: var(--purple);
 }
 
 .diet-modal__ingredients-title,
@@ -1031,9 +1023,9 @@ ul.diet-modal__ingredients {
   padding: 8px 12px;
   font-size: 0.84rem;
   color: var(--text-color, #444);
-  background: rgba(128, 202, 205, 0.08);
-  border: 1px solid rgba(128, 202, 205, 0.16);
-  border-radius: 10px;
+  background: var(--surface-sunken);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
   display: flex;
   align-items: center;
   gap: 9px;
@@ -1044,7 +1036,7 @@ ul.diet-modal__ingredients {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #80cacd, #b571de);
+  background: var(--purple);
   flex-shrink: 0;
 }
 
@@ -1074,29 +1066,37 @@ ul.diet-modal__ingredients {
   }
 
   .diet-modal-wrapper {
-    border-radius: 24px;
+    border-radius: var(--radius-xl);
     max-height: 86vh;
-  }
-
-  .diet-modal-wrapper.active {
-    animation: modalPopIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  }
-
-  .diet-modal-wrapper.closing {
-    animation: modalPopOut 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  }
-
-  @keyframes modalPopIn {
-    from { transform: scale(0.95); opacity: 0; }
-    to { transform: scale(1); opacity: 1; }
-  }
-
-  @keyframes modalPopOut {
-    from { transform: scale(1); opacity: 1; }
-    to { transform: scale(0.95); opacity: 0; }
   }
 
   .diet-modal__img-wrap {
     height: 230px;
+  }
+}
+
+.diet-filter__toggle:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .diet-panel,
+  .day-panel.active {
+    animation: none;
+  }
+
+  .meal-item--recipe,
+  .recipe-card,
+  .day-pill,
+  .diet-cal__day,
+  .diet-cal__nav-btn {
+    transition: none;
+  }
+
+  .meal-item--recipe:hover,
+  .recipe-card:hover,
+  .diet-cal__day:hover {
+    transform: none;
   }
 }

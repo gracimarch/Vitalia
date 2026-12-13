@@ -6,23 +6,8 @@
 .profile-page {
   min-height: 100vh;
   padding: 32px 0 80px;
-  background:
-    radial-gradient(
-      ellipse 65% 45% at 4% 0%,
-      rgba(123, 70, 184, 0.08) 0%,
-      transparent 60%
-    ),
-    radial-gradient(
-      ellipse 55% 40% at 96% 4%,
-      rgba(88, 175, 189, 0.09) 0%,
-      transparent 60%
-    ),
-    radial-gradient(
-      ellipse 50% 35% at 50% 100%,
-      rgba(218, 123, 100, 0.05) 0%,
-      transparent 65%
-    ),
-    var(--bg-main, #fcfbfd);
+  /* Pass 2: soft organic field (ref. 1) behind opaque content. */
+  background: var(--wash-organic);
 }
 
 .profile-container {
@@ -44,40 +29,20 @@
   border: 0;
 }
 
-/* ── Hero ─────────────────────────────────────────────────────── */
+/* ── Hero ───────────────────────────────────────────────────────
+   Pass 2: light editorial pastel field (ref. 1) with ink text.
+   The completion card becomes a solid white inset. */
 .profile-hero {
   position: relative;
   overflow: hidden;
-  border-radius: 28px;
+  border-radius: var(--radius-xl);
   corner-shape: squircle;
   padding: clamp(1.5rem, 3.2vw, 2.35rem);
-  color: #ffffff;
-  background:
-    radial-gradient(
-      circle at 96% 0%,
-      rgba(244, 162, 97, 0.55) 0%,
-      transparent 46%
-    ),
-    linear-gradient(
-      128deg,
-      #643595 0%,
-      #7b46b8 38%,
-      #4b8ca6 74%,
-      #2bc4bc 100%
-    );
-  box-shadow: 0 10px 26px -14px rgba(74, 38, 118, 0.28);
+  color: var(--purple-ink);
+  background: var(--wash-hero-light);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow: var(--elevation-1);
   isolation: isolate;
-}
-
-.profile-hero::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  opacity: 0.13;
-  mix-blend-mode: overlay;
-  pointer-events: none;
-  z-index: 0;
 }
 
 .profile-hero-main {
@@ -88,50 +53,14 @@
   gap: clamp(1.1rem, 2.5vw, 1.75rem);
 }
 
-.profile-hero-glow {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(2px);
-  pointer-events: none;
-  z-index: 1;
-}
-
-.profile-hero-glow--one {
-  width: 220px;
-  height: 220px;
-  right: -60px;
-  top: -90px;
-  background: radial-gradient(
-    circle,
-    rgba(255, 255, 255, 0.28) 0%,
-    transparent 68%
-  );
-}
-
-.profile-hero-glow--two {
-  width: 260px;
-  height: 260px;
-  right: 18%;
-  bottom: -170px;
-  background: radial-gradient(
-    circle,
-    rgba(201, 255, 243, 0.28) 0%,
-    transparent 68%
-  );
-}
-
 .profile-hero-avatar {
   width: 100px;
   height: 100px;
   flex-shrink: 0;
   border-radius: 50%;
   padding: 3px;
-  background: linear-gradient(
-    145deg,
-    rgba(255, 255, 255, 0.9),
-    rgba(255, 255, 255, 0.25)
-  );
-  box-shadow: 0 10px 28px rgba(34, 16, 58, 0.25);
+  background: var(--surface);
+  box-shadow: var(--elevation-2);
 }
 
 .profile-hero-avatar svg {
@@ -152,24 +81,24 @@
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.78);
+  color: var(--purple);
 }
 
 .profile-hero-name {
   margin: 0;
   font-family: var(--font-secondary);
-  font-size: clamp(1.65rem, 3.4vw, 2.35rem);
+  font-size: clamp(1.8rem, 3.6vw, 2.6rem);
   font-weight: 600;
-  line-height: 1.1;
+  line-height: 1.08;
   letter-spacing: -0.02em;
-  text-shadow: 0 2px 12px rgba(35, 13, 66, 0.18);
+  color: var(--purple-ink);
   overflow-wrap: anywhere;
 }
 
 .profile-hero-email {
-  margin: 0.3rem 0 0;
-  font-size: 0.88rem;
-  color: rgba(255, 255, 255, 0.82);
+  margin: 0.35rem 0 0;
+  font-size: 0.9rem;
+  color: #5b5470;
   overflow-wrap: anywhere;
 }
 
@@ -184,27 +113,28 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.3rem 0.65rem;
+  padding: 0.32rem 0.7rem;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  background: rgba(255, 255, 255, 0.14);
-  font-size: 0.7rem;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.72);
+  font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.01em;
-  color: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  color: var(--purple-ink);
+}
+
+.profile-badge svg {
+  color: var(--purple);
 }
 
 .profile-badge--plan {
-  background: rgba(255, 255, 255, 0.22);
-  border-color: rgba(255, 255, 255, 0.42);
+  background: var(--surface, #ffffff);
 }
 
 .profile-badge--complete {
-  background: rgba(201, 255, 243, 0.2);
-  border-color: rgba(201, 255, 243, 0.5);
-  color: #f1fffc;
+  background: rgba(201, 255, 243, 0.55);
+  border-color: rgba(255, 255, 255, 0.7);
+  color: var(--purple-ink);
 }
 
 .profile-hero-side {
@@ -213,13 +143,12 @@
 }
 
 .profile-completion {
-  padding: 0.95rem 1.05rem;
-  border-radius: 18px;
+  padding: 1.05rem 1.15rem;
+  border-radius: 20px;
   corner-shape: squircle;
-  background: rgba(255, 255, 255, 0.13);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: var(--surface, #ffffff);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: var(--elevation-1);
 }
 
 .profile-completion-head {
@@ -227,38 +156,39 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 0.5rem;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.55rem;
   font-size: 0.75rem;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.86);
+  color: #5b5470;
 }
 
 .profile-completion-head strong {
-  font-size: 1.05rem;
+  font-family: var(--font-secondary);
+  font-size: 1.25rem;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--purple-ink);
 }
 
 .profile-completion-track {
-  height: 7px;
+  height: 8px;
   overflow: hidden;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.22);
+  background: #ece7f4;
 }
 
 .profile-completion-fill {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #ffffff, #c9fff3);
+  background: linear-gradient(90deg, var(--purple) 0%, #2b9ea7 100%);
   transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .profile-completion p {
-  margin: 0.55rem 0 0;
-  font-size: 0.7rem;
-  line-height: 1.45;
-  color: rgba(255, 255, 255, 0.75);
+  margin: 0.6rem 0 0;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: var(--text-muted);
 }
 
 /* ── Stats ────────────────────────────────────────────────────── */
@@ -272,13 +202,13 @@
 .profile-stat-card {
   display: flex;
   align-items: center;
-  gap: 0.8rem;
-  padding: 0.95rem 1.05rem;
-  background: #ffffff;
-  border: 1px solid rgba(91, 64, 140, 0.08);
-  border-radius: 18px;
+  gap: 0.9rem;
+  padding: 1.1rem 1.15rem;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border-subtle);
+  border-radius: 22px;
   corner-shape: squircle;
-  box-shadow: 0 3px 16px rgba(91, 64, 140, 0.05);
+  box-shadow: var(--elevation-1);
   transition:
     transform 0.2s ease,
     box-shadow 0.2s ease;
@@ -286,18 +216,17 @@
 
 .profile-stat-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 10px 26px -10px rgba(91, 64, 140, 0.22);
+  box-shadow: var(--elevation-2);
 }
 
 .profile-stat-icon {
-  width: 42px;
-  height: 42px;
+  width: 46px;
+  height: 46px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  border-radius: 14px;
-  corner-shape: squircle;
+  border-radius: 50%;
 }
 
 .profile-stat-card--purple .profile-stat-icon {
@@ -322,10 +251,13 @@
 }
 
 .profile-stat-value {
-  font-size: 1.4rem;
-  font-weight: 700;
-  line-height: 1.1;
+  font-family: var(--font-secondary);
+  font-size: 1.7rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
   color: var(--text-color);
+  font-variant-numeric: tabular-nums;
 }
 
 .profile-stat-label {
@@ -350,9 +282,10 @@
   gap: 4px;
   max-width: 100%;
   padding: 5px;
-  border: 1px solid rgba(123, 70, 184, 0.12);
+  border: 1px solid var(--border-subtle);
   border-radius: 999px;
-  background: rgba(123, 70, 184, 0.06);
+  background: var(--surface-sunken);
+  box-shadow: var(--elevation-1);
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -387,12 +320,12 @@
   background: #ffffff;
   color: var(--purple);
   font-weight: 600;
-  box-shadow: 0 3px 12px rgba(123, 70, 184, 0.14);
+  box-shadow: var(--elevation-1);
 }
 
 .profile-tabs.ts-rubber-container .ts-rubber-thumb {
   background: #ffffff;
-  box-shadow: 0 3px 12px rgba(123, 70, 184, 0.14);
+  box-shadow: var(--elevation-1);
 }
 
 .profile-tabs.ts-rubber-container .profile-tab.is-active,
@@ -419,12 +352,12 @@
 /* ── Panel ────────────────────────────────────────────────────── */
 .profile-panel {
   position: relative;
-  padding: clamp(1.25rem, 3vw, 2rem);
-  background: #ffffff;
-  border: 1px solid rgba(91, 64, 140, 0.08);
-  border-radius: 24px;
+  padding: clamp(1.4rem, 3vw, 2.2rem);
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
   corner-shape: squircle;
-  box-shadow: 0 10px 36px -18px rgba(91, 64, 140, 0.24);
+  box-shadow: var(--elevation-1);
   animation: profilePanelIn 0.3s ease;
 }
 
@@ -446,20 +379,20 @@
 .profile-panel-head {
   display: flex;
   align-items: flex-start;
-  gap: 0.9rem;
-  padding-bottom: 1.15rem;
-  margin-bottom: 1.25rem;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  gap: 1rem;
+  padding-bottom: 1.3rem;
+  margin-bottom: 1.4rem;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .profile-panel-icon {
-  width: 48px;
-  height: 48px;
+  width: 52px;
+  height: 52px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  border-radius: 16px;
+  border-radius: 18px;
   corner-shape: squircle;
 }
 
@@ -490,9 +423,10 @@
 .profile-panel-title {
   margin: 0;
   font-family: var(--font-secondary);
-  font-size: clamp(1.2rem, 2.5vw, 1.45rem);
+  font-size: clamp(1.35rem, 2.5vw, 1.65rem);
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
   color: var(--text-color);
 }
 
@@ -687,12 +621,8 @@
   padding: 0.85rem 0.95rem;
   border-radius: 14px;
   corner-shape: squircle;
-  background: linear-gradient(
-    135deg,
-    rgba(123, 70, 184, 0.06),
-    rgba(43, 196, 188, 0.07)
-  );
-  border: 1px solid rgba(123, 70, 184, 0.1);
+  background: var(--surface-sunken);
+  border: 1px solid var(--border-subtle);
 }
 
 .profile-pref-summary-icon {
@@ -820,11 +750,7 @@
   border: 1px solid rgba(123, 70, 184, 0.14);
   border-radius: 16px;
   corner-shape: squircle;
-  background: linear-gradient(
-    135deg,
-    rgba(123, 70, 184, 0.09),
-    rgba(43, 196, 188, 0.09)
-  );
+  background: var(--surface-sunken);
 }
 
 .profile-plan-icon {
@@ -937,19 +863,22 @@
     border-color 0.2s ease;
 }
 
+/* Floating pill — the one sanctioned glass surface in settings:
+   it floats over scrolling content, so frosted legibility wins. */
 .profile-savebar.is-dirty {
   position: fixed;
   left: 50%;
-  bottom: 18px;
+  bottom: 20px;
   z-index: 90;
   width: min(760px, calc(100vw - 32px));
   margin: 0;
   transform: translateX(-50%);
-  border-color: rgba(123, 70, 184, 0.2);
-  background: rgba(255, 255, 255, 0.94);
-  box-shadow: 0 18px 48px -14px rgba(45, 24, 78, 0.38);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  background: var(--glass-bar-bg);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  backdrop-filter: blur(16px) saturate(1.5);
+  box-shadow: var(--elevation-overlay);
   animation: profileSavebarIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -1309,6 +1238,8 @@
     width: calc(100vw - 24px);
     bottom: 12px;
     padding: 0.8rem;
+    /* Wrapped two-row layout: squircle panel instead of a tall pill. */
+    border-radius: 24px;
   }
 
   .profile-savebar-status {

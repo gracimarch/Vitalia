@@ -5,11 +5,9 @@ import { useIconHover } from '@animateicons/react';
 import { useState, useEffect, useMemo } from 'react';
 import { getCategoryColor } from '@/lib/blog-categories';
 import { normalizeImg } from '@/lib/content-helpers';
-import BackPill from '@/components/ui/BackPill';
 import {
   ClockIcon,
   HeartIcon,
-  ArrowLeftIcon,
   ChevronDownIcon,
   ListIcon,
 } from '@animateicons/react/lucide';
@@ -114,8 +112,6 @@ export default function ArticleClient({ article }: { article: Article }) {
       { icon: 'chevron', trigger: 'hover' },
     ],
   });
-  const mobileBackHover = useIconHover();
-  const desktopBackHover = useIconHover();
   const progress = useReadingProgress();
   const sectionIds = useMemo(
     () => ['introduction', ...article.sections.map(s => s.id)],
@@ -165,7 +161,6 @@ export default function ArticleClient({ article }: { article: Article }) {
 
         {/* ── Hero banner ────────────────────────────────── */}
         <header className="article-hero">
-          <BackPill fallbackHref="/blog" />
           {!imgErr ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -210,10 +205,6 @@ export default function ArticleClient({ article }: { article: Article }) {
             <nav aria-label="Tabla de contenidos">
               {tocList}
             </nav>
-            <Link href="/blog" className="article-toc-back" {...mobileBackHover.triggerProps}>
-              <ArrowLeftIcon ref={mobileBackHover.ref} size={14} aria-hidden />
-              Volver al blog
-            </Link>
           </details>
 
           {/* Table of contents — sticky rail on desktop */}
@@ -226,12 +217,6 @@ export default function ArticleClient({ article }: { article: Article }) {
             <nav>
               {tocList}
             </nav>
-
-            {/* Back to blog CTA */}
-            <Link href="/blog" className="article-toc-back" {...desktopBackHover.triggerProps}>
-              <ArrowLeftIcon ref={desktopBackHover.ref} size={14} aria-hidden />
-              Volver al blog
-            </Link>
           </aside>
 
           {/* Main article content */}

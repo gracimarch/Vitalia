@@ -12,7 +12,7 @@ import {
 } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { animate, motion, useMotionValue, useReducedMotion } from 'framer-motion';
+import { animate, motion, useMotionValue, useReducedMotion } from 'motion/react';
 import { useIconHover } from '@animateicons/react';
 import './Pill.css';
 import './ToggleSelection.css';

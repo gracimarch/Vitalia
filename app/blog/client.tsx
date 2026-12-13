@@ -2,6 +2,7 @@
 
 import { useIconHover } from '@animateicons/react';
 import { useState, useMemo, useCallback, useEffect } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import CategoryPills from "@/components/blog/CategoryPills";
@@ -9,6 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { Pill } from "@/components/ui/Pill";
 import { ContentEmptyState, ContentHubShell } from "@/components/ui/ContentHub";
 import { normalizeImg, stripHtml } from "@/lib/content-helpers";
+import { FADE_FAST, SPRING_LAYOUT } from "@/lib/ease";
 import {
   ArrowRightIcon,
   ClockIcon,
@@ -128,16 +130,26 @@ function FeaturedArticle({ article }: { article: Article }) {
 function ArticleCard({ article, index }: { article: Article; index: number }) {
   const [imgErr, setImgErr] = useState(false);
   const [imgLoaded, setImgLoaded] = useState(false);
+  const reduce = useReducedMotion() ?? false;
   const preview = stripHtml(article.introduction, 260);
   const readingTimeLabel = formatReadingTime(article.readingTime);
   const catConfig = resolveCategoryConfig(article.category);
 
   const arrowHover = useIconHover();
   return (
-    <article
+    <motion.article
+      layout
       className="blog-article-card-item"
       style={{ animationDelay: `${index * 0.06}s` }}
       aria-label={article.title}
+      initial={reduce ? { opacity: 0 } : { opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.99 }}
+      transition={
+        reduce
+          ? { duration: 0 }
+          : { layout: SPRING_LAYOUT, opacity: FADE_FAST, y: FADE_FAST }
+      }
     >
       <Link
         href={`/blog/${article.slug}`}
@@ -204,7 +216,7 @@ function ArticleCard({ article, index }: { article: Article; index: number }) {
           </Pill>
         </div>
       </Link>
-    </article>
+    </motion.article>
   );
 }
 
@@ -356,40 +368,55 @@ export default function BlogClient({ articles }: Props) {
         </div>
       </div>
 
-      {filtered.length > 0 ? (
-        <div className="hub-grid">
-          {filtered.map((a, i) => (
-            <ArticleCard key={a.slug} article={a} index={i} />
-          ))}
-        </div>
-      ) : (
-        <ContentEmptyState
-          icon={<SearchIcon size={48} aria-hidden />}
-          description={
-            <>
-              No se encontraron artículos
-              {search && (
+      <AnimatePresence mode="popLayout" initial={false}>
+        {filtered.length > 0 ? (
+          <motion.div
+            key="blog-grid"
+            layout
+            className="hub-grid"
+            transition={{ layout: SPRING_LAYOUT }}
+          >
+            {filtered.map((a, i) => (
+              <ArticleCard key={a.slug} article={a} index={i} />
+            ))}
+          </motion.div>
+        ) : (
+          <motion.div
+            key="blog-empty"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={FADE_FAST}
+          >
+            <ContentEmptyState
+              icon={<SearchIcon size={48} aria-hidden />}
+              description={
                 <>
-                  {" "}
-                  para <strong>&ldquo;{search}&rdquo;</strong>
+                  No se encontraron artículos
+                  {search && (
+                    <>
+                      {" "}
+                      para <strong>&ldquo;{search}&rdquo;</strong>
+                    </>
+                  )}
+                  {activeCategoryConfig && (
+                    <>
+                      {" "}
+                      en la categoría <strong>{activeCategoryConfig.label}</strong>
+                    </>
+                  )}
+                  .
                 </>
-              )}
-              {activeCategoryConfig && (
-                <>
-                  {" "}
-                  en la categoría <strong>{activeCategoryConfig.label}</strong>
-                </>
-              )}
-              .
-            </>
-          }
-          action={
-            <Button variant="primary" shape="pill" onClick={handleClearFilters}>
-              Ver todos los artículos
-            </Button>
-          }
-        />
-      )}
+              }
+              action={
+                <Button variant="primary" shape="pill" onClick={handleClearFilters}>
+                  Ver todos los artículos
+                </Button>
+              }
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
     </ContentHubShell>
   );
 }

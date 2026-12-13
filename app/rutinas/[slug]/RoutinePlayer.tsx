@@ -2,7 +2,9 @@
 
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import Link from 'next/link';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useIconHover } from '@animateicons/react';
+import { EASE_OUT } from '@/lib/ease';
 import {
   SkipBackIcon,
   SkipForwardIcon,
@@ -78,6 +80,7 @@ export default function RoutinePlayer({
   routine: RoutineData;
   exerciseDetails: ExerciseDetail[];
 }) {
+  const reduce = useReducedMotion() ?? false;
   const [screen, setScreen] = useState<PlayerScreen>('idle');
   const startBtnHover = useIconHover();
   const warmupCloseHover = useIconHover();
@@ -501,23 +504,32 @@ export default function RoutinePlayer({
             </div>
           </div>
 
-          {nextEx && (
-            <div className="next-up-card">
-              <div className="next-up-info">
-                <span className="next-up-label">Siguiente</span>
-                <span className="next-up-title">{nextEx.title}</span>
-              </div>
-              <button
-                type="button"
-                className="next-up-skip"
-                onClick={handleNext}
-                aria-label="Saltar al siguiente"
-                {...nextUpSkipHover.triggerProps}
+          <AnimatePresence>
+            {nextEx && (
+              <motion.div
+                key={nextEx.title}
+                className="next-up-card"
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 8 }}
+                transition={{ duration: reduce ? 0 : 0.2, ease: EASE_OUT }}
               >
-                <ChevronsRightIcon ref={nextUpSkipHover.ref} size={16} aria-hidden />
-              </button>
-            </div>
-          )}
+                <div className="next-up-info">
+                  <span className="next-up-label">Siguiente</span>
+                  <span className="next-up-title">{nextEx.title}</span>
+                </div>
+                <button
+                  type="button"
+                  className="next-up-skip"
+                  onClick={handleNext}
+                  aria-label="Saltar al siguiente"
+                  {...nextUpSkipHover.triggerProps}
+                >
+                  <ChevronsRightIcon ref={nextUpSkipHover.ref} size={16} aria-hidden />
+                </button>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </section>
       )}
 
@@ -543,12 +555,21 @@ export default function RoutinePlayer({
             <p className="rest-motivation">{restPhrase}</p>
           </div>
 
-          {nextEx && (
-            <div className="rest-next-up">
-              <span className="rest-next-label">Siguiente ejercicio</span>
-              <span className="rest-next-title">{nextEx.title}</span>
-            </div>
-          )}
+          <AnimatePresence>
+            {nextEx && (
+              <motion.div
+                key={nextEx.title}
+                className="rest-next-up"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 4 }}
+                transition={{ duration: reduce ? 0 : 0.2, ease: EASE_OUT }}
+              >
+                <span className="rest-next-label">Siguiente ejercicio</span>
+                <span className="rest-next-title">{nextEx.title}</span>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           <button type="button" className="rest-skip-btn" onClick={handleNext} {...restSkipHover.triggerProps}>
             <span>Saltar descanso</span>

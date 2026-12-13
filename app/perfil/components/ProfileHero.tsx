@@ -97,9 +97,6 @@ export default function ProfileHero({
             </div>
           </div>
         </div>
-
-        <div className="profile-hero-glow profile-hero-glow--one" aria-hidden />
-        <div className="profile-hero-glow profile-hero-glow--two" aria-hidden />
       </section>
 
       <section className="profile-stats" aria-label="Resumen de tu bienestar">

@@ -1,6 +1,9 @@
 'use client';
 
 import React, { useCallback, useState } from 'react';
+import { motion } from 'motion/react';
+import { SPRING_LAYOUT } from '@/lib/ease';
+import { Collapse } from './motion-primitives';
 import { ParticleCard } from './MagicBento';
 
 const faqData = [
@@ -53,7 +56,7 @@ const FAQItem = React.memo(function FAQItem({
   }, []);
 
   return (
-    <div style={{ marginBottom: '15px' }}>
+    <motion.div layout transition={SPRING_LAYOUT} style={{ marginBottom: '15px' }}>
       <ParticleCard
         enableStars={true}
         enableSpotlight={false}
@@ -97,30 +100,31 @@ const FAQItem = React.memo(function FAQItem({
             cursor: 'pointer'
           }}
           aria-expanded={isOpen}
+          aria-controls={`faq-answer-${index}`}
         >
           {item.question}
         </button>
 
-        <div
+        <Collapse
+          open={isOpen}
+          id={`faq-answer-${index}`}
           className="answercont"
-          style={{
-            display: 'grid',
-            gridTemplateRows: isOpen ? '1fr' : '0fr',
-            opacity: isOpen ? 1 : 0,
-            transition: 'grid-template-rows 0.3s ease, opacity 0.3s ease',
-            position: 'relative',
-            zIndex: 2,
-          }}
-          aria-hidden={!isOpen}
         >
-          <div style={{ overflow: 'hidden', minHeight: 0 }}>
-            <div className="answer" style={{ color: '#000', padding: '0 2.5rem 1.25rem 1.25rem', lineHeight: '1.6', fontSize: '1.05rem', fontFamily: 'var(--font-secondary)' }}>
-              {item.answer}
-            </div>
+          <div
+            className="answer"
+            style={{
+              color: '#000',
+              padding: '0 2.5rem 1.25rem 1.25rem',
+              lineHeight: '1.6',
+              fontSize: '1.05rem',
+              fontFamily: 'var(--font-secondary)',
+            }}
+          >
+            {item.answer}
           </div>
-        </div>
+        </Collapse>
       </ParticleCard>
-    </div>
+    </motion.div>
   );
 });
 

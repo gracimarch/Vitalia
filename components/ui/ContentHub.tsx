@@ -12,6 +12,11 @@ export interface ContentHubShellProps {
   subtitle: string;
   heroAside?: ReactNode;
   heroDecor?: ReactNode;
+  /** Optional row rendered above the grid (e.g. a real result count). */
+  toolbar?: ReactNode;
+  /** Library pages (dietas/rutinas/meditaciones) get the organic wash
+      and editorial hero scale; Blog keeps the original treatment. */
+  library?: boolean;
   sectionLabel?: string;
   ariaLive?: 'off' | 'polite' | 'assertive';
   children: ReactNode;
@@ -22,14 +27,18 @@ export function ContentHubShell({
   subtitle,
   heroAside,
   heroDecor,
+  toolbar,
+  library,
   sectionLabel,
   ariaLive,
   children,
 }: ContentHubShellProps) {
   return (
-    <div className="hub-page">
+    <div className={`hub-page${library ? ' hub-page--library' : ''}`}>
       <header className="hub-hero">
-        <div className="hub-hero-inner">
+        <div
+          className={`hub-hero-inner${heroAside ? '' : ' hub-hero-inner--single'}`}
+        >
           <div className="hub-hero-content">
             <h1 className="hub-hero-title">{title}</h1>
             <p className="hub-hero-subtitle">{subtitle}</p>
@@ -43,6 +52,7 @@ export function ContentHubShell({
         aria-label={sectionLabel}
         aria-live={ariaLive}
       >
+        {toolbar}
         {children}
       </section>
     </div>
@@ -122,7 +132,7 @@ export function ContentCard({
             }}
           />
           {badge ? (
-            <span className="hub-card-badge" style={{ background: accentColor }}>
+            <span className="hub-card-badge" style={{ color: accentColor }}>
               {badge}
             </span>
           ) : null}

@@ -2,7 +2,9 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useIconHover } from '@animateicons/react';
+import { FADE_FAST, SPRING_SOFT } from '@/lib/ease';
 import {
   ChevronRightIcon,
   CheckIcon,
@@ -70,6 +72,7 @@ export default function TodayBento({
   planError,
   onGoToPlan,
 }: TodayBentoProps) {
+  const reduce = useReducedMotion() ?? false;
   const [focusMode, setFocusMode] = useState<FocusMode>('auto');
   const [gratitudeSaved, setGratitudeSaved] = useState(false);
   const returnBtnHover = useIconHover();
@@ -167,10 +170,23 @@ export default function TodayBento({
       {/* ── ROW 1: Asymmetric Bento (Hero Action + Daily Micro-Actions) ── */}
       <div className="me-bento-row-top">
         {/* Hero Action Card */}
+        <AnimatePresence mode="wait" initial={false}>
         {scoreState === 'loading' ? (
-          <div className="me-skeleton-card me-skeleton-card--hero" aria-hidden />
+          <motion.div
+            key="hero-loading"
+            className="me-skeleton-card me-skeleton-card--hero"
+            aria-hidden
+            initial={false}
+          />
         ) : showReadingAsHero && heroReading ? (
-          <article className="me-hero-card me-hero-card--reading">
+          <motion.article
+            key={`reading-${heroReading.slug}`}
+            className="me-hero-card me-hero-card--reading"
+            initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
+            transition={reduce ? { duration: 0 } : FADE_FAST}
+          >
             <div className="me-hero-head">
               <h2 className="me-card-title">Lectura del día</h2>
               {heroReading.readingTime && (
@@ -195,9 +211,16 @@ export default function TodayBento({
                 )}
               </div>
             </div>
-          </article>
+          </motion.article>
         ) : heroRoutine ? (
-          <article className="me-hero-card me-hero-card--routine">
+          <motion.article
+            key={`routine-${heroRoutine.slug}`}
+            className="me-hero-card me-hero-card--routine"
+            initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
+            transition={reduce ? { duration: 0 } : FADE_FAST}
+          >
             <div className="me-hero-head">
               <h2 className="me-card-title">Rutina recomendada</h2>
               <span className="me-card-timer me-card-timer--on-gradient">
@@ -222,9 +245,16 @@ export default function TodayBento({
                 )}
               </div>
             </div>
-          </article>
+          </motion.article>
         ) : (
-          <article className="me-hero-card me-hero-card--calm">
+          <motion.article
+            key="hero-calm"
+            className="me-hero-card me-hero-card--calm"
+            initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
+            transition={reduce ? { duration: 0 } : FADE_FAST}
+          >
             <div className="me-hero-head">
               <h2 className="me-card-title">Tu espacio diario</h2>
             </div>
@@ -240,8 +270,9 @@ export default function TodayBento({
                 </button>
               </div>
             </div>
-          </article>
+          </motion.article>
         )}
+        </AnimatePresence>
 
         {/* Right Card: Personalized Micro-Actions Checklist */}
         <section className="me-checklist-card" aria-label="Pequeñas acciones de hoy">
@@ -263,7 +294,20 @@ export default function TodayBento({
                 className={`me-checklist-item ${item.checked ? 'is-checked' : ''}`}
               >
                 <span className="me-checklist-box" aria-hidden>
-                  {item.checked && <CheckIcon size={13} />}
+                  <AnimatePresence initial={false}>
+                    {item.checked ? (
+                      <motion.span
+                        key="check"
+                        className="me-checklist-check"
+                        initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.4 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.4 }}
+                        transition={reduce ? { duration: 0 } : SPRING_SOFT}
+                      >
+                        <CheckIcon size={13} />
+                      </motion.span>
+                    ) : null}
+                  </AnimatePresence>
                 </span>
                 <span className="me-checklist-label">{item.text}</span>
               </button>

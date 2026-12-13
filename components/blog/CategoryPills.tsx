@@ -3,6 +3,7 @@
 import React from 'react';
 import '@/components/ui/FilterPills.css';
 import type { Ref } from 'react';
+import { LayoutHighlight } from '@/components/ui/motion-primitives';
 import { useIconHover, type IconHandle } from '@animateicons/react';
 import {
   BookmarkIcon,
@@ -75,6 +76,12 @@ function CategoryPillButton({
       }
       {...pillHover.triggerProps}
     >
+      {isActive ? (
+        <LayoutHighlight
+          layoutId={`${idPrefix}-active-pill`}
+          className="category-pill-active"
+        />
+      ) : null}
       <div className="pill-icon" aria-hidden="true">
         <CategoryIcon name={cat.icon} iconRef={pillHover.ref} />
       </div>
@@ -162,6 +169,12 @@ export default function CategoryPills({
             } as React.CSSProperties
           }
         >
+          {isAllActive ? (
+            <LayoutHighlight
+              layoutId={`${idPrefix}-active-pill`}
+              className="category-pill-active"
+            />
+          ) : null}
           <span className="pill-text">Todos</span>
         </button>
       )}

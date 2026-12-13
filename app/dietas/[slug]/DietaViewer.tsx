@@ -2,6 +2,9 @@
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useIconHover } from '@animateicons/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { EASE_OUT, FADE_FAST } from '@/lib/ease';
+import { FADE_EXIT, SPRING_SHEET } from '@/lib/ease';
 import {
   CalendarIcon,
   BookmarkIcon,
@@ -93,6 +96,7 @@ function MealChipIcon({ mealName }: { mealName: string }) {
 }
 
 export default function DietaViewer({ dieta, globalRecipes }: DietaViewerProps) {
+  const reduce = useReducedMotion() ?? false;
   const planTabHover = useIconHover();
   const recetasTabHover = useIconHover();
   const filterHover = useIconHover({
@@ -105,7 +109,7 @@ export default function DietaViewer({ dieta, globalRecipes }: DietaViewerProps) 
   const [activeTab, setActiveTab] = useState<'plan' | 'recetas'>('plan');
   const [activeDayIndex, setActiveDayIndex] = useState<number>(0);
   const [selectedRecipe, setSelectedRecipe] = useState<Recipe | null>(null);
-  const [isClosing, setIsClosing] = useState<boolean>(false);
+  const [filterOpen, setFilterOpen] = useState(false);
   const [savedSchedule, setSavedSchedule] = useState<SavedSchedule | null>(null);
 
   const schedule = dieta.schedule || [];
@@ -144,23 +148,18 @@ export default function DietaViewer({ dieta, globalRecipes }: DietaViewerProps) 
   }, [schedule, getRecipeDetails]);
 
   const handleCloseRecipe = useCallback(() => {
-    setIsClosing(true);
-    setTimeout(() => {
-      setSelectedRecipe(null);
-      setIsClosing(false);
-    }, 280);
+    setSelectedRecipe(null);
   }, []);
 
   const handleOpenRecipe = (recipeId: string) => {
     const recipe = getRecipeDetails(recipeId);
     if (recipe) {
-      setIsClosing(false);
       setSelectedRecipe(recipe);
     }
   };
 
   useEffect(() => {
-    if (selectedRecipe && !isClosing) {
+    if (selectedRecipe) {
       document.body.style.overflow = 'hidden';
     } else {
       document.body.style.overflow = '';
@@ -168,7 +167,7 @@ export default function DietaViewer({ dieta, globalRecipes }: DietaViewerProps) 
     return () => {
       document.body.style.overflow = '';
     };
-  }, [selectedRecipe, isClosing]);
+  }, [selectedRecipe]);
 
   useEffect(() => {
     if (!selectedRecipe) return;
@@ -288,9 +287,18 @@ export default function DietaViewer({ dieta, globalRecipes }: DietaViewerProps) 
 
       {/* Main Content */}
       <main className="diet-content">
+        <AnimatePresence initial={false}>
         {/* PANEL: PLAN */}
         {activeTab === 'plan' && (
-          <section className="diet-panel active" role="tabpanel">
+          <motion.section
+            key="plan"
+            className="diet-panel active"
+            role="tabpanel"
+            initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
+            transition={reduce ? { duration: 0 } : FADE_FAST}
+          >
             {dieta.introduction && (
               <div
                 className="diet-intro-card"
@@ -390,33 +398,57 @@ export default function DietaViewer({ dieta, globalRecipes }: DietaViewerProps) 
                 />
               </aside>
             </div>
-          </section>
+          </motion.section>
         )}
 
         {/* PANEL: RECIPES */}
         {activeTab === 'recetas' && (
-          <section className="diet-panel active" role="tabpanel">
+          <motion.section
+            key="recetas"
+            className="diet-panel active"
+            role="tabpanel"
+            initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
+            transition={reduce ? { duration: 0 } : FADE_FAST}
+          >
             <div className="recipes-panel-header">
               <p className="diet-section-title" style={{ margin: 0 }}>
                 Todas las recetas
               </p>
 
               {dieta.variations && dieta.variations.length > 0 && (
-                <details className="diet-filter">
-                  <summary className="diet-filter__toggle" {...filterHover.trigger}>
+                <div className="diet-filter">
+                  <button
+                    type="button"
+                    className="diet-filter__toggle"
+                    aria-expanded={filterOpen}
+                    onClick={() => setFilterOpen((o) => !o)}
+                    {...filterHover.trigger}
+                  >
                     <SlidersHorizontalIcon {...filterHover.icon.sliders} size={15} aria-hidden />
                     <span>Adaptar plan</span>
                     <ChevronDownIcon {...filterHover.icon.chevron} className="diet-filter__chevron" size={15} aria-hidden />
-                  </summary>
-                  <div className="diet-filter__menu">
-                    {dieta.variations.map((v, i) => (
-                      <div key={i} className="diet-variation-item">
-                        <strong>{v.type}</strong>
-                        <p>{v.description}</p>
-                      </div>
-                    ))}
-                  </div>
-                </details>
+                  </button>
+                  <AnimatePresence>
+                    {filterOpen && (
+                      <motion.div
+                        className="diet-filter__menu"
+                        initial={{ opacity: 0, y: -4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={reduce ? { duration: 0 } : { duration: 0.2, ease: EASE_OUT }}
+                      >
+                        {dieta.variations.map((v, i) => (
+                          <div key={i} className="diet-variation-item">
+                            <strong>{v.type}</strong>
+                            <p>{v.description}</p>
+                          </div>
+                        ))}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
               )}
             </div>
 
@@ -459,22 +491,34 @@ export default function DietaViewer({ dieta, globalRecipes }: DietaViewerProps) 
                 );
               })}
             </div>
-          </section>
+          </motion.section>
         )}
+        </AnimatePresence>
       </main>
 
       {/* RECIPE MODAL DRAWER */}
+      <AnimatePresence>
       {selectedRecipe && (
-        <div
-          className={`diet-modal-backdrop ${isClosing ? 'closing' : 'active'}`}
+        <motion.div
+          className="diet-modal-backdrop"
           role="dialog"
           aria-modal="true"
           aria-label={selectedRecipe.name || selectedRecipe.title || 'Receta'}
           onClick={(e) => {
             if (e.target === e.currentTarget) handleCloseRecipe();
           }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={reduce ? { duration: 0 } : { duration: 0.2 }}
         >
-          <div className={`diet-modal-wrapper ${isClosing ? 'closing' : 'active'}`}>
+          <motion.div
+            className="diet-modal-wrapper"
+            initial={reduce ? { opacity: 0 } : { opacity: 0, y: 28, scale: 0.98 }}
+            animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, y: 18, scale: 0.98, transition: FADE_EXIT }}
+            transition={reduce ? { duration: 0 } : SPRING_SHEET}
+          >
             <div className="diet-modal">
               <button
                 type="button"
@@ -535,9 +579,10 @@ export default function DietaViewer({ dieta, globalRecipes }: DietaViewerProps) 
                 </div>
               </div>
             </div>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       )}
+      </AnimatePresence>
     </div>
   );
 }

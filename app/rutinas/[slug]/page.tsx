@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
+import { Collapsible } from '@/components/ui/Collapsible';
 import {
   ClockIcon,
   SignalIcon,
@@ -137,25 +138,25 @@ export default async function RutinaPage({ params }: Props) {
           </div>
 
           {(rutina.preparation || rutina.conclusion) && (
-            <details className="overview-notes">
-              <summary className="overview-notes__summary">
-                Preparación y recomendaciones
-              </summary>
-              <div className="overview-notes__body">
-                {rutina.preparation && (
-                  <div
-                    className="overview-notes__section"
-                    dangerouslySetInnerHTML={{ __html: rutina.preparation }}
-                  />
-                )}
-                {rutina.conclusion && (
-                  <div
-                    className="overview-notes__section"
-                    dangerouslySetInnerHTML={{ __html: rutina.conclusion }}
-                  />
-                )}
-              </div>
-            </details>
+            <Collapsible
+              className="overview-notes"
+              title="Preparación y recomendaciones"
+              summaryClassName="overview-notes__summary"
+              bodyClassName="overview-notes__body"
+            >
+              {rutina.preparation && (
+                <div
+                  className="overview-notes__section"
+                  dangerouslySetInnerHTML={{ __html: rutina.preparation }}
+                />
+              )}
+              {rutina.conclusion && (
+                <div
+                  className="overview-notes__section"
+                  dangerouslySetInnerHTML={{ __html: rutina.conclusion }}
+                />
+              )}
+            </Collapsible>
           )}
         </main>
       </div>

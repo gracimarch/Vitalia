@@ -17,7 +17,10 @@ import {
   UtensilsIcon,
 } from "@animateicons/react/lucide";
 import "@/components/ui/FilterPills.css";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ToggleSelection } from "@/components/ui/ToggleSelection";
+import { LayoutHighlight, PANEL_MOTION, PANEL_TRANSITION } from "@/components/ui/motion-primitives";
+import { SPRING_LAYOUT } from "@/lib/ease";
 import { db } from "@/lib/firebase";
 import { DEV_USER, isLocalDev, useAuth } from "@/lib/auth-context";
 import {
@@ -176,6 +179,9 @@ function PlanFilterPill({
       }
       {...(Icon ? pillHover.triggerProps : {})}
     >
+      {isActive ? (
+        <LayoutHighlight layoutId="plan-filter-active" className="category-pill-active" />
+      ) : null}
       {Icon && (
         <div className="pill-icon" aria-hidden="true">
           <Icon ref={pillHover.ref} size={15} />
@@ -209,6 +215,7 @@ function Dashboard({
   lecturas,
 }: DashboardProps) {
   const { user } = useAuth();
+  const reduce = useReducedMotion() ?? false;
   const rutinasLinkHover = useIconHover();
   const meditacionesLinkHover = useIconHover();
   const dietasLinkHover = useIconHover();
@@ -714,12 +721,18 @@ function Dashboard({
           />
         </header>
 
+        <AnimatePresence mode="wait" initial={false}>
         {/* ── TAB: HOY ── */}
         {activeTab === "hoy" && (
-          <div
+          <motion.div
+            key="hoy"
             className="me-panel"
             role="tabpanel"
             aria-labelledby="tab-btn-hoy"
+            initial={reduce ? { opacity: 0 } : PANEL_MOTION.initial}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduce ? { opacity: 0 } : PANEL_MOTION.exit}
+            transition={reduce ? { duration: 0 } : PANEL_TRANSITION}
           >
             <MoodCheckIn mood={mood} onSelect={handleMoodSelect} />
             <TodayBento
@@ -741,15 +754,20 @@ function Dashboard({
               planError={planError}
               onGoToPlan={(filter) => goToPlan(filter ?? "todo")}
             />
-          </div>
+          </motion.div>
         )}
 
         {/* ── TAB: MI PLAN ── */}
         {activeTab === "plan" && (
-          <div
+          <motion.div
+            key="plan"
             className="me-panel"
             role="tabpanel"
             aria-labelledby="tab-btn-plan"
+            initial={reduce ? { opacity: 0 } : PANEL_MOTION.initial}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduce ? { opacity: 0 } : PANEL_MOTION.exit}
+            transition={reduce ? { duration: 0 } : PANEL_TRANSITION}
           >
             <div className="me-plan-toolbar">
               <div
@@ -800,9 +818,16 @@ function Dashboard({
               </div>
             )}
 
+            <AnimatePresence initial={false}>
             {/* Rutinas */}
             {showSection("rutinas") && (
-              <section
+              <motion.section
+                key="rutinas"
+                layout
+                transition={reduce ? { duration: 0 } : SPRING_LAYOUT}
+                initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4 }}
                 className="me-plan-section"
                 aria-label="Rutinas recomendadas"
               >
@@ -843,12 +868,18 @@ function Dashboard({
                     Aún no hay rutinas asignadas a tu selección actual.
                   </p>
                 )}
-              </section>
+              </motion.section>
             )}
 
             {/* Meditaciones (inline audio players!) */}
             {showSection("meditacion") && (
-              <section
+              <motion.section
+                key="meditacion"
+                layout
+                transition={reduce ? { duration: 0 } : SPRING_LAYOUT}
+                initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4 }}
                 className="me-plan-section"
                 aria-label="Meditaciones guiadas"
               >
@@ -882,12 +913,18 @@ function Dashboard({
                     Aún no hay meditaciones asignadas a tu selección actual.
                   </p>
                 )}
-              </section>
+              </motion.section>
             )}
 
             {/* Planes alimenticios */}
             {showSection("dietas") && (
-              <section
+              <motion.section
+                key="dietas"
+                layout
+                transition={reduce ? { duration: 0 } : SPRING_LAYOUT}
+                initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4 }}
                 className="me-plan-section"
                 aria-label="Planes de alimentación"
               >
@@ -932,12 +969,18 @@ function Dashboard({
                     actual.
                   </p>
                 )}
-              </section>
+              </motion.section>
             )}
 
             {/* Lecturas */}
             {showSection("lecturas") && (
-              <section
+              <motion.section
+                key="lecturas"
+                layout
+                transition={reduce ? { duration: 0 } : SPRING_LAYOUT}
+                initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4 }}
                 className="me-plan-section"
                 aria-label="Lecturas recomendadas"
               >
@@ -978,17 +1021,23 @@ function Dashboard({
                     Aún no hay lecturas asignadas a tu selección actual.
                   </p>
                 )}
-              </section>
+              </motion.section>
             )}
-          </div>
+            </AnimatePresence>
+          </motion.div>
         )}
 
         {/* ── TAB: PROGRESO ── */}
         {activeTab === "progreso" && (
-          <div
+          <motion.div
+            key="progreso"
             className="me-panel"
             role="tabpanel"
             aria-labelledby="tab-btn-progreso"
+            initial={reduce ? { opacity: 0 } : PANEL_MOTION.initial}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduce ? { opacity: 0 } : PANEL_MOTION.exit}
+            transition={reduce ? { duration: 0 } : PANEL_TRANSITION}
           >
             <ProgressView
               diasActivosList={progress.diasActivosList}
@@ -997,8 +1046,9 @@ function Dashboard({
               profile={profile}
               onStartRoutine={() => goToPlan("todo")}
             />
-          </div>
+          </motion.div>
         )}
+        </AnimatePresence>
       </div>
     </div>
   );

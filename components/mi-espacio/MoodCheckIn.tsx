@@ -1,6 +1,7 @@
 'use client';
 
 import type { CSSProperties } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   CloudIcon,
   HeartIcon,
@@ -9,6 +10,8 @@ import {
   ZapIcon,
 } from '@animateicons/react/lucide';
 import '@/components/ui/FilterPills.css';
+import { LayoutHighlight } from '@/components/ui/motion-primitives';
+import { FADE_FAST } from '@/lib/ease';
 import type { MoodValue } from './types';
 
 interface MoodOption {
@@ -95,6 +98,8 @@ interface MoodCheckInProps {
 }
 
 export default function MoodCheckIn({ mood, onSelect }: MoodCheckInProps) {
+  const reduce = useReducedMotion() ?? false;
+
   return (
     <section className="me-mood-bar" aria-label="Registro breve de energía">
       <div className="me-mood-head">
@@ -122,6 +127,9 @@ export default function MoodCheckIn({ mood, onSelect }: MoodCheckInProps) {
                   } as CSSProperties
                 }
               >
+                {selected ? (
+                  <LayoutHighlight layoutId="mood-active-pill" className="category-pill-active" />
+                ) : null}
                 <div className="pill-icon" aria-hidden="true">
                   <Icon size={15} />
                 </div>
@@ -132,11 +140,21 @@ export default function MoodCheckIn({ mood, onSelect }: MoodCheckInProps) {
         </div>
       </div>
 
-      {mood && (
-        <p className="me-mood-feedback" aria-live="polite">
-          {MOOD_FEEDBACK[mood]}
-        </p>
-      )}
+      <AnimatePresence mode="wait" initial={false}>
+        {mood ? (
+          <motion.p
+            key={mood}
+            className="me-mood-feedback"
+            aria-live="polite"
+            initial={reduce ? { opacity: 0 } : { opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, y: -3 }}
+            transition={reduce ? { duration: 0 } : FADE_FAST}
+          >
+            {MOOD_FEEDBACK[mood]}
+          </motion.p>
+        ) : null}
+      </AnimatePresence>
     </section>
   );
 }

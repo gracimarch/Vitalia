@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import BackPill from '@/components/ui/BackPill';
 import { getPreviousPath } from '@/lib/navigation-history';
 
-const HIDDEN_ON = ['/mi-espacio', '/iniciar-sesion', '/crear-cuenta'];
+const HIDDEN_ON = ['/', '/blog', '/mi-espacio', '/iniciar-sesion', '/crear-cuenta'];
 
 /** Detail routes that already render their own BackPill. */
 function hasLocalBackButton(pathname: string) {

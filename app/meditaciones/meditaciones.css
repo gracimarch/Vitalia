@@ -39,11 +39,16 @@
   margin-top: 16px;
 }
 
-/* Active meditation styling */
+/* Active meditation styling: hairline accent ring, no lift/scale jump */
 article.hub-card.meditation-card.active-meditation,
 article.hub-card.meditation-card.active-meditation:hover {
-  border-color: var(--card-accent, #80CACD);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08), 0 0 0 2px var(--card-accent, #80CACD);
-  transform: scale(1.02) translateY(-4px);
+  border-color: var(--card-accent, #27858c);
+  box-shadow: var(--elevation-2), 0 0 0 1px var(--card-accent, #27858c);
+  transform: translateY(-3px);
   z-index: 5;
+}
+
+.meditation-audio:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: 2px;
 }

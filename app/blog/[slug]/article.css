@@ -162,18 +162,6 @@
   outline-offset: -2px;
 }
 
-.article-toc-back {
-  display: flex; align-items: center; gap: 6px;
-  width: 100%;
-  margin-top: 10px;
-  padding: 6px 10px 0;
-  font-size: 0.78rem; font-weight: 500;
-  color: var(--text-muted);
-  text-decoration: none;
-  transition: color 0.2s ease, gap 0.2s ease;
-}
-.article-toc-back:hover { color: var(--purple); gap: 9px; }
-
 /* ── TOC — collapsible (mobile / tablet) ──────────────────── */
 .article-toc-mobile {
   width: 100%;
@@ -216,10 +204,6 @@
   border-radius: var(--radius-lg, 20px) var(--radius-lg, 20px) 0 0;
 }
 .article-toc-mobile nav { padding: 8px 12px 0; }
-.article-toc-mobile .article-toc-back {
-  margin: 6px 12px 0;
-  padding-bottom: 14px;
-}
 
 /* ── Article content ──────────────────────────────────────── */
 .article-content {

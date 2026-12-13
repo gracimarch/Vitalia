@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { FADE_EXIT, SPRING_MODAL } from '@/lib/ease';
 import {
   CookieIcon,
   LockIcon,
@@ -20,6 +22,7 @@ import { Toggle } from '@/components/ui/FormControls';
 import './CookieConsent.css';
 
 export default function CookieConsent() {
+  const reduce = useReducedMotion() ?? false;
   const consent = useSyncExternalStore(
     subscribeConsent,
     getConsentSnapshot,
@@ -121,11 +124,16 @@ export default function CookieConsent() {
 
   return (
     <>
+      <AnimatePresence>
       {showBanner ? (
-        <aside
+        <motion.aside
           className="cookie-banner"
           role="region"
           aria-label="Aviso de cookies y privacidad"
+          initial={reduce ? { opacity: 0 } : { opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={reduce ? { opacity: 0 } : { opacity: 0, y: 16, transition: FADE_EXIT }}
+          transition={reduce ? { duration: 0 } : SPRING_MODAL}
         >
           <div className="cookie-banner-main">
             <span className="cookie-banner-icon" aria-hidden>
@@ -174,19 +182,39 @@ export default function CookieConsent() {
               Aceptar todo
             </Button>
           </div>
-        </aside>
+        </motion.aside>
       ) : null}
+      </AnimatePresence>
 
+      <AnimatePresence>
       {modalOpen ? (
-        <div
+        <motion.div
           className="cookie-modal"
           role="dialog"
           aria-modal="true"
           aria-labelledby="cookie-modal-title"
           aria-describedby="cookie-modal-subtitle"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={reduce ? { duration: 0 } : { duration: 0.2 }}
         >
-          <div className="cookie-modal-backdrop" onClick={closeModal} />
-          <div className="cookie-modal-card" ref={modalCardRef}>
+          <motion.div
+            className="cookie-modal-backdrop"
+            onClick={closeModal}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={reduce ? { duration: 0 } : { duration: 0.2 }}
+          />
+          <motion.div
+            className="cookie-modal-card"
+            ref={modalCardRef}
+            initial={reduce ? { opacity: 0 } : { opacity: 0, y: 14, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.98, transition: FADE_EXIT }}
+            transition={reduce ? { duration: 0 } : SPRING_MODAL}
+          >
             <header className="cookie-modal-head">
               <div className="cookie-modal-head-copy">
                 <span className="cookie-banner-icon" aria-hidden>
@@ -310,9 +338,10 @@ export default function CookieConsent() {
                 </Button>
               </div>
             </footer>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       ) : null}
+      </AnimatePresence>
     </>
   );
 }
