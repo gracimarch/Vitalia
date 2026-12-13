@@ -91,7 +91,7 @@
 }
 
 .ui-btn--gradient {
-  color: var(--surface-white);
+  color: var(--white);
   background: linear-gradient(135deg, var(--purple), var(--purple-dark));
   box-shadow: 0 6px 18px rgba(123, 70, 184, 0.24);
 }
@@ -125,6 +125,17 @@
   transform: translateY(-1px);
 }
 
+[data-theme="dark"] .ui-btn--soft {
+  background: rgba(164, 114, 224, 0.14);
+  border-color: rgba(164, 114, 224, 0.28);
+  color: var(--purple-ink);
+}
+
+[data-theme="dark"] .ui-btn--soft:hover:not(:disabled) {
+  background: rgba(164, 114, 224, 0.24);
+  border-color: var(--purple);
+}
+
 .ui-btn--ghost {
   border: 1.5px solid var(--purple-border);
   background: var(--surface-white);
@@ -152,7 +163,7 @@
   width: 16px;
   height: 16px;
   border: 2.5px solid rgba(255, 255, 255, 0.35);
-  border-top-color: var(--surface-white);
+  border-top-color: var(--white);
   border-radius: 50%;
   animation: uiBtnSpin 0.7s linear infinite;
   flex-shrink: 0;

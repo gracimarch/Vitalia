@@ -228,3 +228,18 @@ article.hub-card.meditation-card.is-playing .meditation-card-icon {
     max-width: none;
   }
 }
+
+[data-theme="dark"] .meditation-card.hub-card {
+  background: var(--surface);
+  border-color: rgba(94, 194, 201, 0.22);
+  box-shadow: var(--elevation-1);
+}
+
+[data-theme="dark"] .meditation-card.hub-card:hover {
+  box-shadow: var(--elevation-2);
+}
+
+[data-theme="dark"] .meditation-player {
+  background: var(--surface-sunken);
+  border-color: rgba(94, 194, 201, 0.18);
+}

@@ -102,12 +102,12 @@ const PricingCard = ({ plan }: { plan: (typeof pricingData)[0] }) => {
         aspectRatio: 'unset',
         minHeight: '100%',
         height: '100%',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: 'var(--surface)',
         overflow: 'hidden',
         padding: '0',
         border: plan.highlight
-          ? '1px solid rgba(123, 70, 184, 0.28)'
-          : '1px solid rgba(58, 38, 84, 0.1)',
+          ? '1px solid var(--purple)'
+          : '1px solid var(--border-default)',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',

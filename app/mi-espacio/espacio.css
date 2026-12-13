@@ -1577,10 +1577,12 @@
 .me-cal-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
+  justify-items: center;
   gap: 6px;
 }
 
 .me-cal-weekday {
+  width: 100%;
   text-align: center;
   font-size: 0.68rem;
   font-weight: 700;
@@ -1591,15 +1593,18 @@
 }
 
 .me-cal-day {
+  width: 100%;
+  max-width: 40px;
   aspect-ratio: 1;
   max-height: 40px;
+  justify-self: center;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 12px;
   font-size: 0.8rem;
   font-variant-numeric: tabular-nums;
-  color: #555555;
+  color: var(--text-secondary, #555555);
   background: transparent;
   border: 1.5px solid transparent;
 }
@@ -1721,4 +1726,59 @@
   .me-stats-grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* ── Dark Mode ────────────────────────────────────────────────── */
+[data-theme="dark"] .me-tab.is-active,
+[data-theme="dark"] .me-ghost-btn:hover {
+  background: var(--surface-raised);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .me-return-btn {
+  background: var(--surface-raised);
+  border-color: rgba(94, 194, 201, 0.35);
+  color: var(--accent-calm);
+}
+
+[data-theme="dark"] .me-empty-plan-banner,
+[data-theme="dark"] .me-checklist-card,
+[data-theme="dark"] .me-bento-slot,
+[data-theme="dark"] .me-reflection-card {
+  background: var(--surface);
+  border-color: var(--border-default);
+}
+
+[data-theme="dark"] .me-bento-slot--meditation {
+  background:
+    radial-gradient(circle at 94% 4%, rgba(94, 194, 201, 0.14) 0%, transparent 56%),
+    var(--surface);
+  border-color: rgba(94, 194, 201, 0.24);
+}
+
+[data-theme="dark"] .me-gratitude-submit.is-saved {
+  color: var(--accent-teal-text);
+}
+
+[data-theme="dark"] .me-cal-day.is-active {
+  background: rgba(164, 114, 224, 0.24);
+  color: var(--purple-ink);
+}
+
+[data-theme="dark"] .me-cal-day.is-today {
+  color: var(--purple-ink);
+}
+
+[data-theme="dark"] .me-cal-legend-item {
+  color: var(--text-secondary);
+}
+
+[data-theme="dark"] .me-skeleton-card {
+  background: linear-gradient(
+    90deg,
+    var(--surface-sunken) 25%,
+    var(--surface-raised) 50%,
+    var(--surface-sunken) 75%
+  );
+  background-size: 600px 100%;
 }

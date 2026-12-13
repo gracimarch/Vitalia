@@ -321,14 +321,14 @@
 }
 
 .profile-tab.is-active {
-  background: #ffffff;
+  background: var(--surface-raised, #ffffff);
   color: var(--purple);
   font-weight: 600;
   box-shadow: var(--elevation-1);
 }
 
 .profile-tabs.ts-rubber-container .ts-rubber-thumb {
-  background: #ffffff;
+  background: var(--surface-raised, #ffffff);
   box-shadow: var(--elevation-1);
 }
 
@@ -1362,4 +1362,103 @@
   .profile-stat-card {
     transition: none !important;
   }
+}
+
+/* ── Dark Mode ────────────────────────────────────────────────── */
+[data-theme="dark"] .profile-hero,
+[data-theme="dark"] .profile-completion {
+  border-color: var(--border-default);
+}
+
+[data-theme="dark"] .profile-hero-avatar {
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.35),
+    var(--elevation-2);
+}
+
+[data-theme="dark"] .profile-badge {
+  background: var(--surface-raised);
+  border-color: var(--border-default);
+  color: var(--purple-ink);
+}
+
+[data-theme="dark"] .profile-badge--complete {
+  background: rgba(79, 209, 197, 0.16);
+  border-color: rgba(79, 209, 197, 0.32);
+  color: var(--accent-teal-text);
+}
+
+[data-theme="dark"] .profile-tab:hover,
+[data-theme="dark"] .profile-tab.is-active {
+  background: var(--surface-raised);
+}
+
+[data-theme="dark"] .ui-field .vitalia-select-trigger {
+  background: var(--surface-sunken);
+  border-color: var(--border-default);
+}
+
+[data-theme="dark"] .ui-field .vitalia-select-trigger:hover:not(:disabled) {
+  border-color: var(--border-strong);
+}
+
+[data-theme="dark"] .ui-field .vitalia-select-root.is-open .vitalia-select-trigger,
+[data-theme="dark"] .ui-field .vitalia-select-trigger:focus-visible {
+  background: var(--surface-raised);
+}
+
+[data-theme="dark"] .profile-pref-summary-icon,
+[data-theme="dark"] .profile-readonly-tag,
+[data-theme="dark"] .profile-plan-icon,
+[data-theme="dark"] .profile-state,
+[data-theme="dark"] .profile-skeleton-panel {
+  background: var(--surface-raised);
+  border-color: var(--border-default);
+}
+
+[data-theme="dark"] .profile-account-row {
+  background: var(--surface-sunken);
+}
+
+[data-theme="dark"] .profile-savebar {
+  background: var(--glass-bar-bg);
+  border-color: var(--border-default);
+}
+
+[data-theme="dark"] .profile-status--ok {
+  background: rgba(79, 209, 197, 0.16);
+  color: var(--accent-teal-text);
+}
+
+[data-theme="dark"] .profile-status--warn {
+  background: rgba(245, 185, 66, 0.16);
+  color: #f5b942;
+}
+
+[data-theme="dark"] .profile-section-icon--teal,
+[data-theme="dark"] .profile-stat-icon--teal,
+[data-theme="dark"] .profile-pref-summary-icon,
+[data-theme="dark"] .profile-time-icon {
+  color: var(--accent-calm);
+}
+
+[data-theme="dark"] .profile-section-icon--coral,
+[data-theme="dark"] .profile-stat-icon--coral {
+  color: var(--accent-nutrition);
+}
+
+[data-theme="dark"] .profile-section-icon--gold,
+[data-theme="dark"] .profile-stat-icon--gold {
+  color: #f5b942;
+}
+
+[data-theme="dark"] .profile-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--surface-sunken) 25%,
+    var(--surface-raised) 37%,
+    var(--surface-sunken) 63%
+  );
+  background-size: 400% 100%;
 }
