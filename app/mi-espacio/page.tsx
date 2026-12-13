@@ -11,6 +11,7 @@ import rutinaData from '@/public/data/rutina.json';
 import dietasData from '@/public/data/dietas.json';
 import meditacionData from '@/public/data/meditaciones.json';
 import lecturasData from '@/public/data/lecturas.json';
+import recetasData from '@/public/data/recetas.json';
 
 export const metadata: Metadata = {
   title: 'Vitalia | Mi Espacio',
@@ -26,6 +27,7 @@ export default function MiEspacioPage() {
         dietas={dietasData.dietas as DietaItem[]}
         meditaciones={meditacionData.meditaciones as MeditacionItem[]}
         lecturas={lecturasData.lecturas as LecturaItem[]}
+        recetas={recetasData.meals as { id: string; name?: string; title?: string; time?: string }[]}
       />
     </Suspense>
   );

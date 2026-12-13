@@ -120,26 +120,26 @@ export default function ProgressView({
       <div className="me-stats-grid">
         <div className="me-stat-card">
           <span className="me-stat-icon me-stat-icon--orange" aria-hidden>
-            <CalendarIcon size={20} />
+            <CalendarIcon size={18} />
           </span>
           <span className="me-stat-value">{diasActivosList.length}</span>
-          <span className="me-stat-label">Días con actividad</span>
+          <span className="me-stat-label">Días activos</span>
         </div>
 
         <div className="me-stat-card">
           <span className="me-stat-icon me-stat-icon--purple" aria-hidden>
-            <SignalIcon size={20} />
+            <SignalIcon size={18} />
           </span>
           <span className="me-stat-value">{sesionesTotales}</span>
-          <span className="me-stat-label">Sesiones completadas</span>
+          <span className="me-stat-label">Sesiones</span>
         </div>
 
         <div className="me-stat-card">
           <span className="me-stat-icon me-stat-icon--teal" aria-hidden>
-            <ClockIcon size={20} />
+            <ClockIcon size={18} />
           </span>
           <span className="me-stat-value">{minutosTotales}</span>
-          <span className="me-stat-label">Minutos dedicados</span>
+          <span className="me-stat-label">Minutos</span>
         </div>
       </div>
 

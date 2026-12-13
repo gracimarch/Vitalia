@@ -83,32 +83,34 @@
 
 .hub-hero-title {
   font-family: var(--font-secondary);
-  font-size: clamp(2rem, 3.5vw, 3rem);
-  font-weight: 700;
-  color: var(--text-color);
-  line-height: 1.15;
-  margin: 0 0 14px;
+  font-size: clamp(2.2rem, 4.2vw, 3.5rem);
+  font-weight: 600;
+  color: var(--purple-ink);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  margin: 0 0 16px;
+  text-wrap: balance;
 }
 
 .hub-hero-subtitle {
-  font-size: 1rem;
+  font-size: 1.06rem;
   color: var(--text-muted);
-  line-height: 1.65;
+  line-height: 1.75;
   margin: 0;
-  max-width: 46ch;
+  max-width: 34rem;
 }
 
 /* ── Grid Shell ── */
 .hub-grid-wrap {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 16px 24px 88px;
+  padding: 8px 24px 96px;
 }
 
 .hub-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
+  gap: 24px;
   align-items: stretch;
 }
 
@@ -223,27 +225,29 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  padding: 20px 22px 22px;
+  padding: 22px 22px 20px;
 }
 
 .hub-card-title {
   font-family: var(--font-secondary);
-  font-size: 1.05rem;
+  font-size: 1.18rem;
   font-weight: 600;
   color: var(--text-color);
   margin: 0 0 10px;
-  line-height: 1.35;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
   display: -webkit-box;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  text-wrap: balance;
 }
 
 .hub-card-excerpt {
-  font-size: 0.83rem;
+  font-size: 0.875rem;
   color: var(--text-muted);
-  line-height: 1.6;
-  margin: 0 0 16px;
+  line-height: 1.7;
+  margin: 0 0 18px;
   flex: 1;
   display: -webkit-box;
   -webkit-line-clamp: 3;
@@ -255,24 +259,26 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 12px;
   padding-top: 14px;
   border-top: 1px solid var(--border-subtle);
+  margin-top: auto;
 }
 
 .hub-card-meta {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.75rem;
+  font-size: 0.76rem;
   color: var(--text-muted);
+  letter-spacing: 0.01em;
 }
 
 .hub-card-link {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  font-size: 0.8rem;
+  gap: 6px;
+  font-size: 0.82rem;
   font-weight: 600;
   color: var(--card-accent, var(--purple));
   text-decoration: none;

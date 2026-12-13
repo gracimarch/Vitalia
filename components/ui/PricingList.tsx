@@ -1,14 +1,15 @@
 'use client';
 
 import React, { useCallback } from 'react';
+import Link from 'next/link';
 import { CheckIcon } from '@animateicons/react/lucide';
-import { Button } from './Button';
 import { ParticleCard } from './MagicBento';
 
 const pricingData = [
   {
     title: 'Esencial',
     price: 'Gratis',
+    period: '',
     description: 'Ideal para empezar a explorar tu bienestar.',
     features: [
       'Acceso a la comunidad',
@@ -17,6 +18,7 @@ const pricingData = [
       'Blog educativo',
     ],
     buttonText: 'Comenzar gratis',
+    href: '/crear-cuenta',
     highlight: false,
   },
   {
@@ -31,6 +33,7 @@ const pricingData = [
       'Talleres de bienestar y crecimiento',
     ],
     buttonText: 'Elegir plan',
+    href: '/crear-cuenta',
     highlight: true,
   },
   {
@@ -45,11 +48,12 @@ const pricingData = [
       'Consultoría de bienestar',
     ],
     buttonText: 'Contactar',
+    href: 'mailto:vitalia.selfcare@gmail.com?subject=Consulta%20plan%20corporativo%20-%20Vitalia',
     highlight: false,
   },
 ];
 
-const PricingCard = ({ plan }: { plan: typeof pricingData[0] }) => {
+const PricingCard = ({ plan }: { plan: (typeof pricingData)[0] }) => {
   const colorMap: Record<string, string> = {
     Esencial: '128, 202, 205',
     Transformación: '157, 96, 207',
@@ -57,99 +61,101 @@ const PricingCard = ({ plan }: { plan: typeof pricingData[0] }) => {
   };
   const glowColor = colorMap[plan.title] || '157, 96, 207';
 
-  const handleMouseMove = useCallback((e: MouseEvent, rect?: DOMRect, targetEl?: HTMLElement) => {
-    const target = targetEl ?? (e.currentTarget as HTMLElement | null);
-    if (!target) return;
-    const r = rect ?? target.getBoundingClientRect();
-    const x = ((e.clientX - r.left) / r.width) * 100;
-    const y = ((e.clientY - r.top) / r.height) * 100;
-    target.style.setProperty('--glow-x', `${x}%`);
-    target.style.setProperty('--glow-y', `${y}%`);
-    target.style.setProperty('--glow-intensity', '1');
-  }, []);
+  const handleMouseMove = useCallback(
+    (e: MouseEvent, rect?: DOMRect, targetEl?: HTMLElement) => {
+      const target = targetEl ?? (e.currentTarget as HTMLElement | null);
+      if (!target) return;
+      const r = rect ?? target.getBoundingClientRect();
+      const x = ((e.clientX - r.left) / r.width) * 100;
+      const y = ((e.clientY - r.top) / r.height) * 100;
+      target.style.setProperty('--glow-x', `${x}%`);
+      target.style.setProperty('--glow-y', `${y}%`);
+      target.style.setProperty('--glow-intensity', '1');
+    },
+    [],
+  );
 
-  const handleMouseLeave = useCallback((e: MouseEvent, targetEl?: HTMLElement) => {
-    (targetEl ?? (e.currentTarget as HTMLElement | null))?.style.setProperty('--glow-intensity', '0');
-  }, []);
+  const handleMouseLeave = useCallback(
+    (e: MouseEvent, targetEl?: HTMLElement) => {
+      (targetEl ?? (e.currentTarget as HTMLElement | null))?.style.setProperty(
+        '--glow-intensity',
+        '0',
+      );
+    },
+    [],
+  );
 
   return (
     <ParticleCard
-      enableStars={true}
+      enableStars={false}
       enableSpotlight={false}
       enableBorderGlow={true}
-      particleCount={10}
+      particleCount={0}
       glowColor={glowColor}
-      clickEffect={true}
-      className="magic-bento-card magic-bento-card--border-glow"
+      clickEffect={false}
+      className={`magic-bento-card magic-bento-card--border-glow pricing-card${plan.highlight ? ' pricing-card--featured' : ''}`}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      tiltMaxAngle={3}
-      tiltDuration={0.4}
+      enableTilt={false}
+      enableMagnetism={false}
       style={{
         aspectRatio: 'unset',
-        minHeight: '340px',
+        minHeight: '100%',
         height: '100%',
         backgroundColor: '#FFFFFF',
-        color: '#000',
         overflow: 'hidden',
-        padding: '1.5rem',
-        border: '1px solid rgba(0,0,0,0.08)',
+        padding: '0',
+        border: plan.highlight
+          ? '1px solid rgba(123, 70, 184, 0.28)'
+          : '1px solid rgba(58, 38, 84, 0.1)',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
         '--glow-x': '50%',
         '--glow-y': '50%',
         '--glow-intensity': '0',
-        '--glow-radius': '300px',
+        '--glow-radius': '260px',
       }}
     >
-      <div>
-        <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '0.5rem', color: '#666' }}>
-          {plan.title}
-        </h3>
-        <div style={{ display: 'flex', alignItems: 'baseline', marginBottom: '1rem' }}>
-          <span style={{ fontSize: '2rem', fontWeight: 700, color: '#000' }}>{plan.price}</span>
-          {plan.period && (
-            <span style={{ fontSize: '0.9rem', color: '#666', marginLeft: '5px' }}>{plan.period}</span>
-          )}
+      <div className="pricing-card-inner">
+        <div className="pricing-card-top">
+          <div className="pricing-card-head">
+            <p className="pricing-card-plan">{plan.title}</p>
+            {plan.highlight ? (
+              <span className="pricing-card-badge">Recomendado</span>
+            ) : null}
+          </div>
+          <div className="pricing-card-price">
+            <span className="pricing-card-amount">{plan.price}</span>
+            {plan.period ? (
+              <span className="pricing-card-period">{plan.period}</span>
+            ) : null}
+          </div>
+          <p className="pricing-card-desc">{plan.description}</p>
         </div>
-        <p style={{ fontSize: '0.85rem', color: '#444', marginBottom: '1rem', lineHeight: 1.4 }}>
-          {plan.description}
-        </p>
 
-        <ul style={{ listStyle: 'none', padding: 0, margin: 0, textAlign: 'left' }}>
-          {plan.features.map((feature, i) => (
-            <li
-              key={i}
-              style={{
-                marginBottom: '0.6rem',
-                display: 'flex',
-                alignItems: 'center',
-                color: '#333',
-                fontSize: '0.85rem',
-              }}
-            >
-              <span style={{ color: `rgba(${glowColor}, 1)`, marginRight: '8px', display: 'inline-flex' }}>
+        <ul className="pricing-card-features">
+          {plan.features.map((feature) => (
+            <li key={feature} className="pricing-card-feature">
+              <span
+                className="pricing-card-check"
+                style={{ color: `rgba(${glowColor}, 1)` }}
+                aria-hidden="true"
+              >
                 <CheckIcon size={16} aria-hidden />
               </span>
-              {feature}
+              <span>{feature}</span>
             </li>
           ))}
         </ul>
-      </div>
 
-      <Button
-        variant="primary"
-        shape="pill"
-        fullWidth
-        style={{
-          marginTop: '1.5rem',
-          fontSize: '0.9rem',
-          padding: '10px 16px',
-        }}
-      >
-        {plan.buttonText}
-      </Button>
+        <Link
+          href={plan.href}
+          className={`pricing-card-cta${plan.highlight ? ' pricing-card-cta--primary' : ''}`}
+        >
+          {plan.buttonText}
+        </Link>
+      </div>
     </ParticleCard>
   );
 };
@@ -157,16 +163,9 @@ const PricingCard = ({ plan }: { plan: typeof pricingData[0] }) => {
 export default function PricingList() {
   return (
     <div className="container">
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-          gap: '2rem',
-          paddingBottom: '3rem',
-        }}
-      >
-        {pricingData.map((plan, index) => (
-          <PricingCard key={index} plan={plan} />
+      <div className="pricing-grid">
+        {pricingData.map((plan) => (
+          <PricingCard key={plan.title} plan={plan} />
         ))}
       </div>
     </div>

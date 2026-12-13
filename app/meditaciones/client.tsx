@@ -7,7 +7,7 @@ import {
   ContentEmptyState,
   ContentHubShell,
 } from '@/components/ui/ContentHub';
-import { AnnoyedIcon, HeadphonesIcon } from '@animateicons/react/lucide';
+import { AnnoyedIcon, HeadphonesIcon, PauseIcon, PlayIcon } from '@animateicons/react/lucide';
 import { logSession } from '@/lib/progress';
 import './meditaciones.css';
 
@@ -24,6 +24,13 @@ interface Props {
   meditations: Meditation[];
 }
 
+function formatTime(seconds: number): string {
+  if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
+  const m = Math.floor(seconds / 60);
+  const s = Math.floor(seconds % 60);
+  return `${m}:${String(s).padStart(2, '0')}`;
+}
+
 function MeditationCard({
   meditation,
   index,
@@ -37,6 +44,9 @@ function MeditationCard({
 }) {
   const cardRef = useRef<HTMLElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
 
   useEffect(() => {
     if (isActive && cardRef.current && audioRef.current) {
@@ -48,51 +58,127 @@ function MeditationCard({
     }
   }, [isActive]);
 
+  const togglePlay = async () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (audio.paused) {
+      try {
+        await audio.play();
+      } catch (e) {
+        console.log('Playback prevented:', e);
+      }
+    } else {
+      audio.pause();
+    }
+  };
+
+  const handleTimeUpdate = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    setCurrentTime(audio.currentTime);
+  };
+
+  const handleLoadedMetadata = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    setDuration(audio.duration || 0);
+  };
+
+  const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    const next = Number(e.target.value);
+    audio.currentTime = next;
+    setCurrentTime(next);
+  };
+
+  const progress = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
+  const totalLabel = duration > 0 ? formatTime(duration) : meditation.duration;
+
   return (
     <article
       ref={cardRef}
-      className={`hub-card meditation-card${isActive ? ' active-meditation' : ''}`}
+      className={`hub-card meditation-card${isActive ? ' active-meditation' : ''}${isPlaying ? ' is-playing' : ''}`}
       style={
         {
-          '--card-accent': '#27858C', // --accent-calm (deep, AA on white)
+          '--card-accent': '#27858C',
           animationDelay: `${index * 0.06}s`,
         } as React.CSSProperties
       }
       aria-label={meditation.title}
     >
-      <div className="hub-card-body">
-        <h2 className="hub-card-title">{meditation.title}</h2>
-        <p className="hub-card-excerpt">{meditation.description}</p>
-        <div className="meditation-player-container">
+      <div className="meditation-card-top">
+        <div className="meditation-card-icon" aria-hidden="true">
+          <HeadphonesIcon size={22} />
+        </div>
+        <span className="meditation-card-duration">
+          {meditation.duration}
+        </span>
+      </div>
+
+      <div className="hub-card-body meditation-card-body">
+        <p className="meditation-card-eyebrow">Meditación guiada</p>
+        <h2 className="hub-card-title meditation-card-title">{meditation.title}</h2>
+        <p className="hub-card-excerpt meditation-card-desc">{meditation.description}</p>
+
+        <div className="meditation-player" aria-label={`Reproductor de ${meditation.title}`}>
           <audio
             ref={audioRef}
-            controls
-            controlsList="nodownload"
-            className="meditation-audio"
+            preload="metadata"
+            className="meditation-audio-native"
             onPlay={(e) => {
               const audios = document.querySelectorAll('audio');
               audios.forEach((a) => {
-                if (a !== e.currentTarget) {
-                  a.pause();
-                }
+                if (a !== e.currentTarget) a.pause();
               });
+              setIsPlaying(true);
               onPlay();
             }}
+            onPause={() => setIsPlaying(false)}
             onEnded={() => {
+              setIsPlaying(false);
+              setCurrentTime(0);
               const minutes = parseInt(meditation.duration, 10) || 10;
               logSession(minutes);
             }}
+            onTimeUpdate={handleTimeUpdate}
+            onLoadedMetadata={handleLoadedMetadata}
+            onDurationChange={handleLoadedMetadata}
           >
             <source src={meditation.src} type="audio/mpeg" />
             Tu navegador no soporta el elemento de audio.
           </audio>
+
+          <button
+            type="button"
+            className="meditation-play-btn"
+            onClick={togglePlay}
+            aria-label={isPlaying ? `Pausar ${meditation.title}` : `Reproducir ${meditation.title}`}
+            aria-pressed={isPlaying}
+          >
+            {isPlaying ? <PauseIcon size={20} aria-hidden /> : <PlayIcon size={20} aria-hidden />}
+          </button>
+
+          <div className="meditation-player-main">
+            <div className="meditation-progress-row">
+              <input
+                type="range"
+                className="meditation-progress"
+                min={0}
+                max={duration || 0}
+                step={0.1}
+                value={Math.min(currentTime, duration || 0)}
+                onChange={handleSeek}
+                aria-label={`Progreso de ${meditation.title}`}
+                style={{ backgroundSize: `${progress}% 100%` }}
+              />
+            </div>
+            <div className="meditation-time-row">
+              <span className="meditation-time">{formatTime(currentTime)}</span>
+              <span className="meditation-time meditation-time--total">{totalLabel}</span>
+            </div>
+          </div>
         </div>
-        <footer className="hub-card-footer meditation-card-footer">
-          <span className="hub-card-meta">
-            <HeadphonesIcon size={14} aria-hidden />
-            {meditation.duration}
-          </span>
-        </footer>
       </div>
     </article>
   );

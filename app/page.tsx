@@ -67,41 +67,36 @@ export default function Home() {
       </div>
 
       {/* Magic Bento Section */}
-      <div id="magic-bento-root">
+      <section id="magic-bento-root" className="landing-section">
         <div className="container landing-bento-inner">
-          <div className="reading-section landing-bento-header">
-            <p className="reading-subtext">¿Qué ofrece Vitalia?</p>
-            <div>
-              <h2 className="reading-heading wobble gradient-txt-vitalia">
-                Todo lo que te acompaña
-              </h2>
-            </div>
+          <div className="landing-section-head landing-section-head--center">
+            <h2 className="landing-section-title">Todo lo que te acompaña</h2>
+            <p className="landing-section-lead">
+              Herramientas, contenidos y guía para cuidar de ti con calma, a tu
+              propio ritmo.
+            </p>
           </div>
           <MagicBento />
         </div>
-      </div>
+      </section>
 
       {/* FAQs */}
-      <section id="preguntas-frecuentes" className="reading">
+      <section
+        id="preguntas-frecuentes"
+        className="landing-section landing-section--faq"
+      >
         <div className="container landing-faq-container">
           <div className="landing-faq-grid">
-            {/* Left Column: Title & Subtitle */}
-            <div>
-              <div
-                className="reading-section"
-                style={{ textAlign: "left", padding: 0 }}
-              >
-                <p className="reading-subtext">Preguntas frecuentes</p>
-                <div>
-                  <h2 className="reading-heading wobble gradient-txt-vitalia">
-                    ¿Tienes dudas? Aquí te las resolvemos
-                  </h2>
-                </div>
-              </div>
+            <div className="landing-section-head landing-section-head--left">
+              <h2 className="landing-section-title">
+                ¿Tienes dudas? Aquí te las resolvemos
+              </h2>
+              <p className="landing-section-lead">
+                Respondemos las preguntas más frecuentes.
+              </p>
             </div>
 
-            {/* Right Column: Questions */}
-            <div>
+            <div className="landing-faq-list-wrap">
               <FaqList />
             </div>
           </div>
@@ -109,18 +104,18 @@ export default function Home() {
       </section>
 
       {/* Premium */}
-      <section className="reading" id="premium">
+      <section
+        className="landing-section landing-section--pricing"
+        id="premium"
+      >
         <div className="container">
-          <div
-            className="reading-section"
-            style={{ textAlign: "center", margin: "0 auto" }}
-          >
-            <p className="reading-subtext">Planes de suscripción</p>
-            <div>
-              <h2 className="reading-heading wobble gradient-txt-vitalia">
-                Elige cómo quieres avanzar
-              </h2>
-            </div>
+          <div className="landing-section-head landing-section-head--center">
+            <h2 className="landing-section-title">
+              Elige cómo quieres avanzar
+            </h2>
+            <p className="landing-section-lead">
+              Empieza gratis y cambia de plan cuando lo necesites.
+            </p>
           </div>
         </div>
       </section>

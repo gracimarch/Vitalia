@@ -114,7 +114,7 @@ const FAQItem = React.memo(function FAQItem({
             className="answer"
             style={{
               color: '#000',
-              padding: '0 2.5rem 1.25rem 1.25rem',
+              padding: '0 1.5rem 1.35rem 1.5rem',
               lineHeight: '1.6',
               fontSize: '1.05rem',
               fontFamily: 'var(--font-secondary)',

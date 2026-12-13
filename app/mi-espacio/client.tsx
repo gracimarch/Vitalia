@@ -75,11 +75,19 @@ import type {
 } from "@/components/mi-espacio/types";
 import "./espacio.css";
 
+interface GlobalRecipe {
+  id: string;
+  name?: string;
+  title?: string;
+  time?: string;
+}
+
 interface DashboardProps {
   rutinas: RutinaItem[];
   dietas: DietaItem[];
   meditaciones: MeditacionItem[];
   lecturas: LecturaItem[];
+  recetas: GlobalRecipe[];
 }
 
 const PLAN_FILTERS: {
@@ -213,6 +221,7 @@ function Dashboard({
   dietas,
   meditaciones,
   lecturas,
+  recetas,
 }: DashboardProps) {
   const { user } = useAuth();
   const reduce = useReducedMotion() ?? false;
@@ -747,6 +756,7 @@ function Dashboard({
               onGratitudeChange={handleGratitudeChange}
               recRutinas={recRutinas}
               recDietas={recDietas}
+              recetas={recetas}
               recLecturas={recLecturas}
               meditaciones={recMeditaciones.length > 0 ? recMeditaciones : meditaciones}
               dailyRutina={dailyRutina}

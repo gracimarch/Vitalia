@@ -20,6 +20,13 @@ body {
   color: var(--text-color);
   line-height: 1.6;
   min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: rgba(123, 70, 184, 0.18);
+  color: var(--purple-ink);
 }
 
 h1,

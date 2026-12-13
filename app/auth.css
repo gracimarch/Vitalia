@@ -30,14 +30,14 @@
   height: auto;
   interpolate-size: allow-keywords;
   transition: height 0.38s cubic-bezier(0.22, 1, 0.36, 1), max-height 0.38s cubic-bezier(0.22, 1, 0.36, 1);
-  border-radius: var(--radius-xl, 24px);
+  border-radius: 28px;
   corner-shape: squircle;
   overflow: hidden;
   box-shadow:
-    0 4px 6px rgba(0,0,0,.04),
-    0 20px 60px rgba(181, 113, 222, .14),
-    0 40px 80px rgba(0,0,0,.07);
-  background: var(--white, #fff);
+    0 1px 2px rgba(26, 18, 38, 0.04),
+    0 24px 70px rgba(58, 38, 84, 0.12);
+  border: 1px solid rgba(58, 38, 84, 0.06);
+  background: var(--surface, #fff);
   animation: authCardEnter 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -127,11 +127,15 @@
 
 .auth-left-headline {
   font-family: var(--font-secondary);
-  font-size: clamp(1.4rem, 2.5vw, 1.9rem);
-  font-weight: 600; line-height: 1.25; margin: 0;
-  text-shadow: 0 2px 12px rgba(0,0,0,0.18);
+  font-size: clamp(1.7rem, 2.8vw, 2.35rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin: 0;
+  text-shadow: 0 2px 14px rgba(0,0,0,0.16);
+  text-wrap: balance;
 }
-.auth-left-headline em { font-style: italic; opacity: 0.9; }
+.auth-left-headline em { font-style: italic; opacity: 0.92; }
 
 /* ── Right panel — Form ───────────────────────────────────── */
 .auth-right {
@@ -411,14 +415,14 @@
 /* Step section */
 .reg-section-header { margin-bottom: 32px; }
 
-.reg-title   { font-family: var(--font-secondary); font-size: clamp(1.45rem, 2.8vw, 1.85rem); font-weight: 700; color: var(--text-color); margin: 0 0 6px; line-height: 1.15; }
-.reg-subtitle { font-size: 0.83rem; color: var(--text-muted); margin: 0; line-height: 1.5; }
+.reg-title   { font-family: var(--font-secondary); font-size: clamp(1.75rem, 3vw, 2.25rem); font-weight: 600; color: var(--purple-ink); margin: 0 0 10px; line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; }
+.reg-subtitle { font-size: 0.92rem; color: var(--text-muted); margin: 0; line-height: 1.7; max-width: 34rem; }
 
 /* Two-column layout for personal data */
 .reg-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
 /* Question + choices (radio/checkbox groups) */
-.reg-question { font-size: 0.86rem; font-weight: 600; color: var(--text-color); margin: 26px 0 10px; }
+.reg-question { font-size: 0.9rem; font-weight: 600; color: var(--text-color); margin: 28px 0 12px; line-height: 1.45; }
 .reg-section-header + .reg-question { margin-top: 0; }
 .reg-row + .reg-question { margin-top: 14px; }
 
@@ -427,24 +431,25 @@
 .reg-choices--grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 
 .reg-choice {
-  display: flex; align-items: flex-start; gap: 10px;
-  padding: 10px 14px;
-  border: 1px solid #ece7f6;
-  background: #fcfbff;
-  border-radius: var(--radius-md, 12px);
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface);
+  border-radius: 14px;
   corner-shape: squircle;
-  cursor: pointer; font-size: 0.83rem; line-height: 1.35;
+  cursor: pointer; font-size: 0.86rem; line-height: 1.45;
   color: var(--text-color);
-  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
   user-select: none;
 }
-.reg-choice:hover { border-color: #d6c5ee; background: rgba(181,113,222,0.04); }
-.reg-choice:focus-within { outline: 2px solid rgba(181,113,222,0.45); outline-offset: 1px; }
+.reg-choice:hover { border-color: var(--border-default); background: var(--surface-sunken); }
+.reg-choice:focus-within { outline: 2px solid rgba(123,70,184,0.28); outline-offset: 2px; }
 .reg-choice:has(input:checked) {
-  border-color: var(--purple);
-  background: rgba(181,113,222,0.08);
+  border-color: rgba(123,70,184,0.35);
+  background: rgba(123,70,184,0.06);
   color: var(--purple);
   font-weight: 500;
+  box-shadow: 0 0 0 1px rgba(123,70,184,0.08);
 }
 .reg-choice input { accent-color: var(--purple); width: 16px; height: 16px; margin-top: 1px; cursor: pointer; flex-shrink: 0; }
 .reg-choice-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }

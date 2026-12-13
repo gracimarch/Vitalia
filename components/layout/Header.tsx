@@ -229,42 +229,60 @@ export default function Header() {
                           style={{ transformOrigin: 'top right' }}
                         >
                           <div className="nav-dropdown-header">
-                            <VitaliaAvatar seed={user.uid} size={44} style={{ borderRadius: '50%' }} />
+                            <VitaliaAvatar seed={user.uid} size={40} style={{ borderRadius: '50%' }} />
                             <div className="nav-dropdown-info">
-                              <span className="nav-dropdown-name">{shortName || user.email}</span>
+                              <span className="nav-dropdown-eyebrow">Tu cuenta</span>
+                              <span className="nav-dropdown-name">{shortName || 'Tu perfil'}</span>
                               <span className="nav-dropdown-email">{user.email}</span>
                             </div>
                           </div>
+
+                          <div className="nav-dropdown-actions">
+                            <Link
+                              className="nav-dropdown-item"
+                              href={
+                                !emailVerified
+                                  ? '/verificar-correo'
+                                  : hasProfile === false
+                                    ? '/completar-perfil'
+                                    : '/perfil'
+                              }
+                              role="menuitem"
+                              onClick={() => setDropdownOpen(false)}
+                              {...dropConfigHover.triggerProps}
+                            >
+                              <span className="nav-dropdown-item-icon" aria-hidden>
+                                <UserIcon ref={dropConfigHover.ref} size={16} />
+                              </span>
+                              <span className="nav-dropdown-item-text">
+                                {!emailVerified
+                                  ? 'Verificar correo'
+                                  : hasProfile === false
+                                    ? 'Completar perfil'
+                                    : 'Configuración'}
+                              </span>
+                            </Link>
+
+                            <Link className="nav-dropdown-item nav-dropdown-item--plan" href="/#premium" role="menuitem" onClick={() => setDropdownOpen(false)} {...dropPlanHover.triggerProps}>
+                              <span className="nav-dropdown-item-icon nav-dropdown-item-icon--plan" aria-hidden>
+                                <StarIcon ref={dropPlanHover.ref} size={15} className="nav-plan-icon" />
+                              </span>
+                              <span className="nav-dropdown-item-text">
+                                <span className="nav-dropdown-item-label">Mejorar plan</span>
+                                <span className="nav-dropdown-item-sub">Desbloquea más bienestar</span>
+                              </span>
+                            </Link>
+                          </div>
+
                           <div className="nav-dropdown-divider" />
-                          <Link
-                            className="nav-dropdown-item"
-                            href={
-                              !emailVerified
-                                ? '/verificar-correo'
-                                : hasProfile === false
-                                  ? '/completar-perfil'
-                                  : '/perfil'
-                            }
-                            role="menuitem"
-                            onClick={() => setDropdownOpen(false)}
-                            {...dropConfigHover.triggerProps}
-                          >
-                            <UserIcon ref={dropConfigHover.ref} size={18} aria-hidden />
-                            {!emailVerified
-                              ? 'Verificar correo'
-                              : hasProfile === false
-                                ? 'Completar perfil'
-                                : 'Configuración'}
-                          </Link>
-                          <Link className="nav-dropdown-item nav-dropdown-item--plan" href="/#premium" role="menuitem" onClick={() => setDropdownOpen(false)} {...dropPlanHover.triggerProps}>
-                            <StarIcon ref={dropPlanHover.ref} size={14} aria-hidden className="nav-plan-icon" />
-                            Mejorar plan
-                          </Link>
-                          <div className="nav-dropdown-divider" />
-                          <button className="nav-dropdown-item nav-dropdown-item--danger" role="menuitem" onClick={handleLogout} {...dropLogoutHover.triggerProps}>
-                            <LogOutIcon ref={dropLogoutHover.ref} size={18} aria-hidden />
-                            Cerrar sesión
-                          </button>
+                          <div className="nav-dropdown-actions nav-dropdown-actions--footer">
+                            <button className="nav-dropdown-item nav-dropdown-item--danger" role="menuitem" onClick={handleLogout} {...dropLogoutHover.triggerProps}>
+                              <span className="nav-dropdown-item-icon nav-dropdown-item-icon--danger" aria-hidden>
+                                <LogOutIcon ref={dropLogoutHover.ref} size={16} />
+                              </span>
+                              <span className="nav-dropdown-item-text">Cerrar sesión</span>
+                            </button>
+                          </div>
                         </motion.div>
                       ) : null}
                     </AnimatePresence>

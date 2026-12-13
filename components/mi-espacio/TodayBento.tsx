@@ -31,6 +31,13 @@ import type {
   ScoreState,
 } from './types';
 
+interface GlobalRecipe {
+  id: string;
+  name?: string;
+  title?: string;
+  time?: string;
+}
+
 interface TodayBentoProps {
   scoreState: ScoreState;
   generating: boolean;
@@ -43,6 +50,7 @@ interface TodayBentoProps {
   onGratitudeChange: (v: string) => void;
   recRutinas: RutinaItem[];
   recDietas: DietaItem[];
+  recetas?: GlobalRecipe[];
   recLecturas: LecturaItem[];
   meditaciones: MeditacionItem[];
   dailyRutina: RutinaItem | null;
@@ -65,6 +73,7 @@ export default function TodayBento({
   onGratitudeChange,
   recRutinas,
   recDietas,
+  recetas = [],
   recLecturas,
   meditaciones,
   dailyRutina,
@@ -87,7 +96,7 @@ export default function TodayBento({
 
   const isLowEnergy = mood === 'baja_energia' || mood === 'dificil';
   const contextualMeditation = getContextualMeditation(meditaciones, mood);
-  const mealOfMoment = getMealOfMoment(recDietas);
+  const mealOfMoment = getMealOfMoment(recDietas, recetas);
   const reflection = getDailyReflection();
   const gentleRoutine = pickGentlestRoutine(recRutinas) ?? dailyRutina;
   const activeRoutine = isLowEnergy ? gentleRoutine : dailyRutina;
@@ -358,10 +367,19 @@ export default function TodayBento({
           {scoreState === 'loading' ? (
             <div className="me-skeleton-card" style={{ minHeight: '140px' }} aria-hidden />
           ) : mealOfMoment ? (
-            <Link href={`/dietas/${mealOfMoment.dietSlug}`} className="me-nutrition-link" {...nutritionLinkHover.triggerProps}>
+            <Link
+              href={
+                mealOfMoment.recipeId
+                  ? `/dietas/${mealOfMoment.dietSlug}?recipe=${encodeURIComponent(mealOfMoment.recipeId)}`
+                  : `/dietas/${mealOfMoment.dietSlug}`
+              }
+              className="me-nutrition-link"
+              {...nutritionLinkHover.triggerProps}
+            >
               <div className="me-nutrition-copy">
+                <p className="me-nutrition-meal">{mealOfMoment.mealLabel}</p>
                 <h3 className="me-nutrition-title">{mealOfMoment.recipeTitle}</h3>
-                <p className="me-nutrition-plan">{mealOfMoment.dietTitle}</p>
+                <p className="me-nutrition-plan">De tu plan: {mealOfMoment.dietTitle}</p>
               </div>
               <div className="me-nutrition-footer">
                 <span className="me-primary-btn me-primary-btn--sm">
@@ -372,9 +390,9 @@ export default function TodayBento({
             </Link>
           ) : (
             <div className="me-nutrition-empty">
-              <p>Explora recetas y planes alimenticios equilibrados en tu plan.</p>
+              <p>Explora recetas equilibradas pensadas para tu bienestar.</p>
               <Link href="/dietas" className="me-resource-cta" {...explorePlansHover.triggerProps}>
-                Explorar planes
+                Explorar recetas
                 <ChevronRightIcon ref={explorePlansHover.ref} size={15} aria-hidden />
               </Link>
             </div>

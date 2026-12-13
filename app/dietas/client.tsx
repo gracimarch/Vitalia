@@ -1,13 +1,13 @@
-'use client';
+"use client";
 
-import AuthGuard from '@/components/auth/AuthGuard';
+import AuthGuard from "@/components/auth/AuthGuard";
 import {
   ContentCard,
   ContentEmptyState,
   ContentHubShell,
-} from '@/components/ui/ContentHub';
-import { stripHtml } from '@/lib/content-helpers';
-import { AnnoyedIcon, ClockIcon } from '@animateicons/react/lucide';
+} from "@/components/ui/ContentHub";
+import { stripHtml } from "@/lib/content-helpers";
+import { AnnoyedIcon, ClockIcon } from "@animateicons/react/lucide";
 
 interface Dieta {
   slug: string;
@@ -22,9 +22,17 @@ interface Props {
   dietas: Dieta[];
 }
 
-const NUTRITION_ACCENT = '#B84C32'; // --accent-nutrition (deep, AA on white)
+const NUTRITION_ACCENT = "#B84C32"; // --accent-nutrition (deep, AA on white)
 const FALLBACK_IMG =
-  'https://images.unsplash.com/photo-1490645935967-10de6ba17061?q=80&w=600&auto=format&fit=crop';
+  "https://images.unsplash.com/photo-1490645935967-10de6ba17061?q=80&w=600&auto=format&fit=crop";
+
+function formatDietType(type: string): string {
+  const raw = type.includes(":")
+    ? type.split(":").slice(1).join(":").trim()
+    : type.trim();
+  if (!raw) return "Nutrición";
+  return raw.charAt(0).toUpperCase() + raw.slice(1);
+}
 
 export default function DietasClient({ dietas }: Props) {
   return (
@@ -37,30 +45,33 @@ export default function DietasClient({ dietas }: Props) {
         toolbar={
           dietas.length > 0 ? (
             <p className="hub-count">
-              <strong>{dietas.length}</strong>{' '}
-              {dietas.length === 1 ? 'plan disponible' : 'planes disponibles'}
+              <strong>{dietas.length}</strong>{" "}
+              {dietas.length === 1 ? " plan disponible" : " planes disponibles"}
             </p>
           ) : undefined
         }
       >
         {dietas.length > 0 ? (
-          <div className="hub-grid" role="feed" aria-busy="false">
+          <div
+            className="hub-grid hub-grid--photo"
+            role="feed"
+            aria-busy="false"
+          >
             {dietas.map((dieta, i) => (
               <ContentCard
                 key={dieta.slug}
                 index={i}
-                className={i === 0 ? 'hub-card--lead' : undefined}
                 title={dieta.title}
                 excerpt={`${stripHtml(dieta.introduction)}…`}
                 accentColor={NUTRITION_ACCENT}
                 image={dieta.image}
                 fallbackImage={FALLBACK_IMG}
-                badge={dieta.duration}
-                meta={`Plan de ${dieta.duration}`}
+                badge={formatDietType(dieta.type)}
+                meta={dieta.duration}
                 metaIcon={<ClockIcon size={14} aria-hidden />}
                 href={`/dietas/${dieta.slug}`}
                 ctaLabel="Ver plan"
-                linkAriaLabel={`Ver dieta: ${dieta.title}`}
+                linkAriaLabel={`Ver plan: ${dieta.title}`}
               />
             ))}
           </div>

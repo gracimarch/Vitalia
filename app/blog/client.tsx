@@ -223,12 +223,27 @@ function ArticleCard({ article, index }: { article: Article; index: number }) {
 /* ══════════════════════════════════════════════════════════
    BLOG PAGE CLIENT
    ══════════════════════════════════════════════════════════ */
+function FeaturedArticleSkeleton() {
+  return (
+    <div className="blog-featured-skeleton" aria-hidden="true">
+      <div className="blog-featured-skeleton-body">
+        <div className="blog-featured-skeleton-line blog-featured-skeleton-line--title" />
+        <div className="blog-featured-skeleton-line blog-featured-skeleton-line--title short" />
+        <div className="blog-featured-skeleton-line" />
+        <div className="blog-featured-skeleton-line short" />
+      </div>
+      <div className="blog-featured-skeleton-media hub-skeleton" />
+    </div>
+  );
+}
+
 export default function BlogClient({ articles }: Props) {
   const searchParams = useSearchParams();
   const urlParam = searchParams.get("categoria");
 
   const [search, setSearch] = useState("");
   const [featuredIndex, setFeaturedIndex] = useState(0);
+  const [featuredReady, setFeaturedReady] = useState(articles.length <= 1);
 
   useEffect(() => {
     if (articles.length <= 1) return;
@@ -237,11 +252,13 @@ export default function BlogClient({ articles }: Props) {
     const syncFeatured = () => {
       const now = Date.now();
       setFeaturedIndex(getFeaturedIndexForWindow(articles.length, now));
+      setFeaturedReady(true);
       const msUntilNextWindow = TWELVE_HOURS_MS - (now % TWELVE_HOURS_MS);
       timer = setTimeout(syncFeatured, msUntilNextWindow + 50);
     };
 
-    syncFeatured();
+    // Defer initial sync to avoid synchronous setState inside the effect.
+    timer = setTimeout(syncFeatured, 0);
     return () => clearTimeout(timer);
   }, [articles.length]);
 
@@ -326,7 +343,14 @@ export default function BlogClient({ articles }: Props) {
       heroAside={
         featuredArticle ? (
           <div className="blog-hero-featured">
-            <FeaturedArticle article={featuredArticle} />
+            {featuredReady ? (
+              <FeaturedArticle article={featuredArticle} />
+            ) : (
+              <>
+                <p className="blog-featured-eyebrow">Destacado</p>
+                <FeaturedArticleSkeleton />
+              </>
+            )}
           </div>
         ) : undefined
       }

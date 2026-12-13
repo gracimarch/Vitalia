@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { useIconHover } from '@animateicons/react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { EASE_OUT, FADE_FAST } from '@/lib/ease';
@@ -157,6 +158,17 @@ export default function DietaViewer({ dieta, globalRecipes }: DietaViewerProps) 
       setSelectedRecipe(recipe);
     }
   };
+
+  const searchParams = useSearchParams();
+
+  useEffect(() => {
+    const recipeId = searchParams.get('recipe') || searchParams.get('receta');
+    if (!recipeId) return;
+    const recipe = getRecipeDetails(recipeId);
+    if (recipe) {
+      setSelectedRecipe(recipe);
+    }
+  }, [searchParams, getRecipeDetails]);
 
   useEffect(() => {
     if (selectedRecipe) {

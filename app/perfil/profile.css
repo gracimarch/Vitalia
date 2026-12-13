@@ -98,7 +98,7 @@
 .profile-hero-email {
   margin: 0.35rem 0 0;
   font-size: 0.9rem;
-  color: #5b5470;
+  color: var(--text-muted);
   overflow-wrap: anywhere;
 }
 
@@ -159,7 +159,7 @@
   margin-bottom: 0.55rem;
   font-size: 0.75rem;
   font-weight: 600;
-  color: #5b5470;
+  color: var(--text-muted);
 }
 
 .profile-completion-head strong {
@@ -173,7 +173,7 @@
   height: 8px;
   overflow: hidden;
   border-radius: 999px;
-  background: #ece7f4;
+  background: rgba(123, 70, 184, 0.1);
 }
 
 .profile-completion-fill {

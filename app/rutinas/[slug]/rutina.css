@@ -906,9 +906,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.48);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  background: transparent;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.45s ease;
@@ -916,7 +914,6 @@
 
 .sq-breath-overlay.active {
   opacity: 1;
-  pointer-events: auto;
 }
 
 .sq-breath-container {

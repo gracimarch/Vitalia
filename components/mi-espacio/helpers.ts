@@ -538,12 +538,24 @@ export function getContextualMeditation(
 }
 
 /**
- * Extracts a concrete meal/recipe suggestion from the user's recommended diet plan
+ * Extracts a concrete recipe suggestion from the user's recommended meal plan
  * based on the current time of day, so nutrition feels immediately actionable.
+ * Always returns an actual recipe (never the full plan as the main item).
  */
-export function getMealOfMoment(dietas: DietaItem[]): {
+interface MealRecipeSource {
+  id: string;
+  name?: string;
+  title?: string;
+  time?: string;
+}
+
+export function getMealOfMoment(
+  dietas: DietaItem[],
+  globalRecipes: MealRecipeSource[] = [],
+): {
   mealLabel: string;
   recipeTitle: string;
+  recipeId?: string;
   recipeTime?: string;
   dietTitle: string;
   dietSlug: string;
@@ -560,24 +572,63 @@ export function getMealOfMoment(dietas: DietaItem[]): {
     schedule.find((s) => s.name.toLowerCase().includes(targetSlot)) ??
     schedule[0];
 
-  if (!matchingDay || !matchingDay.meals?.length) {
-    return {
-      mealLabel: "Plan de alimentación",
-      recipeTitle: dailyDiet.title,
-      recipeTime: dailyDiet.duration,
-      dietTitle: dailyDiet.title,
-      dietSlug: dailyDiet.slug,
-    };
+  const resolveRecipe = (id: string): MealRecipeSource | undefined =>
+    dailyDiet.recipes?.find((r) => r.id === id) ??
+    globalRecipes.find((r) => r.id === id);
+
+  // Try to find an actual recipe from the matching meal slot first.
+  const mealOptions = matchingDay?.meals ?? [];
+  let resolvedRecipeId: string | undefined;
+  let resolvedRecipe: MealRecipeSource | undefined;
+  for (const option of mealOptions) {
+    for (const id of option.recipeIds ?? []) {
+      const found = resolveRecipe(id);
+      if (found) {
+        resolvedRecipeId = id;
+        resolvedRecipe = found;
+        break;
+      }
+    }
+    if (resolvedRecipe) break;
   }
 
-  const mealOption = matchingDay.meals[0];
-  const recipeId = mealOption?.recipeIds?.[0];
-  const localRecipe = dailyDiet.recipes?.find((r) => r.id === recipeId);
+  // Fallback: first resolvable recipe anywhere in the plan schedule.
+  if (!resolvedRecipe) {
+    for (const day of schedule) {
+      for (const option of day.meals ?? []) {
+        for (const id of option.recipeIds ?? []) {
+          const found = resolveRecipe(id);
+          if (found) {
+            resolvedRecipeId = id;
+            resolvedRecipe = found;
+            break;
+          }
+        }
+        if (resolvedRecipe) break;
+      }
+      if (resolvedRecipe) break;
+    }
+  }
+
+  // Final fallback: a recipe embedded directly in the plan.
+  if (!resolvedRecipe) {
+    const embedded = dailyDiet.recipes?.[0];
+    if (embedded) {
+      resolvedRecipeId = embedded.id;
+      resolvedRecipe = embedded;
+    }
+  }
+
+  if (!resolvedRecipe) return null;
+
+  const recipeTitle = resolvedRecipe.title ?? resolvedRecipe.name;
+  if (!recipeTitle) return null;
 
   return {
-    mealLabel: matchingDay.name,
-    recipeTitle: localRecipe?.title ?? localRecipe?.name ?? dailyDiet.title,
-    recipeTime: localRecipe?.time ?? dailyDiet.duration,
+    mealLabel: matchingDay?.name ?? "Receta",
+    recipeTitle,
+    recipeId: resolvedRecipeId,
+    recipeTime: resolvedRecipe.time ?? dailyDiet.duration,
     dietTitle: dailyDiet.title,
     dietSlug: dailyDiet.slug,
   };
