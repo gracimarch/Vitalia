@@ -34,7 +34,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  min-height: 124px;
+  min-height: calc(4px + (2 * 1.26 * clamp(1.15rem, 1.85vw, 1.38rem)) + 10px + (2 * 1.55 * 0.875rem) + 18px);
 }
 
 .blog-featured-skeleton-line {
@@ -154,7 +154,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  min-height: 124px;
+  min-height: calc(4px + (2 * 1.26 * clamp(1.15rem, 1.85vw, 1.38rem)) + 10px + (2 * 1.55 * 0.875rem) + 18px);
 }
 
 .blog-featured-title {
