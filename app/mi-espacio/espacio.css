@@ -14,9 +14,9 @@
 
 .me-container {
   width: 100%;
-  max-width: 1120px;
+  max-width: 1200px;
   margin-inline: auto;
-  padding-inline: clamp(1.25rem, 4vw, 2.25rem);
+  padding-inline: clamp(1.5rem, 5vw, 2.5rem);
 }
 
 /* ── Header & Segmented Navigation ────────────────────────────── */

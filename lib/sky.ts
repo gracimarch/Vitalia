@@ -19,15 +19,15 @@ export interface SkyPalette {
 }
 
 export const SKY_PALETTES: Record<SkyPeriod, SkyPalette> = {
-  // Pale mint sky built around --teal-light (#c9fff3), deeper at the top so
-  // the clouds keep a little volume and the header stays legible.
+  // Clear sky-blue (celeste) palette, deeper at the top so the clouds keep
+  // volume and the header / hero text stay legible.
   morning: {
-    top: [0.294, 0.722, 0.651], // #4bb8a6
-    mid: [0.541, 0.875, 0.808], // #8adfce
-    bottom: [0.788, 1, 0.953], // #c9fff3
-    cssTop: '#4bb8a6',
-    cssMid: '#8adfce',
-    cssBottom: '#c9fff3',
+    top: [0.29, 0.565, 0.851], // #4a90d9
+    mid: [0.494, 0.769, 0.949], // #7ec4f2
+    bottom: [0.784, 0.922, 1], // #c8ebff
+    cssTop: '#4a90d9',
+    cssMid: '#7ec4f2',
+    cssBottom: '#c8ebff',
   },
   // Existing warm orange-apricot sky (the default look).
   noon: {
@@ -50,12 +50,14 @@ export const SKY_PALETTES: Record<SkyPeriod, SkyPalette> = {
 };
 
 /**
- * Night: 20:00–05:59, morning/day: 06:00–10:59, noon/afternoon: 11:00–19:59.
+ * Night (indigo): 20:00–05:59
+ * Sunrise & sunset (warm orange, `noon` palette): 06:00–07:59 and 18:00–19:59
+ * Late morning & afternoon (pale mint/sky, `morning` palette): 08:00–17:59
  * `Date#getHours` already reflects the visitor's own timezone.
  */
 export function getSkyPeriod(date: Date = new Date()): SkyPeriod {
   const hour = date.getHours();
   if (hour >= 20 || hour < 6) return 'night';
-  if (hour < 11) return 'morning';
-  return 'noon';
+  if (hour < 8 || hour >= 18) return 'noon';
+  return 'morning';
 }

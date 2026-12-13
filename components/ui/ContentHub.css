@@ -15,7 +15,7 @@
 .hub-hero {
   position: relative;
   overflow: hidden;
-  padding: 108px 24px 64px;
+  padding: 108px 0 64px;
   background:
     radial-gradient(
       ellipse 65% 70% at 2% 0%,
@@ -50,8 +50,9 @@
 .hub-hero-inner {
   position: relative;
   z-index: 2;
-  max-width: 1152px;
+  max-width: 1200px;
   margin: 0 auto;
+  padding-inline: clamp(1.5rem, 5vw, 2.5rem);
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 48px;
@@ -104,7 +105,7 @@
 .hub-grid-wrap {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 8px 24px 96px;
+  padding: 8px clamp(1.5rem, 5vw, 2.5rem) 96px;
 }
 
 .hub-grid {
@@ -341,7 +342,7 @@
 
 @media (max-width: 768px) {
   .hub-hero {
-    padding: 80px 20px 48px;
+    padding: 80px 0 48px;
   }
   .hub-hero-title {
     font-size: 2rem;
@@ -350,16 +351,16 @@
     grid-template-columns: 1fr;
   }
   .hub-grid-wrap {
-    padding: 16px 20px 60px;
+    padding: 16px clamp(1.5rem, 5vw, 2.5rem) 60px;
   }
 }
 
 @media (max-width: 480px) {
   .hub-hero {
-    padding: 72px 16px 0;
+    padding: 72px 0 0;
   }
   .hub-grid-wrap {
-    padding: 16px 16px 48px;
+    padding: 16px clamp(1.5rem, 5vw, 2.5rem) 48px;
   }
 }
 

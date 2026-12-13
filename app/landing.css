@@ -44,9 +44,9 @@
 /* Time-of-day skies (mirrors lib/sky.ts). The WebGL canvas paints the same
    palette; these variables keep the pre-canvas fallback in sync. */
 .hero-botanical[data-sky-period="morning"] {
-  --hero-sky-top: #4bb8a6;
-  --hero-sky-mid: #8adfce;
-  --hero-sky-bottom: #c9fff3;
+  --hero-sky-top: #4a90d9;
+  --hero-sky-mid: #7ec4f2;
+  --hero-sky-bottom: #c8ebff;
 }
 
 .hero-botanical[data-sky-period="night"] {
@@ -376,7 +376,12 @@
 }
 
 .landing-section-head--center {
+  width: 100%;
   margin-inline: auto;
+  text-align: center;
+}
+
+.landing-section-head--center .landing-section-title {
   text-align: center;
 }
 
@@ -409,10 +414,18 @@
 
 .landing-section--faq {
   padding-top: clamp(2.5rem, 5vw, 4.5rem);
+  padding-bottom: clamp(2.5rem, 4.5vw, 4rem);
 }
 
 .landing-section--pricing {
+  padding-top: clamp(2.5rem, 4.5vw, 4rem);
   padding-bottom: 1.5rem;
+}
+
+.landing-section--pricing .container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 /* ── Pricing ── */
@@ -420,7 +433,7 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1.25rem;
-  padding-bottom: 3.5rem;
+  padding-bottom: clamp(5rem, 8vw, 7.5rem);
   align-items: stretch;
   max-width: 1120px;
   margin-inline: auto;
@@ -428,6 +441,8 @@
 }
 
 .pricing-card {
+  grid-column: auto;
+  grid-row: auto;
   border-radius: var(--radius-xl, 28px);
   box-shadow: var(--elevation-1);
   transition: transform 0.28s var(--ease-spring), box-shadow 0.28s ease, border-color 0.28s ease;
