@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function IniciarSesionPage() {
   preload('/assets/images/hero/baked/land_v1.webp', { as: 'image', type: 'image/webp' });
   preload('/assets/images/hero/baked/land_v2.webp', { as: 'image', type: 'image/webp' });
-  preload('/assets/images/hero/baked/bell-flower_v1.webp', { as: 'image', type: 'image/webp' });
+  preload('/assets/images/hero/baked/bell-flower_v1.5e7f1441.webp', { as: 'image', type: 'image/webp' });
   preload('/assets/images/hero/baked/asset9.webp', { as: 'image', type: 'image/webp' });
 
   return <IniciarSesionClient />;

@@ -27,7 +27,7 @@ export default function Home() {
     as: "image",
     type: "image/webp",
   });
-  preload("/assets/images/hero/baked/bell-flower_v1.webp", {
+  preload("/assets/images/hero/baked/bell-flower_v1.5e7f1441.webp", {
     as: "image",
     type: "image/webp",
   });

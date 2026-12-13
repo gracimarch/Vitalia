@@ -20,13 +20,19 @@ export interface PlantAtlas {
  * Pre-baked Hero sprite atlases with paper-grain, color grading, depth blur,
  * and pre-clipped/aligned bell-flower bone segments so runtime rendering uses
  * zero ctx.filter, zero CSS filter, and zero ctx.clip() calls.
+ *
+ * These files are packed sprite atlases, NOT flat illustrations: runtime draws
+ * (ax, ay, aw, ah) into (svgX, svgY, svgW, svgH). Regenerate them from the SVG
+ * source with the atlas-aware converter so the sprites stay packed:
+ *
+ *   node scripts/svg-to-webp.mjs <plant>.svg --plant <plant-id>
  */
 export const HERO_BAKED_ATLASES: Record<
   'bell-flower-left' | 'bell-flower-right' | 'tulip-large' | 'tulip-small' | 'daisy-center',
   PlantAtlas
 > = {
   "bell-flower-left": {
-    "src": "/assets/images/hero/baked/bell-flower_v1.webp",
+    "src": "/assets/images/hero/baked/bell-flower_v1.5e7f1441.webp",
     "width": 1007,
     "height": 811,
     "sprites": {
