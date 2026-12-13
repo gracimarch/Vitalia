@@ -70,9 +70,8 @@ export default function HeroBotanicalLandscape({
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [ready, setReady] = useState(false);
-  // The landing Hero follows the visitor's local time; the auth panel keeps
-  // the original warm sky.
-  const skyPeriod = useSkyPeriod(variant === 'hero');
+  // Follow the visitor's local time in both the landing Hero and auth panels.
+  const skyPeriod = useSkyPeriod();
 
   const pointerRef = useRef<PointerFieldState>({
     active: false,

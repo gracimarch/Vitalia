@@ -150,11 +150,10 @@
 }
 
 .blog-featured-body {
-  padding: 4px 6px 18px;
+  padding: 4px 6px 8px;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  min-height: calc(4px + (2 * 1.26 * clamp(1.15rem, 1.85vw, 1.38rem)) + 10px + (2 * 1.55 * 0.875rem) + 18px);
 }
 
 .blog-featured-title {
@@ -178,7 +177,7 @@
   line-height: 1.55;
   margin: 0;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }

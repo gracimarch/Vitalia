@@ -5,6 +5,7 @@ import { useIconHover } from '@animateicons/react';
 import { useState, useEffect, useMemo } from 'react';
 import { getCategoryColor } from '@/lib/blog-categories';
 import { normalizeImg } from '@/lib/content-helpers';
+import { useAuth } from '@/lib/auth-context';
 import {
   ClockIcon,
   HeartIcon,
@@ -118,6 +119,7 @@ export default function ArticleClient({ article }: { article: Article }) {
     [article.sections]
   );
   const activeId = useActiveSection(sectionIds);
+  const { user, loading: authLoading } = useAuth();
   const color    = catColor(article.category);
   const [imgErr, setImgErr] = useState(false);
 
@@ -154,7 +156,7 @@ export default function ArticleClient({ article }: { article: Article }) {
         aria-valuenow={Math.round(progress)}
         aria-valuemin={0}
         aria-valuemax={100}
-        style={{ width: `${progress}%`, background: color }}
+        style={{ width: `${progress}%`, '--progress-color': color } as React.CSSProperties}
       />
 
       <div className="article-page">
@@ -243,19 +245,21 @@ export default function ArticleClient({ article }: { article: Article }) {
               </section>
             ))}
 
-            {/* CTA */}
-            <div className="article-cta">
-              <div className="article-cta-icon" style={{ background: `linear-gradient(135deg, ${color}, #80CACD)` }}>
-                <HeartIcon size={22} color="white" aria-hidden />
+            {/* CTA (only for logged-out visitors) */}
+            {!authLoading && !user && (
+              <div className="article-cta">
+                <div className="article-cta-icon" style={{ background: `linear-gradient(135deg, ${color}, #80CACD)` }}>
+                  <HeartIcon size={22} color="white" aria-hidden />
+                </div>
+                <div>
+                  <p className="article-cta-title">¿Quieres un plan personalizado?</p>
+                  <p className="article-cta-text">Vitalia adapta rutinas, meditaciones y nutrición a tu perfil de bienestar único.</p>
+                </div>
+                <Link href="/crear-cuenta" className="article-cta-btn" style={{ background: color }}>
+                  Empezar gratis
+                </Link>
               </div>
-              <div>
-                <p className="article-cta-title">¿Quieres un plan personalizado?</p>
-                <p className="article-cta-text">Vitalia adapta rutinas, meditaciones y nutrición a tu perfil de bienestar único.</p>
-              </div>
-              <Link href="/crear-cuenta" className="article-cta-btn" style={{ background: color }}>
-                Empezar gratis
-              </Link>
-            </div>
+            )}
           </article>
         </div>
       </div>

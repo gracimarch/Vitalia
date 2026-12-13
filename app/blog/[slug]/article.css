@@ -9,16 +9,21 @@
   top: 0; left: 0;
   height: 3px;
   z-index: 9999;
-  border-radius: 0 2px 2px 0;
-  corner-shape: squircle;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.12);
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    var(--progress-color, var(--purple)) 0%,
+    var(--progress-color, var(--purple)) calc(100% - 28px),
+    color-mix(in srgb, var(--progress-color, var(--purple)) 45%, transparent) calc(100% - 10px),
+    transparent 100%
+  );
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--progress-color, var(--purple)) 35%, transparent));
 }
 
 /* Page wrapper + layout tokens */
 .article-page {
   --article-measure: 672px;
-  --hero-measure: 900px;
-  --article-gutter: clamp(20px, 4vw, 48px);
+  --article-gutter: clamp(1.5rem, 5vw, 2.5rem);
   --toc-rail: 290px;
   --toc-gap: clamp(28px, 3.2vw, 48px);
   --toc-top: 88px;
@@ -50,7 +55,7 @@
 .article-hero-content {
   position: relative; z-index: 2;
   width: 100%;
-  max-width: calc(var(--hero-measure) + 2 * var(--article-gutter));
+  max-width: 1200px;
   margin: 0 auto;
   padding: 0 var(--article-gutter) clamp(36px, 6vh, 56px);
 }
@@ -105,7 +110,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 20px;
-  max-width: calc(var(--article-measure) + 2 * var(--article-gutter));
+  max-width: 1200px;
   margin: 0 auto;
   padding: clamp(28px, 5vw, 48px) var(--article-gutter) clamp(56px, 8vw, 88px);
   align-items: start;
@@ -166,7 +171,7 @@
 .article-toc-mobile {
   width: 100%;
   max-width: var(--article-measure);
-  margin: 0 auto;
+  margin: 0;
   background: rgba(181, 113, 222, 0.05);
   border-radius: var(--radius-lg, 20px);
   corner-shape: squircle;
@@ -211,7 +216,7 @@
   min-width: 0;
   width: 100%;
   max-width: var(--article-measure);
-  margin-inline: auto;
+  margin-inline: 0;
 }
 
 /* ── TOC — sticky rail (desktop) ──────────────────────────── */
@@ -219,16 +224,16 @@
 
 @media (min-width: 1280px) {
   .article-body {
-    grid-template-columns: minmax(0, var(--article-measure)) var(--toc-rail);
-    justify-content: center;
+    grid-template-columns: minmax(0, 1fr) var(--toc-rail);
     gap: var(--toc-gap);
-    max-width: 1440px;
+    max-width: 1200px;
     padding-top: clamp(52px, 6vw, 76px);
   }
   .article-toc-mobile { display: none; }
   .article-content {
     grid-column: 1;
     grid-row: 1;
+    max-width: none;
   }
   .article-toc {
     display: block;

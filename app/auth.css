@@ -74,7 +74,15 @@
   overflow: hidden;
   pointer-events: none;
   user-select: none;
-  background: linear-gradient(180deg, #c96f5e 0%, #d88876 48%, #f5b99e 100%);
+  background: linear-gradient(180deg, #e87550 0%, #f4986e 48%, #fcc9a2 100%);
+}
+
+.auth-left-botanical[data-sky-period="morning"] {
+  background: linear-gradient(180deg, #4a90d9 0%, #7ec4f2 48%, #c8ebff 100%);
+}
+
+.auth-left-botanical[data-sky-period="night"] {
+  background: linear-gradient(180deg, #111c33 0%, var(--indigo-dark) 48%, var(--indigo) 100%);
 }
 
 .auth-left-botanical .hero-botanical-canvas {
@@ -556,9 +564,6 @@
 @media (max-width: 820px) {
   .auth-page { padding: 0; align-items: stretch; }
   .auth-card { flex-direction: column; border-radius: 0; min-height: 100svh; height: auto; max-height: none; box-shadow: none; animation: none; }
-  /* Register keeps a fixed viewport height on mobile so each step scrolls
-     inside the card and the scroll affordances stay meaningful. */
-  .auth-card--wide { height: 100svh; max-height: 100svh; }
   .auth-left {
     width: 100%; min-height: 180px; max-height: 220px;
     flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 12px;
@@ -568,7 +573,31 @@
   .auth-left-headline { font-size: clamp(1.05rem, 3vw, 1.35rem); }
   .auth-left-copy { max-width: 76%; }
   .auth-right { flex: 1; padding: 24px 20px 28px; }
+  .auth-card--compact .auth-right { justify-content: flex-start; padding: 24px 20px 28px; }
+  .auth-right-form,
+  .auth-card--compact .auth-right-form { flex: 1 0 auto; max-height: none; }
+  .auth-right-scroll-area,
+  .auth-card--compact .auth-right-scroll-area {
+    flex: 1 0 auto;
+    overflow: visible;
+    padding-right: 0;
+    margin-right: 0;
+    padding-bottom: 16px;
+  }
+  .auth-right-scroll-wrap .auth-right-scroll-area { scrollbar-gutter: auto; }
+  .auth-scroll-fade,
+  .auth-scroll-cue { display: none; }
   .reg-row { grid-template-columns: 1fr; gap: 0; }
+}
+@media (max-width: 640px) {
+  .reg-password-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .reg-password-row > .ui-field {
+    width: 100%;
+    flex: none;
+  }
 }
 @media (max-width: 540px) {
   .reg-choices--grid { grid-template-columns: 1fr; }
