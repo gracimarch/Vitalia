@@ -6,15 +6,19 @@
 .profile-page {
   min-height: 100vh;
   padding: 32px 0 80px;
-  /* Pass 2: soft organic field (ref. 1) behind opaque content. */
+  /* Pass 2: soft organic field (ref. 1) behind opaque content.
+     Fixed layer heights keep the top wash identical across short and tall tabs. */
   background: var(--wash-organic);
+  background-repeat: no-repeat;
+  background-position: top center, top center, bottom center, 0 0;
+  background-size: 100% 680px, 100% 680px, 100% 480px, 100% 100%;
 }
 
 .profile-container {
   width: 100%;
-  max-width: 1080px;
+  max-width: 1200px;
   margin-inline: auto;
-  padding-inline: clamp(1.25rem, 4vw, 2.25rem);
+  padding-inline: clamp(1.5rem, 5vw, 2.5rem);
 }
 
 .profile-sr-only {
@@ -442,8 +446,8 @@
   margin-bottom: 1.75rem;
 }
 
-.profile-section:last-child {
-  margin-bottom: 0.75rem;
+.profile-section:last-of-type {
+  margin-bottom: 0;
 }
 
 .profile-section + .profile-section {
@@ -1153,26 +1157,57 @@
   }
 
   .profile-tabs-wrap {
-    justify-content: flex-start;
-    margin-inline: calc(clamp(1.25rem, 4vw, 2.25rem) * -1);
-    padding-inline: clamp(1.25rem, 4vw, 2.25rem);
-    overflow: hidden;
+    justify-content: stretch;
+    margin-inline: 0;
+    padding-inline: 0;
+    overflow: visible;
   }
 
   .profile-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
     width: 100%;
-    justify-content: flex-start;
+    padding: 0;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--border-subtle);
+    border-radius: 0;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  .profile-tabs.ts-rubber-container .ts-rubber-thumb {
+    display: none;
   }
 
   .profile-tab {
-    flex: 0 0 auto;
-    padding: 0.52rem 0.85rem;
-    font-size: 0.79rem;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    padding: 0.55rem 0.25rem;
+    font-size: 0.72rem;
+    border-radius: 0;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+  }
+
+  .profile-tab.is-active,
+  .profile-tabs.ts-rubber-container .profile-tab.is-active,
+  .profile-tabs.ts-rubber-container .profile-tab.is-active:hover {
+    background: transparent;
+    color: var(--purple);
+    font-weight: 600;
+    box-shadow: none;
+    border-bottom-color: var(--purple);
   }
 
   .profile-panel {
-    border-radius: 20px;
-    padding: 1.1rem;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 0.5rem 0 0;
   }
 
   .profile-panel:has(.profile-savebar.is-dirty) {

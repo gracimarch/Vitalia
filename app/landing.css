@@ -118,7 +118,7 @@
   margin-bottom: 1rem;
 }
 .text-main h1 .rotating-word {
-  font-size: 1.04em;
+  font-size: 1.12em;
   letter-spacing: -0.02em;
   font-family: var(--font-secondary);
   font-weight: 600;
@@ -139,6 +139,7 @@
   top: 0;
   left: 50%;
   margin-top: -0.05em;
+  backface-visibility: hidden;
   will-change: transform, opacity;
 }
 .rotating-word--static {
@@ -147,13 +148,13 @@
 }
 .rotating-word--enter {
   animation:
-    rotatingWordInY 0.7s cubic-bezier(0.25, 0.1, 0.25, 1) forwards,
-    rotatingWordInOpacity 0.25s linear 0.25s both;
+    rotatingWordInY 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+    rotatingWordInOpacity 0.35s ease-out 0.12s both;
 }
 .rotating-word--exit {
   animation:
-    rotatingWordOutY 0.7s cubic-bezier(0.25, 0.1, 0.25, 1) forwards,
-    rotatingWordOutOpacity 0.25s linear 0.25s both;
+    rotatingWordOutY 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+    rotatingWordOutOpacity 0.28s ease-in forwards;
 }
 @keyframes rotatingWordInY {
   from { transform: translate3d(-50%, 100%, 0); }
@@ -196,6 +197,10 @@
     font-size: 19px;
   }
 }
+.hero-mobile-break {
+  display: none;
+}
+
 @media (max-width: 768px) {
   .text-main h1 {
     font-size: 45px;
@@ -205,10 +210,20 @@
     font-size: 18px;
   }
 }
-@media (max-width: 480px) {
+@media (max-width: 520px) {
   .text-main h1 {
-    font-size: 36px;
+    font-size: clamp(1.95rem, 8.6vw, 2.75rem);
   }
+  .text-main h1 .words-wrapper {
+    width: 100% !important;
+    padding: 0 !important;
+    transition: none !important;
+  }
+  .hero-mobile-break {
+    display: inline;
+  }
+}
+@media (max-width: 480px) {
   .text-main h4 {
     font-size: 16px;
   }
@@ -289,9 +304,12 @@
   padding-inline: 2.25rem;
   font-size: 1.05rem;
   line-height: 1.6;
+  background-color: rgba(255, 253, 251, 0.14);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
 }
 .hero-cta-group .ui-btn--secondary:hover:not(:disabled) {
-  background-color: rgba(255, 253, 251, 0.12);
+  background-color: rgba(255, 253, 251, 0.24);
   box-shadow: 0 4px 16px rgba(58, 38, 84, 0.18);
 }
 

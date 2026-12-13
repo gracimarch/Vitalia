@@ -61,9 +61,12 @@ export default function RotatingText() {
         overflow: 'hidden',
         padding: '0 4px',
         boxSizing: 'content-box',
-        height: '1.16em',
+        height: '1.24em',
         width: activeWidth,
-        transition: prevIndex !== null ? 'width 0.8s ease-out' : 'none',
+        transition:
+          prevIndex !== null
+            ? 'width 0.6s cubic-bezier(0.22, 1, 0.36, 1)'
+            : 'none',
       }}
     >
       {/* Hidden off-flow sizers for one-time width measurement; first word keeps SSR width */}

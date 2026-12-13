@@ -3,7 +3,6 @@
 import { useMemo } from 'react';
 import {
   CalendarDaysIcon,
-  ContactIcon,
   GlobeIcon,
   MailIcon,
   UserRoundIcon,
@@ -162,7 +161,6 @@ export default function PersonalTab({
               <span className="profile-account-label">Correo electrónico</span>
               <span className="profile-account-value">{email || 'Sin correo asociado'}</span>
             </div>
-            <span className="profile-readonly-tag">Gestionado por tu cuenta</span>
           </div>
 
           <div className="profile-account-row">
@@ -172,18 +170,6 @@ export default function PersonalTab({
             <div className="profile-account-info">
               <span className="profile-account-label">Miembro desde</span>
               <span className="profile-account-value">{memberSince}</span>
-            </div>
-          </div>
-
-          <div className="profile-account-row">
-            <span className="profile-account-icon" aria-hidden>
-              <ContactIcon size={17} />
-            </span>
-            <div className="profile-account-info">
-              <span className="profile-account-label">Privacidad</span>
-              <span className="profile-account-value">
-                Tus datos se guardan de forma privada en tu cuenta Vitalia.
-              </span>
             </div>
           </div>
         </div>

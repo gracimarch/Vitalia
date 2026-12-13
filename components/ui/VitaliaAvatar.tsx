@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useId, useMemo } from 'react';
 
 export interface VitaliaAvatarProps {
   /** Deterministic seed string (e.g. username or email) */
@@ -191,6 +191,7 @@ export const VitaliaAvatar: React.FC<VitaliaAvatarProps> = ({
   style,
 }) => {
   const enableGrain = size > 48;
+  const reactId = useId().replace(/:/g, '');
 
   const avatar = useMemo(() => {
     const normalizedSeed = seed.trim() || 'vitalia';
@@ -271,14 +272,15 @@ export const VitaliaAvatar: React.FC<VitaliaAvatarProps> = ({
     rimArcPath,
   } = avatar;
 
-  const clipId = `${uid}-clip`;
-  const meshBlurId = `${uid}-mesh-blur`;
-  const rimBlurId = `${uid}-rim-blur`;
-  const shadowBlurId = `${uid}-shadow-blur`;
-  const sphereVolumeId = `${uid}-sphere-volume`;
-  const castShadowId = `${uid}-cast-shadow`;
-  const grainFilterId = `${uid}-grain`;
-  const faceGlowId = `${uid}-face-glow`;
+  const instanceUid = `${uid}-${reactId}`;
+  const clipId = `${instanceUid}-clip`;
+  const meshBlurId = `${instanceUid}-mesh-blur`;
+  const rimBlurId = `${instanceUid}-rim-blur`;
+  const shadowBlurId = `${instanceUid}-shadow-blur`;
+  const sphereVolumeId = `${instanceUid}-sphere-volume`;
+  const castShadowId = `${instanceUid}-cast-shadow`;
+  const grainFilterId = `${instanceUid}-grain`;
+  const faceGlowId = `${instanceUid}-face-glow`;
 
   const renderEye = (
     proj: ProjectedFeature,
