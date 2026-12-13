@@ -31,6 +31,7 @@ La plataforma está diseñada para cualquier persona que quiera mejorar sus háb
 - **Planes alimenticios:** Catálogo dinámico de dietas y recetas organizadas por objetivo y necesidades (vegetarianas, sin lácteos, energéticas, manejo de ansiedad, días ocupados).
 - **Meditaciones guiadas:** Reproductor de audio personalizado en *Mi Espacio* con 8 sesiones originales y barra de progreso interactiva.
 - **Blog de bienestar:** Artículos en cuatro categorías (*Productividad*, *Salud Mental*, *Hábitos Alimenticios* y *Actividad Física*) con búsqueda en tiempo real, debounce y normalización de acentos.
+- **Tema claro y oscuro:** Soporte completo para modos *Sistema*, *Claro* y *Oscuro* con detección de `prefers-color-scheme`, persistencia respetando el consentimiento de cookies y carga inicial sin parpadeo.
 - **SEO y rendimiento:** Implementado con Next.js App Router (renderizado híbrido SSR/SSG/CSR), `sitemap.xml`, `robots.txt`, Vercel Analytics y Speed Insights.
 
 ## Tecnologías
@@ -43,7 +44,8 @@ La plataforma está diseñada para cualquier persona que quiera mejorar sus háb
 | Animaciones y 3D | Framer Motion, GSAP 3, Three.js |
 | Autenticación y datos | Firebase Authentication, Cloud Firestore |
 | Backend de recomendaciones | API externa en Render (`vitalia-core-api`) |
-| Iconografía y tipografía | Unicons (`@iconscout/react-unicons`), Font Awesome, Google Fonts (`next/font`) |
+| Iconografía y tipografía | `@animateicons/react` (Lucide animado), Google Fonts (`next/font`) |
+| Documentación UI | Storybook 11, `@storybook/addon-a11y`, Chromatic |
 | Despliegue y analítica | Vercel, Vercel Analytics, Speed Insights |
 
 ## Instalación y desarrollo local
@@ -93,6 +95,8 @@ La plataforma está diseñada para cualquier persona que quiera mejorar sus háb
 | `pnpm lint` | Ejecuta ESLint sobre el proyecto |
 | `pnpm voice:check` | Verifica que existan todos los clips de voz de las rutinas |
 | `pnpm voice:generate` | Genera los clips que falten para Dalia y Jorge (`--force` para regenerar todo) |
+| `pnpm storybook` | Inicia Storybook en el puerto `6006` para explorar y probar componentes UI |
+| `pnpm build-storybook` | Genera la compilación estática de Storybook |
 
 ### Modo de desarrollo local (pruebas)
 
@@ -144,8 +148,7 @@ Vitalia/
 
 ## Roadmap
 
-- [ ] **Edición de perfil:** Permitir actualizar los datos de bienestar y regenerar recomendaciones.
-- [ ] **Meditaciones personalizadas:** Vincular sesiones al perfil y score del usuario.
+- [x] **Edición de perfil:** Permitir actualizar los datos de bienestar y regenerar recomendaciones.
 - [ ] **Protección server-side:** Migrar `AuthGuard` a Next.js Middleware mediante cookies HTTP-only verificadas en el servidor.
 - [ ] **Plan premium y pagos:** Integración de suscripciones con procesador de pagos y custom claims en Firestore.
 - [ ] **Soporte PWA:** Instalación y capacidades offline progresivas.
