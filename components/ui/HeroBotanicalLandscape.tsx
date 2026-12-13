@@ -9,6 +9,7 @@ import {
   drawPlantOnCanvas,
   HERO_BAKED_LAND_ASSETS,
   HeroLayoutRects,
+  loadAtlasTexture,
   loadCanvasTexture,
   PlantSim,
   PointerFieldState,
@@ -142,14 +143,20 @@ export default function HeroBotanicalLandscape({
     let layout: HeroLayoutRects = computeLayout(1440, 900);
 
     const pendingLoads = new Set<BotanicalPlantId>();
+    const failedLoads = new Set<BotanicalPlantId>();
     const ensureVisiblePlantTextures = () => {
       if (!texturesReady) return;
       for (const cfg of plantConfigs) {
-        if (layout.plants[cfg.id].hidden || plantTextures.has(cfg.id) || pendingLoads.has(cfg.id)) {
+        if (
+          layout.plants[cfg.id].hidden ||
+          plantTextures.has(cfg.id) ||
+          pendingLoads.has(cfg.id) ||
+          failedLoads.has(cfg.id)
+        ) {
           continue;
         }
         pendingLoads.add(cfg.id);
-        loadCanvasTexture(HERO_BAKED_ATLASES[cfg.id].src)
+        loadAtlasTexture(HERO_BAKED_ATLASES[cfg.id])
           .then((tex) => {
             pendingLoads.delete(cfg.id);
             if (cancelled) return;
@@ -157,6 +164,7 @@ export default function HeroBotanicalLandscape({
           })
           .catch((err) => {
             pendingLoads.delete(cfg.id);
+            failedLoads.add(cfg.id);
             if (!cancelled) console.error('[HeroBotanicalLandscape]', err);
           });
       }
@@ -369,29 +377,45 @@ export default function HeroBotanicalLandscape({
     // Load only visible pre-baked WebP textures (skip hidden mobile plants until needed)
     const initialPlantConfigs = plantConfigs.filter((cfg) => !layout.plants[cfg.id].hidden);
 
-    Promise.all([
-      loadCanvasTexture(HERO_BAKED_LAND_ASSETS.left.src),
-      loadCanvasTexture(HERO_BAKED_LAND_ASSETS.right.src),
+    // Load every texture independently: one corrupt/stale atlas must hide only
+    // that plant, never blank the entire hero.
+    const landLeftLoad = loadCanvasTexture(HERO_BAKED_LAND_ASSETS.left.src).then(
+      (tex) => {
+        landLeftTex = tex;
+      }
+    );
+    const landRightLoad = loadCanvasTexture(HERO_BAKED_LAND_ASSETS.right.src).then(
+      (tex) => {
+        landRightTex = tex;
+      }
+    );
+
+    Promise.allSettled([
+      landLeftLoad,
+      landRightLoad,
       ...initialPlantConfigs.map((cfg) =>
-        loadCanvasTexture(HERO_BAKED_ATLASES[cfg.id].src).then((tex) => [cfg.id, tex] as const)
+        loadAtlasTexture(HERO_BAKED_ATLASES[cfg.id])
+          .then((tex) => {
+            plantTextures.set(cfg.id, tex);
+          })
+          .catch((error) => {
+            failedLoads.add(cfg.id);
+            throw error;
+          })
       ),
-    ])
-      .then(([leftTex, rightTex, ...plantEntries]) => {
-        if (cancelled) return;
-        landLeftTex = leftTex;
-        landRightTex = rightTex;
-        for (const [id, tex] of plantEntries) {
-          plantTextures.set(id, tex);
+    ]).then((results) => {
+      for (const result of results) {
+        if (result.status === 'rejected' && !cancelled) {
+          console.error('[HeroBotanicalLandscape]', result.reason);
         }
-        texturesReady = true;
-        syncSizeAndLayout();
-        drawScene();
-        setReady(true);
-        startLoop();
-      })
-      .catch((err) => {
-        if (!cancelled) console.error('[HeroBotanicalLandscape]', err);
-      });
+      }
+      if (cancelled) return;
+      texturesReady = true;
+      syncSizeAndLayout();
+      drawScene();
+      setReady(true);
+      startLoop();
+    });
 
     return () => {
       cancelled = true;
