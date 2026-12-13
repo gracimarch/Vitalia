@@ -4,9 +4,15 @@
   "private": true,
   "packageManager": "pnpm@12.26.0",
   "scripts": {
+    "predev": "npm run hero:prepare",
     "dev": "next dev",
     "dev:both": "./start-both.sh",
+    "prebuild": "npm run hero:check",
     "build": "next build --webpack",
+    "hero:prepare": "node scripts/ensure-hero-atlases.mjs && npm run hero:sync && npm run hero:check",
+    "hero:check": "node scripts/check-hero-atlases.mjs",
+    "hero:sync": "node scripts/sync-hero-asset-refs.mjs",
+    "hero:bake": "node scripts/bake-hero-atlases.mjs && npm run hero:sync && npm run hero:check",
     "start": "next start",
     "lint": "eslint",
     "voice:generate": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/generate-routine-voices.mts",
@@ -21,6 +27,7 @@
     "firebase": "^12.13.0",
     "framer-motion": "^12.38.0",
     "gsap": "^3.15.0",
+    "motion": "^15.0.2",
     "next": "16.2.6",
     "react": "19.2.4",
     "react-dom": "19.2.4"

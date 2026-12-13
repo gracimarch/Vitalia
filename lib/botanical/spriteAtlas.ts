@@ -13,6 +13,13 @@ export interface PlantAtlas {
   src: string;
   width: number;
   height: number;
+  /**
+   * Coordinate space the sprite frames are expressed in. The converter uses
+   * this to normalise SVG exports that were re-scaled or re-cropped, so a
+   * different artboard size can never shift the sprite sampling.
+   */
+  logicalWidth: number;
+  logicalHeight: number;
   sprites: Record<string, SpriteFrame>;
 }
 
@@ -32,9 +39,11 @@ export const HERO_BAKED_ATLASES: Record<
   PlantAtlas
 > = {
   "bell-flower-left": {
-    "src": "/assets/images/hero/baked/bell-flower_v1.5e7f1441.webp",
+    "src": "/assets/images/hero/baked/bell-flower_v1.34fd53ab.webp",
     "width": 1007,
     "height": 811,
+    "logicalWidth": 734.1,
+    "logicalHeight": 1121.67,
     "sprites": {
       "bone3": { "ax": 4, "ay": 4, "aw": 74, "ah": 435, "svgX": 109, "svgY": 435, "svgW": 74, "svgH": 435 },
       "bone0": { "ax": 82, "ay": 4, "aw": 34, "ah": 282, "svgX": 100, "svgY": 840, "svgW": 34, "svgH": 282 },
@@ -56,9 +65,11 @@ export const HERO_BAKED_ATLASES: Record<
     }
   },
   "bell-flower-right": {
-    "src": "/assets/images/hero/baked/bell-flower_v2.webp",
+    "src": "/assets/images/hero/baked/bell-flower_v2.c08c4cf9.webp",
     "width": 909,
     "height": 734,
+    "logicalWidth": 736.94,
+    "logicalHeight": 1117.13,
     "sprites": {
       "bone2": { "ax": 4, "ay": 4, "aw": 140, "ah": 398, "svgX": 550, "svgY": 305, "svgW": 140, "svgH": 398 },
       "bone5": { "ax": 148, "ay": 4, "aw": 121, "ah": 340, "svgX": 545, "svgY": 225, "svgW": 121, "svgH": 340 },
@@ -76,9 +87,11 @@ export const HERO_BAKED_ATLASES: Record<
     }
   },
   "tulip-large": {
-    "src": "/assets/images/hero/baked/tulip_v1.webp",
+    "src": "/assets/images/hero/baked/tulip_v1.aaf538f9.webp",
     "width": 1174,
     "height": 842,
+    "logicalWidth": 611.9,
+    "logicalHeight": 865.37,
     "sprites": {
       "stem": { "ax": 4, "ay": 4, "aw": 316, "ah": 652, "svgX": 233, "svgY": 214, "svgW": 316, "svgH": 652 },
       "petal0": { "ax": 324, "ay": 4, "aw": 293, "ah": 323, "svgX": 0, "svgY": 0, "svgW": 293, "svgH": 323 },
@@ -92,9 +105,11 @@ export const HERO_BAKED_ATLASES: Record<
     }
   },
   "tulip-small": {
-    "src": "/assets/images/hero/baked/tulip_v2.webp",
+    "src": "/assets/images/hero/baked/tulip_v2.110e722d.webp",
     "width": 845,
     "height": 528,
+    "logicalWidth": 191.03,
+    "logicalHeight": 635.98,
     "sprites": {
       "stem": { "ax": 4, "ay": 4, "aw": 81, "ah": 520, "svgX": 87, "svgY": 116, "svgW": 81, "svgH": 520 },
       "petal3": { "ax": 89, "ay": 4, "aw": 91, "ah": 153, "svgX": 50, "svgY": 0, "svgW": 91, "svgH": 153 },
@@ -107,9 +122,11 @@ export const HERO_BAKED_ATLASES: Record<
     }
   },
   "daisy-center": {
-    "src": "/assets/images/hero/baked/asset9.webp",
+    "src": "/assets/images/hero/baked/asset9.0a32523f.webp",
     "width": 1149,
     "height": 429,
+    "logicalWidth": 349.48,
+    "logicalHeight": 605.54,
     "sprites": {
       "stem": { "ax": 4, "ay": 4, "aw": 99, "ah": 421, "svgX": 153, "svgY": 185, "svgW": 99, "svgH": 421 },
       "headBack": { "ax": 107, "ay": 4, "aw": 350, "ah": 188, "svgX": 0, "svgY": 0, "svgW": 350, "svgH": 188 },

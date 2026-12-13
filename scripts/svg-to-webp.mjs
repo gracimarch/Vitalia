@@ -167,6 +167,28 @@ if (!opts.input) {
 }
 
 const explicitOutput = Boolean(opts.output);
+
+// Forgetting `--plant` used to emit a flat illustration to a sprite-atlas URL,
+// which is exactly the "floating flower fragments" bug. Detect the common
+// source names automatically so the safe path is the default path.
+const SOURCE_PLANTS = {
+  'bell-flower_v1': 'bell-flower-left',
+  'bell-flower_v1_1': 'bell-flower-left',
+  'bell-flower_v2': 'bell-flower-right',
+  tulip_v1: 'tulip-large',
+  tulip_v2: 'tulip-small',
+  asset9: 'daisy-center',
+};
+
+if (!opts.plant && !opts.atlas) {
+  const stem = basename(opts.input, extname(opts.input));
+  const autoPlant = SOURCE_PLANTS[stem];
+  if (autoPlant) {
+    opts.plant = autoPlant;
+    console.log(`   Auto-detected plant: ${autoPlant}`);
+  }
+}
+
 const atlasMode = Boolean(opts.plant || opts.atlas);
 const absInput = resolve(opts.input);
 if (!existsSync(absInput)) fail(`Input SVG not found: ${absInput}`);
@@ -190,6 +212,16 @@ if (!opts.output) {
   }
 }
 let absOutput = resolve(opts.output);
+
+// `hero/baked/*.webp` are packed sprite atlases. A flat render written there
+// samples unrelated pixels at runtime, so refuse the mistake outright.
+const bakedDir = join(REPO_ROOT, 'public', 'assets', 'images', 'hero', 'baked');
+if (!atlasMode && (absOutput === bakedDir || absOutput.startsWith(bakedDir + sep))) {
+  fail(
+    'Refusing to write a flat illustration into hero/baked/: those files are ' +
+      'packed sprite atlases. Pass --plant <id> (or use a known source name).'
+  );
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Tools
@@ -250,8 +282,12 @@ function readPlantAtlas(plantId) {
   }
   const text = readFileSync(atlasFile, 'utf8');
 
-  const start = text.search(new RegExp(`"${escapeRegExp(plantId)}"\\s*:\\s*\\{`));
-  if (start < 0) fail(`Plant "${plantId}" not found in lib/botanical/spriteAtlas.ts.`);
+  const bakedIndex = text.indexOf('HERO_BAKED_ATLASES');
+  const plantPattern = new RegExp(`"${escapeRegExp(plantId)}"\\s*:\\s*\\{`);
+  const scoped = text.slice(Math.max(0, bakedIndex));
+  const scopedStart = scoped.search(plantPattern);
+  if (scopedStart < 0) fail(`Plant "${plantId}" not found in lib/botanical/spriteAtlas.ts.`);
+  const start = Math.max(0, bakedIndex) + scopedStart;
 
   const spritesKey = text.indexOf('"sprites"', start);
   if (spritesKey < 0) fail(`Plant "${plantId}" has no "sprites" map.`);
@@ -274,12 +310,14 @@ function readPlantAtlas(plantId) {
   const head = text.slice(start, spritesKey);
   const width = Number(/"width"\s*:\s*(\d+)/.exec(head)?.[1]);
   const height = Number(/"height"\s*:\s*(\d+)/.exec(head)?.[1]);
+  const logicalWidth = Number(/"logicalWidth"\s*:\s*([\d.]+)/.exec(head)?.[1]) || null;
+  const logicalHeight = Number(/"logicalHeight"\s*:\s*([\d.]+)/.exec(head)?.[1]) || null;
   const src = /"src"\s*:\s*"([^"]+)"/.exec(head)?.[1] ?? null;
 
   if (!width || !height) fail(`Plant "${plantId}" is missing width/height.`);
 
   const sprites = toJson(text.slice(blockStart, blockEnd + 1));
-  return { width, height, src, sprites };
+  return { width, height, logicalWidth, logicalHeight, src, sprites };
 }
 
 function readAtlasJson(file) {
@@ -289,7 +327,14 @@ function readAtlasJson(file) {
   if (!width || !height || !data.sprites) {
     fail('Atlas JSON must contain { width, height, sprites }.');
   }
-  return { width, height, src: data.src ?? null, sprites: data.sprites };
+  return {
+    width,
+    height,
+    logicalWidth: Number(data.logicalWidth) || null,
+    logicalHeight: Number(data.logicalHeight) || null,
+    src: data.src ?? null,
+    sprites: data.sprites,
+  };
 }
 
 function escapeRegExp(value) {
@@ -320,6 +365,108 @@ function tryRun(command, commandArgs) {
   } catch {
     return false;
   }
+}
+
+/**
+ * Read a P7 PAM (RGB_ALPHA) produced by `dwebp -pam`. PAM has a trivial header,
+ * which keeps the cell-by-cell verification dependency-free.
+ */
+function readPam(file) {
+  const buffer = readFileSync(file);
+  const headerMarker = buffer.indexOf('ENDHDR');
+  if (headerMarker < 0) fail(`Invalid PAM header in ${file}`);
+  const dataStart = buffer.indexOf('\n', headerMarker) + 1;
+  const header = buffer.subarray(0, dataStart).toString('ascii');
+  const width = Number(/WIDTH\s+(\d+)/.exec(header)?.[1]);
+  const height = Number(/HEIGHT\s+(\d+)/.exec(header)?.[1]);
+  const depth = Number(/DEPTH\s+(\d+)/.exec(header)?.[1]);
+  if (!width || !height || depth !== 4) {
+    fail(`Unsupported PAM (${width}x${height}, depth ${depth}) in ${file}`);
+  }
+  const expectedBytes = width * height * 4;
+  const data = buffer.subarray(dataStart, dataStart + expectedBytes);
+  if (data.length !== expectedBytes) fail(`Truncated PAM data in ${file}`);
+  return { width, height, data };
+}
+
+/**
+ * Decode the encoded atlas and compare every sprite cell against the composed
+ * reference render. This catches packing regressions, wrong input modes and
+ * truncated/corrupt encodes before they can reach the browser. Without it a
+ * flat illustration at an atlas URL still "looks like a valid WebP".
+ */
+function verifyEncodedAtlas(expectedPng, actualWebp, atlas, workDir) {
+  requireTool('dwebp', 'Install it with: brew install webp');
+
+  const expectedWebp = join(workDir, 'expected.webp');
+  const expectedPam = join(workDir, 'expected.pam');
+  const actualPam = join(workDir, 'actual.pam');
+  run(
+    'cwebp',
+    ['-lossless', '-quiet', expectedPng, '-o', expectedWebp],
+    'Reference atlas encoding'
+  );
+  run('dwebp', [expectedWebp, '-pam', '-o', expectedPam], 'Reference atlas decoding');
+  run('dwebp', [actualWebp, '-pam', '-o', actualPam], 'Output atlas decoding');
+
+  const expected = readPam(expectedPam);
+  const actual = readPam(actualPam);
+  if (expected.width !== actual.width || expected.height !== actual.height) {
+    fail(
+      `Decoded atlas is ${actual.width}x${actual.height}, ` +
+        `expected ${expected.width}x${expected.height}.`
+    );
+  }
+
+  const failures = [];
+  let verified = 0;
+  for (const [name, frame] of Object.entries(atlas.sprites)) {
+    let significant = 0;
+    let compared = 0;
+    let expectedAlpha = 0;
+    let actualAlpha = 0;
+
+    for (let y = frame.ay; y < frame.ay + frame.ah; y++) {
+      for (let x = frame.ax; x < frame.ax + frame.aw; x++) {
+        const i = (y * expected.width + x) * 4;
+        const ea = expected.data[i + 3];
+        const aa = actual.data[i + 3];
+        if (ea > 16) expectedAlpha++;
+        if (aa > 16) actualAlpha++;
+        if (ea <= 16 && aa <= 16) continue;
+        compared++;
+        const dr = Math.abs(expected.data[i] - actual.data[i]);
+        const dg = Math.abs(expected.data[i + 1] - actual.data[i + 1]);
+        const db = Math.abs(expected.data[i + 2] - actual.data[i + 2]);
+        if (Math.abs(ea - aa) > 80 || Math.max(dr, dg, db) > 110) significant++;
+      }
+    }
+
+    const coverageDelta =
+      expectedAlpha === 0
+        ? actualAlpha === 0
+          ? 0
+          : 1
+        : Math.abs(expectedAlpha - actualAlpha) / expectedAlpha;
+    const mismatch = compared === 0 ? 0 : significant / compared;
+
+    if (coverageDelta > 0.25 || mismatch > 0.05) {
+      failures.push(
+        `${name} (coverage Δ${Math.round(coverageDelta * 100)}%, ` +
+          `mismatch ${(mismatch * 100).toFixed(1)}%)`
+      );
+    } else {
+      verified++;
+    }
+  }
+
+  if (failures.length > 0) {
+    fail(
+      `Encoded atlas does not match the packed sprites: ${failures.join(', ')}. ` +
+        'This is the flat-image/corrupt-atlas failure mode.'
+    );
+  }
+  console.log(`      Cells verified: ${verified}/${Object.keys(atlas.sprites).length}`);
 }
 
 function getWebpDimensions(file) {
@@ -434,8 +581,24 @@ if (atlasMode) {
         'expressed in the SVG viewBox coordinate space.'
     );
   }
-  flatWidth = svgSize.width;
-  flatHeight = svgSize.height;
+  // Sprite frames live in the atlas's logical coordinate space. Normalise the
+  // SVG to that space so re-exported artwork with a bigger/scaled artboard
+  // still samples the same pixels. (A naive natural-size render of a 1.49x
+  // export shifts every sprite and produces floating flower fragments.)
+  if (atlas.logicalWidth && atlas.logicalHeight) {
+    const scale = svgSize.vbHeight / atlas.logicalHeight;
+    flatWidth = Math.max(1, Math.round(svgSize.vbWidth / scale));
+    flatHeight = Math.max(1, Math.round(atlas.logicalHeight));
+    if (Math.abs(scale - 1) > 0.001) {
+      console.log(
+        `   Normalising SVG scale ${scale.toFixed(3)}x -> ${flatWidth}x${flatHeight} ` +
+          `(logical ${atlas.logicalWidth}x${atlas.logicalHeight})`
+      );
+    }
+  } else {
+    flatWidth = svgSize.width;
+    flatHeight = svgSize.height;
+  }
 } else if (opts.width && opts.height) {
   flatWidth = opts.width;
   flatHeight = opts.height;
@@ -587,6 +750,32 @@ if (opts.keepPng) {
   console.log(`      Preview PNG kept at ${kept}`);
 }
 
+// Remember which source produced this atlas. `hero:prepare` compares the
+// recorded hash with the current SVG and re-bakes automatically when the
+// artwork is replaced, so a dropped-in export can never silently keep the old
+// atlas (and its old URL) alive.
+if (atlasMode) {
+  const manifestFile = join(REPO_ROOT, 'scripts', 'hero-atlas-manifest.json');
+  let manifest = {};
+  try {
+    manifest = JSON.parse(readFileSync(manifestFile, 'utf8'));
+  } catch {
+    /* first run */
+  }
+  const heroDir = join(REPO_ROOT, 'public', 'assets', 'images', 'hero');
+  const sourceKey = relative(heroDir, absInput).split(sep).join('/');
+  manifest[sourceKey] = {
+    plant: opts.plant ?? null,
+    sourceHash: createHash('sha256').update(readFileSync(absInput)).digest('hex'),
+    atlas: outputSrc ?? atlas?.src ?? null,
+  };
+  const sorted = Object.fromEntries(
+    Object.entries(manifest).sort(([a], [b]) => a.localeCompare(b))
+  );
+  writeFileSync(manifestFile, `${JSON.stringify(sorted, null, 2)}\n`);
+  console.log(`      Source manifest: ${relative(REPO_ROOT, manifestFile)}`);
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Report / verify
 // ─────────────────────────────────────────────────────────────────────────────
@@ -601,6 +790,8 @@ if (dims && (dims.width !== outputWidth || dims.height !== outputHeight)) {
 
 console.log('[5/5] Verifying output...');
 if (atlas) {
+  verifyEncodedAtlas(rasterPng, absOutput, atlas, tempDir);
+
   // Every sprite destination rect must stay inside the SVG coordinate space the
   // rig uses. A sprite whose source rect lies outside the flat render would be
   // silently blank at runtime, so surface it here.

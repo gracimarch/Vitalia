@@ -27,15 +27,15 @@ export default function Home() {
     as: "image",
     type: "image/webp",
   });
-  preload("/assets/images/hero/baked/bell-flower_v1.5e7f1441.webp", {
+  preload("/assets/images/hero/baked/bell-flower_v1.34fd53ab.webp", {
     as: "image",
     type: "image/webp",
   });
-  preload("/assets/images/hero/baked/tulip_v1.webp", {
+  preload("/assets/images/hero/baked/tulip_v1.aaf538f9.webp", {
     as: "image",
     type: "image/webp",
   });
-  preload("/assets/images/hero/baked/asset9.webp", {
+  preload("/assets/images/hero/baked/asset9.0a32523f.webp", {
     as: "image",
     type: "image/webp",
   });

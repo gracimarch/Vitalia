@@ -918,6 +918,33 @@ export function loadCanvasTexture(src: string): Promise<CanvasImageSource> {
   return promise;
 }
 
+/**
+ * Loads an atlas and verifies that the decoded image really is the atlas the
+ * metadata describes. A flat illustration (or a stale/corrupted file) would
+ * otherwise be sampled with sprite coordinates and render as floating flower
+ * fragments. Rejecting the texture hides one plant instead of breaking the
+ * whole hero.
+ */
+export function loadAtlasTexture(atlas: PlantAtlas): Promise<CanvasImageSource> {
+  return loadCanvasTexture(atlas.src).then((texture) => {
+    const source = texture as {
+      width: number;
+      height: number;
+      naturalWidth?: number;
+      naturalHeight?: number;
+    };
+    const width = source.naturalWidth ?? source.width;
+    const height = source.naturalHeight ?? source.height;
+    if (width !== atlas.width || height !== atlas.height) {
+      throw new Error(
+        `Atlas "${atlas.src}" is ${width}x${height}, expected ` +
+          `${atlas.width}x${atlas.height}. Refusing to draw a mismatched atlas.`
+      );
+    }
+    return texture;
+  });
+}
+
 export interface PointerFieldState {
   active: boolean;
   x: number;
@@ -967,6 +994,15 @@ export function createPlantSim(
 ): PlantSim {
   const spec = RIG_SPECS[id];
   const atlas = HERO_BAKED_ATLASES[id];
+  if (
+    process.env.NODE_ENV !== 'production' &&
+    !/\.[0-9a-f]{8}\.webp$/.test(atlas.src)
+  ) {
+    console.error(
+      `[botanical] Atlas "${id}" is not content-hashed (${atlas.src}). ` +
+        'It can be served stale. Run "npm run hero:check".'
+    );
+  }
   return {
     id,
     spec,
