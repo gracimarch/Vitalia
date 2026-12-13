@@ -275,3 +275,45 @@
   text-overflow: ellipsis;
   text-align: center;
 }
+
+/* ── Dark Mode ────────────────────────────────────────────────── */
+[data-theme="dark"] .avatares-title,
+[data-theme="dark"] .avatares-custom-title,
+[data-theme="dark"] .avatares-preview-name {
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .avatares-subtitle,
+[data-theme="dark"] .avatares-custom-hint,
+[data-theme="dark"] .avatares-card-seed {
+  color: var(--text-muted);
+}
+
+[data-theme="dark"] .avatares-chip,
+[data-theme="dark"] .avatares-preview,
+[data-theme="dark"] .avatares-custom,
+[data-theme="dark"] .avatares-card {
+  background: var(--surface);
+  border-color: var(--border-default);
+}
+
+[data-theme="dark"] .avatares-input {
+  background: var(--surface-sunken);
+  border-color: var(--border-default);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .avatares-btn {
+  background: var(--purple);
+  color: var(--white);
+}
+
+[data-theme="dark"] .avatares-btn--ghost {
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  border-color: var(--border-default);
+}
+
+[data-theme="dark"] .avatares-swatch-ring {
+  background: var(--surface-sunken);
+}

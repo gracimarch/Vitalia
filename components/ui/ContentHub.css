@@ -27,7 +27,7 @@
       rgba(88, 175, 189, 0.06) 0%,
       transparent 60%
     ),
-    linear-gradient(to bottom, #faf7ff 0%, var(--bg-main, #faf8ff) 85%);
+    linear-gradient(to bottom, var(--surface-sunken, #faf7ff) 0%, var(--bg-main, #faf8ff) 85%);
   border-bottom: none;
 }
 
@@ -40,7 +40,7 @@
   height: 96px;
   background: linear-gradient(
     to bottom,
-    rgba(250, 248, 255, 0) 0%,
+    transparent 0%,
     var(--bg-main, #faf8ff) 100%
   );
   pointer-events: none;
@@ -174,12 +174,22 @@
 .hub-skeleton {
   background: linear-gradient(
     90deg,
-    #f1eef6 25%,
-    #e6e1f0 50%,
-    #f1eef6 75%
+    var(--surface-sunken, #f1eef6) 25%,
+    var(--surface-tint, #e6e1f0) 50%,
+    var(--surface-sunken, #f1eef6) 75%
   );
   background-size: 200% 100%;
   animation: hubSkeletonLoading 1.5s infinite linear;
+}
+
+[data-theme="dark"] .hub-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--surface-sunken) 25%,
+    var(--surface-raised) 50%,
+    var(--surface-sunken) 75%
+  );
+  background-size: 200% 100%;
 }
 
 @keyframes hubSkeletonLoading {

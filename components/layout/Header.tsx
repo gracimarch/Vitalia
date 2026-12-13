@@ -8,6 +8,7 @@ import { useAuth, isLocalDev } from '@/lib/auth-context';
 import { FADE_EXIT, SPRING_MODAL, SPRING_POPOVER, SPRING_SHEET } from '@/lib/ease';
 import VitaliaAvatar from '@/components/ui/VitaliaAvatar';
 import { ToggleSelection } from '@/components/ui/ToggleSelection';
+import ThemeToggle from '@/components/ui/ThemeToggle';
 import { useIconHover } from '@animateicons/react';
 import {
   HouseIcon,
@@ -196,6 +197,7 @@ export default function Header() {
 
           {/* Auth zone */}
           <div className="header-auth">
+            <ThemeToggle variant="icon" />
             {!loading && (
               <>
                 {!user ? (
@@ -363,6 +365,13 @@ export default function Header() {
 
         <div className="nav-mobile-divider" />
 
+        <div className="nav-mobile-theme-row">
+          <span className="nav-mobile-theme-label">Apariencia</span>
+          <ThemeToggle variant="segmented" />
+        </div>
+
+        <div className="nav-mobile-divider" />
+
         <nav className="nav-mobile-nav" aria-label="Navegación móvil">
           <Link className={`nav-mobile-link${isActive('/') ? ' active' : ''}`} href="/" {...mobileHomeHover.triggerProps}>
             <HouseIcon ref={mobileHomeHover.ref} size={20} aria-hidden />
@@ -386,6 +395,13 @@ export default function Header() {
         {!loading && user && (
           <>
             <div className="nav-mobile-divider" />
+
+        <div className="nav-mobile-theme-row">
+          <span className="nav-mobile-theme-label">Apariencia</span>
+          <ThemeToggle variant="segmented" />
+        </div>
+
+        <div className="nav-mobile-divider" />
             <div className="nav-mobile-user-actions" style={{ display: 'flex' }}>
               <Link
                 className="nav-mobile-link"

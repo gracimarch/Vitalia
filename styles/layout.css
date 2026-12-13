@@ -302,13 +302,13 @@ main {
   padding: 0.45rem 1.25rem;
   border-radius: var(--radius-full);
   corner-shape: squircle;
-  border: 1px solid #919191;
+  border: 1px solid var(--border-strong);
   transition: all var(--transition-slow);
 }
 
 .nav-login-link:hover {
-  color: #222222;
-  background: rgba(0, 0, 0, 0.06);
+  color: var(--text-primary);
+  background: var(--surface-tint);
   border-color: var(--text-muted);
 }
 
@@ -388,11 +388,11 @@ main {
   position: absolute;
   top: calc(100% + 0.75rem);
   right: 0;
-  background: #ffffff;
-  border: 1px solid rgba(var(--color-accent-rgb), 0.12);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-default);
   border-radius: 20px;
   corner-shape: squircle;
-  box-shadow: 0 18px 44px rgba(43, 20, 77, 0.12), 0 4px 12px rgba(43, 20, 77, 0.06);
+  box-shadow: var(--elevation-overlay);
   min-width: 272px;
   padding: 8px;
   will-change: transform, opacity;
@@ -1122,4 +1122,142 @@ main {
 .footer-legal-link:hover {
   color: var(--white);
   text-decoration-color: rgba(255, 255, 255, 0.7);
+}
+
+/* ── Theme Toggle Controls ── */
+.theme-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--border-default);
+  background: var(--surface);
+  color: var(--text-color);
+  cursor: pointer;
+  transition:
+    background var(--transition-base),
+    border-color var(--transition-base),
+    color var(--transition-base),
+    transform var(--transition-base);
+}
+
+.theme-toggle-btn:hover {
+  background: var(--surface-tint);
+  border-color: var(--purple);
+  color: var(--purple);
+  transform: translateY(-1px);
+}
+
+.header--transparent .theme-toggle-btn {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.35);
+  color: #ffffff;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.header--transparent .theme-toggle-btn:hover {
+  background: rgba(255, 255, 255, 0.28);
+  border-color: rgba(255, 255, 255, 0.7);
+  color: #ffffff;
+}
+
+.nav-mobile-theme-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.nav-mobile-theme-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.theme-segmented {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunken);
+  border: 1px solid var(--border-subtle);
+}
+
+.theme-segmented-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0.42rem 0.5rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  transition:
+    background var(--transition-base),
+    color var(--transition-base),
+    box-shadow var(--transition-base);
+}
+
+.theme-segmented-btn:hover {
+  color: var(--text-color);
+}
+
+.theme-segmented-btn.is-active {
+  background: var(--surface-raised);
+  color: var(--purple);
+  font-weight: 600;
+  box-shadow: var(--elevation-1);
+}
+
+/* ── Dark Mode Shell Adjustments ── */
+[data-theme="dark"] .header {
+  border-bottom-color: var(--border-subtle);
+}
+
+[data-theme="dark"] .header-nav {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: var(--border-subtle);
+}
+
+[data-theme="dark"] .header-nav-link.active {
+  background: rgba(164, 114, 224, 0.2);
+  color: var(--purple-ink);
+}
+
+[data-theme="dark"] .nav-dropdown-item--plan .nav-dropdown-item-icon--plan,
+[data-theme="dark"] .nav-plan-icon,
+[data-theme="dark"] .nav-mobile-link--plan,
+[data-theme="dark"] .nav-mobile-link--plan:hover,
+[data-theme="dark"] .nav-mobile-user-actions .nav-mobile-link--plan:hover {
+  color: #f5b942;
+}
+
+[data-theme="dark"] .nav-mobile-panel {
+  border-left: 1px solid var(--border-subtle);
+}
+
+[data-theme="dark"] .espacio-interstitial-card {
+  border: 1px solid var(--border-default);
+}
+
+[data-theme="dark"] .footer {
+  background:
+    radial-gradient(
+      ellipse 70% 60% at 85% 10%,
+      rgba(94, 194, 201, 0.14) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 60% 50% at 15% 0%,
+      rgba(164, 114, 224, 0.18) 0%,
+      transparent 65%
+    ),
+    linear-gradient(160deg, #251a3a 0%, #1a142d 55%, #101628 100%);
+  border-top: 1px solid var(--border-subtle);
 }

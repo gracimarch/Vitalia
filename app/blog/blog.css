@@ -246,9 +246,9 @@
 .blog-search-input {
   width: 100%;
   padding: 8px 14px 8px 36px;
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--border-default, rgba(0, 0, 0, 0.08));
   border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.85);
+  background: var(--glass-chip-bg, rgba(255, 255, 255, 0.85));
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   font-size: 0.84rem;

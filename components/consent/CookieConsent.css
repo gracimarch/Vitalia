@@ -14,7 +14,7 @@ body.consent-scroll-lock {
   transform: translateX(-50%);
   width: min(920px, calc(100% - 1.5rem));
   z-index: var(--z-modal);
-  background: rgba(255, 255, 255, 0.96);
+  background: var(--glass-bar-bg, rgba(255, 255, 255, 0.96));
   -webkit-backdrop-filter: blur(18px) saturate(140%);
   backdrop-filter: blur(18px) saturate(140%);
   border: 1px solid var(--purple-border);
@@ -344,6 +344,15 @@ body.consent-scroll-lock {
   .cookie-modal-footer .ui-btn {
     width: 100%;
   }
+}
+
+[data-theme="dark"] .cookie-category-badge {
+  background: rgba(79, 209, 197, 0.16);
+  color: var(--accent-teal-text);
+}
+
+[data-theme="dark"] .cookie-modal-footer {
+  border-top-color: var(--border-subtle);
 }
 
 @media (prefers-reduced-motion: reduce) {

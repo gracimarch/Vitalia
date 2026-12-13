@@ -29,6 +29,11 @@ body {
   color: var(--purple-ink);
 }
 
+[data-theme="dark"] ::selection {
+  background: rgba(164, 114, 224, 0.34);
+  color: #ffffff;
+}
+
 h1,
 h2,
 h3,

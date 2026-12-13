@@ -6,6 +6,7 @@ import {
   ClockIcon,
   CookieIcon,
   MailIcon,
+  PaletteIcon,
   SquareIcon,
   Volume2Icon,
 } from '@animateicons/react/lucide';
@@ -30,6 +31,14 @@ import {
   subscribeVoicePreference,
   VOICE_OPTIONS,
 } from '@/lib/voice';
+import {
+  DEFAULT_THEME,
+  THEME_OPTIONS,
+  getThemePreference,
+  isThemePreference,
+  setThemePreference,
+  subscribeThemePreference,
+} from '@/lib/theme';
 import { Button } from '@/components/ui/Button';
 import { ProfileSection, TextInput, Toggle } from './controls';
 import { ChoiceCards } from '@/components/ui/FormControls';
@@ -51,6 +60,11 @@ export default function PreferencesTab({
     subscribeVoicePreference,
     getVoicePreference,
     () => DEFAULT_VOICE,
+  );
+  const theme = useSyncExternalStore(
+    subscribeThemePreference,
+    getThemePreference,
+    () => DEFAULT_THEME,
   );
   const consent = useSyncExternalStore(
     subscribeConsent,
@@ -76,6 +90,11 @@ export default function PreferencesTab({
       VoiceService.stop();
     }
     setVoicePreference(value);
+  };
+
+  const changeTheme = (value: string) => {
+    if (!isThemePreference(value)) return;
+    setThemePreference(value);
   };
 
   const handleToggleVoicePreview = () => {
@@ -195,6 +214,30 @@ export default function PreferencesTab({
               : 'Se aplica durante esta sesión. Activa la categoría Preferencias en cookies para recordarla en este dispositivo.'}
           </span>
         </div>
+      </ProfileSection>
+
+      <ProfileSection
+        icon={<PaletteIcon size={17} />}
+        title="Apariencia"
+        description="Elige cómo se ve Vitalia en este dispositivo."
+        tone="purple"
+      >
+        <ChoiceCards
+          name="theme"
+          options={THEME_OPTIONS.map((option) => ({
+            value: option.id,
+            label: option.label,
+            description: option.description,
+          }))}
+          value={theme}
+          onChange={changeTheme}
+          ariaLabel="Tema de apariencia"
+        />
+        <p className="profile-inline-note" style={{ marginTop: '0.65rem' }}>
+          {canPersistDevicePreferences
+            ? 'Se guarda en este dispositivo y se aplica al instante.'
+            : 'Se aplica durante esta sesión. Activa la categoría Preferencias en cookies para recordarla en este dispositivo.'}
+        </p>
       </ProfileSection>
 
       <ProfileSection
