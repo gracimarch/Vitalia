@@ -40,6 +40,7 @@ export default function Header() {
   const mobileBlogHover = useIconHover();
   const mobileEspacioHover = useIconHover();
   const mobileConfigHover = useIconHover();
+  const mobilePlanHover = useIconHover();
   const mobileLogoutHover = useIconHover();
   const interstitialCloseHover = useIconHover();
 
@@ -383,31 +384,42 @@ export default function Header() {
         </nav>
 
         {!loading && user && (
-          <div className="nav-mobile-user-actions" style={{ display: 'flex' }}>
+          <>
             <div className="nav-mobile-divider" />
-            <Link
-              className="nav-mobile-link"
-              href={
-                !emailVerified
-                  ? '/verificar-correo'
+            <div className="nav-mobile-user-actions" style={{ display: 'flex' }}>
+              <Link
+                className="nav-mobile-link"
+                href={
+                  !emailVerified
+                    ? '/verificar-correo'
+                    : hasProfile === false
+                      ? '/completar-perfil'
+                      : '/perfil'
+                }
+                {...mobileConfigHover.triggerProps}
+              >
+                <UserIcon ref={mobileConfigHover.ref} size={20} aria-hidden />
+                {!emailVerified
+                  ? 'Verificar correo'
                   : hasProfile === false
-                    ? '/completar-perfil'
-                    : '/perfil'
-              }
-              {...mobileConfigHover.triggerProps}
-            >
-              <UserIcon ref={mobileConfigHover.ref} size={20} aria-hidden />
-              {!emailVerified
-                ? 'Verificar correo'
-                : hasProfile === false
-                  ? 'Completar perfil'
-                  : 'Configuración'}
-            </Link>
-            <button className="nav-mobile-link nav-mobile-link--danger" onClick={handleLogout} {...mobileLogoutHover.triggerProps}>
-              <LogOutIcon ref={mobileLogoutHover.ref} size={20} aria-hidden />
-              Cerrar sesión
-            </button>
-          </div>
+                    ? 'Completar perfil'
+                    : 'Configuración'}
+              </Link>
+              <Link
+                className="nav-mobile-link nav-mobile-link--plan"
+                href="/#premium"
+                onClick={() => setMobileOpen(false)}
+                {...mobilePlanHover.triggerProps}
+              >
+                <StarIcon ref={mobilePlanHover.ref} size={18} aria-hidden />
+                Mejorar plan
+              </Link>
+              <button className="nav-mobile-link nav-mobile-link--danger" onClick={handleLogout} {...mobileLogoutHover.triggerProps}>
+                <LogOutIcon ref={mobileLogoutHover.ref} size={20} aria-hidden />
+                Cerrar sesión
+              </button>
+            </div>
+          </>
         )}
         </motion.aside>
       )}

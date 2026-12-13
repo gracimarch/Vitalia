@@ -51,7 +51,9 @@ export default function Home() {
           <div className="hero-content">
             <div className="text-main">
               <h1>
-                Vitalia, el cambio que <br /> <RotatingText /> en tu vida
+                Vitalia, el cambio que <br /> <RotatingText />{" "}
+                <br className="hero-mobile-break" />
+                en tu vida
               </h1>
               <h4>
                 Planes de bienestar que evolucionan contigo hacia una vida
