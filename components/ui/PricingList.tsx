@@ -1,171 +1,229 @@
-'use client';
+"use client";
 
-import React, { useCallback } from 'react';
-import Link from 'next/link';
-import { CheckIcon } from '@animateicons/react/lucide';
-import { ParticleCard } from './MagicBento';
+import Link from "next/link";
+import { ArrowRightIcon, CheckIcon } from "@animateicons/react/lucide";
+import VitaliaShader, {
+  type VitaliaShaderPaletteId,
+  type VitaliaShaderVariant,
+} from "./VitaliaShader";
 
-const pricingData = [
+type PlanVisual = {
+  variant: VitaliaShaderVariant;
+  palette?: VitaliaShaderPaletteId;
+  speed: number;
+  intensity: number;
+  zoom: number;
+  offsetX: number;
+  offsetY: number;
+  colorShift: number;
+  shape?: number;
+  spread?: number;
+  waveAmp?: number;
+  thickness?: number;
+  depth?: number;
+  grain?: number;
+};
+
+type PricingPlan = {
+  id: string;
+  name: string;
+  price: string;
+  priceIsWord?: boolean;
+  period?: string;
+  description: string;
+  features: string[];
+  buttonText: string;
+  href: string;
+  tone: "neutral" | "soft" | "primary";
+};
+
+const pricingData: PricingPlan[] = [
   {
-    title: 'Esencial',
-    price: 'Gratis',
-    period: '',
-    description: 'Ideal para empezar a explorar tu bienestar.',
+    id: "esencial",
+    name: "Esencial",
+    price: "Gratis",
+    priceIsWord: true,
+    description:
+      "Da tus primeros pasos hacia una vida más saludable, con un plan personalizado para comenzar.",
     features: [
-      'Acceso a la comunidad',
-      'Rutinas esenciales de bienestar',
-      '1 sesión introductoria',
-      'Blog educativo',
+      "Plan de bienestar personalizado",
+      "Selección de rutinas, planes de alimentación y meditaciones",
+      "Viti, tu guía virtual, para consultas puntuales",
+      "Seguimiento de hábitos y constancia",
     ],
-    buttonText: 'Comenzar gratis',
-    href: '/crear-cuenta',
-    highlight: false,
+    buttonText: "Comenzar gratis",
+    href: "/crear-cuenta",
+    tone: "neutral",
   },
   {
-    title: 'Transformación',
-    price: '$19',
-    period: '/mes',
-    description: 'Para quienes buscan un acompañamiento más cercano.',
+    id: "equilibrio",
+    name: "Equilibrio",
+    price: "$19",
+    period: "/mes",
+    description:
+      "Mayor personalización y acompañamiento para convertir tus avances en cambios duraderos.",
     features: [
-      'Acompañamiento personalizado (5 sesiones)',
-      'Recursos exclusivos ilimitados',
-      'Seguimiento de progreso semanal',
-      'Talleres de bienestar y crecimiento',
+      "Todo lo incluido en plan Esencial",
+      "Acompañamiento ampliado con Viti.",
+      "Recomendaciones adaptadas a tu energía y estado de ánimo.",
+      "Historial detallado de tus hábitos y progreso.",
     ],
-    buttonText: 'Elegir plan',
-    href: '/crear-cuenta',
-    highlight: true,
+    buttonText: "Elegir Equilibrio",
+    href: "/crear-cuenta",
+    tone: "soft",
   },
   {
-    title: 'Corporativo',
-    price: '$29',
-    period: '/mes',
-    description: 'Bienestar integral para tu equipo de trabajo.',
+    id: "integral",
+    name: "Integral",
+    price: "$29",
+    period: "/mes",
+    description:
+      "La experiencia de bienestar más completa, con acceso ilimitado a todos los recursos.",
     features: [
-      'Todo lo incluido en Transformación',
-      'Gestión de equipos y reportes',
-      'Soporte prioritario 24/7',
-      'Consultoría de bienestar',
+      "Todo lo incluido en plan Equilibrio.",
+      "Acceso completo a la biblioteca de rutinas, alimentación y meditaciones",
+      "Acompañamiento personalizado ilimitado con Viti",
+      "Análisis completo de hábitos, constancia y evolución.",
     ],
-    buttonText: 'Contactar',
-    href: 'mailto:vitalia.selfcare@gmail.com?subject=Consulta%20plan%20corporativo%20-%20Vitalia',
-    highlight: false,
+    buttonText: "Elegir Integral",
+    href: "/crear-cuenta",
+    tone: "primary",
   },
 ];
 
-const PricingCard = ({ plan }: { plan: (typeof pricingData)[0] }) => {
-  const colorMap: Record<string, string> = {
-    Esencial: '128, 202, 205',
-    Transformación: '157, 96, 207',
-    Corporativo: '225, 148, 127',
-  };
-  const glowColor = colorMap[plan.title] || '157, 96, 207';
-
-  const handleMouseMove = useCallback(
-    (e: MouseEvent, rect?: DOMRect, targetEl?: HTMLElement) => {
-      const target = targetEl ?? (e.currentTarget as HTMLElement | null);
-      if (!target) return;
-      const r = rect ?? target.getBoundingClientRect();
-      const x = ((e.clientX - r.left) / r.width) * 100;
-      const y = ((e.clientY - r.top) / r.height) * 100;
-      target.style.setProperty('--glow-x', `${x}%`);
-      target.style.setProperty('--glow-y', `${y}%`);
-      target.style.setProperty('--glow-intensity', '1');
-    },
-    [],
-  );
-
-  const handleMouseLeave = useCallback(
-    (e: MouseEvent, targetEl?: HTMLElement) => {
-      (targetEl ?? (e.currentTarget as HTMLElement | null))?.style.setProperty(
-        '--glow-intensity',
-        '0',
-      );
-    },
-    [],
-  );
-
-  return (
-    <ParticleCard
-      enableStars={false}
-      enableSpotlight={false}
-      enableBorderGlow={true}
-      particleCount={0}
-      glowColor={glowColor}
-      clickEffect={false}
-      className={`magic-bento-card magic-bento-card--border-glow pricing-card${plan.highlight ? ' pricing-card--featured' : ''}`}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      enableTilt={false}
-      enableMagnetism={false}
-      style={{
-        aspectRatio: 'unset',
-        minHeight: '100%',
-        height: '100%',
-        backgroundColor: '#FFFFFF',
-        overflow: 'hidden',
-        padding: '0',
-        border: plan.highlight
-          ? '1px solid rgba(123, 70, 184, 0.28)'
-          : '1px solid rgba(58, 38, 84, 0.1)',
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'space-between',
-        '--glow-x': '50%',
-        '--glow-y': '50%',
-        '--glow-intensity': '0',
-        '--glow-radius': '260px',
-      }}
-    >
-      <div className="pricing-card-inner">
-        <div className="pricing-card-top">
-          <div className="pricing-card-head">
-            <p className="pricing-card-plan">{plan.title}</p>
-            {plan.highlight ? (
-              <span className="pricing-card-badge">Recomendado</span>
-            ) : null}
-          </div>
-          <div className="pricing-card-price">
-            <span className="pricing-card-amount">{plan.price}</span>
-            {plan.period ? (
-              <span className="pricing-card-period">{plan.period}</span>
-            ) : null}
-          </div>
-          <p className="pricing-card-desc">{plan.description}</p>
-        </div>
-
-        <ul className="pricing-card-features">
-          {plan.features.map((feature) => (
-            <li key={feature} className="pricing-card-feature">
-              <span
-                className="pricing-card-check"
-                style={{ color: `rgba(${glowColor}, 1)` }}
-                aria-hidden="true"
-              >
-                <CheckIcon size={16} aria-hidden />
-              </span>
-              <span>{feature}</span>
-            </li>
-          ))}
-        </ul>
-
-        <Link
-          href={plan.href}
-          className={`pricing-card-cta${plan.highlight ? ' pricing-card-cta--primary' : ''}`}
-        >
-          {plan.buttonText}
-        </Link>
-      </div>
-    </ParticleCard>
-  );
+const planVisuals: Record<"neutral" | "soft" | "primary", PlanVisual> = {
+  neutral: {
+    variant: "flowing-folds",
+    palette: "monochrome-coral",
+    speed: 2.0,
+    intensity: 1.45,
+    zoom: 1.25,
+    offsetX: 0.0,
+    offsetY: 0.0,
+    colorShift: 0.1,
+    shape: 0.55,
+    spread: 0.55,
+    waveAmp: 0.5,
+    thickness: 1.05,
+    depth: 1.1,
+    grain: 0.9,
+  },
+  soft: {
+    variant: "organic-bloom",
+    palette: "glacial-duo",
+    speed: 2.0,
+    intensity: 1.35,
+    zoom: 1.3,
+    offsetX: 0.0,
+    offsetY: 0.0,
+    colorShift: -0.1,
+    shape: 0.55,
+    spread: 0.5,
+    waveAmp: 0.45,
+    grain: 0.9,
+  },
+  primary: {
+    variant: "living-waves",
+    palette: "monochrome-violet",
+    speed: 2.0,
+    intensity: 1.55,
+    zoom: 1.2,
+    offsetX: 0.0,
+    offsetY: 0.0,
+    colorShift: 0.2,
+    shape: 0.55,
+    spread: 0.5,
+    waveAmp: 0,
+    grain: 0.9,
+  },
 };
+
+function PlanVisual({ plan }: { plan: PricingPlan }) {
+  const visual = planVisuals[plan.tone];
+  return (
+    <div
+      className={`pricing-card-visual pricing-card-visual--${plan.tone}`}
+      aria-hidden="true"
+    >
+      <VitaliaShader
+        variant={visual.variant}
+        palette={visual.palette}
+        speed={visual.speed}
+        intensity={visual.intensity}
+        zoom={visual.zoom}
+        offsetX={visual.offsetX}
+        offsetY={visual.offsetY}
+        colorShift={visual.colorShift}
+        shape={visual.shape}
+        spread={visual.spread}
+        waveAmp={visual.waveAmp}
+        thickness={visual.thickness}
+        depth={visual.depth}
+        grain={visual.grain}
+      />
+    </div>
+  );
+}
+
+function PricingCard({ plan }: { plan: PricingPlan }) {
+  return (
+    <article
+      className={`pricing-card pricing-card--${plan.tone}`}
+      aria-labelledby={`pricing-${plan.id}`}
+    >
+      <PlanVisual plan={plan} />
+      <header className="pricing-card-head">
+        <div>
+          <h3 id={`pricing-${plan.id}`} className="pricing-card-name">
+            {plan.name}
+          </h3>
+        </div>
+        {plan.tone === "primary" ? (
+          <span className="pricing-card-tag">el más completo</span>
+        ) : null}
+      </header>
+
+      <div className="pricing-card-price">
+        <span
+          className={`pricing-card-amount${plan.priceIsWord ? " pricing-card-amount--word" : ""}`}
+        >
+          {plan.price}
+        </span>
+        {plan.period ? (
+          <span className="pricing-card-period" aria-label="por mes">
+            {plan.period}
+          </span>
+        ) : null}
+      </div>
+
+      <p className="pricing-card-desc">{plan.description}</p>
+
+      <Link
+        href={plan.href}
+        className={`pricing-card-cta pricing-card-cta--${plan.tone}`}
+      >
+        <span>{plan.buttonText}</span>
+        <ArrowRightIcon size={16} aria-hidden />
+      </Link>
+
+      <ul className="pricing-card-features">
+        {plan.features.map((feature) => (
+          <li key={feature} className="pricing-card-feature">
+            <CheckIcon className="pricing-card-check" size={15} aria-hidden />
+            <span>{feature}</span>
+          </li>
+        ))}
+      </ul>
+    </article>
+  );
+}
 
 export default function PricingList() {
   return (
     <div className="container">
       <div className="pricing-grid">
         {pricingData.map((plan) => (
-          <PricingCard key={plan.title} plan={plan} />
+          <PricingCard key={plan.id} plan={plan} />
         ))}
       </div>
     </div>
