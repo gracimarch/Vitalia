@@ -476,6 +476,37 @@
 .reg-terms a { color: var(--purple); font-weight: 600; text-decoration: none; }
 .reg-terms a:hover { text-decoration: underline; }
 
+/* Legal checkboxes (crear-cuenta) — same visual style as dashboard checklist */
+.reg-legal-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+.reg-terms--check {
+  margin-top: 0;
+  align-items: center;
+  gap: 10px;
+  position: relative;
+}
+.reg-terms--check .reg-choice-native-input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+.reg-terms--check .spring-check-indicator {
+  flex-shrink: 0;
+}
+.reg-terms--check .reg-terms-text {
+  min-width: 0;
+}
+.reg-terms--check:focus-within .spring-check__ring,
+.reg-terms--check:focus-within .spring-check-indicator .spring-check__ring {
+  opacity: 0.75;
+}
+
 /* Optional text input */
 .reg-other-input {
   width: 100%; padding: 12px 16px; margin-top: 8px;

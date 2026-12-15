@@ -24,6 +24,7 @@ import {
 import { Button } from "@/components/ui/Button";
 import { FieldError, TextInput } from "@/components/ui/FormControls";
 import HeroBotanicalLandscape from "@/components/ui/HeroBotanicalLandscape";
+import { SpringCheckIndicator } from "@/components/ui/SpringCheck";
 import "../auth.css";
 
 function mapFirebaseError(code: string): string {
@@ -44,6 +45,7 @@ type RegisterErrors = {
   email?: string;
   password?: string;
   confirmPassword?: string;
+  terms?: string;
   form?: string;
 };
 
@@ -63,6 +65,8 @@ function RegisterForm({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [acceptedPrivacy, setAcceptedPrivacy] = useState(false);
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [errors, setErrors] = useState<RegisterErrors>({});
@@ -93,6 +97,9 @@ function RegisterForm({
       nextErrors.confirmPassword = "Confirma tu contraseña.";
     } else if (confirmPassword !== password) {
       nextErrors.confirmPassword = "Las contraseñas no coinciden.";
+    }
+    if (!acceptedTerms || !acceptedPrivacy) {
+      nextErrors.terms = "Debes aceptar los Términos y la Política de Privacidad para continuar.";
     }
 
     if (Object.keys(nextErrors).length > 0) {
@@ -144,6 +151,13 @@ function RegisterForm({
   };
 
   const handleGoogleSignup = async () => {
+    if (!acceptedTerms || !acceptedPrivacy) {
+      setErrors({
+        terms: "Debes aceptar los Términos y la Política de Privacidad para continuar.",
+      });
+      return;
+    }
+
     setErrors({});
     setGoogleLoading(true);
     onAuthFlowChange(true);
@@ -283,6 +297,57 @@ function RegisterForm({
                   className="reg-password-col"
                 />
               </div>
+
+              <div className="reg-legal-checks" aria-label="Aceptación legal">
+                <label className="reg-terms reg-terms--check">
+                  <input
+                    type="checkbox"
+                    checked={acceptedTerms}
+                    onChange={(e) => {
+                      setAcceptedTerms(e.target.checked);
+                      if (e.target.checked && acceptedPrivacy) clearError("terms");
+                    }}
+                    className="reg-choice-native-input"
+                  />
+                  <SpringCheckIndicator
+                    checked={acceptedTerms}
+                    boxSize={20}
+                    boxRadius={6}
+                    className="reg-choice-indicator"
+                  />
+                  <span className="reg-terms-text">
+                    Acepto los{" "}
+                    <Link href="/terminos" target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
+                      Términos y Condiciones
+                    </Link>
+                  </span>
+                </label>
+
+                <label className="reg-terms reg-terms--check">
+                  <input
+                    type="checkbox"
+                    checked={acceptedPrivacy}
+                    onChange={(e) => {
+                      setAcceptedPrivacy(e.target.checked);
+                      if (acceptedTerms && e.target.checked) clearError("terms");
+                    }}
+                    className="reg-choice-native-input"
+                  />
+                  <SpringCheckIndicator
+                    checked={acceptedPrivacy}
+                    boxSize={20}
+                    boxRadius={6}
+                    className="reg-choice-indicator"
+                  />
+                  <span className="reg-terms-text">
+                    Acepto la{" "}
+                    <Link href="/privacidad" target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
+                      Política de Privacidad
+                    </Link>
+                  </span>
+                </label>
+                <FieldError message={errors.terms} />
+              </div>
             </div>
 
             <div className="auth-right-footer">
@@ -309,18 +374,6 @@ function RegisterForm({
           </form>
         </section>
         </div>
-
-        <p className="auth-legal-note auth-legal-note--footer auth-legal-note--outside">
-          Al crear una cuenta, aceptas nuestros{" "}
-          <Link href="/terminos" target="_blank" rel="noopener noreferrer">
-            Términos y Condiciones
-          </Link>{" "}
-          y nuestra{" "}
-          <Link href="/privacidad" target="_blank" rel="noopener noreferrer">
-            Política de Privacidad
-          </Link>
-          .
-        </p>
       </div>
 
       {isLocalDev() && (
