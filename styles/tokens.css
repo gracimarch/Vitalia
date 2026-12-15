@@ -194,13 +194,13 @@
 
   /* ── Neutrals & Semantic Surfaces ── */
   --white: #fafafa;
-  --surface-white: #1c1726;
+  --surface-white: #1e1c21;
   --black: #0c0a10;
 
-  --bg-color: #181421;
-  --bg-main: #120f18;
-  --bg-header: rgba(18, 15, 24, 0.86);
-  --bg-login: #15111d;
+  --bg-color: #1a181d;
+  --bg-main: #131215;
+  --bg-header: rgba(19, 18, 21, 0.86);
+  --bg-login: #161519;
 
   /* ── Text & Borders ── */
   --text-color: #f2eff7;
@@ -215,9 +215,9 @@
   --color-success: #4ade80;
 
   /* ── Semantic Surfaces, Borders & Elevation ── */
-  --surface: #1c1726;
-  --surface-raised: #241e30;
-  --surface-sunken: #15111d;
+  --surface: #1e1c21;
+  --surface-raised: #26242a;
+  --surface-sunken: #161519;
   --surface-tint: rgba(174, 125, 215, 0.1);
   --border-subtle: rgba(224, 220, 237, 0.08);
   --border-default: rgba(224, 220, 237, 0.15);
@@ -252,9 +252,9 @@
   --wash-hero-light:
     radial-gradient(circle at 88% 0%, rgba(244, 162, 97, 0.16) 0%, transparent 52%),
     radial-gradient(circle at 6% 100%, rgba(88, 175, 189, 0.14) 0%, transparent 55%),
-    linear-gradient(128deg, #231a33 0%, #261b29 48%, #182529 100%);
-  --glass-chip-bg: rgba(28, 23, 38, 0.84);
-  --glass-bar-bg: rgba(28, 23, 38, 0.88);
+    linear-gradient(128deg, #25222b 0%, #232024 48%, #1e2223 100%);
+  --glass-chip-bg: rgba(30, 28, 33, 0.84);
+  --glass-bar-bg: rgba(30, 28, 33, 0.88);
 
   /* ── Shadows & Focus Rings ── */
   --shadow-sm: 0 2px 12px rgba(4, 2, 10, 0.35);

@@ -41,7 +41,7 @@ export const THEME_CHANGED_EVENT = 'vitalia-theme-changed';
 
 export const THEME_META_COLORS: Record<ResolvedTheme, string> = {
   light: '#B571DE',
-  dark: '#120f18',
+  dark: '#131215',
 };
 
 let sessionTheme: ThemePreference | null = null;
@@ -115,6 +115,88 @@ export function setThemePreference(theme: ThemePreference): void {
   window.dispatchEvent(
     new CustomEvent<ThemePreference>(THEME_CHANGED_EVENT, { detail: theme }),
   );
+}
+
+export interface ThemeTransitionOrigin {
+  x: number;
+  y: number;
+}
+
+const THEME_TRANSITION_MS = 600;
+const THEME_TRANSITION_EASE = 'cubic-bezier(0.4, 0, 0.2, 1)';
+
+/**
+ * Updates the theme preference with a full-screen circular reveal when the
+ * View Transitions API is available. Falls back to an instant swap when
+ * unsupported or when the user prefers reduced motion.
+ */
+export function setThemePreferenceWithTransition(
+  theme: ThemePreference,
+  origin?: ThemeTransitionOrigin,
+): void {
+  if (typeof window === 'undefined' || typeof document === 'undefined') {
+    setThemePreference(theme);
+    return;
+  }
+
+  const prefersReduced =
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const canTransition =
+    !prefersReduced &&
+    typeof (document as Document & { startViewTransition?: unknown }).startViewTransition === 'function';
+
+  if (!canTransition) {
+    setThemePreference(theme);
+    return;
+  }
+
+  const root = document.documentElement;
+  root.dataset.themeTransition = 'circle';
+
+  let transition: { finished: Promise<unknown>; ready: Promise<unknown> };
+  try {
+    transition = (document as unknown as {
+      startViewTransition: (cb: () => void) => {
+        finished: Promise<unknown>;
+        ready: Promise<unknown>;
+      };
+    }).startViewTransition(() => {
+      setThemePreference(theme);
+    });
+  } catch {
+    delete root.dataset.themeTransition;
+    setThemePreference(theme);
+    return;
+  }
+
+  transition.finished.finally(() => {
+    delete root.dataset.themeTransition;
+  });
+
+  if (!origin) return;
+
+  void transition.ready.then(() => {
+    const maxX = Math.max(origin.x, window.innerWidth - origin.x);
+    const maxY = Math.max(origin.y, window.innerHeight - origin.y);
+    const radius = Math.hypot(maxX, maxY);
+
+    root.animate(
+      {
+        clipPath: [
+          `circle(0px at ${origin.x}px ${origin.y}px)`,
+          `circle(${radius}px at ${origin.x}px ${origin.y}px)`,
+        ],
+      },
+      {
+        duration: THEME_TRANSITION_MS,
+        easing: THEME_TRANSITION_EASE,
+        pseudoElement: '::view-transition-new(root)',
+      },
+    );
+  }).catch(() => {
+    /* transition was skipped */
+  });
 }
 
 /** Keeps React in sync with changes made here, in another tab, or by OS theme. */

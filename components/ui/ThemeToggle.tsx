@@ -6,7 +6,7 @@ import {
   getThemePreference,
   getThemeServerSnapshot,
   resolveTheme,
-  setThemePreference,
+  setThemePreferenceWithTransition,
   subscribeThemePreference,
   type ThemePreference,
 } from '@/lib/theme';
@@ -21,6 +21,17 @@ const SEGMENT_OPTIONS: { id: ThemePreference; label: string }[] = [
   { id: 'light', label: 'Claro' },
   { id: 'dark', label: 'Oscuro' },
 ];
+
+function getOrigin(
+  event: React.MouseEvent<HTMLElement>,
+): { x: number; y: number } | undefined {
+  // Keyboard activation reports (0,0) in some browsers.
+  if (event.clientX === 0 && event.clientY === 0) {
+    const rect = event.currentTarget.getBoundingClientRect();
+    return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+  }
+  return { x: event.clientX, y: event.clientY };
+}
 
 export default function ThemeToggle({
   variant = 'icon',
@@ -48,7 +59,7 @@ export default function ThemeToggle({
               type="button"
               className={`theme-segmented-btn${active ? ' is-active' : ''}`}
               aria-pressed={active}
-              onClick={() => setThemePreference(opt.id)}
+              onClick={(e) => setThemePreferenceWithTransition(opt.id, getOrigin(e))}
             >
               {opt.id === 'system' ? <MonitorIcon size={14} aria-hidden /> : null}
               {opt.id === 'light' ? <SunIcon size={14} aria-hidden /> : null}
@@ -62,22 +73,37 @@ export default function ThemeToggle({
   }
 
   const nextTheme: ThemePreference = resolved === 'dark' ? 'light' : 'dark';
-  const label =
-    resolved === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
+  const isDark = resolved === 'dark';
+  const label = isDark ? 'Activar modo claro' : 'Activar modo oscuro';
 
   return (
     <button
       type="button"
-      className={`theme-toggle-btn${className ? ` ${className}` : ''}`}
+      className={`theme-toggle${className ? ` ${className}` : ''}`}
       aria-label={label}
+      aria-pressed={isDark}
       title={label}
-      onClick={() => setThemePreference(nextTheme)}
+      data-theme-state={resolved}
+      onClick={(e) => setThemePreferenceWithTransition(nextTheme, getOrigin(e))}
     >
-      {resolved === 'dark' ? (
-        <SunIcon size={18} aria-hidden />
-      ) : (
-        <MoonIcon size={18} aria-hidden />
-      )}
+      <span className="theme-toggle-track" aria-hidden="true">
+        <span className="theme-toggle-stars" aria-hidden="true">
+          <span className="theme-toggle-star" />
+          <span className="theme-toggle-star" />
+          <span className="theme-toggle-star" />
+        </span>
+        <span className="theme-toggle-clouds" aria-hidden="true">
+          <span className="theme-toggle-cloud" />
+        </span>
+        <span className="theme-toggle-thumb">
+          <span className={`theme-toggle-icon theme-toggle-icon--sun${!isDark ? ' is-active' : ''}`}>
+            <SunIcon size={14} aria-hidden />
+          </span>
+          <span className={`theme-toggle-icon theme-toggle-icon--moon${isDark ? ' is-active' : ''}`}>
+            <MoonIcon size={14} aria-hidden />
+          </span>
+        </span>
+      </span>
     </button>
   );
 }
