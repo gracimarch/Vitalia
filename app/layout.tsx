@@ -99,7 +99,7 @@ export default function RootLayout({
         root.dataset.theme = resolved;
         root.dataset.themePreference = pref;
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', resolved === 'dark' ? '#120f18' : '#B571DE');
+        if (meta) meta.setAttribute('content', resolved === 'dark' ? '#131215' : '#B571DE');
       } catch (e) {}
     })();
   `;
