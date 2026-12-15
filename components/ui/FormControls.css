@@ -67,7 +67,7 @@
 }
 
 .ui-input::placeholder {
-  color: #8a8498;
+  color: var(--text-muted, #8a8498);
 }
 
 .ui-input:hover {
@@ -129,7 +129,7 @@
   align-items: flex-start;
   gap: 0.65rem;
   padding: 0.78rem 0.85rem;
-  border: 1.5px solid var(--border-default, #e9e4f2);
+  border: 1px solid var(--border-default, #e9e4f2);
   border-radius: 14px;
   corner-shape: var(--corner-squircle, squircle);
   background: var(--surface, #fdfcff);
@@ -147,14 +147,14 @@
 }
 
 .ui-choice-card:focus-within {
-  outline: 2px solid rgba(123, 70, 184, 0.45);
+  outline: 2px solid rgba(var(--color-accent-rgb), 0.65);
   outline-offset: 2px;
 }
 
 .ui-choice-card.is-checked {
   border-color: var(--purple);
-  background: rgba(123, 70, 184, 0.06);
-  box-shadow: 0 0 0 3px rgba(123, 70, 184, 0.07);
+  background: rgba(var(--color-accent-rgb), 0.1);
+  box-shadow: 0 0 0 3px rgba(var(--color-accent-rgb), 0.12);
 }
 
 .ui-choice-card > input {
@@ -230,7 +230,7 @@
   align-items: center;
   gap: 0.35rem;
   padding: 0.52rem 0.9rem;
-  border: 1.5px solid var(--border-default, #e9e4f2);
+  border: 1px solid var(--border-default, #e9e4f2);
   border-radius: var(--radius-pill);
   corner-shape: var(--corner-squircle, squircle);
   background: var(--surface, #fdfcff);
@@ -252,13 +252,13 @@
 }
 
 .ui-pill:focus-within {
-  outline: 2px solid rgba(123, 70, 184, 0.45);
+  outline: 2px solid rgba(var(--color-accent-rgb), 0.65);
   outline-offset: 2px;
 }
 
 .ui-pill.is-checked {
   border-color: var(--purple);
-  background: rgba(123, 70, 184, 0.08);
+  background: rgba(var(--color-accent-rgb), 0.12);
   color: var(--purple);
   font-weight: 600;
 }
@@ -284,7 +284,7 @@
   align-items: center;
   gap: 0.4rem;
   padding: 0.5rem 0.8rem;
-  border: 1.5px solid var(--border-default, #e9e4f2);
+  border: 1px solid var(--border-default, #e9e4f2);
   border-radius: var(--radius-md);
   corner-shape: var(--corner-squircle, squircle);
   background: var(--surface, #fdfcff);
@@ -306,13 +306,13 @@
 }
 
 .ui-chip:focus-within {
-  outline: 2px solid rgba(123, 70, 184, 0.45);
+  outline: 2px solid rgba(var(--color-accent-rgb), 0.65);
   outline-offset: 2px;
 }
 
 .ui-chip.is-checked {
   border-color: var(--purple);
-  background: rgba(123, 70, 184, 0.07);
+  background: rgba(var(--color-accent-rgb), 0.12);
   color: var(--purple);
   font-weight: 600;
 }

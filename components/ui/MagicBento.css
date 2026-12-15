@@ -21,11 +21,12 @@
   padding: 1.15em;
   border-radius: var(--radius-lg, 20px);
   corner-shape: var(--corner-squircle, squircle);
-  border: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.08));
+  border: 1px solid transparent;
   background: var(--surface, #ffffff);
   color: var(--text-color, #333333);
   font-weight: 300;
   overflow: hidden;
+  box-shadow: var(--elevation-1);
   transition:
     transform 0.3s ease,
     box-shadow 0.3s ease,

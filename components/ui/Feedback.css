@@ -135,6 +135,11 @@
   box-shadow: var(--elevation-overlay);
 }
 
+[data-theme="dark"] .ui-toast-close:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-primary);
+}
+
 /* ── Floating Toast ── */
 .ui-toast {
   position: fixed;
