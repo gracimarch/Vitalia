@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import type { Metadata } from "next";
 import HeroCtaLink from "@/components/ui/HeroCtaLink";
 import HeroSecondaryCta from "@/components/ui/HeroSecondaryCta";
+import HeroScrollFrame from "@/components/ui/HeroScrollFrame";
 import RotatingText from "@/components/ui/RotatingText";
 import HeroBotanicalLandscape from "@/components/ui/HeroBotanicalLandscape";
 import "./landing.css";
@@ -43,7 +44,7 @@ export default function Home() {
   return (
     <div className="page-landing">
       {/* Hero section */}
-      <div className="landing-hero-shell">
+      <HeroScrollFrame>
         <div className="welcome hero-composition">
           {/* Interactive Botanical Landscape Background */}
           <HeroBotanicalLandscape />
@@ -66,7 +67,7 @@ export default function Home() {
             </div>
           </div>
         </div>
-      </div>
+      </HeroScrollFrame>
 
       {/* Magic Bento Section */}
       <section id="magic-bento-root" className="landing-section">
@@ -105,24 +106,16 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Premium */}
-      <section
-        className="landing-section landing-section--pricing"
-        id="premium"
-      >
+      {/* Pricing */}
+      <section className="landing-pricing" id="premium">
         <div className="container">
-          <div className="landing-section-head landing-section-head--center">
-            <h2 className="landing-section-title">
-              Elige cómo quieres avanzar
-            </h2>
+          <div className="landing-section-head landing-section-head--center landing-pricing-head">
+            <h2 className="landing-section-title">Tu bienestar, a tu manera</h2>
             <p className="landing-section-lead">
-              Empieza gratis y cambia de plan cuando lo necesites.
+              Empieza gratis, avanza a tu ritmo y cambia cuando lo necesites.
             </p>
           </div>
         </div>
-      </section>
-
-      <section className="pricing-section">
         <PricingList />
       </section>
     </div>

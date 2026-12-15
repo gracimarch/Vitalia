@@ -82,18 +82,32 @@ main {
   left: 0;
   right: 0;
   z-index: var(--z-header);
+  background: transparent;
+  border-radius: 0 0 var(--radius-2xl) var(--radius-2xl);
+  transition: color var(--transition-slow);
+}
+
+/* The solid header surface is born from the floating centre nav pill:
+   Header.tsx scales/blooms this layer into place, so the background never
+   hard-cuts in. Kept behind the content and non-interactive. */
+.header-morph {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
   background: var(--bg-header);
   -webkit-backdrop-filter: blur(16px) saturate(140%);
   backdrop-filter: blur(16px) saturate(140%);
-  border-bottom: 1px solid transparent;
   border-radius: 0 0 var(--radius-2xl) var(--radius-2xl);
   corner-shape: squircle;
-  box-shadow: 0 1px 0 rgba(91, 64, 140, 0.04), 0 8px 24px -16px rgba(26, 18, 38, 0.12);
+  box-shadow:
+    inset 0 -1px 0 rgba(91, 64, 140, 0.08),
+    var(--shadow-sm);
+  transform-origin: 50% 50%;
+  will-change: transform, opacity, border-radius;
   transition:
     background var(--transition-slow),
-    border-color var(--transition-slow),
-    box-shadow var(--transition-slow),
-    color var(--transition-slow);
+    box-shadow var(--transition-slow);
 }
 
 .header--transparent {
@@ -184,11 +198,115 @@ main {
   transform: translateY(-1px);
 }
 
+/* ── Hero-exit entrance: a soft, playful settle ──
+   The surface blooms out first, then the logo, pill and links re-settle
+   with a tiny weight shift so it reads as one organic motion. */
+@keyframes nav-brand-settle {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.88);
+  }
+  62% {
+    opacity: 1;
+    transform: translateY(1px) scale(1.035);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes nav-pill-settle {
+  0% {
+    transform: translateX(-50%) scale(0.92, 0.82);
+  }
+  58% {
+    transform: translateX(-50%) scale(1.025, 1.06);
+  }
+  100% {
+    transform: translateX(-50%) scale(1, 1);
+  }
+}
+
+@keyframes nav-link-settle {
+  0% {
+    opacity: 0;
+    transform: translateY(-7px) scale(0.96);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(1px) scale(1.015);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes nav-auth-settle {
+  0% {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(1px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.header--solid .logo {
+  animation: nav-brand-settle 0.54s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both;
+}
+
+.header--solid .header-nav {
+  transform-origin: 50% 50%;
+  animation: nav-pill-settle 0.64s cubic-bezier(0.22, 1, 0.36, 1) 0.02s both;
+}
+
+.header--solid .header-nav-link {
+  animation: nav-link-settle 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.header--solid .header-nav-link:nth-of-type(1) {
+  animation-delay: 0.06s;
+}
+
+.header--solid .header-nav-link:nth-of-type(2) {
+  animation-delay: 0.09s;
+}
+
+.header--solid .header-nav-link:nth-of-type(3) {
+  animation-delay: 0.12s;
+}
+
+.header--solid .header-auth {
+  animation: nav-auth-settle 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
+}
+
+.header--solid .nav-hamburger {
+  animation: nav-auth-settle 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header--solid .logo,
+  .header--solid .header-nav,
+  .header--solid .header-nav-link,
+  .header--solid .header-auth,
+  .header--solid .nav-hamburger {
+    animation: none;
+  }
+}
+
 .header-inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
   position: relative;
+  z-index: 1;
   max-width: 1200px;
   min-height: 72px;
   margin-inline: auto;
@@ -387,7 +505,7 @@ main {
 
 .nav-user-dropdown {
   position: absolute;
-  top: calc(100% + 0.75rem);
+  top: calc(100% + 0.6rem);
   right: 0;
   background: var(--surface-raised);
   border: 1px solid transparent;
@@ -402,13 +520,13 @@ main {
 }
 
 .nav-dropdown-header {
-  padding: 10px 10px 12px;
+  padding: 12px;
   display: flex;
   align-items: center;
-  gap: 10px;
-  background: linear-gradient(180deg, rgba(var(--color-accent-rgb), 0.06) 0%, rgba(255, 255, 255, 0) 100%);
+  gap: 11px;
+  background: color-mix(in srgb, var(--text-color) 4%, transparent);
   border-radius: 12px;
-  margin-bottom: 4px;
+  margin-bottom: 6px;
 }
 
 .nav-dropdown-info {
@@ -419,11 +537,11 @@ main {
 }
 
 .nav-dropdown-eyebrow {
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
+  font-size: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--purple);
+  color: var(--text-muted);
   margin-bottom: 1px;
 }
 
@@ -446,20 +564,19 @@ main {
 .nav-dropdown-actions {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 1px;
+  padding: 2px 0;
 }
 
-.nav-dropdown-divider {
-  height: 1px;
-  background: rgba(123, 70, 184, 0.08);
-  margin: 2px 6px;
+.nav-dropdown-actions--footer {
+  padding-top: 8px;
 }
 
 .nav-dropdown-item {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
+  gap: 11px;
+  padding: 9px 8px;
   font-size: 0.86rem;
   font-weight: 500;
   color: var(--text-color);
@@ -468,12 +585,12 @@ main {
   border: none;
   text-align: left;
   border-radius: 10px;
-  transition: background var(--transition-base), color var(--transition-base), transform var(--transition-base);
+  transition: background var(--transition-base), color var(--transition-base);
   cursor: pointer;
 }
 
 .nav-dropdown-item:hover {
-  background: rgba(181, 113, 222, 0.1);
+  background: color-mix(in srgb, var(--text-color) 6%, transparent);
 }
 
 .nav-dropdown-item-icon {
@@ -482,21 +599,18 @@ main {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--purple);
+  color: var(--text-light-grey);
   flex-shrink: 0;
-  line-height: 0;
+  transition: color var(--transition-base);
 }
 
-.nav-dropdown-item-icon > * {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+.nav-dropdown-item:hover .nav-dropdown-item-icon {
+  color: var(--text-color);
 }
 
 .nav-dropdown-item-icon svg {
-  width: 17px;
-  height: 17px;
-  display: block;
+  width: 20px;
+  height: 20px;
 }
 
 .nav-dropdown-item-text {
@@ -507,7 +621,7 @@ main {
 }
 
 .nav-dropdown-item-label {
-  font-weight: 600;
+  font-weight: 500;
   color: var(--text-color);
 }
 
@@ -517,30 +631,38 @@ main {
   margin-top: 1px;
 }
 
-.nav-dropdown-item--plan .nav-dropdown-item-icon--plan {
-  color: #8a5a00;
+.nav-dropdown-item--plan {
+  margin: 1px 0;
 }
 
-.nav-dropdown-item--plan:hover {
-  background: rgba(243, 201, 106, 0.12);
+.nav-dropdown-item--plan .nav-dropdown-item-icon--plan {
+  color: #9c6a14;
+}
+
+.nav-dropdown-item--plan .nav-dropdown-item-label {
+  font-weight: 600;
+}
+
+.nav-dropdown-item-chevron {
+  margin-left: auto;
+  flex-shrink: 0;
+  color: var(--text-light-grey);
 }
 
 .nav-dropdown-item--danger {
-  color: var(--color-danger);
+  color: #c45c5c;
 }
 
-.nav-dropdown-item-icon--danger {
-  color: var(--color-danger);
+.nav-dropdown-item--danger .nav-dropdown-item-icon--danger {
+  color: #c45c5c;
 }
 
 .nav-dropdown-item--danger:hover {
-  background: rgba(215, 58, 58, 0.07);
+  background: rgba(196, 92, 92, 0.08);
 }
 
-.nav-plan-icon {
-  width: 17px;
-  height: 17px;
-  color: #8a5a00;
+.nav-dropdown-item--danger:hover .nav-dropdown-item-icon {
+  color: #c45c5c;
 }
 
 /* ── Mobile Navigation Drawer ── */
