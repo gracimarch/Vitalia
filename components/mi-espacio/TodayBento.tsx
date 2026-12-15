@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useIconHover } from '@animateicons/react';
-import { FADE_FAST, SPRING_SOFT } from '@/lib/ease';
+import { FADE_FAST } from '@/lib/ease';
 import {
   ChevronRightIcon,
   CheckIcon,
@@ -13,6 +13,7 @@ import {
   StarIcon,
   HeartIcon,
 } from '@animateicons/react/lucide';
+import SpringCheck from '@/components/ui/SpringCheck';
 import InlineAudioPlayer from './InlineAudioPlayer';
 import {
   getContextualMeditation,
@@ -294,32 +295,17 @@ export default function TodayBento({
 
           <div className="me-checklist-items">
             {checklist.map((item) => (
-              <button
+              <SpringCheck
                 key={item.id}
-                type="button"
-                role="checkbox"
-                aria-checked={item.checked}
-                onClick={() => onToggleChecklist(item.id)}
-                className={`me-checklist-item ${item.checked ? 'is-checked' : ''}`}
-              >
-                <span className="me-checklist-box" aria-hidden>
-                  <AnimatePresence initial={false}>
-                    {item.checked ? (
-                      <motion.span
-                        key="check"
-                        className="me-checklist-check"
-                        initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.4 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.4 }}
-                        transition={reduce ? { duration: 0 } : SPRING_SOFT}
-                      >
-                        <CheckIcon size={13} />
-                      </motion.span>
-                    ) : null}
-                  </AnimatePresence>
-                </span>
-                <span className="me-checklist-label">{item.text}</span>
-              </button>
+                label={item.text}
+                checked={item.checked}
+                onChange={() => onToggleChecklist(item.id)}
+                strike="left"
+                boxSize={20}
+                boxRadius={6}
+                doneOpacity={0.45}
+                className={`me-checklist-item${item.checked ? ' is-checked' : ''}`}
+              />
             ))}
           </div>
         </section>
@@ -377,7 +363,6 @@ export default function TodayBento({
               {...nutritionLinkHover.triggerProps}
             >
               <div className="me-nutrition-copy">
-                <p className="me-nutrition-meal">{mealOfMoment.mealLabel}</p>
                 <h3 className="me-nutrition-title">{mealOfMoment.recipeTitle}</h3>
                 <p className="me-nutrition-plan">De tu plan: {mealOfMoment.dietTitle}</p>
               </div>

@@ -13,6 +13,9 @@
   z-index: 0;
   pointer-events: none;
   will-change: transform, width;
+  background: #ffffff;
+  border-color: rgba(123, 70, 184, 0.14);
+  box-shadow: 0 2px 10px rgba(123, 70, 184, 0.12);
 }
 
 .ts-rubber-item {
@@ -20,17 +23,17 @@
   z-index: 1;
 }
 
-/* Let the sliding rubber thumb provide the dark teal pill background */
+/* Let the sliding rubber thumb provide the white pill background */
 .ts-rubber-container .ts-rubber-item.active,
 .ts-rubber-container .ts-rubber-item.is-active {
-  color: #ffffff;
+  color: var(--purple, #7b46b8);
   background: transparent;
   box-shadow: none;
 }
 
 .ts-rubber-container .ts-rubber-item.active:hover,
 .ts-rubber-container .ts-rubber-item.is-active:hover {
-  color: #ffffff;
+  color: var(--purple, #7b46b8);
   background: transparent;
 }
 
