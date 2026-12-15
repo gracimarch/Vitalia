@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useAuth, isLocalDev } from '@/lib/auth-context';
-import { FADE_EXIT, SPRING_MODAL, SPRING_POPOVER, SPRING_SHEET } from '@/lib/ease';
+import { EASE_IN, EASE_OUT, FADE_EXIT, SPRING_MODAL, SPRING_POPOVER, SPRING_SHEET } from '@/lib/ease';
 import VitaliaAvatar from '@/components/ui/VitaliaAvatar';
 import { ToggleSelection } from '@/components/ui/ToggleSelection';
 import { useIconHover } from '@animateicons/react';
@@ -18,7 +18,43 @@ import {
   StarIcon,
   HeartIcon,
   UserIcon,
+  ChevronRightIcon,
 } from '@animateicons/react/lucide';
+
+/**
+ * The solid header surface is born from the floating centre pill: it blooms
+ * out of the nav, squashes once and settles into the bar. Reversing the
+ * scroll melts it back toward the pill.
+ */
+const HEADER_MORPH_VARIANTS = {
+  clear: {
+    opacity: 0,
+    scaleX: 0.24,
+    scaleY: 0.62,
+    y: -10,
+    borderRadius: '0px 0px 44px 44px',
+  },
+  bloom: {
+    opacity: [0, 1, 1, 1, 1],
+    scaleX: [0.24, 0.32, 1.018, 0.996, 1],
+    scaleY: [0.62, 0.7, 1.05, 0.985, 1],
+    y: [-10, -4, 1.5, -0.5, 0],
+    borderRadius: [
+      '0px 0px 44px 44px',
+      '0px 0px 38px 38px',
+      '0px 0px 18px 18px',
+      '0px 0px 34px 34px',
+      '0px 0px 32px 32px',
+    ],
+  },
+  solid: {
+    opacity: 1,
+    scaleX: 1,
+    scaleY: 1,
+    y: 0,
+    borderRadius: '0px 0px 32px 32px',
+  },
+};
 
 export default function Header() {
   const { user, emailVerified, hasProfile, loading, logout } = useAuth();
@@ -59,11 +95,24 @@ export default function Header() {
     }
   }, [logout, pathname, router]);
 
-  // Scroll handler
+  // Scroll handler with hysteresis so the header morph doesn't flicker
+  // when the user hovers around the threshold.
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
+    let frame = 0;
+    const compute = () => {
+      frame = 0;
+      const y = window.scrollY;
+      setScrolled((wasScrolled) => (wasScrolled ? y > 24 : y > 72));
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(compute);
+    };
+    frame = requestAnimationFrame(compute);
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
   }, []);
 
   // Cerrar dropdown al hacer clic fuera
@@ -145,12 +194,35 @@ export default function Header() {
     }
   };
 
-  const headerClass = `header${isLanding && !scrolled ? ' header--transparent' : ''}`;
+  const headerClass = `header${isLanding && !scrolled ? ' header--transparent' : ''}${isLanding && scrolled ? ' header--solid' : ''}`;
+  const headerSolid = !isLanding || scrolled;
 
 
   return (
     <>
       <header className={headerClass} id="site-header">
+        <motion.div
+          aria-hidden
+          className="header-morph"
+          initial={false}
+          animate={
+            reduce
+              ? { opacity: headerSolid ? 1 : 0 }
+              : headerSolid
+                ? isLanding && scrolled
+                  ? 'bloom'
+                  : 'solid'
+                : 'clear'
+          }
+          variants={reduce ? undefined : HEADER_MORPH_VARIANTS}
+          transition={
+            reduce
+              ? { duration: 0 }
+              : scrolled && isLanding
+                ? { duration: 0.72, times: [0, 0.22, 0.58, 0.8, 1], ease: EASE_OUT }
+                : { duration: 0.34, ease: EASE_IN, opacity: { duration: 0.18, delay: 0.1 } }
+          }
+        />
         <a href="#main-content" className="skip-to-content">Saltar al contenido</a>
 
         <div className="header-inner">
@@ -218,15 +290,15 @@ export default function Header() {
                         <motion.div
                           className="nav-user-dropdown is-open"
                           role="menu"
-                          initial={reduce ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.97 }}
-                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          initial={reduce ? { opacity: 0 } : { opacity: 0, y: 5, scale: 0.86, borderRadius: 30 }}
+                          animate={{ opacity: 1, y: 0, scale: 1, borderRadius: 20 }}
                           exit={
                             reduce
                               ? { opacity: 0 }
-                              : { opacity: 0, y: -4, scale: 0.98, transition: FADE_EXIT }
+                              : { opacity: 0, y: 3, scale: 0.9, borderRadius: 28, transition: FADE_EXIT }
                           }
                           transition={reduce ? { duration: 0 } : SPRING_POPOVER}
-                          style={{ transformOrigin: 'top right' }}
+                          style={{ transformOrigin: 'calc(100% - 24px) -6px' }}
                         >
                           <div className="nav-dropdown-header">
                             <VitaliaAvatar seed={user.uid} size={40} style={{ borderRadius: '50%' }} />
@@ -252,7 +324,7 @@ export default function Header() {
                               {...dropConfigHover.triggerProps}
                             >
                               <span className="nav-dropdown-item-icon" aria-hidden>
-                                <UserIcon ref={dropConfigHover.ref} size={16} />
+                                <UserIcon ref={dropConfigHover.ref} size={20} />
                               </span>
                               <span className="nav-dropdown-item-text">
                                 {!emailVerified
@@ -265,20 +337,20 @@ export default function Header() {
 
                             <Link className="nav-dropdown-item nav-dropdown-item--plan" href="/#premium" role="menuitem" onClick={() => setDropdownOpen(false)} {...dropPlanHover.triggerProps}>
                               <span className="nav-dropdown-item-icon nav-dropdown-item-icon--plan" aria-hidden>
-                                <StarIcon ref={dropPlanHover.ref} size={15} className="nav-plan-icon" />
+                                <StarIcon ref={dropPlanHover.ref} size={20} />
                               </span>
                               <span className="nav-dropdown-item-text">
                                 <span className="nav-dropdown-item-label">Mejorar plan</span>
                                 <span className="nav-dropdown-item-sub">Desbloquea más bienestar</span>
                               </span>
+                              <ChevronRightIcon size={16} className="nav-dropdown-item-chevron" aria-hidden />
                             </Link>
                           </div>
 
-                          <div className="nav-dropdown-divider" />
                           <div className="nav-dropdown-actions nav-dropdown-actions--footer">
                             <button className="nav-dropdown-item nav-dropdown-item--danger" role="menuitem" onClick={handleLogout} {...dropLogoutHover.triggerProps}>
                               <span className="nav-dropdown-item-icon nav-dropdown-item-icon--danger" aria-hidden>
-                                <LogOutIcon ref={dropLogoutHover.ref} size={16} />
+                                <LogOutIcon ref={dropLogoutHover.ref} size={20} />
                               </span>
                               <span className="nav-dropdown-item-text">Cerrar sesión</span>
                             </button>
