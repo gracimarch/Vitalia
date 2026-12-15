@@ -23,7 +23,7 @@ export default meta;
 type Story = StoryObj<typeof MoodCheckIn>;
 
 export const Interactive: Story = {
-  render: (args) => {
+  render: function Render(args) {
     const [mood, setMood] = useState<MoodValue | null>(args.mood);
     return <MoodCheckIn mood={mood} onSelect={setMood} />;
   },
@@ -31,7 +31,7 @@ export const Interactive: Story = {
 
 export const SelectedState: Story = {
   args: { mood: 'bien' },
-  render: (args) => {
+  render: function Render(args) {
     const [mood, setMood] = useState<MoodValue | null>(args.mood);
     return <MoodCheckIn mood={mood} onSelect={setMood} />;
   },

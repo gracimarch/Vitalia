@@ -45,7 +45,7 @@ export default meta;
 type Story = StoryObj<typeof Select>;
 
 export const Default: Story = {
-  render: (args) => {
+  render: function Render(args) {
     const [value, setValue] = useState('Argentina');
     return (
       <Select {...args} value={value} onValueChange={setValue}>
@@ -66,7 +66,7 @@ export const Default: Story = {
 
 export const PlaceholderAndError: Story = {
   args: { hasError: true },
-  render: (args) => {
+  render: function Render(args) {
     const [value, setValue] = useState('');
     return (
       <Select {...args} value={value} onValueChange={setValue}>

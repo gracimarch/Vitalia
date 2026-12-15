@@ -34,7 +34,7 @@ export default meta;
 type Story = StoryObj<typeof Toggle>;
 
 export const Interactive: Story = {
-  render: (args) => {
+  render: function Render(args) {
     const [checked, setChecked] = useState(args.checked);
     return <Toggle {...args} checked={checked} onChange={setChecked} />;
   },

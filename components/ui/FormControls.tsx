@@ -8,6 +8,7 @@ import {
   EyeIcon,
   EyeOffIcon,
 } from '@animateicons/react/lucide';
+import { SpringCheckIndicator, SpringRadioIndicator } from './SpringCheck';
 import './FormControls.css';
 
 export interface ChoiceOption {
@@ -274,9 +275,7 @@ export function ChoiceCards({
               checked={checked}
               onChange={() => onChange(option.value)}
             />
-            <span className="ui-choice-marker" aria-hidden>
-              {checked ? <CheckIcon size={12} isAnimated={false} /> : null}
-            </span>
+            <SpringRadioIndicator checked={checked} boxSize={20} className="ui-choice-marker--spring-radio" />
             <span className="ui-choice-body">
               <span className="ui-choice-title">{option.label}</span>
               {option.description ? (
@@ -371,12 +370,12 @@ export function CheckboxCards({
               checked={checked}
               onChange={() => onToggle(option.value)}
             />
-            <span
-              className="ui-choice-marker ui-choice-marker--square"
-              aria-hidden
-            >
-              {checked ? <CheckIcon size={12} isAnimated={false} /> : null}
-            </span>
+            <SpringCheckIndicator
+              checked={checked}
+              boxSize={20}
+              boxRadius={6}
+              className="ui-choice-marker--spring"
+            />
             <span className="ui-choice-body">
               <span className="ui-choice-title">{option.label}</span>
               {option.description ? (
@@ -422,9 +421,12 @@ export function CheckboxChips({
               checked={checked}
               onChange={() => onToggle(option.value)}
             />
-            <span className="ui-chip-marker" aria-hidden>
-              {checked ? <CheckIcon size={11} isAnimated={false} /> : null}
-            </span>
+            <SpringCheckIndicator
+              checked={checked}
+              boxSize={16}
+              boxRadius={5}
+              className="ui-chip-marker--spring"
+            />
             {option.label}
           </label>
         );

@@ -12,15 +12,12 @@
   display: flex;
   flex-direction: column;
   padding: 20px;
-  background: #ffffff;
+  background: var(--surface, #ffffff);
   border-radius: 28px;
   corner-shape: squircle;
   text-decoration: none;
   color: inherit;
-  box-shadow:
-    0 0 0 1px rgba(0, 0, 0, 0.04),
-    0 12px 36px -10px rgba(0, 0, 0, 0.08),
-    0 4px 12px -4px rgba(0, 0, 0, 0.04);
+  box-shadow: var(--elevation-1);
   transition:
     transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1);
@@ -28,10 +25,7 @@
 
 .blog-article-card:hover {
   transform: translateY(-4px);
-  box-shadow:
-    0 0 0 1px rgba(0, 0, 0, 0.05),
-    0 20px 44px -10px rgba(0, 0, 0, 0.11),
-    0 8px 18px -4px rgba(0, 0, 0, 0.05);
+  box-shadow: var(--elevation-2);
 }
 
 .blog-article-card:focus-visible {
@@ -148,4 +142,28 @@
 
 .blog-article-card:hover .blog-article-card-cta .ui-atom-pill-icon {
   transform: translateX(3px);
+}
+
+[data-theme="dark"] .blog-article-card {
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--elevation-1);
+}
+
+[data-theme="dark"] .blog-article-card:hover {
+  border-color: var(--border-default);
+  box-shadow: var(--elevation-2);
+}
+
+[data-theme="dark"] .blog-article-card-category {
+  background: rgba(164, 114, 224, 0.2);
+  color: var(--purple-ink);
+}
+
+[data-theme="dark"] .blog-article-card-excerpt {
+  color: var(--text-muted);
+}
+
+[data-theme="dark"] .blog-article-card-time {
+  color: var(--text-muted);
 }

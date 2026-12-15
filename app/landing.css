@@ -668,3 +668,24 @@
   border-radius: var(--radius-sm);
   corner-shape: squircle;
 }
+
+[data-theme="dark"] .pricing-card--featured {
+  box-shadow: 0 8px 30px rgba(164, 114, 224, 0.18), var(--elevation-1);
+}
+
+[data-theme="dark"] .pricing-card-badge {
+  background: rgba(164, 114, 224, 0.18);
+  color: var(--purple-ink);
+}
+
+[data-theme="dark"] .pricing-card-cta--primary {
+  background: var(--purple-dark);
+  border-color: var(--purple-dark);
+  color: #ffffff;
+}
+
+[data-theme="dark"] .pricing-card-cta--primary:hover {
+  background: #8a54c9;
+  border-color: #8a54c9;
+  color: #ffffff;
+}

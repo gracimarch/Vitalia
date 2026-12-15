@@ -45,11 +45,13 @@ export function ProfileSection({
   return (
     <section className={`profile-section profile-section--${tone}`}>
       <header className="profile-section-head">
-        <span className="profile-section-icon" aria-hidden>
-          {icon}
-        </span>
         <div className="profile-section-copy">
-          <h3 className="profile-section-title">{title}</h3>
+          <h3 className="profile-section-title">
+            <span className="profile-section-title-icon" aria-hidden>
+              {icon}
+            </span>
+            {title}
+          </h3>
           {description ? (
             <p className="profile-section-desc">{description}</p>
           ) : null}

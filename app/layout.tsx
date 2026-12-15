@@ -11,6 +11,7 @@ import NavigationHistory from '@/components/layout/NavigationHistory';
 import BackToEspacio from '@/components/layout/BackToEspacio';
 import CookieConsent from '@/components/consent/CookieConsent';
 import ConsentAnalytics from '@/components/analytics/ConsentAnalytics';
+import ThemeSync from '@/components/layout/ThemeSync';
 import '@/styles/globals.css';
 
 const inter = Inter({
@@ -77,12 +78,40 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const themeInitScript = `
+    (function() {
+      try {
+        var pref = 'system';
+        var match = document.cookie.match(/(?:^|; )vitalia_consent=([^;]*)/);
+        if (match && match[1]) {
+          var consent = JSON.parse(decodeURIComponent(match[1]));
+          if (consent && consent.preferences === true) {
+            var stored = window.localStorage.getItem('vitalia-theme');
+            if (stored === 'light' || stored === 'dark' || stored === 'system') {
+              pref = stored;
+            }
+          }
+        }
+        var resolved = pref === 'system'
+          ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+          : pref;
+        var root = document.documentElement;
+        root.dataset.theme = resolved;
+        root.dataset.themePreference = pref;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', resolved === 'dark' ? '#131215' : '#B571DE');
+      } catch (e) {}
+    })();
+  `;
+
   return (
-    <html lang="es" className={`${inter.variable} ${zillaSlab.variable}`} style={{ scrollBehavior: 'smooth' }}>
+    <html lang="es" className={`${inter.variable} ${zillaSlab.variable}`} style={{ scrollBehavior: 'smooth' }} suppressHydrationWarning>
       <head>
         <meta name="theme-color" content="#B571DE" />
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body>
+        <ThemeSync />
         <AuthProvider>
           <NavigationHistory />
           <BackToEspacio />

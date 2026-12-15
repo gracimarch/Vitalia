@@ -177,7 +177,8 @@ function RegisterForm({
 
   return (
     <main className="auth-page">
-      <div className="auth-card auth-card--wide auth-card--compact">
+      <div className="auth-shell">
+        <div className="auth-card auth-card--wide auth-card--compact">
         {/* Left panel */}
         <aside className="auth-left" aria-hidden="true">
           <HeroBotanicalLandscape
@@ -304,21 +305,22 @@ function RegisterForm({
                 ¿Ya tienes una cuenta?{" "}
                 <Link href="/iniciar-sesion">Iniciar sesión</Link>
               </p>
-
-              <p className="auth-legal-note auth-legal-note--footer">
-                Al crear una cuenta, aceptas nuestros{" "}
-                <Link href="/terminos" target="_blank" rel="noopener noreferrer">
-                  Términos y Condiciones
-                </Link>{" "}
-                y nuestra{" "}
-                <Link href="/privacidad" target="_blank" rel="noopener noreferrer">
-                  Política de Privacidad
-                </Link>
-                .
-              </p>
             </div>
           </form>
         </section>
+        </div>
+
+        <p className="auth-legal-note auth-legal-note--footer auth-legal-note--outside">
+          Al crear una cuenta, aceptas nuestros{" "}
+          <Link href="/terminos" target="_blank" rel="noopener noreferrer">
+            Términos y Condiciones
+          </Link>{" "}
+          y nuestra{" "}
+          <Link href="/privacidad" target="_blank" rel="noopener noreferrer">
+            Política de Privacidad
+          </Link>
+          .
+        </p>
       </div>
 
       {isLocalDev() && (

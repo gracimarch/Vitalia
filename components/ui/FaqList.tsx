@@ -73,11 +73,11 @@ const FAQItem = React.memo(function FAQItem({
           aspectRatio: 'unset',
           minHeight: 'unset',
           height: 'auto',
-          backgroundColor: '#FFFFFF',
-          color: '#333',
+          backgroundColor: 'var(--surface)',
+          color: 'var(--text-primary)',
           overflow: 'hidden',
           padding: 0,
-          border: '1px solid rgba(0,0,0,0.08)',
+          border: '1px solid var(--border-default)',
           '--glow-x': '50%',
           '--glow-y': '50%',
           '--glow-intensity': '0',
@@ -93,7 +93,7 @@ const FAQItem = React.memo(function FAQItem({
             border: 'none',
             zIndex: 2,
             position: 'relative',
-            color: '#000',
+            color: 'var(--text-primary)',
             fontWeight: 600,
             width: '100%',
             textAlign: 'left',
@@ -113,7 +113,7 @@ const FAQItem = React.memo(function FAQItem({
           <div
             className="answer"
             style={{
-              color: '#000',
+              color: 'var(--text-secondary)',
               padding: '0 1.5rem 1.35rem 1.5rem',
               lineHeight: '1.6',
               fontSize: '1.05rem',

@@ -64,14 +64,14 @@ export default meta;
 type Story = StoryObj<typeof ChoiceCards>;
 
 export const SingleChoiceCards: Story = {
-  render: (args) => {
+  render: function Render(args) {
     const [val, setVal] = useState(args.value);
     return <ChoiceCards {...args} value={val} onChange={setVal} />;
   },
 };
 
 export const SingleChoicePills: Story = {
-  render: () => {
+  render: function Render() {
     const [val, setVal] = useState('energia');
     return (
       <ChoicePills
@@ -85,7 +85,7 @@ export const SingleChoicePills: Story = {
 };
 
 export const MultiCheckboxCards: Story = {
-  render: () => {
+  render: function Render() {
     const [vals, setVals] = useState(['estres', 'sueno']);
     const toggle = (v: string) =>
       setVals((prev) =>
@@ -103,7 +103,7 @@ export const MultiCheckboxCards: Story = {
 };
 
 export const MultiCheckboxChips: Story = {
-  render: () => {
+  render: function Render() {
     const [vals, setVals] = useState(['estres']);
     const toggle = (v: string) =>
       setVals((prev) =>

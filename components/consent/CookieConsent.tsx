@@ -1,25 +1,81 @@
-'use client';
+"use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import Link from 'next/link';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { FADE_EXIT, SPRING_MODAL } from '@/lib/ease';
 import {
-  CookieIcon,
-  LockIcon,
-  ShieldCheckIcon,
-  XIcon,
-} from '@animateicons/react/lucide';
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import Link from "next/link";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import {
+  FADE_BASE,
+  FADE_EXIT,
+  SPRING_COLLAPSE,
+  SPRING_MODAL,
+} from "@/lib/ease";
+import { ChevronDownIcon, CookieIcon, XIcon } from "@animateicons/react/lucide";
 import {
   getConsentServerSnapshot,
   getConsentSnapshot,
   saveConsent,
   subscribeConsent,
   subscribeOpenCookieSettings,
-} from '@/lib/consent';
-import { Button } from '@/components/ui/Button';
-import { Toggle } from '@/components/ui/FormControls';
-import './CookieConsent.css';
+} from "@/lib/consent";
+import { Button } from "@/components/ui/Button";
+import "./CookieConsent.css";
+
+interface CategoryRowProps {
+  id: string;
+  title: string;
+  description: string;
+  note?: string;
+  badge?: string;
+  checked: boolean;
+  disabled?: boolean;
+  onChange?: (checked: boolean) => void;
+}
+
+function CategoryRow({
+  id,
+  title,
+  description,
+  note,
+  badge,
+  checked,
+  disabled = false,
+  onChange,
+}: CategoryRowProps) {
+  return (
+    <div className={`cookie-cat${disabled ? " is-locked" : ""}`}>
+      <div className="cookie-cat-copy">
+        <div className="cookie-cat-head">
+          <label className="cookie-cat-title" htmlFor={id}>
+            {title}
+          </label>
+          {badge ? <span className="cookie-cat-badge">{badge}</span> : null}
+        </div>
+        <p className="cookie-cat-desc">{description}</p>
+        {note ? <p className="cookie-cat-note">{note}</p> : null}
+      </div>
+      <label className="cookie-switch" htmlFor={id}>
+        <input
+          id={id}
+          type="checkbox"
+          role="switch"
+          checked={checked}
+          disabled={disabled}
+          onChange={(event) => onChange?.(event.target.checked)}
+        />
+        <span className="cookie-switch-track" aria-hidden>
+          <span className="cookie-switch-thumb" />
+        </span>
+      </label>
+    </div>
+  );
+}
 
 export default function CookieConsent() {
   const reduce = useReducedMotion() ?? false;
@@ -29,87 +85,66 @@ export default function CookieConsent() {
     getConsentServerSnapshot,
   );
 
-  const [modalOpen, setModalOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [preferencesExpanded, setPreferencesExpanded] = useState(false);
   const [preferencesDraft, setPreferencesDraft] = useState(false);
   const [analyticsDraft, setAnalyticsDraft] = useState(false);
 
-  const modalCardRef = useRef<HTMLDivElement>(null);
-  const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const cardRef = useRef<HTMLElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const preferencesPanelId = useId();
 
-  const openModal = () => {
+  const restoreFocus = useCallback(() => {
+    previousFocusRef.current?.focus();
+    previousFocusRef.current = null;
+  }, []);
+
+  const openSettings = useCallback(() => {
     const current = getConsentSnapshot();
     setPreferencesDraft(current?.preferences ?? false);
     setAnalyticsDraft(current?.analytics ?? false);
-    if (typeof document !== 'undefined') {
+    if (typeof document !== "undefined") {
       previousFocusRef.current = document.activeElement as HTMLElement | null;
     }
-    setModalOpen(true);
-  };
-
-  const closeModal = () => {
-    setModalOpen(false);
-    previousFocusRef.current?.focus();
-    previousFocusRef.current = null;
-  };
-
-  useEffect(() => {
-    return subscribeOpenCookieSettings(() => {
-      openModal();
-    });
+    setPreferencesExpanded(true);
+    setSettingsOpen(true);
   }, []);
 
   useEffect(() => {
-    if (!modalOpen) {
-      document.body.classList.remove('consent-scroll-lock');
-      return;
-    }
+    return subscribeOpenCookieSettings(() => {
+      openSettings();
+    });
+  }, [openSettings]);
 
-    document.body.classList.add('consent-scroll-lock');
-    closeBtnRef.current?.focus();
+  useEffect(() => {
+    if (!settingsOpen) return;
+
+    cardRef.current?.focus();
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        closeModal();
-        return;
-      }
-
-      if (event.key === 'Tab' && modalCardRef.current) {
-        const focusable = Array.from(
-          modalCardRef.current.querySelectorAll<HTMLElement>(
-            'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
-          ),
-        ).filter((el) => el.offsetParent !== null);
-
-        if (focusable.length === 0) return;
-        const first = focusable[0];
-        const last = focusable[focusable.length - 1];
-
-        if (event.shiftKey && document.activeElement === first) {
-          event.preventDefault();
-          last.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
-          event.preventDefault();
-          first.focus();
-        }
-      }
+      if (event.key !== "Escape") return;
+      setSettingsOpen(false);
+      restoreFocus();
     };
 
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.body.classList.remove('consent-scroll-lock');
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [modalOpen]);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [settingsOpen, restoreFocus]);
+
+  const dismissCard = useCallback(() => {
+    if (!settingsOpen) return;
+    setSettingsOpen(false);
+    restoreFocus();
+  }, [settingsOpen, restoreFocus]);
 
   const handleAcceptAll = () => {
     saveConsent({ preferences: true, analytics: true });
-    if (modalOpen) closeModal();
+    dismissCard();
   };
 
   const handleRejectOptional = () => {
     saveConsent({ preferences: false, analytics: false });
-    if (modalOpen) closeModal();
+    dismissCard();
   };
 
   const handleSaveCustom = () => {
@@ -117,231 +152,162 @@ export default function CookieConsent() {
       preferences: preferencesDraft,
       analytics: analyticsDraft,
     });
-    closeModal();
+    dismissCard();
   };
 
-  const showBanner = consent === null && !modalOpen;
+  const showCard = consent === null || settingsOpen;
+  const canDismissWithoutSaving = consent !== null && settingsOpen;
 
   return (
-    <>
-      <AnimatePresence>
-      {showBanner ? (
+    <AnimatePresence>
+      {showCard ? (
         <motion.aside
-          className="cookie-banner"
-          role="region"
-          aria-label="Aviso de cookies y privacidad"
+          ref={cardRef}
+          className="cookie-card"
+          role="dialog"
+          aria-modal="false"
+          aria-label="Configuración de cookies y privacidad"
+          tabIndex={-1}
           initial={reduce ? { opacity: 0 } : { opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={reduce ? { opacity: 0 } : { opacity: 0, y: 16, transition: FADE_EXIT }}
+          exit={
+            reduce
+              ? { opacity: 0 }
+              : { opacity: 0, y: 16, transition: FADE_EXIT }
+          }
           transition={reduce ? { duration: 0 } : SPRING_MODAL}
         >
-          <div className="cookie-banner-main">
-            <span className="cookie-banner-icon" aria-hidden>
-              <CookieIcon size={20} />
-            </span>
-            <div className="cookie-banner-copy">
-              <h2 className="cookie-banner-title">Tu privacidad en Vitalia</h2>
-              <p className="cookie-banner-desc">
-                Usamos cookies necesarias para mantener tu sesión y proteger tu
-                cuenta. Con tu permiso, también podemos recordar tus preferencias
-                en este dispositivo y recopilar estadísticas de uso para mejorar
-                Vitalia.{' '}
-                <Link href="/privacidad#cookies" className="cookie-banner-link">
-                  Ver política de privacidad
-                </Link>
-              </p>
-            </div>
-          </div>
-
-          <div className="cookie-banner-actions">
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              shape="pill"
-              onClick={handleRejectOptional}
-            >
-              Rechazar opcionales
-            </Button>
-            <Button
-              type="button"
-              variant="soft"
-              size="sm"
-              shape="pill"
-              onClick={openModal}
-            >
-              Personalizar
-            </Button>
-            <Button
-              type="button"
-              variant="primary"
-              size="sm"
-              shape="pill"
-              onClick={handleAcceptAll}
-            >
-              Aceptar todo
-            </Button>
-          </div>
-        </motion.aside>
-      ) : null}
-      </AnimatePresence>
-
-      <AnimatePresence>
-      {modalOpen ? (
-        <motion.div
-          className="cookie-modal"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="cookie-modal-title"
-          aria-describedby="cookie-modal-subtitle"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={reduce ? { duration: 0 } : { duration: 0.2 }}
-        >
-          <motion.div
-            className="cookie-modal-backdrop"
-            onClick={closeModal}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={reduce ? { duration: 0 } : { duration: 0.2 }}
-          />
-          <motion.div
-            className="cookie-modal-card"
-            ref={modalCardRef}
-            initial={reduce ? { opacity: 0 } : { opacity: 0, y: 14, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={reduce ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.98, transition: FADE_EXIT }}
-            transition={reduce ? { duration: 0 } : SPRING_MODAL}
-          >
-            <header className="cookie-modal-head">
-              <div className="cookie-modal-head-copy">
-                <span className="cookie-banner-icon" aria-hidden>
-                  <ShieldCheckIcon size={20} />
+          <header className="cookie-card-head">
+            <div className="cookie-card-head-top">
+              <div className="cookie-card-title-row">
+                <span className="cookie-card-icon" aria-hidden>
+                  <CookieIcon size={20} />
                 </span>
                 <div>
-                  <h2 className="cookie-modal-title" id="cookie-modal-title">
-                    Configuración de cookies y privacidad
-                  </h2>
-                  <p className="cookie-modal-subtitle" id="cookie-modal-subtitle">
-                    Elige qué categorías opcionales quieres permitir. Puedes
-                    cambiar o retirar tu consentimiento en cualquier momento.
-                  </p>
+                  <p className="cookie-card-eyebrow">Privacidad</p>
+                  <h2 className="cookie-card-title">Tu privacidad en Vitalia</h2>
                 </div>
               </div>
-              <button
-                ref={closeBtnRef}
-                type="button"
-                className="cookie-modal-close"
-                aria-label="Cerrar configuración de cookies"
-                onClick={closeModal}
-              >
-                <XIcon size={18} aria-hidden />
-              </button>
-            </header>
-
-            <div className="cookie-modal-body">
-              <section
-                className="cookie-category cookie-category--locked"
-                aria-labelledby="cookie-cat-necessary"
-              >
-                <div className="cookie-category-head">
-                  <div className="cookie-category-label">
-                    <span className="cookie-category-icon" aria-hidden>
-                      <LockIcon size={16} />
-                    </span>
-                    <h3 className="cookie-category-title" id="cookie-cat-necessary">
-                      Necesarias
-                    </h3>
-                    <span className="cookie-category-badge">Siempre activas</span>
-                  </div>
-                </div>
-                <p className="cookie-category-desc">
-                  Permiten el funcionamiento básico de Vitalia, gestionar tu
-                  sesión y guardar tus preferencias de consentimiento. Son
-                  indispensables para utilizar la plataforma.
-                </p>
-              </section>
-
-              <section
-                className="cookie-category"
-                aria-label="Categoría Preferencias"
-              >
-                <Toggle
-                  id="consent-toggle-preferences"
-                  title="Preferencias"
-                  description="Permiten recordar ajustes de personalización en este dispositivo."
-                  checked={preferencesDraft}
-                  onChange={setPreferencesDraft}
-                />
-              </section>
-
-              <section
-                className="cookie-category"
-                aria-label="Categoría Analítica"
-              >
-                <Toggle
-                  id="consent-toggle-analytics"
-                  title="Analítica"
-                  description="Nos permite conocer cómo se utiliza Vitalia mediante estadísticas generales de uso, para evaluar su funcionamiento y mejorar la experiencia."
-                  checked={analyticsDraft}
-                  onChange={setAnalyticsDraft}
-                />
-                <p className="cookie-category-desc">
-                  No utilizamos esta categoría para recopilar información personal
-                  ni contenido ingresado por las personas usuarias.
-                </p>
-              </section>
-
-              <p className="cookie-modal-note">
-                Más información en nuestra{' '}
-                <Link
-                  href="/privacidad#cookies"
-                  className="cookie-banner-link"
-                  onClick={closeModal}
+              {canDismissWithoutSaving ? (
+                <button
+                  type="button"
+                  className="cookie-card-close"
+                  onClick={dismissCard}
+                  aria-label="Cerrar configuración de cookies"
                 >
-                  Política de Privacidad
-                </Link>
-                .
-              </p>
+                  <XIcon size={18} aria-hidden />
+                </button>
+              ) : null}
             </div>
+            <p className="cookie-card-desc">
+              Usamos cookies necesarias para que Vitalia funcione y proteja tu
+              cuenta. Con tu permiso, también recordamos tus preferencias y
+              medimos el uso de forma agregada para mejorar la experiencia.{" "}
+              <Link href="/privacidad#cookies" className="cookie-card-link">
+                Política de privacidad
+              </Link>
+            </p>
+          </header>
 
-            <footer className="cookie-modal-footer">
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                shape="pill"
-                onClick={handleRejectOptional}
+          <AnimatePresence initial={false}>
+            {preferencesExpanded ? (
+              <motion.div
+                key="cookie-preferences"
+                id={preferencesPanelId}
+                className="cookie-card-preferences"
+                initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                animate={{ height: "auto", opacity: 1 }}
+                exit={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                transition={reduce ? { duration: 0 } : SPRING_COLLAPSE}
               >
-                Rechazar opcionales
-              </Button>
-              <div className="cookie-modal-footer-right">
+                <motion.div
+                  className="cookie-preferences-inner"
+                  initial={reduce ? false : { opacity: 0, y: -6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={
+                    reduce
+                      ? { opacity: 0 }
+                      : { opacity: 0, y: -4, transition: FADE_EXIT }
+                  }
+                  transition={reduce ? { duration: 0 } : FADE_BASE}
+                >
+                  <CategoryRow
+                    id="consent-toggle-necessary"
+                    title="Necesarias"
+                    badge="Siempre activas"
+                    description="Permiten el funcionamiento básico de Vitalia, gestionar tu sesión y guardar tus preferencias de consentimiento. Son indispensables para utilizar la plataforma."
+                    checked
+                    disabled
+                  />
+
+                  <CategoryRow
+                    id="consent-toggle-preferences"
+                    title="Preferencias"
+                    description="Permiten recordar ajustes de personalización en este dispositivo."
+                    checked={preferencesDraft}
+                    onChange={setPreferencesDraft}
+                  />
+
+                  <CategoryRow
+                    id="consent-toggle-analytics"
+                    title="Analítica"
+                    description="Nos permite conocer cómo se utiliza Vitalia mediante estadísticas generales de uso, para evaluar su funcionamiento y mejorar la experiencia."
+                    note="No utilizamos esta categoría para recopilar información personal ni contenido ingresado por las personas usuarias."
+                    checked={analyticsDraft}
+                    onChange={setAnalyticsDraft}
+                  />
+                </motion.div>
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
+
+          <footer className="cookie-card-foot">
+            <button
+              type="button"
+              className="cookie-preferences-toggle"
+              aria-expanded={preferencesExpanded}
+              aria-controls={preferencesPanelId}
+              onClick={() => setPreferencesExpanded((open) => !open)}
+            >
+              Preferencias
+              <ChevronDownIcon size={16} aria-hidden />
+            </button>
+
+            <div className="cookie-card-actions">
+              {preferencesExpanded ? (
                 <Button
                   type="button"
-                  variant="soft"
-                  size="sm"
+                  variant="ghost"
+                  size="lg"
                   shape="pill"
                   onClick={handleSaveCustom}
                 >
                   Guardar preferencias
                 </Button>
+              ) : (
                 <Button
                   type="button"
-                  variant="primary"
-                  size="sm"
+                  variant="ghost"
+                  size="lg"
                   shape="pill"
-                  onClick={handleAcceptAll}
+                  onClick={handleRejectOptional}
                 >
-                  Aceptar todo
+                  Rechazar opcionales
                 </Button>
-              </div>
-            </footer>
-          </motion.div>
-        </motion.div>
+              )}
+              <Button
+                type="button"
+                variant="primary"
+                size="lg"
+                shape="pill"
+                onClick={handleAcceptAll}
+              >
+                Aceptar todo
+              </Button>
+            </div>
+          </footer>
+        </motion.aside>
       ) : null}
-      </AnimatePresence>
-    </>
+    </AnimatePresence>
   );
 }

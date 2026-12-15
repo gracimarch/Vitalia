@@ -91,7 +91,7 @@
 }
 
 .ui-btn--gradient {
-  color: var(--surface-white);
+  color: var(--white);
   background: linear-gradient(135deg, var(--purple), var(--purple-dark));
   box-shadow: 0 6px 18px rgba(123, 70, 184, 0.24);
 }
@@ -104,7 +104,7 @@
 .ui-btn--secondary {
   background: transparent;
   color: var(--purple);
-  border: 1.5px solid var(--purple);
+  border: 1px solid rgba(123, 70, 184, 0.45);
 }
 
 .ui-btn--secondary:hover:not(:disabled) {
@@ -125,34 +125,72 @@
   transform: translateY(-1px);
 }
 
+[data-theme="dark"] .ui-btn--primary {
+  background: var(--purple-dark);
+  color: var(--white);
+  box-shadow: 0 6px 24px rgba(123, 70, 184, 0.36);
+}
+
+[data-theme="dark"] .ui-btn--primary:hover:not(:disabled) {
+  background: #8a54c9;
+  box-shadow: 0 10px 30px rgba(164, 114, 224, 0.38);
+}
+
+[data-theme="dark"] .ui-btn--gradient {
+  background: linear-gradient(135deg, #8a54c9, var(--purple-dark));
+}
+
+[data-theme="dark"] .ui-btn--secondary:hover:not(:disabled) {
+  background: rgba(164, 114, 224, 0.16);
+}
+
+[data-theme="dark"] .ui-btn--soft {
+  background: rgba(164, 114, 224, 0.14);
+  border-color: rgba(164, 114, 224, 0.28);
+  color: var(--purple-ink);
+}
+
+[data-theme="dark"] .ui-btn--soft:hover:not(:disabled) {
+  background: rgba(164, 114, 224, 0.24);
+  border-color: var(--purple);
+}
+
+[data-theme="dark"] .ui-btn--ghost:hover:not(:disabled) {
+  background: rgba(164, 114, 224, 0.12);
+}
+
+[data-theme="dark"] .ui-btn--danger:hover:not(:disabled) {
+  background: rgba(248, 113, 113, 0.14);
+}
+
 .ui-btn--ghost {
-  border: 1.5px solid var(--purple-border);
+  border: 1px solid var(--border-default);
   background: var(--surface-white);
   color: var(--text-color);
 }
 
 .ui-btn--ghost:hover:not(:disabled) {
-  border-color: var(--purple);
+  border-color: rgba(123, 70, 184, 0.3);
   color: var(--purple);
   background: rgba(123, 70, 184, 0.04);
 }
 
 .ui-btn--danger {
-  border: 1.5px solid rgba(215, 58, 58, 0.35);
+  border: 1px solid rgba(215, 58, 58, 0.28);
   background: transparent;
   color: var(--color-danger);
 }
 
 .ui-btn--danger:hover:not(:disabled) {
   background: rgba(215, 58, 58, 0.07);
-  border-color: var(--color-danger);
+  border-color: rgba(215, 58, 58, 0.5);
 }
 
 .ui-btn-spinner {
   width: 16px;
   height: 16px;
   border: 2.5px solid rgba(255, 255, 255, 0.35);
-  border-top-color: var(--surface-white);
+  border-top-color: var(--white);
   border-radius: 50%;
   animation: uiBtnSpin 0.7s linear infinite;
   flex-shrink: 0;

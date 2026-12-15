@@ -24,9 +24,7 @@
   display: flex;
   flex-direction: column;
   padding: 22px;
-  box-shadow:
-    0 0 0 1px rgba(0, 0, 0, 0.045),
-    0 12px 32px -10px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--elevation-1);
 }
 
 .blog-featured-skeleton-body {
@@ -76,9 +74,7 @@
   corner-shape: squircle;
   overflow: hidden;
   position: relative;
-  box-shadow:
-    0 0 0 1px rgba(0, 0, 0, 0.045),
-    0 12px 32px -10px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--elevation-1);
   transition:
     transform 0.34s var(--ease-spring),
     box-shadow 0.34s var(--ease-spring);
@@ -86,9 +82,7 @@
 
 .blog-featured-card:hover {
   transform: translateY(-3px);
-  box-shadow:
-    0 0 0 1px rgba(0, 0, 0, 0.06),
-    0 18px 42px -10px rgba(0, 0, 0, 0.11);
+  box-shadow: var(--elevation-2);
 }
 
 .blog-featured-card:focus-visible {
@@ -173,7 +167,7 @@
 .blog-featured-excerpt {
   font-size: 0.875rem;
   font-weight: 400;
-  color: #737373;
+  color: var(--text-muted, #737373);
   line-height: 1.55;
   margin: 0;
   display: -webkit-box;
@@ -246,9 +240,9 @@
 .blog-search-input {
   width: 100%;
   padding: 8px 14px 8px 36px;
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--border-default, rgba(0, 0, 0, 0.08));
   border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.85);
+  background: var(--glass-chip-bg, rgba(255, 255, 255, 0.85));
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   font-size: 0.84rem;
@@ -317,4 +311,26 @@
     flex: 1;
     max-width: 280px;
   }
+}
+
+[data-theme="dark"] .blog-featured-skeleton,
+[data-theme="dark"] .blog-featured-card {
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--elevation-1);
+}
+
+[data-theme="dark"] .blog-featured-card:hover {
+  border-color: var(--border-default);
+  box-shadow: var(--elevation-2);
+}
+
+[data-theme="dark"] .blog-search-input {
+  background: var(--surface);
+  border-color: var(--border-default);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .blog-search-input:focus {
+  background: var(--surface-raised);
+  border-color: var(--purple);
 }
