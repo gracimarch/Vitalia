@@ -134,7 +134,6 @@
     border-radius: 12px;
     corner-shape: squircle;
     border: 1px solid rgba(181, 113, 222, 0.18);
-    border-left: 3px solid var(--purple-light);
 }
 
 /* ── Table of Contents ── */
@@ -308,7 +307,6 @@
     gap: 1rem;
     background: rgba(128, 202, 205, 0.08);
     border: 1px solid rgba(128, 202, 205, 0.3);
-    border-left: 3px solid var(--cyan);
     padding: 1.125rem 1.5rem;
     border-radius: 12px;
     corner-shape: squircle;
@@ -475,4 +473,71 @@
     .legal-toc {
         padding: 1.5rem;
     }
+}
+
+/* ── Dark Mode ────────────────────────────────────────────────── */
+[data-theme="dark"] .legal-hero {
+    border-bottom-color: var(--border-subtle);
+}
+
+[data-theme="dark"] .legal-hero-badge {
+    background: rgba(164, 114, 224, 0.14);
+    border-color: var(--purple-border);
+    color: var(--purple-ink);
+}
+
+[data-theme="dark"] .legal-hero-title,
+[data-theme="dark"] .legal-section-title {
+    color: var(--text-primary);
+}
+
+[data-theme="dark"] .legal-section-title {
+    border-bottom-color: var(--border-subtle);
+}
+
+[data-theme="dark"] .legal-subsection-title {
+    color: var(--purple-light);
+}
+
+[data-theme="dark"] .legal-toc {
+    background: var(--surface);
+    border-color: var(--border-subtle);
+    box-shadow: var(--elevation-1);
+}
+
+[data-theme="dark"] .legal-table-wrapper {
+    background: var(--surface);
+    border-color: var(--border-default);
+    box-shadow: var(--elevation-1);
+}
+
+[data-theme="dark"] .legal-table th {
+    color: var(--purple-ink);
+}
+
+[data-theme="dark"] .legal-table td {
+    color: var(--text-secondary);
+    border-bottom-color: var(--border-subtle);
+}
+
+[data-theme="dark"] .legal-table tbody tr:nth-child(even) td {
+    background: rgba(255, 255, 255, 0.025);
+}
+
+[data-theme="dark"] .legal-table tbody tr:hover td {
+    background: rgba(164, 114, 224, 0.08);
+}
+
+[data-theme="dark"] .legal-contact-btn {
+    background: var(--purple-dark);
+    color: var(--white);
+}
+
+[data-theme="dark"] .legal-contact-btn:hover {
+    background: #8a54c9;
+    color: var(--white);
+}
+
+[data-theme="dark"] .legal-also {
+    border-top-color: var(--border-subtle);
 }

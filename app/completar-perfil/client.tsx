@@ -39,6 +39,7 @@ import {
 } from "@/lib/user-profile";
 import { Button } from "@/components/ui/Button";
 import { FieldError, TextInput } from "@/components/ui/FormControls";
+import { SpringCheckIndicator } from "@/components/ui/SpringCheck";
 import HeroBotanicalLandscape from "@/components/ui/HeroBotanicalLandscape";
 import { useIconHover } from "@animateicons/react";
 import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, ChevronDownIcon } from "@animateicons/react/lucide";
@@ -139,8 +140,9 @@ function Choice({
   checked: boolean;
   onChange: () => void;
 }) {
+  const isCheckbox = type === "checkbox";
   return (
-    <label className="reg-choice" htmlFor={id}>
+    <label className={`reg-choice${isCheckbox ? " reg-choice--checkbox" : ""}`} htmlFor={id}>
       <input
         type={type}
         id={id}
@@ -148,7 +150,16 @@ function Choice({
         value={value}
         checked={checked}
         onChange={onChange}
+        className={isCheckbox ? "reg-choice-native-input" : undefined}
       />
+      {isCheckbox ? (
+        <SpringCheckIndicator
+          checked={checked}
+          boxSize={18}
+          boxRadius={5}
+          className="reg-choice-indicator"
+        />
+      ) : null}
       <span className="reg-choice-body">
         <span className={description ? "reg-choice-label" : undefined}>
           {label}
@@ -212,7 +223,9 @@ export default function CompletarPerfilClient() {
     const first = user.displayName.trim().split(/\s+/)[0] ?? "";
     if (first) {
       prefilledNameRef.current = true;
-      setData((prev) => (prev.firstName ? prev : { ...prev, firstName: first }));
+      queueMicrotask(() => {
+        setData((prev) => (prev.firstName ? prev : { ...prev, firstName: first }));
+      });
     }
   }, [user?.displayName]);
 

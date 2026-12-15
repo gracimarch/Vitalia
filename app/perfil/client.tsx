@@ -151,11 +151,6 @@ function ProfileSkeleton() {
       <div className="profile-container" aria-busy="true" aria-live="polite">
         <span className="profile-sr-only">Cargando tu perfil…</span>
         <div className="profile-skeleton profile-skeleton--hero" />
-        <div className="profile-skeleton-stats">
-          <div className="profile-skeleton profile-skeleton--stat" />
-          <div className="profile-skeleton profile-skeleton--stat" />
-          <div className="profile-skeleton profile-skeleton--stat" />
-        </div>
         <div className="profile-skeleton profile-skeleton--tabs" />
         <div className="profile-skeleton-panel">
           <div className="profile-skeleton profile-skeleton--title" />
@@ -173,46 +168,6 @@ function ProfileSkeleton() {
   );
 }
 
-function ProfileTabButton({
-  tab,
-  selected,
-  tabDirty,
-  onSelect,
-  onKeyDown,
-}: {
-  tab: (typeof TABS)[number];
-  selected: boolean;
-  tabDirty: boolean;
-  onSelect: () => void;
-  onKeyDown: (event: React.KeyboardEvent<HTMLButtonElement>) => void;
-}) {
-  const tabHover = useIconHover();
-  const Icon = tab.Icon;
-
-  return (
-    <button
-      type="button"
-      role="tab"
-      id={`profile-tab-${tab.id}`}
-      aria-selected={selected}
-      aria-controls={`profile-panel-${tab.id}`}
-      tabIndex={selected ? 0 : -1}
-      className={`profile-tab${selected ? ' is-active' : ''}`}
-      onClick={onSelect}
-      onKeyDown={onKeyDown}
-      {...tabHover.triggerProps}
-    >
-      <Icon ref={tabHover.ref} size={16} aria-hidden />
-      <span>{tab.label}</span>
-      {tabDirty ? (
-        <span
-          className="profile-tab-dirty"
-          aria-label="Cambios sin guardar"
-        />
-      ) : null}
-    </button>
-  );
-}
 
 function ProfileContent() {
   const retryHover = useIconHover();
@@ -760,26 +715,6 @@ function ProfileContent() {
     }
   };
 
-  const handleTabKeyDown = (
-    event: React.KeyboardEvent<HTMLButtonElement>,
-    index: number,
-  ) => {
-    if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
-    event.preventDefault();
-
-    let nextIndex = index;
-    if (event.key === 'ArrowRight') nextIndex = (index + 1) % TABS.length;
-    if (event.key === 'ArrowLeft')
-      nextIndex = (index - 1 + TABS.length) % TABS.length;
-    if (event.key === 'Home') nextIndex = 0;
-    if (event.key === 'End') nextIndex = TABS.length - 1;
-
-    const nextTab = TABS[nextIndex];
-    setActiveTab(nextTab.id);
-    requestAnimationFrame(() => {
-      document.getElementById(`profile-tab-${nextTab.id}`)?.focus();
-    });
-  };
 
   if (!user) return null;
   if (loading) return <ProfileSkeleton />;

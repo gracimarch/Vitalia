@@ -58,6 +58,7 @@
   max-width: 1200px;
   margin: 0 auto;
   padding: 0 var(--article-gutter) clamp(36px, 6vh, 56px);
+  text-align: center;
 }
 
 /* Breadcrumb */
@@ -81,13 +82,13 @@
   line-height: 1.1;
   letter-spacing: -0.02em;
   max-width: 32ch;
-  margin: 0 0 20px;
+  margin: 0 auto 20px;
   text-wrap: balance;
   text-shadow: 0 2px 24px rgba(0, 0, 0, 0.45);
 }
 
 .article-hero-meta {
-  display: flex; align-items: center; gap: 12px;
+  display: flex; align-items: center; justify-content: center; gap: 12px;
   flex-wrap: wrap;
 }
 .article-cat-badge {
@@ -344,7 +345,7 @@
   display: flex; align-items: center; gap: 20px;
   padding: 24px 28px;
   background: linear-gradient(135deg, rgba(181, 113, 222, 0.07) 0%, rgba(128, 202, 205, 0.06) 100%);
-  border: 1px solid rgba(181, 113, 222, 0.14);
+  border: 1px solid transparent;
   border-radius: var(--radius-lg, 20px);
   corner-shape: squircle;
   margin-top: 40px;

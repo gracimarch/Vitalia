@@ -54,7 +54,7 @@
   padding: 5px;
   border-radius: var(--radius-full, 50px);
   background: rgba(123, 70, 184, 0.06);
-  border: 1px solid rgba(123, 70, 184, 0.12);
+  border: 1px solid transparent;
 }
 
 .me-tab {
@@ -81,14 +81,14 @@
 }
 
 .me-tabs.ts-rubber-container .ts-rubber-thumb {
-  background: var(--teal-dark, #264653);
-  box-shadow: 0 2px 10px rgba(15, 92, 92, 0.28);
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(123, 70, 184, 0.12);
 }
 
 .me-tabs.ts-rubber-container .me-tab.is-active,
 .me-tabs.ts-rubber-container .me-tab.is-active:hover {
   background: transparent;
-  color: #ffffff;
+  color: var(--purple);
   box-shadow: none;
 }
 
@@ -123,7 +123,7 @@
 /* ── Mood Check-in Bar ────────────────────────────────────────── */
 .me-mood-bar {
   background: var(--surface);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid transparent;
   border-radius: var(--radius-lg, 20px);
   corner-shape: squircle;
   padding: 16px 20px;
@@ -147,8 +147,7 @@
 
 .me-mood-feedback {
   margin: 10px 0 0;
-  padding-top: 10px;
-  border-top: 1px solid rgba(0, 0, 0, 0.05);
+  padding-top: 2px;
   font-size: 0.83rem;
   color: var(--text-muted);
 }
@@ -168,8 +167,8 @@
 }
 
 .me-return-banner {
-  background: linear-gradient(135deg, rgba(88, 175, 189, 0.12), rgba(123, 70, 184, 0.06));
-  border: 1px solid rgba(88, 175, 189, 0.25);
+  background: linear-gradient(135deg, rgba(88, 175, 189, 0.1), rgba(123, 70, 184, 0.05));
+  border: 1px solid transparent;
 }
 
 .me-return-copy {
@@ -196,12 +195,13 @@
   gap: 6px;
   padding: 8px 16px;
   border-radius: var(--radius-full, 50px);
-  background: #ffffff;
-  border: 1px solid rgba(88, 175, 189, 0.35);
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid transparent;
   color: var(--teal-dark);
   font-size: 0.82rem;
   font-weight: 600;
-  transition: transform var(--transition-base), box-shadow var(--transition-base);
+  box-shadow: 0 1px 4px rgba(18, 32, 38, 0.05);
+  transition: transform var(--transition-base), box-shadow var(--transition-base), background var(--transition-base);
 }
 
 .me-return-btn:hover {
@@ -210,8 +210,9 @@
 }
 
 .me-empty-plan-banner {
-  background: #ffffff;
-  border: 1.5px dashed rgba(123, 70, 184, 0.25);
+  background: var(--surface);
+  border: 1px dashed rgba(123, 70, 184, 0.22);
+  box-shadow: none;
 }
 
 .me-empty-plan-icon {
@@ -289,19 +290,20 @@
   min-height: 40px;
   padding: 9px 18px;
   border-radius: var(--radius-full, 50px);
-  background: rgba(255, 255, 255, 0.85);
-  border: 1px solid rgba(0, 0, 0, 0.1);
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid transparent;
   color: var(--text-color);
   font-size: 0.85rem;
   font-weight: 500;
   line-height: 1.2;
   white-space: nowrap;
-  transition: background var(--transition-base), border-color var(--transition-base);
+  box-shadow: 0 1px 3px rgba(18, 16, 22, 0.04);
+  transition: background var(--transition-base), box-shadow var(--transition-base), color var(--transition-base);
 }
 
 .me-ghost-btn:hover {
   background: #ffffff;
-  border-color: rgba(123, 70, 184, 0.3);
+  box-shadow: 0 4px 12px rgba(18, 16, 22, 0.06);
 }
 
 /* ── TODAY BENTO GRID ─────────────────────────────────────────── */
@@ -539,19 +541,18 @@
   border-radius: var(--radius-md, 12px);
   corner-shape: squircle;
   background: rgba(123, 70, 184, 0.035);
-  border: 1px solid rgba(123, 70, 184, 0.09);
+  border: 1px solid transparent;
   text-align: left;
-  transition: border-color var(--transition-base), transform var(--transition-base), background var(--transition-base);
+  transition: background var(--transition-base), transform var(--transition-base);
 }
 
 .me-checklist-item:hover {
-  border-color: rgba(123, 70, 184, 0.25);
+  background: rgba(123, 70, 184, 0.07);
   transform: translateX(2px);
 }
 
 .me-checklist-item.is-checked {
   background: rgba(123, 70, 184, 0.08);
-  border-color: rgba(123, 70, 184, 0.18);
 }
 
 .me-checklist-box {
@@ -597,22 +598,21 @@
 .me-reflection-card {
   position: relative;
   overflow: hidden;
-  background: #ffffff;
-  border: 1px solid rgba(0, 0, 0, 0.07);
+  background: var(--surface);
+  border: 1px solid transparent;
   border-radius: var(--radius-xl, 28px);
   corner-shape: squircle;
   padding: 20px;
   display: flex;
   flex-direction: column;
   gap: 12px;
-  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.025);
+  box-shadow: var(--elevation-1);
 }
 
 .me-bento-slot--meditation {
   background:
     radial-gradient(circle at 94% 4%, rgba(88, 175, 189, 0.14) 0%, transparent 56%),
-    linear-gradient(180deg, #ffffff 0%, #f8fcfd 100%);
-  border-color: rgba(88, 175, 189, 0.2);
+    linear-gradient(180deg, var(--surface) 0%, #f8fcfd 100%);
 }
 
 .me-slot-link {
@@ -731,8 +731,7 @@
 
 /* Reflection & Gratitude Card */
 .me-reflection-card {
-  background: #ffffff;
-  border-color: rgba(0, 0, 0, 0.07);
+  background: var(--surface);
 }
 
 .me-reflection-quote {
@@ -749,8 +748,8 @@
   padding: 11px 13px;
   border-radius: var(--radius-md, 12px);
   corner-shape: squircle;
-  background: rgba(123, 70, 184, 0.035);
-  border: 1px solid rgba(123, 70, 184, 0.09);
+  background: rgba(123, 70, 184, 0.04);
+  border: 1px solid transparent;
 }
 
 .me-gratitude-label {
@@ -826,7 +825,7 @@
   background:
     radial-gradient(circle at 92% 12%, rgba(166, 117, 209, 0.32) 0%, transparent 54%),
     linear-gradient(135deg, #74c7ca 0%, #3ca6ac 55%, #27858c 100%);
-  border: 1px solid rgba(255, 255, 255, 0.24);
+  border: 1px solid transparent;
   box-shadow: 0 10px 26px rgba(43, 158, 167, 0.2);
   color: #ffffff;
   transition: transform 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
@@ -1733,6 +1732,18 @@
 [data-theme="dark"] .me-ghost-btn:hover {
   background: var(--surface-raised);
   color: var(--text-primary);
+}
+
+[data-theme="dark"] .me-ghost-btn {
+  background: var(--surface);
+  border-color: var(--border-default);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .me-card-timer:not(.me-card-timer--on-gradient) {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--border-subtle);
+  color: var(--text-secondary);
 }
 
 [data-theme="dark"] .me-return-btn {

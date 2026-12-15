@@ -126,7 +126,7 @@
   align-items: center;
   gap: 6px;
   background: var(--surface, #ffffff);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid transparent;
   border-radius: var(--radius-pill);
   padding: 6px 14px;
   font-size: 0.82rem;
@@ -225,7 +225,7 @@
 .diet-intro-card {
   margin: 24px 0 28px;
   background: var(--surface, #ffffff);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid transparent;
   border-radius: var(--radius-lg);
   corner-shape: var(--corner-squircle);
   padding: 22px 24px;
@@ -452,7 +452,7 @@
   gap: 14px;
   padding: 12px 16px;
   background: var(--surface, #ffffff);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid transparent;
   border-radius: var(--radius-lg);
   corner-shape: var(--corner-squircle);
   transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s;
@@ -547,7 +547,7 @@
    ===================================================== */
 .diet-cal {
   background: var(--surface, #ffffff);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid transparent;
   border-radius: var(--radius-lg);
   corner-shape: var(--corner-squircle);
   padding: 16px 14px 14px;
@@ -597,7 +597,7 @@
   align-items: center;
   justify-content: center;
   background: var(--surface-sunken);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid transparent;
   color: var(--purple-ink);
   cursor: pointer;
   transition: background 0.2s, transform 0.15s;
@@ -696,6 +696,24 @@
   color: var(--purple-ink) !important;
 }
 
+[data-theme="dark"] .day-pill.active,
+[data-theme="dark"] .diet-cal__day--selected,
+[data-theme="dark"] .diet-cal__day--week-start,
+[data-theme="dark"] .diet-cal__day--week-end {
+  background: var(--purple-dark) !important;
+  border-color: var(--purple-dark);
+  color: #ffffff !important;
+}
+
+[data-theme="dark"] .diet-cal__day--today::after {
+  border-color: rgba(164, 114, 224, 0.7);
+}
+
+[data-theme="dark"] .diet-cal__confirmed {
+  color: var(--purple-ink);
+  border-color: var(--purple-border);
+}
+
 .diet-cal__day--week-start {
   background: var(--purple) !important;
   color: #ffffff !important;
@@ -792,7 +810,7 @@
   top: calc(100% + 8px);
   width: min(320px, 85vw);
   background: var(--surface, #ffffff);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid transparent;
   border-radius: var(--radius-lg);
   corner-shape: var(--corner-squircle);
   padding: 14px 16px;
@@ -833,7 +851,7 @@
   gap: 14px;
   padding: 12px 16px 12px 12px;
   background: var(--surface, #ffffff);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid transparent;
   border-radius: var(--radius-lg);
   corner-shape: var(--corner-squircle);
   cursor: pointer;
@@ -934,7 +952,7 @@
   max-height: 88vh;
   background: var(--surface, #ffffff);
   border-radius: var(--radius-xl) var(--radius-xl) 0 0;
-  border: 1px solid var(--border-subtle);
+  border: 1px solid transparent;
   box-shadow: var(--elevation-overlay);
   display: flex;
   flex-direction: column;
@@ -1063,7 +1081,7 @@ ul.diet-modal__ingredients {
   font-size: 0.84rem;
   color: var(--text-color, #444);
   background: var(--surface-sunken);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid transparent;
   border-radius: var(--radius-sm);
   display: flex;
   align-items: center;

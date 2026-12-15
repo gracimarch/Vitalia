@@ -41,10 +41,31 @@ export default function ProfileHero({
 }: ProfileHeroProps) {
   const safeCompletion = Math.min(100, Math.max(0, completion));
 
+  const metrics = [
+    {
+      icon: TargetIcon,
+      value: goalsCount,
+      label: goalsCount === 1 ? 'Objetivo activo' : 'Objetivos activos',
+      tone: 'purple',
+    },
+    {
+      icon: CalendarCheckIcon,
+      value: activeDays,
+      label: activeDays === 1 ? 'Día activo' : 'Días activos',
+      tone: 'teal',
+    },
+    {
+      icon: FlameIcon,
+      value: streak,
+      label: streak === 1 ? 'Día de racha' : 'Días de racha',
+      tone: 'orange',
+    },
+  ] as const;
+
   return (
-    <>
-      <section className="profile-hero" aria-labelledby="profile-hero-name">
-        <div className="profile-hero-main">
+    <section className="profile-hero" aria-labelledby="profile-hero-name">
+      <div className="profile-hero-main">
+        <div className="profile-hero-identity">
           <div className="profile-hero-avatar">
             <VitaliaAvatar
               seed={seed}
@@ -73,69 +94,49 @@ export default function ProfileHero({
               </span>
             </div>
           </div>
+        </div>
 
-          <div className="profile-hero-side">
-            <div className="profile-completion">
-              <div className="profile-completion-head">
-                <span>Perfil de bienestar</span>
-                <strong>{safeCompletion}%</strong>
-              </div>
-              <div
-                className="profile-completion-track"
-                role="progressbar"
-                aria-valuenow={safeCompletion}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-label="Perfil completado"
-              >
-                <span
-                  className="profile-completion-fill"
-                  style={{ width: `${safeCompletion}%` }}
-                />
-              </div>
-              <p>{completionMessage(safeCompletion)}</p>
+        <div className="profile-hero-side">
+          <div className="profile-completion">
+            <div className="profile-completion-head">
+              <span>Perfil de bienestar</span>
+              <strong>{safeCompletion}%</strong>
             </div>
+            <div
+              className="profile-completion-track"
+              role="progressbar"
+              aria-valuenow={safeCompletion}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label="Perfil completado"
+            >
+              <span
+                className="profile-completion-fill"
+                style={{ width: `${safeCompletion}%` }}
+              />
+            </div>
+            <p>{completionMessage(safeCompletion)}</p>
           </div>
         </div>
-      </section>
+      </div>
 
-      <section className="profile-stats" aria-label="Resumen de tu bienestar">
-        <div className="profile-stat-card profile-stat-card--purple">
-          <span className="profile-stat-icon" aria-hidden>
-            <TargetIcon size={19} />
-          </span>
-          <div className="profile-stat-copy">
-            <span className="profile-stat-value">{goalsCount}</span>
-            <span className="profile-stat-label">
-              {goalsCount === 1 ? 'Objetivo activo' : 'Objetivos activos'}
-            </span>
-          </div>
-        </div>
-
-        <div className="profile-stat-card profile-stat-card--teal">
-          <span className="profile-stat-icon" aria-hidden>
-            <CalendarCheckIcon size={19} />
-          </span>
-          <div className="profile-stat-copy">
-            <span className="profile-stat-value">{activeDays}</span>
-            <span className="profile-stat-label">
-              {activeDays === 1 ? 'Día activo' : 'Días activos'}
-            </span>
-          </div>
-        </div>
-
-        <div className="profile-stat-card profile-stat-card--orange">
-          <span className="profile-stat-icon" aria-hidden>
-            <FlameIcon size={19} />
-          </span>
-          <div className="profile-stat-copy">
-            <span className="profile-stat-value">{streak}</span>
-            <span className="profile-stat-label">
-              {streak === 1 ? 'Día de racha' : 'Días de racha'}
-            </span>
-          </div>
-        </div>
-      </section>
-    </>
+      <div className="profile-hero-metrics" aria-label="Resumen de tu bienestar">
+        {metrics.map((metric) => {
+          const Icon = metric.icon;
+          return (
+            <div
+              key={metric.label}
+              className={`profile-metric profile-metric--${metric.tone}`}
+            >
+              <span className="profile-metric-icon" aria-hidden>
+                <Icon size={16} />
+              </span>
+              <span className="profile-metric-value">{metric.value}</span>
+              <span className="profile-metric-label">{metric.label}</span>
+            </div>
+          );
+        })}
+      </div>
+    </section>
   );
 }

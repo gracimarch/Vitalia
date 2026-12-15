@@ -441,7 +441,7 @@
 .reg-choice {
   display: flex; align-items: flex-start; gap: 12px;
   padding: 12px 14px;
-  border: 1px solid var(--border-subtle);
+  border: 1px solid transparent;
   background: var(--surface);
   border-radius: 14px;
   corner-shape: squircle;
@@ -846,24 +846,63 @@
   background: linear-gradient(to top, var(--surface) 0%, transparent 100%);
 }
 
+[data-theme="dark"] .auth-scroll-cue {
+  background: var(--surface-raised);
+  border-color: var(--purple-border);
+  color: var(--purple-light);
+}
+
+[data-theme="dark"] .auth-scroll-cue:hover {
+  background: var(--surface-tint);
+}
+
+[data-theme="dark"] .auth-right-scroll-area::-webkit-scrollbar-thumb {
+  background: var(--purple-scrollbar);
+}
+
 [data-theme="dark"] .reg-progress-step {
   background: var(--surface-sunken);
 }
 
-[data-theme="dark"] .auth-terms-box {
+[data-theme="dark"] .auth-terms-box,
+[data-theme="dark"] .verify-email-card {
   background: var(--surface-sunken);
   border-color: var(--border-default);
 }
 
-[data-theme="dark"] .auth-google-btn {
+[data-theme="dark"] .verify-feedback--success {
+  background: rgba(74, 222, 128, 0.12);
+  color: #a7f3d0;
+  border-color: rgba(74, 222, 128, 0.28);
+}
+
+[data-theme="dark"] .verify-feedback--info {
+  background: rgba(164, 114, 224, 0.14);
+  color: var(--purple-ink);
+  border-color: rgba(164, 114, 224, 0.28);
+}
+
+[data-theme="dark"] .verify-feedback--error {
+  background: rgba(248, 113, 113, 0.12);
+  color: #fecaca;
+  border-color: rgba(248, 113, 113, 0.28);
+}
+
+[data-theme="dark"] .ui-btn.auth-google-btn {
   background: var(--surface-raised);
   border-color: var(--border-default);
   color: var(--text-primary);
 }
 
-[data-theme="dark"] .auth-google-btn:hover:not(:disabled) {
+[data-theme="dark"] .ui-btn.auth-google-btn:hover:not(:disabled) {
   background: var(--surface-tint);
   border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .auth-google-btn .ui-btn-spinner {
+  border-color: rgba(224, 220, 237, 0.25);
+  border-top-color: var(--text-primary);
 }
 
 [data-theme="dark"] .auth-info-box {
