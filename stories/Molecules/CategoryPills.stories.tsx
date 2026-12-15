@@ -36,7 +36,7 @@ export default meta;
 type Story = StoryObj<typeof CategoryPills>;
 
 export const Interactive: Story = {
-  render: (args) => {
+  render: function Render(args) {
     const [active, setActive] = useState<string | null>(args.activeCategoryId ?? null);
     return (
       <CategoryPills
@@ -54,7 +54,7 @@ export const WithoutCountsOrAll: Story = {
     showAllOption: false,
     activeCategoryId: 'actividad',
   },
-  render: (args) => {
+  render: function Render(args) {
     const [active, setActive] = useState<string | null>(args.activeCategoryId ?? null);
     return (
       <CategoryPills
