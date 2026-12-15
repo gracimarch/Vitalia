@@ -530,65 +530,48 @@
   flex: 1;
 }
 
-.me-checklist-item {
+.me-checklist-item.spring-check {
   display: flex;
   align-items: center;
   gap: 12px;
   width: 100%;
+  min-height: 0;
   padding: 11px 13px;
   border-radius: var(--radius-md, 12px);
   corner-shape: squircle;
   background: rgba(123, 70, 184, 0.035);
   border: 1px solid rgba(123, 70, 184, 0.09);
   text-align: left;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--text-color);
   transition: border-color var(--transition-base), transform var(--transition-base), background var(--transition-base);
 }
 
-.me-checklist-item:hover {
+.me-checklist-item.spring-check:hover {
   border-color: rgba(123, 70, 184, 0.25);
   transform: translateX(2px);
 }
 
-.me-checklist-item.is-checked {
+.me-checklist-item.spring-check.is-checked {
   background: rgba(123, 70, 184, 0.08);
   border-color: rgba(123, 70, 184, 0.18);
 }
 
-.me-checklist-box {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  border: 2px solid rgba(123, 70, 184, 0.32);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  color: #ffffff;
-  transition: all var(--transition-base);
-}
-
-.me-checklist-item.is-checked .me-checklist-box {
-  background: var(--purple);
-  border-color: var(--purple);
-}
-
-.me-checklist-check {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  line-height: 0;
-}
-
-.me-checklist-label {
-  font-size: 0.84rem;
-  font-weight: 500;
+.me-checklist-item.spring-check .spring-check__word {
   color: var(--text-color);
-  line-height: 1.35;
 }
 
-.me-checklist-item.is-checked .me-checklist-label {
+.me-checklist-item.spring-check.is-checked .spring-check__word {
   color: var(--text-muted);
-  text-decoration: line-through;
+}
+
+.me-checklist-item.spring-check .spring-check__rule {
+  background: rgba(123, 70, 184, 0.45);
+}
+
+.me-checklist-item.spring-check:focus-visible .spring-check__press {
+  outline: none;
 }
 
 /* Bottom Row Bento Cards */

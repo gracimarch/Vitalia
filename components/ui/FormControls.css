@@ -192,6 +192,15 @@
   background: var(--purple);
 }
 
+.ui-choice-marker--spring {
+  margin-top: 1px;
+  flex: none;
+}
+.ui-choice-marker--spring-radio {
+  margin-top: 1px;
+  flex: none;
+}
+
 .ui-choice-body {
   display: block;
   min-width: 0;
@@ -342,6 +351,10 @@
 .ui-chip.is-checked .ui-chip-marker {
   border-color: var(--purple);
   background: var(--purple);
+}
+
+.ui-chip-marker--spring {
+  flex: none;
 }
 
 /* ── Toggle Row & Switch ── */

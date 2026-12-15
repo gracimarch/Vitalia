@@ -48,6 +48,20 @@
   height: auto;
 }
 
+/* Wrapper that keeps the card and any note below it stacked vertically */
+.auth-shell {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
+  width: 100%;
+  max-width: 900px;
+}
+.auth-shell > .auth-card {
+  width: 100%;
+  max-width: none;
+}
+
 @keyframes authCardEnter {
   from { opacity: 0; transform: translateY(20px) scale(0.98); }
   to   { opacity: 1; transform: translateY(0)    scale(1); }
@@ -311,6 +325,12 @@
 }
 .auth-options .reg-terms { margin-top: 0; align-items: center; }
 .auth-options .reg-terms input { margin-top: 0; }
+.auth-options .auth-remember-check {
+  min-height: 0;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  gap: 10px;
+}
 
 .auth-text-btn {
   all: unset; cursor: pointer;
@@ -431,6 +451,7 @@
 .reg-choices--grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 
 .reg-choice {
+  position: relative;
   display: flex; align-items: flex-start; gap: 12px;
   padding: 12px 14px;
   border: 1px solid var(--border-subtle);
@@ -451,7 +472,17 @@
   font-weight: 500;
   box-shadow: 0 0 0 1px rgba(123,70,184,0.08);
 }
-.reg-choice input { accent-color: var(--purple); width: 16px; height: 16px; margin-top: 1px; cursor: pointer; flex-shrink: 0; }
+.reg-choice input:not(.reg-choice-native-input) { accent-color: var(--purple); width: 16px; height: 16px; margin-top: 1px; cursor: pointer; flex-shrink: 0; }
+.reg-choice-native-input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+.reg-choice--checkbox .reg-choice-indicator {
+  margin-top: 1px;
+}
 .reg-choice-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .reg-choice-label { font-weight: 600; }
 .reg-choice-desc { font-size: 0.76rem; font-weight: 400; line-height: 1.4; color: var(--text-muted); }
@@ -769,6 +800,12 @@
   line-height: 1.55;
   text-align: center;
   color: var(--text-muted);
+}
+.auth-legal-note--outside {
+  width: 100%;
+  margin: 0;
+  padding: 0 8px;
+  box-sizing: border-box;
 }
 .auth-legal-note a {
   color: var(--purple);
