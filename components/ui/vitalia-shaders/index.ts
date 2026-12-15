@@ -1,0 +1,146 @@
+import { ORGANIC_BLOOM_FRAGMENT } from "./organic-bloom.glsl";
+import { FLOWING_FOLDS_FRAGMENT } from "./flowing-folds.glsl";
+import { LIVING_WAVES_FRAGMENT } from "./living-waves.glsl";
+import { LIQUID_RIBBONS_FRAGMENT } from "./liquid-ribbons.glsl";
+
+export type VitaliaShaderVariant =
+  | "organic-bloom"
+  | "flowing-folds"
+  | "living-waves"
+  | "liquid-ribbons";
+
+export type VitaliaShaderPaletteId =
+  | "monochrome-violet"
+  | "warm-cool-duo"
+  | "glacial-duo"
+  | "monochrome-coral"
+  | "dreamy-pastel-neon";
+
+export interface VitaliaShaderPalette {
+  id: VitaliaShaderPaletteId;
+  name: string;
+  /** [deep/shadow, cool/primary, accent/mid, warm/highlight, light/cream] as 0-255 RGB */
+  colors: [
+    [number, number, number],
+    [number, number, number],
+    [number, number, number],
+    [number, number, number],
+    [number, number, number],
+  ];
+}
+
+export const VITALIA_SHADER_PALETTES: Record<
+  VitaliaShaderPaletteId,
+  VitaliaShaderPalette
+> = {
+  "monochrome-violet": {
+    id: "monochrome-violet",
+    name: "Monochrome Violet",
+    colors: [
+      [88, 62, 205], // deep periwinkle-indigo
+      [130, 60, 202], // rich violet
+      [176, 58, 198], // vivid orchid-magenta
+      [226, 136, 224], // soft orchid-pink
+      [255, 250, 245], // glowing ivory-white
+    ],
+  },
+  "warm-cool-duo": {
+    id: "warm-cool-duo",
+    name: "Warm & Cool Duo",
+    colors: [
+      [88, 42, 185], // deep violet
+      [148, 56, 205], // rich orchid-violet
+      [232, 92, 92], // coral-tangerine bridge
+      [255, 134, 52], // vivid warm orange
+      [255, 248, 240], // warm ivory-white
+    ],
+  },
+  "glacial-duo": {
+    id: "glacial-duo",
+    name: "Glacial Duo",
+    colors: [
+      [88, 62, 205], // deep periwinkle-indigo
+      [70, 148, 205], // cerulean-periwinkle
+      [52, 214, 204], // luminous aqua-turquoise
+      [168, 240, 234], // misty aqua-white
+      [255, 250, 245], // glowing ivory-white
+    ],
+  },
+  "monochrome-coral": {
+    id: "monochrome-coral",
+    name: "Monochrome Coral",
+    colors: [
+      [152, 52, 34], // deep terracotta-coral
+      [226, 78, 46], // rich coral-vermilion
+      [255, 110, 66], // vivid warm coral
+      [255, 166, 124], // soft coral-peach
+      [255, 250, 244], // warm ivory-white
+    ],
+  },
+  "dreamy-pastel-neon": {
+    id: "dreamy-pastel-neon",
+    name: "Dreamy Pastel Neon",
+    colors: [
+      [88, 52, 196], // deep violet
+      [136, 72, 216], // vivid violet
+      [48, 196, 204], // luminous turquoise
+      [124, 236, 226], // bright mint-turquoise
+      [246, 254, 255], // crisp ice-white
+    ],
+  },
+};
+
+export const VITALIA_SHADER_PALETTE_IDS = Object.keys(
+  VITALIA_SHADER_PALETTES,
+) as VitaliaShaderPaletteId[];
+
+export interface VitaliaShaderPreset {
+  id: VitaliaShaderVariant;
+  name: string;
+  subtitle: string;
+  fragment: string;
+  fallbackGradient: string;
+}
+
+export const VITALIA_SHADER_PRESETS: Record<
+  VitaliaShaderVariant,
+  VitaliaShaderPreset
+> = {
+  "organic-bloom": {
+    id: "organic-bloom",
+    name: "Organic Bloom",
+    subtitle: "Oversized radial petals with luminous subsurface glow",
+    fragment: ORGANIC_BLOOM_FRAGMENT,
+    fallbackGradient:
+      "radial-gradient(circle at 50% 46%, rgba(255, 245, 232, 0.9) 0%, rgba(245, 107, 112, 0.65) 28%, rgba(194, 61, 179, 0.55) 52%, rgba(56, 209, 201, 0.5) 76%, rgba(107, 112, 230, 0.85) 100%)",
+  },
+  "flowing-folds": {
+    id: "flowing-folds",
+    name: "Flowing Folds",
+    subtitle:
+      "Thick sculptural silk folds with progressive depth and luminous highlights",
+    fragment: FLOWING_FOLDS_FRAGMENT,
+    fallbackGradient:
+      "linear-gradient(130deg, rgba(252, 246, 244, 0.96) 0%, rgba(170, 205, 220, 0.55) 22%, rgba(130, 95, 185, 0.52) 48%, rgba(220, 150, 140, 0.58) 72%, rgba(252, 236, 220, 0.94) 100%)",
+  },
+  "living-waves": {
+    id: "living-waves",
+    name: "Living Waves",
+    subtitle: "Meditative lotus chalice cradling a warm central glow",
+    fragment: LIVING_WAVES_FRAGMENT,
+    fallbackGradient:
+      "radial-gradient(ellipse 75% 65% at 50% 52%, rgba(255, 245, 232, 0.95) 0%, rgba(250, 153, 87, 0.7) 26%, rgba(56, 209, 201, 0.55) 52%, rgba(107, 112, 230, 0.75) 78%, rgba(117, 41, 184, 0.9) 100%)",
+  },
+  "liquid-ribbons": {
+    id: "liquid-ribbons",
+    name: "Liquid Ribbons",
+    subtitle: "Curving diagonal silk grooves dissolving into mist",
+    fragment: LIQUID_RIBBONS_FRAGMENT,
+    fallbackGradient:
+      "linear-gradient(145deg, rgba(252, 251, 253, 0.96) 0%, rgba(88, 175, 189, 0.42) 32%, rgba(123, 70, 184, 0.40) 58%, rgba(244, 162, 97, 0.52) 82%, rgba(252, 251, 253, 0.92) 100%)",
+  },
+};
+
+export const VITALIA_SHADER_VARIANTS = Object.keys(
+  VITALIA_SHADER_PRESETS,
+) as VitaliaShaderVariant[];
