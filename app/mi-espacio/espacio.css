@@ -349,6 +349,25 @@
   transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease;
 }
 
+/* Shader background layer for bento cards */
+.me-card-shader {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.me-card-shader .vitalia-shader {
+  width: 100%;
+  height: 100%;
+}
+
+.me-hero-card > :not(.me-card-shader),
+.me-nutrition-card > :not(.me-card-shader) {
+  position: relative;
+  z-index: 1;
+}
+
 .me-hero-card--reading {
   background:
     radial-gradient(circle at 90% 12%, rgba(128, 202, 205, 0.44) 0%, transparent 54%),
@@ -799,6 +818,10 @@
 .me-audio-card {
   position: relative;
   overflow: hidden;
+  isolation: isolate;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  transform: translateZ(0);
   display: flex;
   align-items: flex-start;
   gap: 14px;
@@ -871,13 +894,32 @@
 }
 
 .me-audio-card:not(.me-audio-card--embedded):hover {
-  transform: translateY(-2px);
+  transform: translateY(-2px) translateZ(0);
   border-color: rgba(88, 175, 189, 0.48);
   box-shadow: 0 12px 28px rgba(68, 159, 167, 0.14);
 }
 
 .me-audio-card:not(.me-audio-card--embedded):hover::after {
   opacity: 1;
+}
+
+.me-audio-card > .me-audio-card__shader {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  opacity: 0.58;
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+  border-radius: inherit;
+  corner-shape: inherit;
+  overflow: hidden;
+}
+
+.me-audio-card > .me-audio-body {
+  position: relative;
+  z-index: 1;
 }
 
 .me-audio-card--embedded {
@@ -1025,7 +1067,11 @@
 }
 
 .me-plan-section {
-  margin-bottom: 34px;
+  margin-bottom: 64px;
+}
+
+.me-plan-section:last-child {
+  margin-bottom: 0;
 }
 
 .me-plan-section-head {
@@ -1034,13 +1080,14 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 10px;
-  margin-bottom: 14px;
+  margin-bottom: 28px;
 }
 
 .me-plan-section-title {
   font-family: var(--font-secondary);
-  font-size: 1.25rem;
+  font-size: clamp(1.55rem, 2.6vw, 2rem);
   font-weight: 600;
+  line-height: 1.2;
   color: var(--text-color);
   margin: 0;
 }
@@ -1101,6 +1148,10 @@
   border-radius: var(--radius-xl, 24px);
   corner-shape: squircle;
   overflow: hidden;
+  isolation: isolate;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  transform: translateZ(0);
   text-decoration: none;
   color: #ffffff;
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.08);
@@ -1128,13 +1179,27 @@
 }
 
 .me-resource-card:hover {
-  transform: translateY(-4px);
+  transform: translateY(-4px) translateZ(0);
   border-color: var(--res-border-hover);
   box-shadow: 0 16px 32px -8px var(--res-shadow);
 }
 
 .me-resource-card:hover::after {
   opacity: 1;
+}
+
+.me-resource-card > .me-resource-card__shader {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  opacity: 0.58;
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+  border-radius: inherit;
+  corner-shape: inherit;
+  overflow: hidden;
 }
 
 /* Rutinas — Purple / Lavender Mesh */
@@ -1366,9 +1431,9 @@
   corner-shape: squircle;
   padding: 20px 20px 18px;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
   box-shadow: var(--elevation-1);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
@@ -1378,6 +1443,14 @@
   box-shadow: var(--elevation-2);
 }
 
+.me-stat-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+
 .me-stat-icon {
   width: 42px;
   height: 42px;
@@ -1385,7 +1458,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 2px;
+  flex-shrink: 0;
   color: #ffffff;
   box-shadow: 0 8px 18px rgba(60, 30, 20, 0.12);
 }

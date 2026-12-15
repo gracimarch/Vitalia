@@ -57,10 +57,10 @@ vec4 evalFold(
   float axis = clamp(thickAxis, 0.0, 1.0);
 
   // Calm layered motion: slow breathe + traveling wave + gentle flutter
-  float breathe  = 0.012 * sin(t * 0.55 + phase * 1.3);
-  float travel   = wobble * sin(t * 0.70 + wp.x * 1.35 + phase);
-  float travel2  = wobble * 0.35 * sin(t * 1.05 + wp.x * 2.4 + phase * 0.7 + 0.8);
-  float swayY    = 0.010 * cos(t * 0.40 + phase * 0.9);
+  float breathe  = 0.026 * sin(t * 0.55 + phase * 1.3);
+  float travel   = wobble * 1.8 * sin(t * 0.70 + wp.x * 1.35 + phase);
+  float travel2  = wobble * 0.75 * sin(t * 1.05 + wp.x * 2.4 + phase * 0.7 + 0.8);
+  float swayY    = 0.022 * cos(t * 0.40 + phase * 0.9);
 
   float curve = yOffset + breathe + swayY
               + slope * wp.x
@@ -98,7 +98,7 @@ void main() {
   float zoom = max(uZoom, 0.01);
   vec2 p = ((vUv - 0.5) * aspect) / zoom + uOffset;
 
-  float t = uTime * 0.42;
+  float t = uTime * 0.68;
 
   // Controls
   float shape    = clamp(uShape, 0.0, 1.0);
@@ -108,14 +108,14 @@ void main() {
   float depthCtl = clamp(uDepth, 0.0, 2.0);
 
   // Global gentle sway so the whole drape breathes
-  float swayX = (0.018 + 0.010 * wave) * sin(t * 0.45);
-  float swayY = (0.012 + 0.008 * wave) * cos(t * 0.35 + 0.6);
+  float swayX = (0.038 + 0.024 * wave) * sin(t * 0.45);
+  float swayY = (0.026 + 0.018 * wave) * cos(t * 0.35 + 0.6);
   vec2 sp = p + vec2(swayX * (0.4 + p.y * 0.3), swayY);
 
   // Domain warp for organic silk-like distortion (kept subtle so folds read clearly)
   vec2 warpVec;
-  warpedFbm(sp * 0.95 + vec2(0.8, -0.6) + vec2(t * 0.10, -t * 0.07), t * 0.45, warpVec);
-  vec2 wp = sp + warpVec * (0.038 * uIntensity);
+  warpedFbm(sp * 0.95 + vec2(0.8, -0.6) + vec2(t * 0.16, -t * 0.12), t * 0.70, warpVec);
+  vec2 wp = sp + warpVec * (0.065 * uIntensity);
 
   // Palette mapping with safe fallback
   float palOk = step(0.001, uPal0.r + uPal0.g + uPal0.b + uPal4.r + uPal4.g + uPal4.b);
@@ -150,7 +150,7 @@ void main() {
   float baseW   = mix(0.105, 0.160, 0.55) * thickMul;  // base half-width (thick)
   float bendAmt = mix(0.22, 0.48, shape);              // exaggerated quadratic curvature
   float sAmt    = mix(0.05, 0.14, shape);              // exaggerated S-bend amount
-  float wobble  = mix(0.008, 0.036, wave);             // motion amplitude
+  float wobble  = mix(0.018, 0.065, wave);             // motion amplitude
   float thicken = mix(0.55, 0.95, clamp(0.35 + shape * 0.65, 0.0, 1.0)); // progressive thickening along fold
 
   // Light direction (from upper-left) for consistent shading

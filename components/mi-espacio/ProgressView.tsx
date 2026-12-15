@@ -11,7 +11,18 @@ import {
   SignalIcon,
 } from '@animateicons/react/lucide';
 import { getLocalDateKey } from '@/lib/progress';
+import { GOAL_OPTIONS } from '@/lib/user-profile';
 import type { UserProfileData } from './types';
+
+const GOAL_LABELS = new Map(GOAL_OPTIONS.map((option) => [option.value, option.label]));
+
+function formatGoalLabel(goal: string): string {
+  const known = GOAL_LABELS.get(goal);
+  if (known) return known;
+  const spaced = goal.replace(/[_-]+/g, ' ').trim();
+  if (!spaced) return goal;
+  return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+}
 
 interface ProgressViewProps {
   diasActivosList: string[];
@@ -122,24 +133,30 @@ export default function ProgressView({
           <span className="me-stat-icon me-stat-icon--orange" aria-hidden>
             <CalendarIcon size={18} />
           </span>
-          <span className="me-stat-value">{diasActivosList.length}</span>
-          <span className="me-stat-label">Días activos</span>
+          <div className="me-stat-copy">
+            <span className="me-stat-value">{diasActivosList.length}</span>
+            <span className="me-stat-label">Días activos</span>
+          </div>
         </div>
 
         <div className="me-stat-card">
           <span className="me-stat-icon me-stat-icon--purple" aria-hidden>
             <SignalIcon size={18} />
           </span>
-          <span className="me-stat-value">{sesionesTotales}</span>
-          <span className="me-stat-label">Sesiones</span>
+          <div className="me-stat-copy">
+            <span className="me-stat-value">{sesionesTotales}</span>
+            <span className="me-stat-label">Sesiones</span>
+          </div>
         </div>
 
         <div className="me-stat-card">
           <span className="me-stat-icon me-stat-icon--teal" aria-hidden>
             <ClockIcon size={18} />
           </span>
-          <span className="me-stat-value">{minutosTotales}</span>
-          <span className="me-stat-label">Minutos</span>
+          <div className="me-stat-copy">
+            <span className="me-stat-value">{minutosTotales}</span>
+            <span className="me-stat-label">Minutos</span>
+          </div>
         </div>
       </div>
 
@@ -171,8 +188,8 @@ export default function ProgressView({
               <span className="me-card-eyebrow">Tus objetivos actuales</span>
               <div className="me-goals-list">
                 {objetivos.slice(0, 5).map((goal, idx) => (
-                  <span key={idx} className="me-goal-pill">
-                    {goal}
+                  <span key={`${goal}-${idx}`} className="me-goal-pill">
+                    {formatGoalLabel(goal)}
                   </span>
                 ))}
               </div>

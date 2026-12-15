@@ -15,6 +15,7 @@ import {
 } from '@animateicons/react/lucide';
 import SpringCheck from '@/components/ui/SpringCheck';
 import InlineAudioPlayer from './InlineAudioPlayer';
+import { VitaliaShader } from '@/components/ui/VitaliaShader';
 import {
   getContextualMeditation,
   getDailyReflection,
@@ -224,23 +225,55 @@ export default function TodayBento({
           </motion.article>
         ) : heroRoutine ? (
           <motion.article
-            key={`routine-${heroRoutine.slug}`}
+            key="routine-hero"
             className="me-hero-card me-hero-card--routine"
             initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
             transition={reduce ? { duration: 0 } : FADE_FAST}
           >
+            <div className="me-card-shader" aria-hidden="true" style={{ opacity: 0.35 }}>
+              <VitaliaShader
+                variant="organic-bloom"
+                palette="monochrome-violet"
+                speed={0.5}
+                intensity={0.75}
+                grain={1.2}
+                zoom={1.05}
+              />
+            </div>
             <div className="me-hero-head">
               <h2 className="me-card-title">Rutina recomendada</h2>
               <span className="me-card-timer me-card-timer--on-gradient">
                 <ClockIcon size={13} aria-hidden />
-                {getMinutesFromDuration(heroRoutine.duration)} min
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span
+                    key={heroRoutine.duration}
+                    initial={reduce ? { opacity: 0 } : { opacity: 0, y: 4, filter: 'blur(4px)' }}
+                    animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, filter: 'blur(0px)' }}
+                    exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4, filter: 'blur(4px)' }}
+                    transition={{ duration: 0.22, ease: 'easeOut' }}
+                    style={{ display: 'inline-block' }}
+                  >
+                    {getMinutesFromDuration(heroRoutine.duration)} min
+                  </motion.span>
+                </AnimatePresence>
               </span>
             </div>
 
             <div className="me-hero-content">
-              <h3 className="me-hero-title">{heroRoutine.title}</h3>
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.h3
+                  key={heroRoutine.slug}
+                  className="me-hero-title"
+                  initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8, filter: 'blur(6px)' }}
+                  animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, filter: 'blur(0px)' }}
+                  exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8, filter: 'blur(6px)' }}
+                  transition={{ duration: 0.28, ease: 'easeOut' }}
+                >
+                  {heroRoutine.title}
+                </motion.h3>
+              </AnimatePresence>
 
               <div className="me-hero-actions">
                 <Link href={`/rutinas/${heroRoutine.slug}`} className="me-primary-btn" {...startRoutineHover.triggerProps}>
@@ -321,14 +354,24 @@ export default function TodayBento({
               {contextualMeditation && (
                 <span className="me-card-timer">
                   <ClockIcon size={13} aria-hidden />
-                  {getMinutesFromDuration(contextualMeditation.duration)} min
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.span
+                      key={contextualMeditation.duration}
+                      initial={reduce ? { opacity: 0 } : { opacity: 0, y: 4, filter: 'blur(4px)' }}
+                      animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, filter: 'blur(0px)' }}
+                      exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4, filter: 'blur(4px)' }}
+                      transition={{ duration: 0.22, ease: 'easeOut' }}
+                      style={{ display: 'inline-block' }}
+                    >
+                      {getMinutesFromDuration(contextualMeditation.duration)} min
+                    </motion.span>
+                  </AnimatePresence>
                 </span>
               )}
             </div>
           </div>
           {contextualMeditation && (
             <InlineAudioPlayer
-              key={contextualMeditation.id}
               meditation={contextualMeditation}
               embedded
               hideEyebrow
@@ -338,6 +381,16 @@ export default function TodayBento({
 
         {/* 2. Practical Meal / Nutrition of the Moment */}
         <section className="me-nutrition-card" aria-label="Alimentación">
+          <div className="me-card-shader" aria-hidden="true" style={{ opacity: 0.35 }}>
+            <VitaliaShader
+              variant="flowing-folds"
+              palette="monochrome-coral"
+              speed={0.45}
+              intensity={0.7}
+              grain={1.2}
+              zoom={1.1}
+            />
+          </div>
           <div className="me-card-head">
             <h2 className="me-card-title">Alimentación</h2>
             <div className="me-card-head-aside">

@@ -11,6 +11,7 @@ import {
 } from '@animateicons/react/lucide';
 import { useAuth, isLocalDev } from '@/lib/auth-context';
 import { openCookieSettings } from '@/lib/consent';
+import { VitaliaShader } from '@/components/ui/VitaliaShader';
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
@@ -40,6 +41,16 @@ export default function Footer() {
 
   return (
     <footer className="footer">
+      <div className="footer-shader" aria-hidden="true">
+        <VitaliaShader
+          variant="organic-bloom"
+          palette="monochrome-violet"
+          speed={0}
+          intensity={0.7}
+          grain={0.2}
+          zoom={1.15}
+        />
+      </div>
       <div className="container">
         <div className="footer-grid">
           <div className="footer-brand">

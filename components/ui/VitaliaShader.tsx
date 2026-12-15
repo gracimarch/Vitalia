@@ -55,6 +55,13 @@ const toVec3 = (rgb: [number, number, number]) =>
 
 const INITIAL_PHASE_SECONDS = 3.2;
 
+const isDarkTheme = () =>
+  typeof document !== 'undefined' &&
+  document.documentElement.getAttribute('data-theme') === 'dark';
+
+const resolvePaletteId = (id: VitaliaShaderPaletteId): VitaliaShaderPaletteId =>
+  id === 'white' && isDarkTheme() ? 'white-dark' : id;
+
 export function VitaliaShader({
   variant = 'organic-bloom',
   palette = 'warm-cool-duo',
@@ -111,7 +118,6 @@ export function VitaliaShader({
   }, [speed, intensity, zoom, offsetX, offsetY, colorShift, shape, spread, waveAmp, thickness, depth, grain, palette]);
 
   const preset = VITALIA_SHADER_PRESETS[variant] ?? VITALIA_SHADER_PRESETS['organic-bloom'];
-  const paletteDef = VITALIA_SHADER_PALETTES[palette] ?? VITALIA_SHADER_PALETTES['warm-cool-duo'];
 
   useEffect(() => {
     const container = containerRef.current;
@@ -177,7 +183,7 @@ export function VitaliaShader({
 
     try {
       geometry = new Triangle(gl);
-      const pal = VITALIA_SHADER_PALETTES[paletteRef.current] ?? VITALIA_SHADER_PALETTES['warm-cool-duo'];
+      const pal = VITALIA_SHADER_PALETTES[resolvePaletteId(paletteRef.current)] ?? VITALIA_SHADER_PALETTES['warm-cool-duo'];
       program = new Program(gl, {
         vertex: VERTEX_SHADER,
         fragment: preset.fragment,
@@ -210,16 +216,26 @@ export function VitaliaShader({
 
     container.appendChild(canvas);
 
+    let lastWidth = 0;
+    let lastHeight = 0;
+    let lastDpr = 0;
+
     const syncSize = () => {
       if (!renderer || !program || !container || isDisposed) return;
       const rect = container.getBoundingClientRect();
       const width = Math.max(1, Math.round(rect.width));
       const height = Math.max(1, Math.round(rect.height));
-      renderer.dpr = getDpr();
+      const dpr = getDpr();
+      if (width === lastWidth && height === lastHeight && dpr === lastDpr) return false;
+      lastWidth = width;
+      lastHeight = height;
+      lastDpr = dpr;
+      renderer.dpr = dpr;
       renderer.setSize(width, height);
       const res = program.uniforms.uResolution.value as Float32Array;
       res[0] = gl!.drawingBufferWidth;
       res[1] = gl!.drawingBufferHeight;
+      return true;
     };
 
     const renderFrame = () => {
@@ -237,7 +253,7 @@ export function VitaliaShader({
       if (program.uniforms.uThickness) program.uniforms.uThickness.value = thicknessRef.current;
       if (program.uniforms.uDepth) program.uniforms.uDepth.value = depthRef.current;
       if (program.uniforms.uGrain) program.uniforms.uGrain.value = grainRef.current;
-      const pal = VITALIA_SHADER_PALETTES[paletteRef.current] ?? VITALIA_SHADER_PALETTES['warm-cool-duo'];
+      const pal = VITALIA_SHADER_PALETTES[resolvePaletteId(paletteRef.current)] ?? VITALIA_SHADER_PALETTES['warm-cool-duo'];
       const palKeys = ['uPal0', 'uPal1', 'uPal2', 'uPal3', 'uPal4'] as const;
       for (let i = 0; i < palKeys.length; i++) {
         const u = program.uniforms[palKeys[i]];
@@ -322,6 +338,17 @@ export function VitaliaShader({
     };
     motionQuery?.addEventListener('change', handleMotionChange);
 
+    const themeObserver =
+      typeof MutationObserver !== 'undefined'
+        ? new MutationObserver(() => {
+            renderFrame();
+          })
+        : null;
+    themeObserver?.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+
     updateLoopState();
 
     return () => {
@@ -333,6 +360,7 @@ export function VitaliaShader({
       }
       resizeObserver?.disconnect();
       intersectionObserver?.disconnect();
+      themeObserver?.disconnect();
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       motionQuery?.removeEventListener('change', handleMotionChange);
       canvas?.removeEventListener('webglcontextlost', handleContextLost);

@@ -8,7 +8,6 @@ import {
   FADE_EXIT,
   FADE_FAST,
   SPRING_COLLAPSE,
-  SPRING_LAYOUT,
 } from '@/lib/ease';
 
 export interface CollapseProps {
@@ -116,11 +115,10 @@ export interface LayoutHighlightProps {
 }
 
 /**
- * Shared-layout highlight pill. Place one inside every selectable row and
- * Motion morphs it between the previously and newly active row.
+ * Active highlight pill. Renders per-item and morphs in/out (no X-axis slide),
+ * so selection changes feel like the highlight transforms into the new item.
  */
 export function LayoutHighlight({
-  layoutId,
   className,
   instant = false,
   reduce,
@@ -128,12 +126,34 @@ export function LayoutHighlight({
   const prefersReduced = useReducedMotion() ?? false;
   const isReduced = reduce ?? prefersReduced;
 
+  const restingShadow =
+    'inset 0 0 10px 4px color-mix(in srgb, var(--pill-accent, #b571de) 14%, transparent)';
+
   return (
     <motion.span
       aria-hidden="true"
-      layoutId={layoutId}
       className={className}
-      transition={isReduced || instant ? { duration: 0 } : SPRING_LAYOUT}
+      initial={
+        isReduced || instant
+          ? { opacity: 1, boxShadow: restingShadow }
+          : { opacity: 0, scale: 0.4, boxShadow: restingShadow }
+      }
+      animate={{ opacity: 1, scale: 1, boxShadow: restingShadow }}
+      exit={
+        isReduced || instant
+          ? { opacity: 0, transition: { duration: 0 } }
+          : {
+              opacity: 0,
+              scale: 0.3,
+              boxShadow: restingShadow,
+              transition: { duration: 0.35, ease: [0.4, 0, 1, 1] },
+            }
+      }
+      transition={
+        isReduced || instant
+          ? { duration: 0 }
+          : { type: 'spring', stiffness: 420, damping: 28, mass: 0.7 }
+      }
     />
   );
 }

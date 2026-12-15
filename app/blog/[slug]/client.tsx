@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useIconHover } from '@animateicons/react';
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { getCategoryColor } from '@/lib/blog-categories';
 import { normalizeImg } from '@/lib/content-helpers';
 import { useAuth } from '@/lib/auth-context';
@@ -103,6 +103,77 @@ function useActiveSection(ids: string[]) {
   return active;
 }
 
+function TocNav({
+  items,
+  activeId,
+}: {
+  items: { id: string; title: string }[];
+  activeId: string | null;
+}) {
+  const listRef = useRef<HTMLOListElement>(null);
+  const [box, setBox] = useState<{ y: number; h: number; visible: boolean }>({
+    y: 0,
+    h: 0,
+    visible: false,
+  });
+
+  const moveTo = (el: HTMLElement | null) => {
+    const list = listRef.current;
+    if (!el || !list) return;
+    const listRect = list.getBoundingClientRect();
+    const rect = el.getBoundingClientRect();
+    setBox({ y: rect.top - listRect.top, h: rect.height, visible: true });
+  };
+
+  const syncToActive = () => {
+    const list = listRef.current;
+    if (!list) return;
+    const active = list.querySelector<HTMLElement>('.article-toc-link.active');
+    if (active) moveTo(active);
+    else setBox((b) => ({ ...b, visible: false }));
+  };
+
+  useEffect(() => {
+    syncToActive();
+    // Re-sync on resize (line wraps can change item height/position).
+    window.addEventListener('resize', syncToActive);
+    return () => window.removeEventListener('resize', syncToActive);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeId, items]);
+
+  return (
+    <div className="article-toc-list-wrap" onMouseLeave={syncToActive} onBlurCapture={syncToActive}>
+      <div
+        className="article-toc-hoverbox"
+        aria-hidden
+        style={{
+          transform: `translateY(${box.y}px)`,
+          height: box.h,
+          opacity: box.visible ? 1 : 0,
+        }}
+      />
+      <ol className="article-toc-list" ref={listRef}>
+        {items.map((item) => {
+          const isActive = activeId === item.id;
+          return (
+            <li key={item.id}>
+              <a
+                href={`#${item.id}`}
+                className={`article-toc-link${isActive ? ' active' : ''}`}
+                aria-current={isActive ? 'location' : undefined}
+                onMouseEnter={(e) => moveTo(e.currentTarget)}
+                onFocus={(e) => moveTo(e.currentTarget)}
+              >
+                <span className="article-toc-link-text">{item.title}</span>
+              </a>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  );
+}
+
 /* ══════════════════════════════════════════════════════════════
    ARTICLE CLIENT
    ══════════════════════════════════════════════════════════════ */
@@ -128,24 +199,7 @@ export default function ArticleClient({ article }: { article: Article }) {
     [article.tableOfContents]
   );
 
-  const tocList = (
-    <ol className="article-toc-list">
-      {tocItems.map(item => {
-        const isActive = activeId === item.id;
-        return (
-          <li key={item.id}>
-            <a
-              href={`#${item.id}`}
-              className={`article-toc-link${isActive ? ' active' : ''}`}
-              aria-current={isActive ? 'location' : undefined}
-            >
-              <span className="article-toc-link-text">{item.title}</span>
-            </a>
-          </li>
-        );
-      })}
-    </ol>
-  );
+  const tocList = <TocNav items={tocItems} activeId={activeId} />;
 
   return (
     <>

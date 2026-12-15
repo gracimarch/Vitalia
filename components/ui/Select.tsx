@@ -635,13 +635,12 @@ export function SelectItem({
           className,
         )}
       >
-        {active && !disabled ? (
-          <MenuItemHighlight
-            layoutId={`${ctx.listId}-highlight`}
-            reduce={ctx.reduce}
-            instant={!glide}
-          />
-        ) : null}
+        <MenuItemHighlight
+          active={active && !disabled}
+          layoutId={`${ctx.listId}-highlight`}
+          reduce={ctx.reduce}
+          instant={!glide}
+        />
         <span className="vitalia-select-item-label">{children}</span>
         {selected ? (
           <CheckIcon

@@ -113,7 +113,7 @@ export default function DietaViewer({ dieta, globalRecipes }: DietaViewerProps) 
   const [filterOpen, setFilterOpen] = useState(false);
   const [savedSchedule, setSavedSchedule] = useState<SavedSchedule | null>(null);
 
-  const schedule = dieta.schedule || [];
+  const schedule = useMemo(() => dieta.schedule || [], [dieta.schedule]);
   const multiDay = useMemo(
     () => schedule.length > 0 && DAYS_ES.includes(schedule[0].name.toLowerCase()),
     [schedule]

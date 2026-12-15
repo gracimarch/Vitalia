@@ -110,7 +110,7 @@ void main() {
   float zoom = max(uZoom, 0.01);
   vec2 p = ((vUv - 0.5) * aspect) / zoom + uOffset;
 
-  float t = uTime * 0.42;
+  float t = uTime * 0.72;
   float shape = clamp(uShape, 0.0, 1.0);
   float spread = clamp(uSpread, 0.0, 1.0);
   float waveAmp = clamp(uWaveAmp, 0.0, 1.5);
@@ -118,21 +118,21 @@ void main() {
   // Derived prop settings
   float lobePower = mix(0.52, 0.34, shape);
   float notchDepth = mix(0.06, 0.0, shape);
-  float reachPulse = 1.0 + 0.06 * waveAmp * sin(t * 0.95) + 0.03 * waveAmp * cos(t * 1.6 + 0.7);
+  float reachPulse = 1.0 + 0.12 * waveAmp * sin(t * 0.95) + 0.06 * waveAmp * cos(t * 1.6 + 0.7);
   float reachScale = mix(0.86, 1.18, spread) * reachPulse;
   float blurScale = mix(0.75, 1.25, spread);
 
   vec2 warpVec;
-  float nField = warpedFbm(p * 1.12 + vec2(0.25, -0.18), t * (0.7 + 0.5 * waveAmp), warpVec);
+  float nField = warpedFbm(p * 1.12 + vec2(0.25, -0.18), t * (1.0 + 0.7 * waveAmp), warpVec);
 
   // Exaggerated organic breathing & center drift
-  float breath = 1.0 + 0.075 * waveAmp * sin(t * 0.85) + 0.02 * waveAmp * sin(t * 1.55 + 0.4);
-  vec2 center = vec2(0.02, 0.03) + vec2(sin(t * 0.52), cos(t * 0.44)) * (0.040 * waveAmp);
+  float breath = 1.0 + 0.14 * waveAmp * sin(t * 0.85) + 0.05 * waveAmp * sin(t * 1.55 + 0.4);
+  vec2 center = vec2(0.02, 0.03) + vec2(sin(t * 0.52), cos(t * 0.44)) * (0.085 * waveAmp);
   vec2 rawBp = ((p - center) * 0.48) / breath;
   float rRaw = length(rawBp);
-  vec2 bp = rawBp + warpVec * (0.060 * uIntensity * (0.5 + 0.7 * waveAmp) * smoothstep(0.03, 0.44, rRaw));
+  vec2 bp = rawBp + warpVec * (0.11 * uIntensity * (0.5 + 0.9 * waveAmp) * smoothstep(0.03, 0.44, rRaw));
 
-  float rot = (0.11 * sin(t * 0.42) + (nField - 0.5) * 0.07) * (0.4 + 0.8 * waveAmp);
+  float rot = (0.22 * sin(t * 0.42) + (nField - 0.5) * 0.14) * (0.5 + 1.0 * waveAmp);
   float cr = cos(rot), sr = sin(rot);
   bp = mat2(cr, -sr, sr, cr) * bp;
 
@@ -151,7 +151,7 @@ void main() {
   // ── Layer 1: Deep out-of-focus background echo lobes ──
   for (int i = 0; i < 4; i++) {
     float fi = float(i);
-    float sway = 0.11 * waveAmp * sin(t * 0.72 + fi * 1.57);
+    float sway = 0.22 * waveAmp * sin(t * 0.72 + fi * 1.57);
     float ang = fi * (PI * 0.5) + 0.76 + sway;
     vec4 leaf = cloverLeaflet(bp, ang, 1.44, 0.58 * reachScale, lobePower + 0.04, notchDepth, 0.04, 0.095 * blurScale);
     vec3 lCol = mix(COL_PERIWINKLE, COL_PEACH, leaf.y);
@@ -162,14 +162,14 @@ void main() {
   // ── Layer 2: Midground translucent offset lobes (upper-right & lower-left depth) ──
   {
     // Upper-right luminous pale lobe
-    float swayUR = 0.09 * waveAmp * sin(t * 0.85 + 0.6);
+    float swayUR = 0.18 * waveAmp * sin(t * 0.85 + 0.6);
     vec4 leafUR = cloverLeaflet(bp, 0.72 + swayUR, 1.32, 0.54 * reachScale, lobePower, 0.0, -0.04, 0.078 * blurScale);
     vec3 colUR = mix(COL_TURQUOISE, COL_IVORY, smoothstep(0.15, 0.85, leafUR.y));
     colUR = blendScreen(colUR, COL_IVORY, leafUR.z * 0.55 * uIntensity);
     col = mix(col, colUR, leafUR.x * 0.64);
 
     // Lower-left soft aqua-ivory lobe
-    float swayLL = 0.09 * waveAmp * cos(t * 0.78 + 1.1);
+    float swayLL = 0.18 * waveAmp * cos(t * 0.78 + 1.1);
     vec4 leafLL = cloverLeaflet(bp, -2.38 + swayLL, 1.38, 0.52 * reachScale, lobePower, 0.0, 0.04, 0.082 * blurScale);
     vec3 colLL = mix(COL_PERIWINKLE, COL_TURQUOISE, smoothstep(0.1, 0.7, leafLL.y));
     colLL = mix(colLL, COL_IVORY, smoothstep(0.45, 0.95, leafLL.z) * 0.55);
@@ -179,7 +179,7 @@ void main() {
   // ── Layer 3: Foreground Hero 4-Leaf Pinwheel (asymmetrical, crisp center, soft outer DOF) ──
   // 1) Top lobe (deep violet/magenta crease -> coral/peach highlight)
   {
-    float sway = 0.10 * waveAmp * sin(t * 0.92 + 0.2);
+    float sway = 0.20 * waveAmp * sin(t * 0.92 + 0.2);
     vec4 leaf = cloverLeaflet(bp, 1.52 + sway, 1.36, 0.54 * reachScale, lobePower, notchDepth, 0.06, 0.072 * blurScale);
     vec3 lCol = mix(COL_DEEP_VIOLET, COL_MAGENTA, smoothstep(0.0, 0.45, leaf.y));
     lCol = mix(lCol, COL_CORAL, smoothstep(0.38, 0.78, leaf.y));
@@ -190,7 +190,7 @@ void main() {
 
   // 2) Bottom lobe (narrower fan: deep violet -> periwinkle -> turquoise -> ivory)
   {
-    float sway = 0.09 * waveAmp * cos(t * 0.88 + 1.7);
+    float sway = 0.18 * waveAmp * cos(t * 0.88 + 1.7);
     vec4 leaf = cloverLeaflet(bp, -1.62 + sway, 1.28, 0.50 * reachScale, lobePower + 0.06, notchDepth, -0.05, 0.075 * blurScale);
     vec3 lCol = mix(COL_DEEP_VIOLET, COL_PERIWINKLE, smoothstep(0.0, 0.44, leaf.y));
     lCol = mix(lCol, COL_TURQUOISE, smoothstep(0.38, 0.80, leaf.y));
@@ -201,7 +201,7 @@ void main() {
 
   // 3) Right lobe (broad plump fan: magenta/coral -> warm orange -> luminous peach/ivory)
   {
-    float sway = 0.10 * waveAmp * sin(t * 0.84 + 3.1);
+    float sway = 0.20 * waveAmp * sin(t * 0.84 + 3.1);
     vec4 leaf = cloverLeaflet(bp, -0.06 + sway, 1.56, 0.60 * reachScale, lobePower - 0.02, notchDepth * 0.5, -0.06, 0.068 * blurScale);
     vec3 lCol = mix(COL_DEEP_VIOLET, COL_MAGENTA, smoothstep(0.0, 0.32, leaf.y));
     lCol = mix(lCol, COL_CORAL, smoothstep(0.28, 0.66, leaf.y));
@@ -212,7 +212,7 @@ void main() {
 
   // 4) Left lobe (soft, dreamy out-of-focus bloom with glowing ivory outer crescent)
   {
-    float sway = 0.095 * waveAmp * cos(t * 0.80 + 4.4);
+    float sway = 0.19 * waveAmp * cos(t * 0.80 + 4.4);
     vec4 leaf = cloverLeaflet(bp, 3.16 + sway, 1.48, 0.58 * reachScale, lobePower, notchDepth * 0.5, 0.06, 0.088 * blurScale);
     vec3 lCol = mix(COL_PERIWINKLE, COL_TURQUOISE, smoothstep(0.05, 0.52, leaf.y));
     lCol = mix(lCol, mix(COL_TURQUOISE, COL_IVORY, 0.55), smoothstep(0.46, 0.88, leaf.y));

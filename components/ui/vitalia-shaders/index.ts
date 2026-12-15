@@ -14,7 +14,10 @@ export type VitaliaShaderPaletteId =
   | "warm-cool-duo"
   | "glacial-duo"
   | "monochrome-coral"
-  | "dreamy-pastel-neon";
+  | "dreamy-pastel-neon"
+  | "intense-blue"
+  | "white"
+  | "white-dark";
 
 export interface VitaliaShaderPalette {
   id: VitaliaShaderPaletteId;
@@ -86,6 +89,39 @@ export const VITALIA_SHADER_PALETTES: Record<
       [48, 196, 204], // luminous turquoise
       [124, 236, 226], // bright mint-turquoise
       [246, 254, 255], // crisp ice-white
+    ],
+  },
+  "intense-blue": {
+    id: "intense-blue",
+    name: "Intense Blue",
+    colors: [
+      [28, 48, 168], // deep royal blue
+      [46, 96, 235], // vivid electric blue
+      [72, 150, 255], // bright azure
+      [120, 205, 255], // luminous sky
+      [244, 250, 255], // icy white
+    ],
+  },
+  white: {
+    id: "white",
+    name: "White",
+    colors: [
+      [196, 192, 186], // warm stone shadow
+      [218, 214, 208], // soft greige
+      [232, 229, 224], // light warm grey
+      [242, 240, 236], // warm off-white
+      [250, 249, 247], // near-white ivory
+    ],
+  },
+  "white-dark": {
+    id: "white-dark",
+    name: "White Dark",
+    colors: [
+      [0, 0, 0],  // pure black
+      [4, 4, 5],  // near-black
+      [9, 9, 11], // faint dark
+      [16, 16, 19], // dim dark
+      [24, 24, 28], // subtle dark highlight
     ],
   },
 };

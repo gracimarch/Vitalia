@@ -20,7 +20,7 @@ import "@/components/ui/FilterPills.css";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ToggleSelection } from "@/components/ui/ToggleSelection";
 import { LayoutHighlight, PANEL_MOTION, PANEL_TRANSITION } from "@/components/ui/motion-primitives";
-import { SPRING_LAYOUT } from "@/lib/ease";
+
 import { db } from "@/lib/firebase";
 import { DEV_USER, isLocalDev, useAuth } from "@/lib/auth-context";
 import {
@@ -187,9 +187,11 @@ function PlanFilterPill({
       }
       {...(Icon ? pillHover.triggerProps : {})}
     >
-      {isActive ? (
-        <LayoutHighlight layoutId="plan-filter-active" className="category-pill-active" />
-      ) : null}
+      <AnimatePresence initial={false}>
+        {isActive ? (
+          <LayoutHighlight layoutId="plan-filter-active" className="category-pill-active" />
+        ) : null}
+      </AnimatePresence>
       {Icon && (
         <div className="pill-icon" aria-hidden="true">
           <Icon ref={pillHover.ref} size={15} />
@@ -828,16 +830,16 @@ function Dashboard({
               </div>
             )}
 
-            <AnimatePresence initial={false}>
+            <AnimatePresence initial={false} mode="popLayout">
             {/* Rutinas */}
             {showSection("rutinas") && (
               <motion.section
                 key="rutinas"
                 layout
-                transition={reduce ? { duration: 0 } : SPRING_LAYOUT}
-                initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                transition={reduce ? { duration: 0 } : { duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+                initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.985, filter: 'blur(6px)' }}
+                animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+                exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.985, filter: 'blur(6px)' }}
                 className="me-plan-section"
                 aria-label="Rutinas recomendadas"
               >
@@ -870,6 +872,7 @@ function Dashboard({
                         href={`/rutinas/${r.slug}`}
                         ctaLabel="Empezar"
                         index={i}
+                        animate={false}
                       />
                     ))}
                   </div>
@@ -886,10 +889,10 @@ function Dashboard({
               <motion.section
                 key="meditacion"
                 layout
-                transition={reduce ? { duration: 0 } : SPRING_LAYOUT}
-                initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                transition={reduce ? { duration: 0 } : { duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+                initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.985, filter: 'blur(6px)' }}
+                animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+                exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.985, filter: 'blur(6px)' }}
                 className="me-plan-section"
                 aria-label="Meditaciones guiadas"
               >
@@ -931,10 +934,10 @@ function Dashboard({
               <motion.section
                 key="dietas"
                 layout
-                transition={reduce ? { duration: 0 } : SPRING_LAYOUT}
-                initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                transition={reduce ? { duration: 0 } : { duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+                initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.985, filter: 'blur(6px)' }}
+                animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+                exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.985, filter: 'blur(6px)' }}
                 className="me-plan-section"
                 aria-label="Planes de alimentación"
               >
@@ -970,6 +973,7 @@ function Dashboard({
                         href={`/dietas/${d.slug}`}
                         ctaLabel="Ver plan"
                         index={i}
+                        animate={false}
                       />
                     ))}
                   </div>
@@ -987,10 +991,10 @@ function Dashboard({
               <motion.section
                 key="lecturas"
                 layout
-                transition={reduce ? { duration: 0 } : SPRING_LAYOUT}
-                initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                transition={reduce ? { duration: 0 } : { duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+                initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.985, filter: 'blur(6px)' }}
+                animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+                exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.985, filter: 'blur(6px)' }}
                 className="me-plan-section"
                 aria-label="Lecturas recomendadas"
               >
@@ -1023,6 +1027,8 @@ function Dashboard({
                         href={`/blog/${l.slug}`}
                         ctaLabel="Leer"
                         index={i}
+                        animate={false}
+                        invert={i === 1 || i === 2}
                       />
                     ))}
                   </div>

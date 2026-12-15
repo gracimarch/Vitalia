@@ -54,9 +54,9 @@ vec3 evalRib(
 
   // Whimsy but slow: a gentle traveling undulation + a soft breathing lift.
   // Amplitude is noticeable, frequency stays low so motion feels calm/playful.
-  float breathe = 0.016 * sin(t * 0.8 + phase * 1.1);
-  float undulate = wobble * sin(t * 0.85 + wp.x * 1.7 + phase);
-  float flutter = wobble * 0.40 * sin(t * 1.25 + wp.x * 2.8 + phase * 0.65);
+  float breathe = 0.034 * sin(t * 0.8 + phase * 1.1);
+  float undulate = wobble * 1.35 * sin(t * 0.85 + wp.x * 1.7 + phase);
+  float flutter = wobble * 0.70 * sin(t * 1.25 + wp.x * 2.8 + phase * 0.65);
 
   float curve = yOffset + breathe + slope * wp.x + bend * wp.x * wp.x + undulate + flutter;
   float d = (wp.y - curve) * inversesqrt(1.0 + localSlope * localSlope);
@@ -79,7 +79,7 @@ void main() {
   vec2 p = ((vUv - 0.5) * aspect) / zoom + uOffset;
 
   // Slow master time (noticeable motion comes from amplitude, not speed)
-  float t = uTime * 0.36;
+  float t = uTime * 0.62;
 
   // Shape controls (clamped for symmetry/good looks).
   // uShape: 0..1 blends between tighter/softer and wider/bolder while staying symmetric.
@@ -89,17 +89,17 @@ void main() {
   float spacing = mix(0.17, 0.25, mix(shape, spreadCtl, 0.5));      // more space between ribs
   float width = mix(0.112, 0.148, shape * 0.85 + 0.15);              // bigger ribs, bounded
   float twist = mix(0.060, 0.100, shape);                            // progressive rotation amount
-  float wave = mix(0.018, 0.050, mix(shape, waveCtl, 0.5));          // playful wobble amplitude (still slow)
+  float wave = mix(0.040, 0.095, mix(shape, waveCtl, 0.5));          // playful wobble amplitude (evident, still smooth)
 
   // Gentle whole-bundle sway for a playful, living feel
-  float sway = (0.026 + 0.010 * shape) * sin(t * 0.7);
-  float swayY = (0.014 + 0.008 * shape) * cos(t * 0.55 + 0.4);
+  float sway = (0.055 + 0.025 * shape) * sin(t * 0.7);
+  float swayY = (0.032 + 0.018 * shape) * cos(t * 0.55 + 0.4);
   vec2 sp = p + vec2(sway * (0.3 + p.y), swayY * (0.2 - p.x));
 
   vec2 warpVec;
   // Slow-moving domain warp so the mist/ribbons breathe organically
-  warpedFbm(sp * 1.0 + vec2(-0.8, 0.45) + vec2(t * 0.18, -t * 0.12), t * 0.6, warpVec);
-  vec2 wp = sp + warpVec * (0.055 * uIntensity);
+  warpedFbm(sp * 1.0 + vec2(-0.8, 0.45) + vec2(t * 0.28, -t * 0.20), t * 0.9, warpVec);
+  vec2 wp = sp + warpVec * (0.095 * uIntensity);
 
   // Palette mapping (reduced, 5 colors) with safe fallback to Vitalia token defaults.
   float palOk = step(0.001, uPal0.r + uPal0.g + uPal0.b + uPal4.r + uPal4.g + uPal4.b);

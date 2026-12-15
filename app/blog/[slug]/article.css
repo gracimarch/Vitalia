@@ -118,7 +118,35 @@
 }
 
 /* ── TOC — shared list ────────────────────────────────────── */
+.article-toc-list-wrap {
+  position: relative;
+}
+
+.article-toc-hoverbox {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  border-radius: 8px;
+  corner-shape: squircle;
+  background: rgba(181, 113, 222, 0.09);
+  pointer-events: none;
+  will-change: transform, height;
+  transition:
+    transform 0.28s cubic-bezier(0.25, 0.8, 0.25, 1),
+    height 0.28s cubic-bezier(0.25, 0.8, 0.25, 1),
+    opacity 0.18s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .article-toc-hoverbox {
+    transition: none;
+  }
+}
+
 .article-toc-list {
+  position: relative;
+  z-index: 1;
   list-style: none; margin: 0; padding: 0;
   display: flex; flex-direction: column; gap: 2px;
   counter-reset: toc-counter;
@@ -126,6 +154,7 @@
 .article-toc-list li { counter-increment: toc-counter; }
 
 .article-toc-link {
+  position: relative;
   display: grid;
   grid-template-columns: 1.6em minmax(0, 1fr);
   align-items: baseline;
@@ -137,9 +166,7 @@
   text-decoration: none;
   border-radius: 8px;
   corner-shape: squircle;
-  transition:
-    color 0.2s ease,
-    background 0.2s ease;
+  transition: color 0.2s ease;
 }
 .article-toc-link::before {
   content: counter(toc-counter, decimal-leading-zero);
@@ -151,13 +178,11 @@
 }
 .article-toc-link:hover {
   color: var(--purple-ink);
-  background: rgba(181, 113, 222, 0.07);
 }
 .article-toc-link:hover::before { color: var(--purple); }
 .article-toc-link.active {
   color: var(--purple-ink);
   font-weight: 600;
-  background: rgba(181, 113, 222, 0.09);
 }
 .article-toc-link.active::before {
   color: var(--toc-accent, var(--purple));
