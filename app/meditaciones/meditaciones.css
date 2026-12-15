@@ -228,3 +228,44 @@ article.hub-card.meditation-card.is-playing .meditation-card-icon {
     max-width: none;
   }
 }
+
+[data-theme="dark"] .meditation-card.hub-card {
+  background: var(--surface);
+  border-color: rgba(94, 194, 201, 0.22);
+  box-shadow: var(--elevation-1);
+}
+
+[data-theme="dark"] .meditation-card.hub-card:hover {
+  box-shadow: var(--elevation-2);
+}
+
+[data-theme="dark"] .meditation-player {
+  background: var(--surface-sunken);
+  border-color: rgba(94, 194, 201, 0.18);
+}
+
+[data-theme="dark"] .meditation-card-duration {
+  background: rgba(94, 194, 201, 0.14);
+  color: var(--accent-teal-text);
+}
+
+[data-theme="dark"] .meditation-card-eyebrow,
+[data-theme="dark"] .meditation-time {
+  color: var(--accent-calm);
+}
+
+[data-theme="dark"] .meditation-time--total {
+  color: var(--text-muted);
+}
+
+[data-theme="dark"] .meditation-progress {
+  background-color: rgba(94, 194, 201, 0.2);
+}
+
+[data-theme="dark"] .meditation-progress::-webkit-slider-thumb {
+  border-color: var(--accent-calm);
+}
+
+[data-theme="dark"] .meditation-progress::-moz-range-thumb {
+  border-color: var(--accent-calm);
+}

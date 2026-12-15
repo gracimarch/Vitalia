@@ -57,7 +57,7 @@ const preview: Preview = {
         { name: 'vitalia-cream', value: '#fefbf3' },
         { name: 'vitalia-login', value: '#f0eef8' },
         { name: 'white', value: '#ffffff' },
-        { name: 'dark', value: '#1a1a1a' },
+        { name: 'dark', value: '#120f18' },
       ],
     },
     chromatic: {
@@ -72,20 +72,27 @@ const preview: Preview = {
     },
   },
   decorators: [
-    (Story) => (
-      <FontVariables>
-        <AuthProvider>
-          <div
-            style={{
-              fontFamily: 'var(--font-primary)',
-              color: 'var(--text-color)',
-            }}
-          >
-            <Story />
-          </div>
-        </AuthProvider>
-      </FontVariables>
-    ),
+    (Story, context) => {
+      const bg = context.globals?.backgrounds?.value;
+      const theme = bg === '#120f18' || bg === '#1a1a1a' ? 'dark' : 'light';
+      if (typeof document !== 'undefined') {
+        document.documentElement.dataset.theme = theme;
+      }
+      return (
+        <FontVariables>
+          <AuthProvider>
+            <div
+              style={{
+                fontFamily: 'var(--font-primary)',
+                color: 'var(--text-color)',
+              }}
+            >
+              <Story />
+            </div>
+          </AuthProvider>
+        </FontVariables>
+      );
+    },
   ],
 };
 

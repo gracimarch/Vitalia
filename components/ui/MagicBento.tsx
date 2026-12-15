@@ -33,42 +33,36 @@ export interface CardData {
 
 const defaultCardData: CardData[] = [
   {
-    color: '#FFFFFF',
     title: 'Planes personalizados',
     description: 'Recomendaciones adaptadas a tu estilo de vida, preferencias y objetivos',
     label: 'Bienestar a tu medida',
     glowColor: '128, 202, 205',
   },
   {
-    color: '#FFFFFF',
     title: 'Cuerpo y mente',
     description: 'Meditaciones guiadas y rutinas de movimiento adaptadas a tu ritmo',
     label: 'Equilibrio',
     glowColor: '157, 96, 207',
   },
   {
-    color: '#FFFFFF',
     title: 'Viti, tu guía virtual',
     description: 'Orientación cercana y general sobre bienestar, disponible cuando la necesites.',
     label: 'Acompañamiento',
     glowColor: '225, 148, 127',
   },
   {
-    color: '#FFFFFF',
     title: '+100 recursos',
     description: 'Rutinas, artículos, meditaciones y planes de alimentación para explorar sin presiones',
     label: 'Biblioteca',
     glowColor: '225, 148, 127',
   },
   {
-    color: '#FFFFFF',
     title: 'Contenido confiable',
     description: 'Material elaborado y revisado por especialistas en salud y bienestar',
     label: 'Información verificada',
     glowColor: '174, 125, 215',
   },
   {
-    color: '#FFFFFF',
     title: 'Blog educativo',
     description: 'Artículos y guías prácticas sobre distintos aspectos del autocuidado',
     label: 'Lecturas',
@@ -691,9 +685,8 @@ export default function MagicBento({
           const cardProps = {
             className: baseClassName,
             style: {
-              backgroundColor: card.color || '#FFFFFF',
+              ...(card.color ? { backgroundColor: card.color } : {}),
               '--glow-color': effectiveGlowColor,
-              color: '#333',
               cursor: card.onClick ? 'pointer' : 'default',
               ...card.style,
             } as React.CSSProperties,
@@ -738,12 +731,12 @@ export default function MagicBento({
                 enableMagnetism={enableMagnetism}
               >
                 <div className="magic-bento-card__header">
-                  <div className="magic-bento-card__label" style={{ color: '#777' }}>{card.label}</div>
+                  <div className="magic-bento-card__label">{card.label}</div>
                   <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: `rgb(${effectiveGlowColor})` }}></div>
                 </div>
                 <div className="magic-bento-card__content">
-                <h3 className="magic-bento-card__title" style={{ color: '#333', fontWeight: 'bold' }}>{card.title}</h3>
-                  <p className="magic-bento-card__description" style={{ color: '#666' }}>{card.description}</p>
+                <h3 className="magic-bento-card__title" style={{ fontWeight: 'bold' }}>{card.title}</h3>
+                  <p className="magic-bento-card__description">{card.description}</p>
                 </div>
               </ParticleCard>
             );
@@ -752,12 +745,12 @@ export default function MagicBento({
           return (
             <div key={index} {...cardProps}>
               <div className="magic-bento-card__header">
-                <div className="magic-bento-card__label" style={{ color: '#777' }}>{card.label}</div>
+                <div className="magic-bento-card__label">{card.label}</div>
                 <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: `rgb(${effectiveGlowColor})` }}></div>
               </div>
               <div className="magic-bento-card__content">
-                <h2 className="magic-bento-card__title" style={{ color: '#333', fontWeight: 'bold' }}>{card.title}</h2>
-                <p className="magic-bento-card__description" style={{ color: '#666' }}>{card.description}</p>
+                <h2 className="magic-bento-card__title" style={{ fontWeight: 'bold' }}>{card.title}</h2>
+                <p className="magic-bento-card__description">{card.description}</p>
               </div>
             </div>
           );

@@ -275,3 +275,67 @@
   text-overflow: ellipsis;
   text-align: center;
 }
+
+/* ── Dark Mode ────────────────────────────────────────────────── */
+[data-theme="dark"] .avatares-badge {
+  background: rgba(164, 114, 224, 0.16);
+  color: var(--purple-ink);
+}
+
+[data-theme="dark"] .avatares-title,
+[data-theme="dark"] .avatares-gallery-title,
+[data-theme="dark"] .avatares-label {
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .avatares-subtitle,
+[data-theme="dark"] .avatares-gallery-subtitle,
+[data-theme="dark"] .avatares-size-label,
+[data-theme="dark"] .avatares-card-seed {
+  color: var(--text-muted);
+}
+
+[data-theme="dark"] .avatares-studio-card,
+[data-theme="dark"] .avatares-card {
+  background: var(--surface);
+  border-color: var(--border-default);
+  box-shadow: var(--elevation-1);
+}
+
+[data-theme="dark"] .avatares-card:hover {
+  border-color: var(--purple-border-hover);
+  box-shadow: var(--elevation-2);
+}
+
+[data-theme="dark"] .avatares-main-frame,
+[data-theme="dark"] .avatares-size-box,
+[data-theme="dark"] .avatares-card-thumb {
+  background: var(--surface-sunken);
+  border-color: var(--border-default);
+}
+
+[data-theme="dark"] .avatares-input {
+  background: var(--surface-sunken);
+  border-color: var(--border-default);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .avatares-btn-primary {
+  background: var(--purple-dark);
+  color: var(--white);
+}
+
+[data-theme="dark"] .avatares-btn-primary:hover {
+  background: #8a54c9;
+}
+
+[data-theme="dark"] .avatares-btn-secondary {
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  border-color: var(--border-default);
+}
+
+[data-theme="dark"] .avatares-btn-secondary:hover {
+  background: var(--surface-tint);
+  border-color: var(--border-strong);
+}

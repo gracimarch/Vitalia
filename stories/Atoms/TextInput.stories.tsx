@@ -38,7 +38,7 @@ export default meta;
 type Story = StoryObj<typeof TextInput>;
 
 export const Default: Story = {
-  render: (args) => {
+  render: function Render(args) {
     const [val, setVal] = useState(args.value);
     return <TextInput {...args} value={val} onChange={setVal} />;
   },
@@ -52,7 +52,7 @@ export const WithHintAndRequired: Story = {
     required: true,
     placeholder: 'tu@correo.com',
   },
-  render: (args) => {
+  render: function Render(args) {
     const [val, setVal] = useState('');
     return <TextInput {...args} value={val} onChange={setVal} />;
   },
@@ -75,7 +75,7 @@ export const FloatingAuthInput: Story = {
     variant: 'floating',
     type: 'email',
   },
-  render: (args) => {
+  render: function Render(args) {
     const [val, setVal] = useState('');
     return <TextInput {...args} value={val} onChange={setVal} />;
   },
@@ -88,7 +88,7 @@ export const FloatingPasswordToggle: Story = {
     variant: 'floating',
     passwordToggle: true,
   },
-  render: (args) => {
+  render: function Render(args) {
     const [val, setVal] = useState('secreto123');
     return <TextInput {...args} value={val} onChange={setVal} />;
   },

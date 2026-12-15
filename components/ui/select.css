@@ -207,3 +207,15 @@
 .vitalia-menu-highlight.is-destructive {
   background: rgba(229, 62, 90, 0.1);
 }
+
+[data-theme="dark"] .vitalia-select-panel {
+  box-shadow: var(--elevation-overlay);
+}
+
+[data-theme="dark"] .vitalia-menu-highlight {
+  background: rgba(var(--color-accent-rgb), 0.16);
+}
+
+[data-theme="dark"] .vitalia-menu-highlight.is-destructive {
+  background: rgba(251, 113, 133, 0.16);
+}

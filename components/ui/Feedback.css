@@ -95,6 +95,51 @@
   color: #b57b06;
 }
 
+[data-theme="dark"] .ui-banner--info {
+  background: rgba(94, 194, 201, 0.12);
+  border-color: rgba(94, 194, 201, 0.28);
+  color: #a5eef3;
+}
+[data-theme="dark"] .ui-banner--info .ui-banner-icon {
+  color: var(--accent-calm);
+}
+
+[data-theme="dark"] .ui-banner--success {
+  background: rgba(74, 222, 128, 0.12);
+  border-color: rgba(74, 222, 128, 0.28);
+  color: #a7f3d0;
+}
+[data-theme="dark"] .ui-banner--success .ui-banner-icon,
+[data-theme="dark"] .ui-toast--success .ui-toast-icon {
+  color: var(--color-success);
+}
+
+[data-theme="dark"] .ui-banner--error {
+  background: rgba(248, 113, 113, 0.12);
+  border-color: rgba(248, 113, 113, 0.28);
+  color: #fecaca;
+}
+
+[data-theme="dark"] .ui-banner--warning {
+  background: rgba(245, 185, 66, 0.14);
+  border-color: rgba(245, 185, 66, 0.3);
+  color: #fde68a;
+}
+[data-theme="dark"] .ui-banner--warning .ui-banner-icon {
+  color: #f5b942;
+}
+
+[data-theme="dark"] .ui-toast {
+  background: var(--surface-raised);
+  border-color: var(--border-default);
+  box-shadow: var(--elevation-overlay);
+}
+
+[data-theme="dark"] .ui-toast-close:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-primary);
+}
+
 /* ── Floating Toast ── */
 .ui-toast {
   position: fixed;

@@ -212,6 +212,7 @@ export function ToggleSelection<T extends string = string>({
   // Animate thumb with rubber stretch & squash when activeIndex changes
   useLayoutEffect(() => {
     if (!rubberEnabled || activeIndex < 0) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- reset thumb visibility when selection is inactive
       setThumbReady(false);
       hasMeasuredRef.current = false;
       prevIndexRef.current = activeIndex;

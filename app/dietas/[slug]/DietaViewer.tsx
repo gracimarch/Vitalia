@@ -166,7 +166,7 @@ export default function DietaViewer({ dieta, globalRecipes }: DietaViewerProps) 
     if (!recipeId) return;
     const recipe = getRecipeDetails(recipeId);
     if (recipe) {
-      setSelectedRecipe(recipe);
+      queueMicrotask(() => setSelectedRecipe(recipe));
     }
   }, [searchParams, getRecipeDetails]);
 
