@@ -11,7 +11,19 @@ const meta: Meta<typeof PricingList> = {
   },
   decorators: [
     (Story) => (
-      <div style={{ paddingBlock: '2rem' }}>
+      <div className="landing-pricing" style={{ paddingBlock: '3rem' }}>
+        <div
+          className="landing-section-head landing-section-head--center landing-pricing-head"
+          style={{ marginBottom: '2.5rem' }}
+        >
+          <h2 className="landing-section-title">
+            Tu bienestar,{' '}
+            <span className="landing-pricing-accent">a tu manera</span>
+          </h2>
+          <p className="landing-section-lead">
+            Empieza gratis, avanza a tu ritmo y cambia cuando lo necesites.
+          </p>
+        </div>
         <Story />
       </div>
     ),
