@@ -155,6 +155,7 @@ export default function Header() {
   }, []);
 
   const isLanding = pathname === '/';
+  const showThemeToggle = Boolean(user) && !isLanding;
   const shortName = user?.displayName
     ? user.displayName.split(' ')[0]
     : user?.email?.split('@')[0] ?? '';
@@ -269,7 +270,7 @@ export default function Header() {
 
           {/* Auth zone */}
           <div className="header-auth">
-            <ThemeToggle variant="icon" />
+            {showThemeToggle ? <ThemeToggle variant="icon" /> : null}
             {!loading && (
               <>
                 {!user ? (
@@ -435,14 +436,18 @@ export default function Header() {
           </div>
         )}
 
-        <div className="nav-mobile-divider" />
-
-        <div className="nav-mobile-theme-row">
-          <span className="nav-mobile-theme-label">Apariencia</span>
-          <ThemeToggle variant="segmented" />
-        </div>
-
-        <div className="nav-mobile-divider" />
+        {showThemeToggle ? (
+          <>
+            <div className="nav-mobile-divider" />
+            <div className="nav-mobile-theme-row">
+              <span className="nav-mobile-theme-label">Apariencia</span>
+              <ThemeToggle variant="segmented" />
+            </div>
+            <div className="nav-mobile-divider" />
+          </>
+        ) : (
+          <div className="nav-mobile-divider" />
+        )}
 
         <nav className="nav-mobile-nav" aria-label="Navegación móvil">
           <Link className={`nav-mobile-link${isActive('/') ? ' active' : ''}`} href="/" {...mobileHomeHover.triggerProps}>
@@ -467,13 +472,6 @@ export default function Header() {
         {!loading && user && (
           <>
             <div className="nav-mobile-divider" />
-
-        <div className="nav-mobile-theme-row">
-          <span className="nav-mobile-theme-label">Apariencia</span>
-          <ThemeToggle variant="segmented" />
-        </div>
-
-        <div className="nav-mobile-divider" />
             <div className="nav-mobile-user-actions" style={{ display: 'flex' }}>
               <Link
                 className="nav-mobile-link"

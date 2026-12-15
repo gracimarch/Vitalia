@@ -59,22 +59,22 @@ void main() {
   vec2 p = ((vUv - 0.5) * aspect) / zoom + uOffset;
 
   // Slow, playful motion (noticeable amplitude, calm tempo)
-  float t = uTime * 0.24;
+  float t = uTime * 0.42;
 
   float shape = clamp(uShape, 0.0, 1.0);
   float spreadCtl = clamp(uSpread, 0.0, 1.0);
   float waveCtl = clamp(uWaveAmp, 0.0, 1.0);
   float petalW = mix(0.92, 1.18, spreadCtl);
   float petalH = mix(0.88, 1.18, shape);
-  float motion = mix(0.70, 1.40, waveCtl);
+  float motion = mix(0.90, 1.85, waveCtl);
 
   vec2 warpVec;
-  warpedFbm(p * 1.10 + vec2(-0.2, -0.8) + vec2(t * 0.10, -t * 0.06), t * 0.6, warpVec);
-  vec2 wp = p + warpVec * (0.040 * uIntensity);
+  warpedFbm(p * 1.10 + vec2(-0.2, -0.8) + vec2(t * 0.16, -t * 0.10), t * 0.9, warpVec);
+  vec2 wp = p + warpVec * (0.065 * uIntensity);
 
   // Gentle playful sway of the whole composition
-  float sway = 0.022 * sin(t * 0.8) * motion;
-  float bob = 0.012 * cos(t * 0.65 + 0.3) * motion;
+  float sway = 0.045 * sin(t * 0.8) * motion;
+  float bob = 0.028 * cos(t * 0.65 + 0.3) * motion;
   float cx = wp.x + sway + warpVec.x * 0.14;
 
   // ── Exaggerated misty pastel sky / background ──

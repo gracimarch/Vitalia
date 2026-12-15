@@ -19,6 +19,14 @@ export const SPRING_LAYOUT = {
   mass: 0.6,
 } as const;
 
+/** Playful morph for moving active pills/highlights. */
+export const SPRING_MORPH = {
+  type: 'spring',
+  stiffness: 520,
+  damping: 26,
+  mass: 0.7,
+} as const;
+
 /** Menus, popovers and small floating surfaces. */
 export const SPRING_POPOVER = {
   type: 'spring',

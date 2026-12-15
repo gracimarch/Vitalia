@@ -95,7 +95,7 @@ const planVisuals: Record<"neutral" | "soft" | "primary", PlanVisual> = {
   neutral: {
     variant: "flowing-folds",
     palette: "monochrome-coral",
-    speed: 2.0,
+    speed: 1.5,
     intensity: 1.45,
     zoom: 1.25,
     offsetX: 0.0,
@@ -111,7 +111,7 @@ const planVisuals: Record<"neutral" | "soft" | "primary", PlanVisual> = {
   soft: {
     variant: "organic-bloom",
     palette: "glacial-duo",
-    speed: 2.0,
+    speed: 1.5,
     intensity: 1.35,
     zoom: 1.3,
     offsetX: 0.0,
@@ -125,7 +125,7 @@ const planVisuals: Record<"neutral" | "soft" | "primary", PlanVisual> = {
   primary: {
     variant: "living-waves",
     palette: "monochrome-violet",
-    speed: 2.0,
+    speed: 1.5,
     intensity: 1.55,
     zoom: 1.2,
     offsetX: 0.0,

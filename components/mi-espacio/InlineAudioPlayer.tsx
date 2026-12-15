@@ -1,11 +1,13 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useIconHover } from '@animateicons/react';
 import { MicIcon, PauseIcon, PlayIcon } from '@animateicons/react/lucide';
 import { logSession } from '@/lib/progress';
 import { useAuth } from '@/lib/auth-context';
 import { recordResourceCompletion } from '@/lib/progress-service';
+import { VitaliaShader } from '@/components/ui/VitaliaShader';
 import type { MeditacionItem } from './types';
 
 interface InlineAudioPlayerProps {
@@ -39,6 +41,26 @@ export default function InlineAudioPlayer({
   const [duration, setDuration] = useState(0);
   const [completedOnce, setCompletedOnce] = useState(false);
   const playBtnHover = useIconHover();
+  const reduce = useReducedMotion() ?? false;
+
+  // Reset player state when the meditation changes (e.g. mood/context changes).
+  const meditationKey = `${meditation.id}::${meditation.src}`;
+  const [activeMeditationKey, setActiveMeditationKey] = useState(meditationKey);
+  if (meditationKey !== activeMeditationKey) {
+    setActiveMeditationKey(meditationKey);
+    setIsPlaying(false);
+    setCurrentTime(0);
+    setDuration(0);
+    setCompletedOnce(false);
+  }
+
+  // Sync the underlying audio element when the source changes.
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.pause();
+    audio.load();
+  }, [meditation.id, meditation.src]);
 
   // Pause this player if another inline audio starts playing
   useEffect(() => {
@@ -78,12 +100,31 @@ export default function InlineAudioPlayer({
 
   const progressPct = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
   const variant = ((index % 3) + 3) % 3;
+  const meditationShaders = [
+    { speed: 0.2,  intensity: 1.2,  zoom: 0.8,  colorShift: -0.35, shape: 0.15 },
+    { speed: 0.65, intensity: 0.7,  zoom: 1.4,  colorShift: 0.3,   shape: 0.85 },
+    { speed: 0.35, intensity: 1.35, zoom: 0.65, colorShift: -0.55, shape: 0.4  },
+    { speed: 0.9,  intensity: 0.85, zoom: 1.2,  colorShift: 0.15,  shape: 0.7  },
+  ] as const;
+  const shader = meditationShaders[((index % meditationShaders.length) + meditationShaders.length) % meditationShaders.length];
 
   return (
     <article
       className={`me-audio-card ${compact ? 'me-audio-card--compact' : ''} ${embedded ? 'me-audio-card--embedded' : `me-gradient-v${variant}`} ${isPlaying ? 'is-playing' : ''}`}
       aria-label={`Meditación: ${meditation.title}`}
     >
+      {!embedded && (
+        <VitaliaShader
+          className="me-audio-card__shader"
+          variant="living-waves"
+          palette="glacial-duo"
+          speed={isPlaying ? 2.5 : 0}
+          intensity={shader.intensity}
+          zoom={shader.zoom}
+          colorShift={shader.colorShift}
+          shape={shader.shape}
+        />
+      )}
       <audio
         ref={audioRef}
         preload="metadata"
@@ -136,8 +177,32 @@ export default function InlineAudioPlayer({
           </div>
         )}
 
-        <h3 className="me-audio-title">{meditation.title}</h3>
-        {!compact && <p className="me-audio-desc">{meditation.description}</p>}
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.h3
+            key={meditation.id + '-title'}
+            className="me-audio-title"
+            initial={reduce ? { opacity: 0 } : { opacity: 0, y: 6, filter: 'blur(5px)' }}
+            animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, filter: 'blur(0px)' }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6, filter: 'blur(5px)' }}
+            transition={{ duration: 0.24, ease: 'easeOut' }}
+          >
+            {meditation.title}
+          </motion.h3>
+        </AnimatePresence>
+        {!compact && (
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.p
+              key={meditation.id + '-desc'}
+              className="me-audio-desc"
+              initial={reduce ? { opacity: 0 } : { opacity: 0, y: 6, filter: 'blur(5px)' }}
+              animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, filter: 'blur(0px)' }}
+              exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6, filter: 'blur(5px)' }}
+              transition={{ duration: 0.24, ease: 'easeOut' }}
+            >
+              {meditation.description}
+            </motion.p>
+          </AnimatePresence>
+        )}
 
         <div className="me-audio-scrubber">
           <span className="me-audio-time">{formatClock(currentTime)}</span>

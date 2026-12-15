@@ -183,10 +183,7 @@ export default function CookieConsent() {
                 <span className="cookie-card-icon" aria-hidden>
                   <CookieIcon size={20} />
                 </span>
-                <div>
-                  <p className="cookie-card-eyebrow">Privacidad</p>
-                  <h2 className="cookie-card-title">Tu privacidad en Vitalia</h2>
-                </div>
+                <h2 className="cookie-card-title">Tu privacidad en Vitalia</h2>
               </div>
               {canDismissWithoutSaving ? (
                 <button

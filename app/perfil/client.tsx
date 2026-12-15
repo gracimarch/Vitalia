@@ -26,7 +26,7 @@ import {
   writeDevProfile,
   readDevProfile,
 } from '@/lib/local-dev';
-import { getActiveStreak, getProgress } from '@/lib/progress';
+
 import AuthGuard from '@/components/auth/AuthGuard';
 import { ToggleSelection } from '@/components/ui/ToggleSelection';
 import {
@@ -55,6 +55,12 @@ import {
   subscribeToUserProfile,
 } from '@/lib/user-profile-service';
 import { generateAndPersistPlan } from '@/lib/plan-service';
+import {
+  getNotificationPermission,
+  isNotificationSupported,
+  requestNotificationPermission,
+  syncReminderSchedules,
+} from '@/lib/notifications';
 import { Button } from '@/components/ui/Button';
 import ProfileHero from './components/ProfileHero';
 import PersonalTab, { type PersonalField } from './components/PersonalTab';
@@ -190,7 +196,6 @@ function ProfileContent() {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [toast, setToast] = useState<ToastState | null>(null);
 
-  const [progress, setProgress] = useState({ activeDays: 0, streak: 0 });
   const [resetState, setResetState] = useState<AsyncActionState>('idle');
   const [verificationState, setVerificationState] =
     useState<AsyncActionState>('idle');
@@ -324,21 +329,17 @@ function ProfileContent() {
     dirtyRef.current = diff.any;
   }, [diff.any]);
 
-  /* ── Local progress stats ─────────────────────────────────── */
-  useEffect(() => {
-    const syncProgress = () => {
-      const { diasActivos } = getProgress();
-      setProgress({
-        activeDays: diasActivos.length,
-        streak: getActiveStreak(diasActivos),
-      });
-    };
 
-    syncProgress();
-    window.addEventListener('vitalia-progress-updated', syncProgress);
-    return () =>
-      window.removeEventListener('vitalia-progress-updated', syncProgress);
-  }, []);
+  /* ── Sync browser reminder schedules ─────────────────────── */
+  const preferences = profile?.preferences;
+  useEffect(() => {
+    if (!preferences) return;
+    syncReminderSchedules({
+      dailyReminder: Boolean(preferences.dailyReminder),
+      reminderTime: preferences.reminderTime || '09:00',
+      weeklySummary: Boolean(preferences.weeklySummary),
+    });
+  }, [preferences]);
 
   /* ── Toast auto-dismiss ───────────────────────────────────── */
   useEffect(() => {
@@ -477,14 +478,65 @@ function ProfileContent() {
     key: keyof ProfilePreferences,
     value: boolean | string,
   ) => {
-    mutateDraft((current) => ({
-      ...current,
-      preferences: {
-        ...current.preferences,
-        [key]: value,
-      } as ProfilePreferences,
-    }));
-    clearError(key === 'reminderTime' ? 'reminderTime' : 'preferences');
+    const applyChange = () => {
+      mutateDraft((current) => ({
+        ...current,
+        preferences: {
+          ...current.preferences,
+          [key]: value,
+        } as ProfilePreferences,
+      }));
+      clearError(key === 'reminderTime' ? 'reminderTime' : 'preferences');
+    };
+
+    const isReminderToggle =
+      (key === 'dailyReminder' || key === 'weeklySummary') && value === true;
+
+    if (!isReminderToggle) {
+      // If the user turns a reminder off, clear its schedule once saved later;
+      // we also cancel proactively when the saved profile syncs.
+      if ((key === 'dailyReminder' || key === 'weeklySummary') && value === false) {
+        applyChange();
+        return;
+      }
+      applyChange();
+      return;
+    }
+
+    void (async () => {
+      if (!isNotificationSupported()) {
+        showToast(
+          'error',
+          'Tu navegador no admite notificaciones en este dispositivo. Prueba con un navegador compatible o instala la app.',
+        );
+        return;
+      }
+
+      const permission = getNotificationPermission();
+      const resolved =
+        permission === 'default' ? await requestNotificationPermission() : permission;
+
+      if (resolved === 'granted') {
+        applyChange();
+        if (permission === 'default') {
+          showToast('success', 'Notificaciones activadas. Guarda los cambios para aplicar el recordatorio.');
+        }
+        return;
+      }
+
+      if (resolved === 'denied') {
+        showToast(
+          'error',
+          'Las notificaciones están bloqueadas. Permítelas en la configuración del navegador para activar este recordatorio.',
+        );
+        return;
+      }
+
+      showToast(
+        'error',
+        'No se pudo activar las notificaciones en este navegador.',
+      );
+    })();
   };
 
   const handleReset = () => {
@@ -764,7 +816,6 @@ function ProfileContent() {
     'Sin fecha';
   const planLabel = getPlanLabel(profile?.plan);
   const completion = getProfileCompletion(profile);
-  const goalsCount = profile?.objetivos?.length ?? 0;
   const activeTabMeta = TABS.find((tab) => tab.id === activeTab) ?? TABS[0];
   const errorCount = Object.keys(errors).length;
 
@@ -775,13 +826,7 @@ function ProfileContent() {
           seed={user.uid}
           name={displayName}
           email={email}
-          planLabel={planLabel}
-          memberSince={memberSince}
           completion={completion}
-          goalsCount={goalsCount}
-          activeDays={progress.activeDays}
-          streak={progress.streak}
-          isNewProfile={isNewProfile}
         />
 
         <div className="profile-tabs-wrap">

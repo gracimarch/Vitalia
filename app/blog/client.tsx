@@ -9,6 +9,7 @@ import CategoryPills from "@/components/blog/CategoryPills";
 import { Button } from "@/components/ui/Button";
 import { Pill } from "@/components/ui/Pill";
 import { ContentEmptyState, ContentHubShell } from "@/components/ui/ContentHub";
+import { VitaliaShader } from "@/components/ui/VitaliaShader";
 import { normalizeImg, stripHtml } from "@/lib/content-helpers";
 import { FADE_FAST, SPRING_LAYOUT } from "@/lib/ease";
 import {
@@ -335,29 +336,41 @@ export default function BlogClient({ articles }: Props) {
   }, [handleSelectCategory]);
 
   return (
-    <ContentHubShell
-      title="Explora nuestro blog"
-      subtitle="Artículos pensados para acompañarte en tu camino hacia una vida más saludable, consciente y plena."
-      sectionLabel="Artículos"
-      ariaLive="polite"
-      heroAside={
-        featuredArticle ? (
-          <div className="blog-hero-featured">
-            {featuredReady ? (
-              <FeaturedArticle article={featuredArticle} />
-            ) : (
-              <>
-                <p className="blog-featured-eyebrow">Destacado</p>
-                <FeaturedArticleSkeleton />
-              </>
-            )}
-          </div>
-        ) : undefined
-      }
-      heroDecor={
-        <>
-          <div className="blog-hero-blob blog-hero-blob--1" aria-hidden />
-          <div className="blog-hero-blob blog-hero-blob--2" aria-hidden />
+    <div className="blog-page">
+      <ContentHubShell
+        title="Explora nuestro blog"
+        subtitle="Artículos pensados para acompañarte en tu camino hacia una vida más saludable, consciente y plena."
+        sectionLabel="Artículos"
+        ariaLive="polite"
+        heroAside={
+          featuredArticle ? (
+            <div className="blog-hero-featured">
+              {featuredReady ? (
+                <FeaturedArticle article={featuredArticle} />
+              ) : (
+                <>
+                  <p className="blog-featured-eyebrow">Destacado</p>
+                  <FeaturedArticleSkeleton />
+                </>
+              )}
+            </div>
+          ) : undefined
+        }
+        heroDecor={
+          <>
+            <div className="blog-hero-shader" aria-hidden="true">
+              <VitaliaShader
+                variant="liquid-ribbons"
+                palette="white"
+                speed={0.35}
+                intensity={0.55}
+                grain={0.2}
+                zoom={1.0}
+                style={{ background: "transparent" }}
+              />
+            </div>
+            <div className="blog-hero-blob blog-hero-blob--1" aria-hidden />
+            <div className="blog-hero-blob blog-hero-blob--2" aria-hidden />
         </>
       }
     >
@@ -441,6 +454,7 @@ export default function BlogClient({ articles }: Props) {
           </motion.div>
         )}
       </AnimatePresence>
-    </ContentHubShell>
+      </ContentHubShell>
+    </div>
   );
 }

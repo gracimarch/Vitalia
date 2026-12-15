@@ -13,6 +13,14 @@
   height: 100%;
   display: block;
   pointer-events: none;
+  opacity: 0;
+  animation: vitalia-shader-fade-in 0.7s ease 0.05s forwards;
+}
+
+@keyframes vitalia-shader-fade-in {
+  to {
+    opacity: 1;
+  }
 }
 
 .vitalia-shader__fallback {
@@ -21,4 +29,11 @@
   width: 100%;
   height: 100%;
   pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vitalia-shader canvas {
+    animation: none;
+    opacity: 1;
+  }
 }
