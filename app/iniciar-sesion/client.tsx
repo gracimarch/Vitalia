@@ -26,6 +26,7 @@ import {
 } from "@/components/auth/GoogleAuthButton";
 import { Button } from "@/components/ui/Button";
 import { FieldError, TextInput } from "@/components/ui/FormControls";
+import SpringCheck from "@/components/ui/SpringCheck";
 import HeroBotanicalLandscape from "@/components/ui/HeroBotanicalLandscape";
 import "../auth.css";
 
@@ -343,14 +344,15 @@ function LoginForm() {
               />
 
               <div className="auth-options">
-                <label className="reg-terms">
-                  <input
-                    type="checkbox"
-                    checked={rememberMe}
-                    onChange={(e) => setRememberMe(e.target.checked)}
-                  />
-                  <span>Recuérdame</span>
-                </label>
+                <SpringCheck
+                  label="Recuérdame"
+                  checked={rememberMe}
+                  onChange={setRememberMe}
+                  boxSize={18}
+                  boxRadius={5}
+                  color="var(--text-muted)"
+                  className="auth-remember-check"
+                />
                 <button
                   type="button"
                   className="auth-text-btn"

@@ -154,6 +154,8 @@ export default function RoutinePlayer({
     }
   }, []);
 
+  const tickRef = useRef<(isBreathing: boolean) => void>(() => {});
+
   const tick = useCallback(
     (isBreathing: boolean) => {
       if (isPausedRef.current) return;
@@ -174,11 +176,15 @@ export default function RoutinePlayer({
         cancelTimer();
         onCompleteRef.current?.();
       } else {
-        rafRef.current = requestAnimationFrame(() => tick(isBreathing));
+        rafRef.current = requestAnimationFrame(() => tickRef.current(isBreathing));
       }
     },
     [cancelTimer]
   );
+
+  useEffect(() => {
+    tickRef.current = tick;
+  }, [tick]);
 
   const startCountdown = useCallback(
     (seconds: number, onComplete: () => void, isBreathing = false) => {
