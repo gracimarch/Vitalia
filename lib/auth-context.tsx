@@ -74,7 +74,7 @@ interface AuthContextValue {
   hasProfile: boolean | null;
   loading: boolean;
   logout: () => Promise<void>;
-  loginAsDev: (profile?: UserProfile) => void;
+  loginAsDev: (profile?: UserProfile, options?: { hasProfile?: boolean }) => void;
   refreshUser: () => Promise<boolean>;
   markProfileCompleted: () => void;
   isDev: boolean;
@@ -266,20 +266,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [isDev]);
 
-  const loginAsDev = useCallback((profile?: UserProfile) => {
-    if (typeof window !== 'undefined') {
-      sessionStorage.removeItem('vitalia_dev_logged_out');
-    }
-    if (profile) {
-      saveDevProfile(profile);
-    } else {
-      ensureDevProfile();
-    }
-    setUser(DEV_USER);
-    setEmailVerified(true);
-    setHasProfile(true);
-    setAuthRevision((rev) => rev + 1);
-  }, []);
+  const loginAsDev = useCallback(
+    (profile?: UserProfile, options?: { hasProfile?: boolean }) => {
+      if (typeof window !== 'undefined') {
+        sessionStorage.removeItem('vitalia_dev_logged_out');
+      }
+      if (profile) {
+        saveDevProfile(profile);
+      } else {
+        ensureDevProfile();
+      }
+      setUser(DEV_USER);
+      setEmailVerified(true);
+      setHasProfile(options?.hasProfile ?? true);
+      setAuthRevision((rev) => rev + 1);
+    },
+    [],
+  );
 
   const markProfileCompleted = useCallback(() => {
     setHasProfile(true);
