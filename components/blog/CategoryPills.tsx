@@ -3,7 +3,6 @@
 import React from 'react';
 import '@/components/ui/FilterPills.css';
 import type { Ref } from 'react';
-import { AnimatePresence } from 'motion/react';
 import { LayoutHighlight } from '@/components/ui/motion-primitives';
 import { useIconHover, type IconHandle } from '@animateicons/react';
 import { BookmarkIcon } from '@animateicons/react/lucide/bookmark-icon';
@@ -75,14 +74,11 @@ function CategoryPillButton({
       }
       {...pillHover.triggerProps}
     >
-      <AnimatePresence initial={false}>
-        {isActive ? (
-          <LayoutHighlight
-            layoutId={`${idPrefix}-active-pill`}
-            className="category-pill-active"
-          />
-        ) : null}
-      </AnimatePresence>
+      <LayoutHighlight
+        active={isActive}
+        layoutId={`${idPrefix}-active-pill`}
+        className="category-pill-active"
+      />
       <div className="pill-icon" aria-hidden="true">
         <CategoryIcon name={cat.icon} iconRef={pillHover.ref} />
       </div>
@@ -170,14 +166,11 @@ export default function CategoryPills({
             } as React.CSSProperties
           }
         >
-          <AnimatePresence initial={false}>
-            {isAllActive ? (
-              <LayoutHighlight
-                layoutId={`${idPrefix}-active-pill`}
-                className="category-pill-active"
-              />
-            ) : null}
-          </AnimatePresence>
+          <LayoutHighlight
+            active={isAllActive}
+            layoutId={`${idPrefix}-active-pill`}
+            className="category-pill-active"
+          />
           <span className="pill-text">Todos</span>
         </button>
       )}

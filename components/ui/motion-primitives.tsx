@@ -112,6 +112,8 @@ export interface LayoutHighlightProps {
   instant?: boolean;
   /** Optional extra reduced-motion override (defaults to the user setting). */
   reduce?: boolean;
+  /** Whether the highlight is active. Defaults to true for backwards compat. */
+  active?: boolean;
 }
 
 /**
@@ -119,9 +121,11 @@ export interface LayoutHighlightProps {
  * so selection changes feel like the highlight transforms into the new item.
  */
 export function LayoutHighlight({
+  layoutId,
   className,
   instant = false,
   reduce,
+  active = true,
 }: LayoutHighlightProps) {
   const prefersReduced = useReducedMotion() ?? false;
   const isReduced = reduce ?? prefersReduced;
@@ -130,31 +134,36 @@ export function LayoutHighlight({
     'inset 0 0 10px 4px color-mix(in srgb, var(--pill-accent, #b571de) 14%, transparent)';
 
   return (
-    <motion.span
-      aria-hidden="true"
-      className={className}
-      initial={
-        isReduced || instant
-          ? { opacity: 1, boxShadow: restingShadow }
-          : { opacity: 0, scale: 0.4, boxShadow: restingShadow }
-      }
-      animate={{ opacity: 1, scale: 1, boxShadow: restingShadow }}
-      exit={
-        isReduced || instant
-          ? { opacity: 0, transition: { duration: 0 } }
-          : {
-              opacity: 0,
-              scale: 0.3,
-              boxShadow: restingShadow,
-              transition: { duration: 0.35, ease: [0.4, 0, 1, 1] },
-            }
-      }
-      transition={
-        isReduced || instant
-          ? { duration: 0 }
-          : { type: 'spring', stiffness: 420, damping: 28, mass: 0.7 }
-      }
-    />
+    <AnimatePresence initial={false}>
+      {active ? (
+        <motion.span
+          layoutId={layoutId}
+          aria-hidden="true"
+          className={className}
+          initial={
+            isReduced || instant
+              ? { opacity: 1, boxShadow: restingShadow }
+              : { opacity: 0, scale: 0.4, boxShadow: restingShadow }
+          }
+          animate={{ opacity: 1, scale: 1, boxShadow: restingShadow }}
+          exit={
+            isReduced || instant
+              ? { opacity: 0, transition: { duration: 0 } }
+              : {
+                  opacity: 0,
+                  scale: 0.3,
+                  boxShadow: restingShadow,
+                  transition: { duration: 0.35, ease: [0.4, 0, 1, 1] },
+                }
+          }
+          transition={
+            isReduced || instant
+              ? { duration: 0 }
+              : { type: 'spring', stiffness: 420, damping: 28, mass: 0.7 }
+          }
+        />
+      ) : null}
+    </AnimatePresence>
   );
 }
 
