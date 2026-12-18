@@ -16,7 +16,9 @@ import {
   SPRING_COLLAPSE,
   SPRING_MODAL,
 } from "@/lib/ease";
-import { ChevronDownIcon, CookieIcon, XIcon } from "@animateicons/react/lucide";
+import { ChevronDownIcon } from "@animateicons/react/lucide/chevron-down-icon";
+import { CookieIcon } from "@animateicons/react/lucide/cookie-icon";
+import { XIcon } from "@animateicons/react/lucide/x-icon";
 import {
   getConsentServerSnapshot,
   getConsentSnapshot,

@@ -191,8 +191,21 @@
   flex: none;
   width: var(--sr-box);
   height: var(--sr-box);
+  margin-inline-end: 3px;
   border-radius: 50%;
   vertical-align: middle;
+  overflow: visible;
+}
+
+.spring-radio__box {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  transform-origin: center;
 }
 
 .spring-radio__ring {

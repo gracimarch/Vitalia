@@ -390,18 +390,20 @@ function LoginForm() {
       </div>
 
       {isLocalDev() && (
-        <Button
-          type="button"
-          variant="primary"
-          shape="rounded"
-          onClick={() => {
-            loginAsDev();
-            router.push("/mi-espacio");
-          }}
-          className="auth-dev-btn"
-        >
-          ⚡ Entrar como Usuario Dev (Modo Local)
-        </Button>
+        <div className="auth-dev-float" aria-label="Acceso rápido de desarrollo">
+          <Button
+            type="button"
+            variant="primary"
+            shape="rounded"
+            onClick={() => {
+              loginAsDev();
+              router.push("/mi-espacio");
+            }}
+            className="auth-dev-btn auth-dev-btn--primary"
+          >
+            Entrar como dev
+          </Button>
+        </div>
       )}
     </main>
   );

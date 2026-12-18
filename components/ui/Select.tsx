@@ -26,7 +26,8 @@ import {
   useSyncExternalStore,
 } from "react";
 import { createPortal } from "react-dom";
-import { CheckIcon, ChevronDownIcon } from "@animateicons/react/lucide";
+import { CheckIcon } from "@animateicons/react/lucide/check-icon";
+import { ChevronDownIcon } from "@animateicons/react/lucide/chevron-down-icon";
 import { MenuItemHighlight } from "@/components/ui/MenuItemHighlight";
 import { EASE_OUT } from "@/lib/ease";
 import { type DismissReason, useDismiss } from "@/lib/hooks/use-dismiss";

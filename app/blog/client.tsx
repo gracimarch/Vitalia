@@ -12,12 +12,10 @@ import { ContentEmptyState, ContentHubShell } from "@/components/ui/ContentHub";
 import { VitaliaShader } from "@/components/ui/VitaliaShader";
 import { normalizeImg, stripHtml } from "@/lib/content-helpers";
 import { FADE_FAST, SPRING_LAYOUT } from "@/lib/ease";
-import {
-  ArrowRightIcon,
-  ClockIcon,
-  FileIcon,
-  SearchIcon,
-} from '@animateicons/react/lucide';
+import { ArrowRightIcon } from '@animateicons/react/lucide/arrow-right-icon';
+import { ClockIcon } from '@animateicons/react/lucide/clock-icon';
+import { FileIcon } from '@animateicons/react/lucide/file-icon';
+import { SearchIcon } from '@animateicons/react/lucide/search-icon';
 import {
   DEFAULT_BLOG_CATEGORIES,
   findCategoryConfig,
@@ -111,14 +109,10 @@ function FeaturedArticle({ article }: { article: Article }) {
             </div>
           )}
           <div className="blog-featured-scrim" aria-hidden="true" />
-          <Pill
-            size="sm"
-            icon={<ArrowRightIcon ref={arrowHover.ref} size={14} />}
-            iconPosition="right"
-            className="blog-featured-cta"
-          >
+          <span className="ui-btn ui-btn--gradient ui-btn--tone-white ui-btn--xs ui-btn--pill blog-featured-cta">
             Leer artículo
-          </Pill>
+            <ArrowRightIcon ref={arrowHover.ref} size={14} aria-hidden />
+          </span>
         </div>
       </Link>
     </>
@@ -207,14 +201,10 @@ function ArticleCard({ article, index }: { article: Article; index: number }) {
             </div>
           )}
           <div className="blog-article-card-scrim" aria-hidden="true" />
-          <Pill
-            size="sm"
-            icon={<ArrowRightIcon ref={arrowHover.ref} size={14} />}
-            iconPosition="right"
-            className="blog-article-card-cta"
-          >
+          <span className="ui-btn ui-btn--gradient ui-btn--tone-white ui-btn--xs ui-btn--pill blog-article-card-cta">
             Leer artículo
-          </Pill>
+            <ArrowRightIcon ref={arrowHover.ref} size={14} aria-hidden />
+          </span>
         </div>
       </Link>
     </motion.article>
@@ -366,6 +356,7 @@ export default function BlogClient({ articles }: Props) {
                 intensity={0.55}
                 grain={0.2}
                 zoom={1.0}
+                budgetGroup="page-hero"
                 style={{ background: "transparent" }}
               />
             </div>

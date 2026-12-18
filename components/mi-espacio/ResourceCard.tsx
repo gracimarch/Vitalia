@@ -2,13 +2,11 @@
 
 import Link from 'next/link';
 import { useIconHover } from '@animateicons/react';
-import {
-  ChevronRightIcon,
-  ClockIcon,
-  BookOpenIcon,
-  DumbbellIcon,
-  UtensilsIcon,
-} from '@animateicons/react/lucide';
+import { ChevronRightIcon } from '@animateicons/react/lucide/chevron-right-icon';
+import { ClockIcon } from '@animateicons/react/lucide/clock-icon';
+import { BookOpenIcon } from '@animateicons/react/lucide/book-open-icon';
+import { DumbbellIcon } from '@animateicons/react/lucide/dumbbell-icon';
+import { UtensilsIcon } from '@animateicons/react/lucide/utensils-icon';
 import { VitaliaShader } from '@/components/ui/VitaliaShader';
 import type { VitaliaShaderPaletteId, VitaliaShaderVariant } from '@/components/ui/VitaliaShader';
 
@@ -108,6 +106,8 @@ export default function ResourceCard({
         shape={shader.shape}
         spread={shader.spread}
         waveAmp={shader.waveAmp}
+        priority="ambient"
+        budgetGroup="resource-cards"
         style={invert ? { filter: 'invert(1) hue-rotate(180deg)' } : undefined}
       />
       <div className="me-resource-top">

@@ -1,7 +1,9 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import { MonitorIcon, MoonIcon, SunIcon } from '@animateicons/react/lucide';
+import { MonitorIcon } from '@animateicons/react/lucide/monitor-icon';
+import { MoonIcon } from '@animateicons/react/lucide/moon-icon';
+import { SunIcon } from '@animateicons/react/lucide/sun-icon';
 import {
   getThemePreference,
   getThemeServerSnapshot,

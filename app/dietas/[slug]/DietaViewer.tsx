@@ -1,22 +1,33 @@
 'use client';
 
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { useIconHover } from '@animateicons/react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { EASE_OUT, FADE_FAST } from '@/lib/ease';
-import { FADE_EXIT, SPRING_SHEET } from '@/lib/ease';
 import {
-  CalendarIcon,
+  FADE_EXIT,
+  FADE_FAST,
+  OVERLAY_FADE,
+  SPRING_LAYOUT,
+  SPRING_POPOVER,
+  SPRING_SHEET,
+} from '@/lib/ease';
+import {
   BookmarkIcon,
-  ClockIcon,
-  ChevronRightIcon,
+  CalendarIcon,
+  CheckIcon,
   ChevronDownIcon,
-  XIcon,
+  ChevronRightIcon,
+  ClockIcon,
+  CoffeeIcon,
   HeartIcon,
+  InfoIcon,
+  MoonIcon,
   SlidersHorizontalIcon,
+  SunIcon,
   UtensilsIcon,
+  XIcon,
 } from '@animateicons/react/lucide';
+import BackPill from '@/components/ui/BackPill';
 import DietCalendar, { SavedSchedule } from './DietCalendar';
 import { normalizeImg } from '@/lib/content-helpers';
 
@@ -62,13 +73,34 @@ interface DietaViewerProps {
   globalRecipes: Recipe[];
 }
 
+const FOOD_FALLBACK_IMG =
+  'https://d3p3fw3rutb1if.cloudfront.net/photos/21959b22-63f4-4557-add8-55eb1586a369';
+
 const DAYS_ES = [
   'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo',
   'miercoles', 'sabado',
 ];
 const WEEKDAY_LABELS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+const SHORT_MONTHS_ES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
-function getMealChipClass(mealName: string) {
+function formatDietType(type: string): string {
+  const raw = type.includes(':')
+    ? type.split(':').slice(1).join(':').trim()
+    : type.trim();
+  if (!raw) return 'Nutrición';
+  return raw.charAt(0).toUpperCase() + raw.slice(1);
+}
+
+function formatShortSchedule(schedule: SavedSchedule | null): string | null {
+  if (!schedule) return null;
+  const iso = schedule.date || schedule.startDate;
+  if (!iso) return null;
+  const d = new Date(`${iso}T00:00:00`);
+  if (Number.isNaN(d.getTime())) return null;
+  return `${d.getDate()} ${SHORT_MONTHS_ES[d.getMonth()]}`;
+}
+
+function getMealMomentKey(mealName: string) {
   const l = mealName.toLowerCase();
   if (l.includes('desayuno')) return 'desayuno';
   if (l.includes('almuerzo') || l.includes('comida')) return 'almuerzo';
@@ -86,38 +118,50 @@ function getMealTimeLabel(label: string) {
   return '';
 }
 
-function MealChipIcon({ mealName }: { mealName: string }) {
+function MealMomentIcon({ mealName }: { mealName: string }) {
   const l = mealName.toLowerCase();
-  if (l.includes('desayuno')) return <ClockIcon size={14} aria-hidden />;
-  if (l.includes('almuerzo') || l.includes('comida')) return <ClockIcon size={14} aria-hidden />;
-  if (l.includes('cena')) return <ClockIcon size={14} aria-hidden />;
-  if (l.includes('snack') || l.includes('merienda')) return <ClockIcon size={14} aria-hidden />;
-  if (l.includes('opción')) return <HeartIcon size={14} aria-hidden />;
-  return <UtensilsIcon size={14} aria-hidden />;
+  if (l.includes('desayuno')) return <SunIcon size={15} aria-hidden />;
+  if (l.includes('almuerzo') || l.includes('comida')) return <UtensilsIcon size={15} aria-hidden />;
+  if (l.includes('snack') || l.includes('merienda')) return <CoffeeIcon size={15} aria-hidden />;
+  if (l.includes('cena')) return <MoonIcon size={15} aria-hidden />;
+  if (l.includes('opción')) return <HeartIcon size={15} aria-hidden />;
+  return <UtensilsIcon size={15} aria-hidden />;
 }
 
 export default function DietaViewer({ dieta, globalRecipes }: DietaViewerProps) {
   const reduce = useReducedMotion() ?? false;
-  const planTabHover = useIconHover();
-  const recetasTabHover = useIconHover();
-  const filterHover = useIconHover({
-    trigger: [
-      { icon: 'sliders', trigger: 'hover' },
-      { icon: 'chevron', trigger: 'hover' },
-    ],
-  });
-  const modalCloseHover = useIconHover();
   const [activeTab, setActiveTab] = useState<'plan' | 'recetas'>('plan');
   const [activeDayIndex, setActiveDayIndex] = useState<number>(0);
   const [selectedRecipe, setSelectedRecipe] = useState<Recipe | null>(null);
+  const [checkedIngredients, setCheckedIngredients] = useState<Record<number, boolean>>({});
+  const [introOpen, setIntroOpen] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
+  const [calendarOpen, setCalendarOpen] = useState(false);
   const [savedSchedule, setSavedSchedule] = useState<SavedSchedule | null>(null);
+
+  const filterWrapRef = useRef<HTMLDivElement>(null);
+  const calendarWrapRef = useRef<HTMLDivElement>(null);
 
   const schedule = useMemo(() => dieta.schedule || [], [dieta.schedule]);
   const multiDay = useMemo(
     () => schedule.length > 0 && DAYS_ES.includes(schedule[0].name.toLowerCase()),
     [schedule]
   );
+
+  const isSinglePlanDiario =
+    schedule.length === 1 && schedule[0]?.name?.toLowerCase() === 'plan diario';
+
+  const stageCountLabel = useMemo(() => {
+    const count = schedule.length;
+    if (count === 0) return '';
+    if (isSinglePlanDiario) {
+      return `${schedule[0]?.meals?.length || 0} comidas`;
+    }
+    if (count > 1 && ['lunes', 'sábado', 'sabado'].includes(schedule[0]?.name?.toLowerCase())) {
+      return `${count} días`;
+    }
+    return `${count} comidas`;
+  }, [schedule, isSinglePlanDiario]);
 
   const calendarMode: 'single' | 'week' = useMemo(() => {
     const dur = (dieta.duration || '').toLowerCase();
@@ -148,6 +192,18 @@ export default function DietaViewer({ dieta, globalRecipes }: DietaViewerProps) 
       .filter((r): r is Recipe => r !== null);
   }, [schedule, getRecipeDetails]);
 
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(`vitalia_plan_schedule_${dieta.slug}`);
+      if (raw) {
+        const parsed: SavedSchedule = JSON.parse(raw);
+        queueMicrotask(() => setSavedSchedule(parsed));
+      }
+    } catch {
+      /* ignore corrupted storage */
+    }
+  }, [dieta.slug]);
+
   const handleCloseRecipe = useCallback(() => {
     setSelectedRecipe(null);
   }, []);
@@ -155,6 +211,7 @@ export default function DietaViewer({ dieta, globalRecipes }: DietaViewerProps) 
   const handleOpenRecipe = (recipeId: string) => {
     const recipe = getRecipeDetails(recipeId);
     if (recipe) {
+      setCheckedIngredients({});
       setSelectedRecipe(recipe);
     }
   };
@@ -166,7 +223,10 @@ export default function DietaViewer({ dieta, globalRecipes }: DietaViewerProps) 
     if (!recipeId) return;
     const recipe = getRecipeDetails(recipeId);
     if (recipe) {
-      queueMicrotask(() => setSelectedRecipe(recipe));
+      queueMicrotask(() => {
+        setCheckedIngredients({});
+        setSelectedRecipe(recipe);
+      });
     }
   }, [searchParams, getRecipeDetails]);
 
@@ -182,17 +242,39 @@ export default function DietaViewer({ dieta, globalRecipes }: DietaViewerProps) 
   }, [selectedRecipe]);
 
   useEffect(() => {
-    if (!selectedRecipe) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') handleCloseRecipe();
+      if (e.key === 'Escape') {
+        if (selectedRecipe) {
+          handleCloseRecipe();
+        } else if (calendarOpen) {
+          setCalendarOpen(false);
+        } else if (filterOpen) {
+          setFilterOpen(false);
+        }
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [selectedRecipe, handleCloseRecipe]);
+  }, [selectedRecipe, calendarOpen, filterOpen, handleCloseRecipe]);
+
+  useEffect(() => {
+    if (!filterOpen && !calendarOpen) return;
+    const handlePointerDown = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (filterOpen && filterWrapRef.current && !filterWrapRef.current.contains(target)) {
+        setFilterOpen(false);
+      }
+      if (calendarOpen && calendarWrapRef.current && !calendarWrapRef.current.contains(target)) {
+        setCalendarOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    return () => document.removeEventListener('mousedown', handlePointerDown);
+  }, [filterOpen, calendarOpen]);
 
   const getImageUrl = (recipe?: Recipe | null) => {
     const raw = recipe?.image || recipe?.url;
-    if (!raw) return '/assets/images/ui/icono-comida.webp';
+    if (!raw) return FOOD_FALLBACK_IMG;
     return normalizeImg(raw);
   };
 
@@ -213,14 +295,15 @@ export default function DietaViewer({ dieta, globalRecipes }: DietaViewerProps) 
     return stage.name;
   };
 
-  const activeStage = schedule[activeDayIndex];
+  const toggleIngredient = (idx: number) => {
+    setCheckedIngredients((prev) => ({ ...prev, [idx]: !prev[idx] }));
+  };
 
-  // Determine how to render the active stage:
-  // 1) Multi-day (Lunes..Viernes / Sábado..Domingo) OR single "Plan Diario": each meal item is a distinct meal section (Desayuno, Almuerzo, etc.)
-  // 2) Single-day stages (Desayuno, Almuerzo, Snack, Cena): stage.name is the meal section, and meals[] are alternatives ("también puedes elegir:")
-  const isSinglePlanDiario =
-    schedule.length === 1 && schedule[0]?.name?.toLowerCase() === 'plan diario';
+  const activeStage = schedule[activeDayIndex];
   const renderMealsAsSections = multiDay || isSinglePlanDiario;
+  const heroThumbUrl = normalizeImg(dieta.image);
+  const scheduledBadge = formatShortSchedule(savedSchedule);
+  const hasVariations = Boolean(dieta.variations && dieta.variations.length > 0);
 
   const renderRecipeRow = (rId: string, keyPrefix: string) => {
     const recipe = getRecipeDetails(rId);
@@ -228,372 +311,506 @@ export default function DietaViewer({ dieta, globalRecipes }: DietaViewerProps) 
     const title = recipe.name || recipe.title || 'Receta';
     const imgUrl = getImageUrl(recipe);
     const timeStr = getRecipeTime(recipe);
-    const isRealPhoto = !imgUrl.includes('icono-');
+    const ingCount = recipe.ingredients?.length || 0;
 
     return (
-      <div
+      <button
         key={`${keyPrefix}-${rId}`}
-        className="meal-item meal-item--recipe"
-        role="button"
-        tabIndex={0}
+        type="button"
+        className="meal-row"
         onClick={() => handleOpenRecipe(rId)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            handleOpenRecipe(rId);
-          }
-        }}
       >
-        <div className="meal-item__icon">
+        <div className="meal-row__thumb">
           <img
             src={imgUrl}
             alt={title}
-            className={isRealPhoto ? 'meal-item__photo' : 'meal-item__fallback-icon'}
+            className="meal-row__photo"
+            onError={(e) => {
+              const img = e.currentTarget;
+              if (img.src !== FOOD_FALLBACK_IMG) {
+                img.src = FOOD_FALLBACK_IMG;
+              }
+            }}
           />
         </div>
-        <div className="meal-item__body">
-          <h4 className="meal-item__title">{title}</h4>
-          {timeStr && (
-            <div className="meal-item__time">
-              <ClockIcon size={12} aria-hidden />
-              <span>{timeStr}</span>
-            </div>
+        <div className="meal-row__body">
+          <span className="meal-row__title">{title}</span>
+          {(timeStr || ingCount > 0) && (
+            <span className="meal-row__meta">
+              {timeStr && (
+                <span className="meal-row__meta-item">
+                  <ClockIcon size={13} aria-hidden />
+                  <span>{timeStr}</span>
+                </span>
+              )}
+              {timeStr && ingCount > 0 && <span aria-hidden>·</span>}
+              {ingCount > 0 && <span>{ingCount} ingredientes</span>}
+            </span>
           )}
         </div>
-        <div className="meal-item__arrow">
-          <ChevronRightIcon size={18} aria-hidden />
-        </div>
-      </div>
+        <span className="meal-row__go" aria-hidden>
+          <ChevronRightIcon size={17} />
+        </span>
+      </button>
     );
   };
 
   return (
-    <div className="diet-content-wrapper">
-      {/* Sticky Tabs */}
-      <nav className="diet-tabs-wrapper" role="tablist" aria-label="Secciones del plan">
-        <div className="diet-tabs">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'plan'}
-            className={`diet-tab ${activeTab === 'plan' ? 'active' : ''}`}
-            onClick={() => setActiveTab('plan')}
-            {...planTabHover.triggerProps}
-          >
-            <CalendarIcon ref={planTabHover.ref} size={16} aria-hidden />
-            <span>Plan</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'recetas'}
-            className={`diet-tab ${activeTab === 'recetas' ? 'active' : ''}`}
-            onClick={() => setActiveTab('recetas')}
-            {...recetasTabHover.triggerProps}
-          >
-            <BookmarkIcon ref={recetasTabHover.ref} size={16} aria-hidden />
-            <span>Recetas ({allRecipes.length})</span>
-          </button>
-        </div>
-      </nav>
+    <div className="diet-shell">
+      {/* TOP BAR */}
+      <header className="diet-topbar">
+        <BackPill fallbackHref="/dietas" inline label="Planes" ariaLabel="Volver a planes de nutrición" />
 
-      {/* Main Content */}
-      <main className="diet-content">
-        <AnimatePresence initial={false}>
-        {/* PANEL: PLAN */}
-        {activeTab === 'plan' && (
-          <motion.section
-            key="plan"
-            className="diet-panel active"
-            role="tabpanel"
-            initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
-            transition={reduce ? { duration: 0 } : FADE_FAST}
-          >
-            {dieta.introduction && (
-              <div
-                className="diet-intro-card"
-                dangerouslySetInnerHTML={{ __html: dieta.introduction }}
-              />
-            )}
+        <div className="diet-topbar__actions">
+          {hasVariations && (
+            <div className="diet-popover-anchor" ref={filterWrapRef}>
+              <button
+                type="button"
+                className={`diet-action-pill ${filterOpen ? 'is-open' : ''}`}
+                aria-expanded={filterOpen}
+                onClick={() => {
+                  setCalendarOpen(false);
+                  setFilterOpen((o) => !o);
+                }}
+              >
+                <SlidersHorizontalIcon size={15} aria-hidden />
+                <span>Adaptar</span>
+              </button>
 
-            <div className="plan-layout">
-              <div className="plan-layout__schedule">
-                <p className="diet-section-title">Programa alimenticio</p>
-
-                {schedule.length > 1 && (
-                  <div className="day-pills" role="tablist" aria-label="Días o comidas">
-                    {schedule.map((stage, idx) => (
-                      <button
-                        key={idx}
-                        type="button"
-                        role="tab"
-                        aria-selected={activeDayIndex === idx}
-                        className={`day-pill ${activeDayIndex === idx ? 'active' : ''}`}
-                        onClick={() => setActiveDayIndex(idx)}
-                      >
-                        {getDayPillLabel(stage, idx)}
-                      </button>
-                    ))}
-                  </div>
-                )}
-
-                {activeStage && (
-                  <div className="day-panel active" key={activeDayIndex}>
-                    {renderMealsAsSections ? (
-                      activeStage.meals?.map((meal, mealIdx) => {
-                        const label = meal.type || meal.name || `Comida ${mealIdx + 1}`;
-                        const chipClass = getMealChipClass(label);
-                        const timeHint = getMealTimeLabel(label);
-
-                        return (
-                          <div key={mealIdx} className="meal-section">
-                            <div className="meal-section__header">
-                              <div className={`meal-section__chip meal-section__chip--${chipClass}`}>
-                                <MealChipIcon mealName={label} />
-                                <span>{label}</span>
-                              </div>
-                              {timeHint && <span className="meal-section__time">{timeHint}</span>}
-                              <div className="meal-section__line" />
-                            </div>
-                            <div className="meal-section__cards">
-                              {meal.recipeIds?.map((rId, rIdx) =>
-                                renderRecipeRow(rId, `${mealIdx}-${rIdx}`)
-                              )}
-                            </div>
-                          </div>
-                        );
-                      })
-                    ) : (
-                      <div className="meal-section">
-                        <div className="meal-section__header">
-                          <div
-                            className={`meal-section__chip meal-section__chip--${getMealChipClass(activeStage.name)}`}
-                          >
-                            <MealChipIcon mealName={activeStage.name} />
-                            <span>{activeStage.name}</span>
-                          </div>
-                          {getMealTimeLabel(activeStage.name) && (
-                            <span className="meal-section__time">
-                              {getMealTimeLabel(activeStage.name)}
-                            </span>
-                          )}
-                          <div className="meal-section__line" />
-                        </div>
-
-                        <div className="meal-section__cards">
-                          {activeStage.meals?.map((option, optIdx) => (
-                            <React.Fragment key={optIdx}>
-                              {optIdx > 0 && (
-                                <div className="meal-option-sep">
-                                  <span>también puedes elegir:</span>
-                                </div>
-                              )}
-                              {option.recipeIds?.map((rId, rIdx) =>
-                                renderRecipeRow(rId, `${optIdx}-${rIdx}`)
-                              )}
-                            </React.Fragment>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              <aside className="plan-layout__calendar">
-                <DietCalendar
-                  slug={dieta.slug}
-                  mode={calendarMode}
-                  onScheduleChange={setSavedSchedule}
-                />
-              </aside>
-            </div>
-          </motion.section>
-        )}
-
-        {/* PANEL: RECIPES */}
-        {activeTab === 'recetas' && (
-          <motion.section
-            key="recetas"
-            className="diet-panel active"
-            role="tabpanel"
-            initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
-            transition={reduce ? { duration: 0 } : FADE_FAST}
-          >
-            <div className="recipes-panel-header">
-              <p className="diet-section-title" style={{ margin: 0 }}>
-                Todas las recetas
-              </p>
-
-              {dieta.variations && dieta.variations.length > 0 && (
-                <div className="diet-filter">
-                  <button
-                    type="button"
-                    className="diet-filter__toggle"
-                    aria-expanded={filterOpen}
-                    onClick={() => setFilterOpen((o) => !o)}
-                    {...filterHover.trigger}
+              <AnimatePresence>
+                {filterOpen && (
+                  <motion.div
+                    className="diet-popover diet-popover--adapt"
+                    initial={reduce ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.98 }}
+                    animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+                    exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.98, transition: FADE_EXIT }}
+                    transition={reduce ? { duration: 0 } : SPRING_POPOVER}
                   >
-                    <SlidersHorizontalIcon {...filterHover.icon.sliders} size={15} aria-hidden />
-                    <span>Adaptar plan</span>
-                    <ChevronDownIcon {...filterHover.icon.chevron} className="diet-filter__chevron" size={15} aria-hidden />
-                  </button>
-                  <AnimatePresence>
-                    {filterOpen && (
-                      <motion.div
-                        className="diet-filter__menu"
-                        initial={{ opacity: 0, y: -4 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -4 }}
-                        transition={reduce ? { duration: 0 } : { duration: 0.2, ease: EASE_OUT }}
+                    <div className="diet-popover__head">
+                      <span>Opciones para adaptar este plan</span>
+                      <button
+                        type="button"
+                        className="diet-popover__close"
+                        onClick={() => setFilterOpen(false)}
+                        aria-label="Cerrar opciones"
                       >
-                        {dieta.variations.map((v, i) => (
-                          <div key={i} className="diet-variation-item">
-                            <strong>{v.type}</strong>
-                            <p>{v.description}</p>
-                          </div>
-                        ))}
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
+                        <XIcon size={15} aria-hidden />
+                      </button>
+                    </div>
+                    <div className="diet-variations-list">
+                      {dieta.variations!.map((v, i) => (
+                        <div key={i} className="diet-variation-item">
+                          <strong>{v.type}</strong>
+                          <p>{v.description}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          )}
+
+          <div className="diet-popover-anchor" ref={calendarWrapRef}>
+            <button
+              type="button"
+              className={`diet-action-pill diet-action-pill--primary ${scheduledBadge ? 'is-scheduled' : ''} ${calendarOpen ? 'is-open' : ''}`}
+              aria-expanded={calendarOpen}
+              onClick={() => {
+                setFilterOpen(false);
+                setCalendarOpen((o) => !o);
+              }}
+            >
+              <CalendarIcon size={15} aria-hidden />
+              <span>{scheduledBadge ? `Programado · ${scheduledBadge}` : 'Programar'}</span>
+            </button>
+
+            <AnimatePresence>
+              {calendarOpen && (
+                <motion.div
+                  className="diet-popover diet-popover--calendar"
+                  initial={reduce ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.98 }}
+                  animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+                  exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.98, transition: FADE_EXIT }}
+                  transition={reduce ? { duration: 0 } : SPRING_POPOVER}
+                >
+                  <DietCalendar
+                    slug={dieta.slug}
+                    mode={calendarMode}
+                    onScheduleChange={setSavedSchedule}
+                  />
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        </div>
+      </header>
+
+      {/* PLAN HEADER CARD */}
+      <section className="diet-header-card">
+        <div className="diet-header-card__main">
+          <div className="diet-header-card__thumb">
+            <img src={heroThumbUrl} alt={dieta.title} />
+          </div>
+          <div className="diet-header-card__info">
+            <h1 className="diet-header-card__title">{dieta.title}</h1>
+            <div className="diet-header-card__meta">
+              {dieta.duration && (
+                <span className="diet-meta-pill diet-meta-pill--accent">
+                  <ClockIcon size={13} aria-hidden />
+                  <span>{dieta.duration}</span>
+                </span>
+              )}
+              {stageCountLabel && (
+                <span className="diet-meta-pill">
+                  <UtensilsIcon size={13} aria-hidden />
+                  <span>{stageCountLabel}</span>
+                </span>
+              )}
+              {dieta.type && (
+                <span className="diet-meta-text">{formatDietType(dieta.type)}</span>
               )}
             </div>
+          </div>
+        </div>
 
-            <div className="recipes-grid">
-              {allRecipes.map((recipe) => {
-                const title = recipe.name || recipe.title || 'Receta';
-                const imgUrl = getImageUrl(recipe);
-                const timeStr = getRecipeTime(recipe);
-
-                return (
-                  <article
-                    key={recipe.id}
-                    className="recipe-card"
-                    role="button"
-                    tabIndex={0}
-                    onClick={() => handleOpenRecipe(recipe.id)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        handleOpenRecipe(recipe.id);
-                      }
-                    }}
-                  >
-                    <div className="recipe-card__thumb">
-                      <img src={imgUrl} alt={title} className="recipe-card__img" loading="lazy" />
-                    </div>
-                    <div className="recipe-card__body">
-                      <h3 className="recipe-card__title">{title}</h3>
-                      {timeStr && (
-                        <div className="recipe-card__meta">
-                          <ClockIcon size={12} aria-hidden />
-                          <span>{timeStr}</span>
-                        </div>
-                      )}
-                    </div>
-                    <div className="recipe-card__arrow">
-                      <ChevronRightIcon size={18} aria-hidden />
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          </motion.section>
+        {dieta.introduction && (
+          <div className="diet-header-card__intro-wrap">
+            <button
+              type="button"
+              className="diet-intro-toggle"
+              aria-expanded={introOpen}
+              onClick={() => setIntroOpen((o) => !o)}
+            >
+              <InfoIcon size={14} aria-hidden />
+              <span>{introOpen ? 'Ocultar descripción' : 'Sobre este plan'}</span>
+              <ChevronDownIcon
+                size={14}
+                aria-hidden
+                className={`diet-intro-toggle__chev ${introOpen ? 'is-open' : ''}`}
+              />
+            </button>
+            <AnimatePresence initial={false}>
+              {introOpen && (
+                <motion.div
+                  className="diet-intro-body"
+                  initial={reduce ? { opacity: 0 } : { opacity: 0, height: 0 }}
+                  animate={reduce ? { opacity: 1 } : { opacity: 1, height: 'auto' }}
+                  exit={reduce ? { opacity: 0 } : { opacity: 0, height: 0 }}
+                  transition={reduce ? { duration: 0 } : FADE_FAST}
+                >
+                  <div
+                    className="diet-intro-html"
+                    dangerouslySetInnerHTML={{ __html: dieta.introduction }}
+                  />
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
         )}
+      </section>
+
+      {/* SEGMENTED TABS */}
+      <nav className="diet-segmented" role="tablist" aria-label="Secciones del plan">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'plan'}
+          className={`diet-segmented__btn ${activeTab === 'plan' ? 'is-active' : ''}`}
+          onClick={() => setActiveTab('plan')}
+        >
+          {activeTab === 'plan' && (
+            <motion.span
+              layoutId="diet-tab-pill"
+              className="diet-segmented__pill"
+              transition={reduce ? { duration: 0 } : SPRING_LAYOUT}
+            />
+          )}
+          <span className="diet-segmented__label">
+            <CalendarIcon size={15} aria-hidden />
+            <span>Plan diario</span>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'recetas'}
+          className={`diet-segmented__btn ${activeTab === 'recetas' ? 'is-active' : ''}`}
+          onClick={() => setActiveTab('recetas')}
+        >
+          {activeTab === 'recetas' && (
+            <motion.span
+              layoutId="diet-tab-pill"
+              className="diet-segmented__pill"
+              transition={reduce ? { duration: 0 } : SPRING_LAYOUT}
+            />
+          )}
+          <span className="diet-segmented__label">
+            <BookmarkIcon size={15} aria-hidden />
+            <span>Recetas ({allRecipes.length})</span>
+          </span>
+        </button>
+      </nav>
+
+      {/* MAIN CONTENT */}
+      <main className="diet-main">
+        <AnimatePresence mode="wait" initial={false}>
+          {activeTab === 'plan' ? (
+            <motion.section
+              key="plan"
+              role="tabpanel"
+              initial={reduce ? { opacity: 0 } : { opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4 }}
+              transition={reduce ? { duration: 0 } : FADE_FAST}
+            >
+              {schedule.length > 1 && (
+                <div className="diet-days" role="tablist" aria-label="Días o momentos">
+                  {schedule.map((stage, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      role="tab"
+                      aria-selected={activeDayIndex === idx}
+                      className={`diet-day-pill ${activeDayIndex === idx ? 'is-active' : ''}`}
+                      onClick={() => setActiveDayIndex(idx)}
+                    >
+                      {getDayPillLabel(stage, idx)}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {activeStage && (
+                <div className="diet-moments" key={activeDayIndex}>
+                  {renderMealsAsSections ? (
+                    activeStage.meals?.map((meal, mealIdx) => {
+                      const label = meal.type || meal.name || `Comida ${mealIdx + 1}`;
+                      const momentKey = getMealMomentKey(label);
+                      const timeHint = getMealTimeLabel(label);
+
+                      return (
+                        <div key={mealIdx} className="diet-moment">
+                          <div className="diet-moment__head">
+                            <span className={`diet-moment__badge diet-moment__badge--${momentKey}`}>
+                              <MealMomentIcon mealName={label} />
+                              <span>{label}</span>
+                            </span>
+                            {timeHint && <span className="diet-moment__time">{timeHint}</span>}
+                          </div>
+                          <div className="diet-moment__list">
+                            {meal.recipeIds?.map((rId, rIdx) =>
+                              renderRecipeRow(rId, `${mealIdx}-${rIdx}`)
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })
+                  ) : (
+                    <div className="diet-moment">
+                      <div className="diet-moment__head">
+                        <span
+                          className={`diet-moment__badge diet-moment__badge--${getMealMomentKey(activeStage.name)}`}
+                        >
+                          <MealMomentIcon mealName={activeStage.name} />
+                          <span>{activeStage.name}</span>
+                        </span>
+                        {getMealTimeLabel(activeStage.name) && (
+                          <span className="diet-moment__time">
+                            {getMealTimeLabel(activeStage.name)}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="diet-moment__list">
+                        {activeStage.meals?.map((option, optIdx) => (
+                          <React.Fragment key={optIdx}>
+                            {optIdx > 0 && (
+                              <div className="diet-or-divider">
+                                <span>o también puedes elegir</span>
+                              </div>
+                            )}
+                            {option.recipeIds?.map((rId, rIdx) =>
+                              renderRecipeRow(rId, `${optIdx}-${rIdx}`)
+                            )}
+                          </React.Fragment>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </motion.section>
+          ) : (
+            <motion.section
+              key="recetas"
+              role="tabpanel"
+              initial={reduce ? { opacity: 0 } : { opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4 }}
+              transition={reduce ? { duration: 0 } : FADE_FAST}
+            >
+              <div className="diet-recipes-grid">
+                {allRecipes.map((recipe) => {
+                  const title = recipe.name || recipe.title || 'Receta';
+                  const imgUrl = getImageUrl(recipe);
+                  const timeStr = getRecipeTime(recipe);
+                  const ingCount = recipe.ingredients?.length || 0;
+
+                  return (
+                    <button
+                      key={recipe.id}
+                      type="button"
+                      className="recipe-tile"
+                      onClick={() => handleOpenRecipe(recipe.id)}
+                    >
+                      <div className="recipe-tile__media">
+                        <img
+                          src={imgUrl}
+                          alt={title}
+                          loading="lazy"
+                          onError={(e) => {
+                            const img = e.currentTarget;
+                            if (img.src !== FOOD_FALLBACK_IMG) {
+                              img.src = FOOD_FALLBACK_IMG;
+                            }
+                          }}
+                        />
+                      </div>
+                      <div className="recipe-tile__body">
+                        <h3 className="recipe-tile__title">{title}</h3>
+                        <span className="recipe-tile__meta">
+                          {timeStr && (
+                            <span className="recipe-tile__meta-item">
+                              <ClockIcon size={12} aria-hidden />
+                              <span>{timeStr}</span>
+                            </span>
+                          )}
+                          {ingCount > 0 && (
+                            <span>{timeStr ? `· ${ingCount} ing.` : `${ingCount} ingredientes`}</span>
+                          )}
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </motion.section>
+          )}
         </AnimatePresence>
       </main>
 
-      {/* RECIPE MODAL DRAWER */}
+      {/* RECIPE DETAIL SHEET */}
       <AnimatePresence>
-      {selectedRecipe && (
-        <motion.div
-          className="diet-modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-label={selectedRecipe.name || selectedRecipe.title || 'Receta'}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) handleCloseRecipe();
-          }}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={reduce ? { duration: 0 } : { duration: 0.2 }}
-        >
+        {selectedRecipe && (
           <motion.div
-            className="diet-modal-wrapper"
-            initial={reduce ? { opacity: 0 } : { opacity: 0, y: 28, scale: 0.98 }}
-            animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
-            exit={reduce ? { opacity: 0 } : { opacity: 0, y: 18, scale: 0.98, transition: FADE_EXIT }}
-            transition={reduce ? { duration: 0 } : SPRING_SHEET}
+            className="diet-sheet-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-label={selectedRecipe.name || selectedRecipe.title || 'Receta'}
+            onClick={(e) => {
+              if (e.target === e.currentTarget) handleCloseRecipe();
+            }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={reduce ? { duration: 0 } : OVERLAY_FADE}
           >
-            <div className="diet-modal">
+            <motion.div
+              className="diet-sheet"
+              initial={reduce ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.98 }}
+              animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+              exit={reduce ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.98, transition: FADE_EXIT }}
+              transition={reduce ? { duration: 0 } : SPRING_SHEET}
+            >
               <button
                 type="button"
-                className="diet-modal__close"
+                className="diet-sheet__close"
                 onClick={handleCloseRecipe}
                 aria-label="Cerrar receta"
-                {...modalCloseHover.triggerProps}
               >
-                <XIcon ref={modalCloseHover.ref} size={18} aria-hidden />
+                <XIcon size={18} aria-hidden />
               </button>
 
-              <div className="diet-modal__img-wrap">
-                <img
-                  className="diet-modal__img"
-                  src={getImageUrl(selectedRecipe)}
-                  alt={selectedRecipe.name || selectedRecipe.title || 'Receta'}
-                />
-              </div>
+              <div className="diet-sheet__scroll">
+                <div className="diet-sheet__hero">
+                  <img
+                    src={getImageUrl(selectedRecipe)}
+                    alt={selectedRecipe.name || selectedRecipe.title || 'Receta'}
+                    onError={(e) => {
+                      const img = e.currentTarget;
+                      if (img.src !== FOOD_FALLBACK_IMG) {
+                        img.src = FOOD_FALLBACK_IMG;
+                      }
+                    }}
+                  />
+                </div>
 
-              <div className="diet-modal__body">
-                <div className="diet-modal__header">
-                  <h2 className="diet-modal__title">
+                <div className="diet-sheet__content">
+                  <h2 className="diet-sheet__title">
                     {selectedRecipe.name || selectedRecipe.title}
                   </h2>
-                </div>
 
-                {getRecipeTime(selectedRecipe) && (
-                  <div className="diet-modal__time">
-                    <ClockIcon size={14} aria-hidden />
-                    <span>{getRecipeTime(selectedRecipe)}</span>
-                  </div>
-                )}
-
-                {selectedRecipe.ingredients && selectedRecipe.ingredients.length > 0 && (
-                  <>
-                    <p className="diet-modal__ingredients-title">Ingredientes</p>
-                    <ul className="diet-modal__ingredients">
-                      {selectedRecipe.ingredients.map((ing, i) => (
-                        <li key={i}>{ing}</li>
-                      ))}
-                    </ul>
-                  </>
-                )}
-
-                <p className="diet-modal__instructions-title">Preparación</p>
-                <div className="diet-modal__instructions">
-                  {selectedRecipe.recipe ? (
-                    <ol>
-                      {selectedRecipe.recipe.map((step, i) => (
-                        <li key={i}>{step}</li>
-                      ))}
-                    </ol>
-                  ) : selectedRecipe.instructions ? (
-                    <div dangerouslySetInnerHTML={{ __html: selectedRecipe.instructions }} />
-                  ) : (
-                    <p>Instrucciones no disponibles.</p>
+                  {getRecipeTime(selectedRecipe) && (
+                    <div className="diet-sheet__time">
+                      <ClockIcon size={14} aria-hidden />
+                      <span>{getRecipeTime(selectedRecipe)}</span>
+                    </div>
                   )}
+
+                  {selectedRecipe.ingredients && selectedRecipe.ingredients.length > 0 && (
+                    <div className="diet-sheet__block">
+                      <div className="diet-sheet__block-head">
+                        <h3>Ingredientes</h3>
+                        <span className="diet-sheet__hint">Toca para marcar</span>
+                      </div>
+                      <ul className="diet-ingredients">
+                        {selectedRecipe.ingredients.map((ing, i) => {
+                          const checked = Boolean(checkedIngredients[i]);
+                          return (
+                            <li key={i}>
+                              <button
+                                type="button"
+                                className={`diet-ingredient-btn ${checked ? 'is-checked' : ''}`}
+                                aria-pressed={checked}
+                                onClick={() => toggleIngredient(i)}
+                              >
+                                <span className="diet-ingredient-check" aria-hidden>
+                                  {checked && <CheckIcon size={12} />}
+                                </span>
+                                <span className="diet-ingredient-text">{ing}</span>
+                              </button>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  )}
+
+                  <div className="diet-sheet__block">
+                    <div className="diet-sheet__block-head">
+                      <h3>Preparación</h3>
+                    </div>
+                    <div className="diet-instructions">
+                      {selectedRecipe.recipe ? (
+                        <ol>
+                          {selectedRecipe.recipe.map((step, i) => (
+                            <li key={i}>{step}</li>
+                          ))}
+                        </ol>
+                      ) : selectedRecipe.instructions ? (
+                        <div dangerouslySetInnerHTML={{ __html: selectedRecipe.instructions }} />
+                      ) : (
+                        <p>Instrucciones no disponibles.</p>
+                      )}
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
+            </motion.div>
           </motion.div>
-        </motion.div>
-      )}
+        )}
       </AnimatePresence>
     </div>
   );

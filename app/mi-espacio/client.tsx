@@ -5,17 +5,15 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useIconHover } from "@animateicons/react";
 import { doc, getDoc } from "firebase/firestore";
-import {
-  BookOpenIcon,
-  ChartColumnIcon,
-  ChevronRightIcon,
-  CompassIcon,
-  DumbbellIcon,
-  LayoutGridIcon,
-  SparklesIcon,
-  StarIcon,
-  UtensilsIcon,
-} from "@animateicons/react/lucide";
+import { BookOpenIcon } from "@animateicons/react/lucide/book-open-icon";
+import { ChartColumnIcon } from "@animateicons/react/lucide/chart-column-icon";
+import { ChevronRightIcon } from "@animateicons/react/lucide/chevron-right-icon";
+import { CompassIcon } from "@animateicons/react/lucide/compass-icon";
+import { DumbbellIcon } from "@animateicons/react/lucide/dumbbell-icon";
+import { LayoutGridIcon } from "@animateicons/react/lucide/layout-grid-icon";
+import { SparklesIcon } from "@animateicons/react/lucide/sparkles-icon";
+import { StarIcon } from "@animateicons/react/lucide/star-icon";
+import { UtensilsIcon } from "@animateicons/react/lucide/utensils-icon";
 import "@/components/ui/FilterPills.css";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ToggleSelection } from "@/components/ui/ToggleSelection";
@@ -1017,20 +1015,23 @@ function Dashboard({
                   </div>
                 ) : recLecturas.length > 0 ? (
                   <div className="me-resource-grid me-resource-grid--duo">
-                    {recLecturas.slice(0, 4).map((l, i) => (
-                      <ResourceCard
-                        key={l.slug}
-                        kind="reading"
-                        title={l.title}
-                        badge={l.category ?? "Lectura"}
-                        meta={l.readingTime ?? "Lectura breve"}
-                        href={`/blog/${l.slug}`}
-                        ctaLabel="Leer"
-                        index={i}
-                        animate={false}
-                        invert={i === 1 || i === 2}
-                      />
-                    ))}
+                    {recLecturas.slice(0, 4).map((l, i) => {
+                      const shaderIndex = i === 1 ? 2 : i === 2 ? 1 : i;
+                      return (
+                        <ResourceCard
+                          key={l.slug}
+                          kind="reading"
+                          title={l.title}
+                          badge={l.category ?? "Lectura"}
+                          meta={l.readingTime ?? "Lectura breve"}
+                          href={`/blog/${l.slug}`}
+                          ctaLabel="Leer"
+                          index={shaderIndex}
+                          animate={false}
+                          invert
+                        />
+                      );
+                    })}
                   </div>
                 ) : (
                   <p className="me-plan-empty-note">

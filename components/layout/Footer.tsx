@@ -4,11 +4,9 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useIconHover } from '@animateicons/react';
-import {
-  FacebookIcon,
-  InstagramIcon,
-  MailIcon,
-} from '@animateicons/react/lucide';
+import { FacebookIcon } from '@animateicons/react/lucide/facebook-icon';
+import { InstagramIcon } from '@animateicons/react/lucide/instagram-icon';
+import { MailIcon } from '@animateicons/react/lucide/mail-icon';
 import { useAuth, isLocalDev } from '@/lib/auth-context';
 import { openCookieSettings } from '@/lib/consent';
 import { VitaliaShader } from '@/components/ui/VitaliaShader';
@@ -49,6 +47,8 @@ export default function Footer() {
           intensity={0.7}
           grain={0.2}
           zoom={1.15}
+          priority="ambient"
+          budgetGroup="footer"
         />
       </div>
       <div className="container">

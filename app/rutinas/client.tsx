@@ -7,7 +7,8 @@ import {
   ContentHubShell,
 } from '@/components/ui/ContentHub';
 import { formatRoutineLevel, stripHtml } from '@/lib/content-helpers';
-import { AnnoyedIcon, ClockIcon } from '@animateicons/react/lucide';
+import { AnnoyedIcon } from '@animateicons/react/lucide/annoyed-icon';
+import { ClockIcon } from '@animateicons/react/lucide/clock-icon';
 
 interface Rutina {
   slug: string;
@@ -36,7 +37,7 @@ export default function RutinasClient({ rutinas }: Props) {
         sectionLabel="Rutinas de ejercicio"
         toolbar={
           rutinas.length > 0 ? (
-            <p className="hub-count">
+            <p className="hub-count" style={{ paddingLeft: 24, marginLeft: 8 }}>
               <strong>{rutinas.length}</strong>{' '}
               {rutinas.length === 1 ? 'rutina disponible' : 'rutinas disponibles'}
             </p>

@@ -2,12 +2,10 @@
 
 import { useState, useEffect, useMemo, useSyncExternalStore } from 'react';
 import { useIconHover } from '@animateicons/react';
-import {
-  CalendarIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  CircleCheckIcon,
-} from '@animateicons/react/lucide';
+import { CalendarIcon } from '@animateicons/react/lucide/calendar-icon';
+import { ChevronLeftIcon } from '@animateicons/react/lucide/chevron-left-icon';
+import { ChevronRightIcon } from '@animateicons/react/lucide/chevron-right-icon';
+import { CircleCheckIcon } from '@animateicons/react/lucide/circle-check-icon';
 
 const MONTH_NAMES_ES = [
   'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',

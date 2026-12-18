@@ -51,6 +51,13 @@
 }
 
 /* ── Sizes ── */
+.ui-btn--xs {
+  min-height: 28px;
+  padding: 0.34rem 0.72rem;
+  font-size: 0.74rem;
+  gap: 0.35rem;
+}
+
 .ui-btn--sm {
   min-height: 36px;
   padding: 0.5rem 0.9rem;
@@ -90,15 +97,147 @@
   transform: translateY(0);
 }
 
+/* ── Borderless luminous gradient main variant ── */
 .ui-btn--gradient {
-  color: var(--white);
-  background: linear-gradient(135deg, var(--purple), var(--purple-dark));
-  box-shadow: 0 6px 18px rgba(123, 70, 184, 0.24);
+  --btn-grad-color: #241738;
+  --btn-grad-inner:
+    inset 0 1px 1px rgba(255, 255, 255, 0.85),
+    inset 0 3px 12px rgba(255, 255, 255, 0.58),
+    inset 0 -4px 14px rgba(255, 255, 255, 0.36);
+  --btn-grad-shadow: 0 8px 22px -6px rgba(123, 70, 184, 0.24);
+  --btn-grad-hover-shadow: 0 12px 28px -6px rgba(123, 70, 184, 0.32);
+  border: none;
+  color: var(--btn-grad-color);
+  background-image: var(--btn-grad-bg);
+  background-size: 185% 185%;
+  background-position: 14% 48%;
+  box-shadow: var(--btn-grad-inner), var(--btn-grad-shadow);
+  transition:
+    background-position 1.3s var(--ease-spring),
+    transform var(--transition-slow),
+    box-shadow var(--transition-slow),
+    filter var(--transition-slow),
+    color var(--transition-base);
 }
 
 .ui-btn--gradient:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 10px 24px rgba(123, 70, 184, 0.32);
+  background-position: 88% 54%;
+  box-shadow: var(--btn-grad-inner), var(--btn-grad-hover-shadow);
+  filter: saturate(1.06) brightness(1.02);
+  animation: uiBtnGradientWhimsy 8.5s ease-in-out infinite;
+}
+
+.ui-btn--gradient:active:not(:disabled) {
+  transform: translateY(0) scale(0.99);
+}
+
+@keyframes uiBtnGradientWhimsy {
+  0% {
+    background-position: 14% 48%;
+  }
+  50% {
+    background-position: 88% 54%;
+  }
+  100% {
+    background-position: 14% 48%;
+  }
+}
+
+.ui-btn--gradient .ui-btn-spinner {
+  border-color: color-mix(in srgb, currentColor 26%, transparent);
+  border-top-color: currentColor;
+}
+
+/* Single tones */
+.ui-btn--tone-violet {
+  --btn-grad-color: #241738;
+  --btn-grad-bg:
+    radial-gradient(62% 115% at 16% 42%, rgba(148, 92, 222, 0.54) 0%, transparent 64%),
+    radial-gradient(54% 95% at 52% 24%, rgba(226, 168, 240, 0.44) 0%, transparent 62%),
+    radial-gradient(66% 105% at 86% 62%, rgba(255, 246, 255, 0.86) 0%, transparent 64%),
+    linear-gradient(108deg, #b890ec 0%, #d5bbf8 34%, #eedcf9 68%, #f8f2fd 100%);
+  --btn-grad-shadow: 0 8px 22px -6px rgba(123, 70, 184, 0.24);
+  --btn-grad-hover-shadow: 0 12px 28px -6px rgba(123, 70, 184, 0.34);
+}
+
+.ui-btn--tone-turquoise {
+  --btn-grad-color: #112b30;
+  --btn-grad-bg:
+    radial-gradient(62% 115% at 16% 42%, rgba(58, 174, 188, 0.54) 0%, transparent 64%),
+    radial-gradient(54% 95% at 52% 26%, rgba(138, 232, 224, 0.44) 0%, transparent 62%),
+    radial-gradient(66% 105% at 86% 62%, rgba(244, 255, 254, 0.88) 0%, transparent 64%),
+    linear-gradient(108deg, #74cfd9 0%, #a8e4e8 35%, #d4f3f5 68%, #eefbfa 100%);
+  --btn-grad-shadow: 0 8px 22px -6px rgba(43, 175, 184, 0.24);
+  --btn-grad-hover-shadow: 0 12px 28px -6px rgba(43, 175, 184, 0.34);
+}
+
+.ui-btn--tone-orange {
+  --btn-grad-color: #331b13;
+  --btn-grad-bg:
+    radial-gradient(62% 115% at 16% 42%, rgba(228, 118, 82, 0.52) 0%, transparent 64%),
+    radial-gradient(54% 95% at 52% 24%, rgba(248, 184, 116, 0.44) 0%, transparent 62%),
+    radial-gradient(66% 105% at 86% 62%, rgba(255, 249, 242, 0.88) 0%, transparent 64%),
+    linear-gradient(108deg, #f0a47a 0%, #f7c4a5 35%, #fce3cf 68%, #fef5ec 100%);
+  --btn-grad-shadow: 0 8px 22px -6px rgba(218, 123, 100, 0.24);
+  --btn-grad-hover-shadow: 0 12px 28px -6px rgba(218, 123, 100, 0.34);
+}
+
+.ui-btn--tone-white {
+  --btn-grad-color: #1e1a24;
+  --btn-grad-inner:
+    inset 0 1px 1px rgba(255, 255, 255, 0.98),
+    inset 0 3px 12px rgba(255, 255, 255, 0.85),
+    inset 0 -4px 14px rgba(210, 200, 230, 0.34);
+  --btn-grad-bg:
+    radial-gradient(62% 115% at 16% 38%, rgba(255, 255, 255, 0.98) 0%, transparent 62%),
+    radial-gradient(56% 100% at 54% 24%, rgba(210, 196, 238, 0.52) 0%, transparent 62%),
+    radial-gradient(66% 105% at 86% 64%, rgba(246, 224, 210, 0.5) 0%, transparent 64%),
+    linear-gradient(108deg, #ffffff 0%, #f3effa 36%, #e8e2f4 68%, #f8f0ea 100%);
+  --btn-grad-shadow:
+    0 2px 6px rgba(26, 18, 38, 0.03),
+    0 8px 20px -10px rgba(26, 18, 38, 0.08);
+  --btn-grad-hover-shadow:
+    0 4px 10px rgba(26, 18, 38, 0.04),
+    0 12px 24px -10px rgba(26, 18, 38, 0.11);
+}
+
+.ui-btn--tone-black {
+  --btn-grad-color: #fafafa;
+  --btn-grad-inner:
+    inset 0 1px 1px rgba(255, 255, 255, 0.28),
+    inset 0 3px 12px rgba(255, 255, 255, 0.12),
+    inset 0 -4px 14px rgba(0, 0, 0, 0.48);
+  --btn-grad-bg:
+    radial-gradient(62% 115% at 16% 34%, rgba(255, 255, 255, 0.22) 0%, transparent 60%),
+    radial-gradient(56% 100% at 54% 72%, rgba(164, 114, 224, 0.28) 0%, transparent 62%),
+    radial-gradient(66% 105% at 86% 30%, rgba(110, 150, 220, 0.22) 0%, transparent 64%),
+    linear-gradient(108deg, #3e374c 0%, #24202e 36%, #131118 68%, #2a2438 100%);
+  --btn-grad-shadow: 0 8px 24px -6px rgba(12, 10, 16, 0.36);
+  --btn-grad-hover-shadow: 0 12px 30px -6px rgba(12, 10, 16, 0.46);
+}
+
+/* Duo tones */
+.ui-btn--tone-violet-orange {
+  --btn-grad-color: #28182e;
+  --btn-grad-bg:
+    radial-gradient(62% 115% at 14% 44%, rgba(152, 98, 224, 0.54) 0%, transparent 62%),
+    radial-gradient(52% 95% at 50% 24%, rgba(232, 152, 178, 0.4) 0%, transparent 62%),
+    radial-gradient(64% 110% at 86% 58%, rgba(246, 166, 98, 0.54) 0%, transparent 62%),
+    linear-gradient(108deg, #ba92ee 0%, #dfaddd 34%, #f2bfa9 66%, #fcd9b8 100%);
+  --btn-grad-shadow: 0 8px 22px -6px rgba(164, 104, 168, 0.26);
+  --btn-grad-hover-shadow: 0 12px 28px -6px rgba(164, 104, 168, 0.36);
+}
+
+.ui-btn--tone-violet-turquoise {
+  --btn-grad-color: #182133;
+  --btn-grad-bg:
+    radial-gradient(62% 115% at 14% 44%, rgba(152, 98, 224, 0.54) 0%, transparent 62%),
+    radial-gradient(52% 95% at 50% 24%, rgba(138, 176, 242, 0.44) 0%, transparent 62%),
+    radial-gradient(64% 110% at 86% 58%, rgba(72, 186, 198, 0.54) 0%, transparent 62%),
+    linear-gradient(108deg, #ba92ee 0%, #b3bff4 34%, #9edde8 68%, #8ee2df 100%);
+  --btn-grad-shadow: 0 8px 22px -6px rgba(104, 128, 198, 0.26);
+  --btn-grad-hover-shadow: 0 12px 28px -6px rgba(104, 128, 198, 0.36);
 }
 
 .ui-btn--secondary {
@@ -137,7 +276,19 @@
 }
 
 [data-theme="dark"] .ui-btn--gradient {
-  background: linear-gradient(135deg, #8a54c9, var(--purple-dark));
+  --btn-grad-shadow: 0 10px 26px -6px rgba(0, 0, 0, 0.45);
+  --btn-grad-hover-shadow: 0 14px 32px -6px rgba(0, 0, 0, 0.58);
+}
+
+[data-theme="dark"] .ui-btn--tone-black {
+  --btn-grad-inner:
+    inset 0 1px 1px rgba(255, 255, 255, 0.24),
+    inset 0 3px 12px rgba(255, 255, 255, 0.1),
+    inset 0 -4px 14px rgba(0, 0, 0, 0.45);
+  --btn-grad-bg:
+    radial-gradient(85% 110% at 18% 36%, rgba(255, 255, 255, 0.14) 0%, transparent 60%),
+    radial-gradient(75% 100% at 86% 65%, rgba(164, 114, 224, 0.18) 0%, transparent 64%),
+    linear-gradient(108deg, #353040 0%, #24212c 50%, #18161e 100%);
 }
 
 [data-theme="dark"] .ui-btn--secondary:hover:not(:disabled) {
@@ -210,8 +361,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ui-btn {
+  .ui-btn,
+  .ui-btn--gradient {
     transition: none !important;
+    animation: none !important;
   }
   .ui-btn-spinner {
     animation: none !important;

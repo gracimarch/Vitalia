@@ -1,14 +1,22 @@
 'use client';
 
-import Link from 'next/link';
 import { useIconHover } from '@animateicons/react';
-import { ArrowRightIcon } from '@animateicons/react/lucide';
+import { ArrowRightIcon } from '@animateicons/react/lucide/arrow-right-icon';
+import { Button } from '@/components/ui/Button';
 
 export default function HeroCtaLink() {
   const { ref, triggerProps } = useIconHover();
 
   return (
-    <Link href="/crear-cuenta" className="btn-hero" {...triggerProps}>
+    <Button
+      href="/crear-cuenta"
+      variant="gradient"
+      tone="white"
+      size="lg"
+      shape="pill"
+      className="btn-hero"
+      {...triggerProps}
+    >
       Crear mi plan gratis
       <ArrowRightIcon
         ref={ref}
@@ -16,6 +24,6 @@ export default function HeroCtaLink() {
         className="btn-hero-arrow"
         aria-hidden="true"
       />
-    </Link>
+    </Button>
   );
 }

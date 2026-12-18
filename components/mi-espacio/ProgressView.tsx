@@ -2,14 +2,12 @@
 
 import { useState } from 'react';
 import { useIconHover } from '@animateicons/react';
-import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  CalendarIcon,
-  ClockIcon,
-  HeartIcon,
-  SignalIcon,
-} from '@animateicons/react/lucide';
+import { ChevronLeftIcon } from '@animateicons/react/lucide/chevron-left-icon';
+import { ChevronRightIcon } from '@animateicons/react/lucide/chevron-right-icon';
+import { CalendarIcon } from '@animateicons/react/lucide/calendar-icon';
+import { ClockIcon } from '@animateicons/react/lucide/clock-icon';
+import { HeartIcon } from '@animateicons/react/lucide/heart-icon';
+import { SignalIcon } from '@animateicons/react/lucide/signal-icon';
 import { getLocalDateKey } from '@/lib/progress';
 import { GOAL_OPTIONS } from '@/lib/user-profile';
 import type { UserProfileData } from './types';

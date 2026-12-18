@@ -4,13 +4,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { sendEmailVerification } from 'firebase/auth';
-import {
-  CircleAlertIcon,
-  CircleCheckIcon,
-  LogOutIcon,
-  MailIcon,
-  RefreshCwIcon,
-} from '@animateicons/react/lucide';
+import { CircleAlertIcon } from '@animateicons/react/lucide/circle-alert-icon';
+import { CircleCheckIcon } from '@animateicons/react/lucide/circle-check-icon';
+import { LogOutIcon } from '@animateicons/react/lucide/log-out-icon';
+import { MailIcon } from '@animateicons/react/lucide/mail-icon';
+import { RefreshCwIcon } from '@animateicons/react/lucide/refresh-cw-icon';
 import { sanitizeRedirectPath, useAuth } from '@/lib/auth-context';
 import { Button } from '@/components/ui/Button';
 import HeroBotanicalLandscape from '@/components/ui/HeroBotanicalLandscape';

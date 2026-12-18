@@ -183,15 +183,19 @@ export function SpringRadioIndicator({
 }: SpringRadioIndicatorProps) {
   const reduce = useReducedMotion();
   const t = useMotionValue(checked ? 1 : 0);
+  const boxRef = useRef<HTMLSpanElement>(null);
   const fillRef = useRef<HTMLSpanElement>(null);
 
   const write = (value: number) => {
     const v = clamp01(value);
+    if (boxRef.current) {
+      boxRef.current.style.transform = `scale(${1 + SWELL * Math.max(0, value - 1)})`;
+    }
     if (fillRef.current) fillRef.current.style.transform = `scale(${v})`;
   };
 
   useMotionValueEvent(t, 'change', write);
-  useLayoutEffect(() => { write(t.get()); }, []);
+  useLayoutEffect(() => { write(t.get()); });
 
   useEffect(() => {
     const target = checked ? 1 : 0;
@@ -219,12 +223,14 @@ export function SpringRadioIndicator({
         '--sr-ring': `${ring}px`,
       } as React.CSSProperties}
     >
-      <span className="spring-radio__ring" aria-hidden="true" />
-      <span
-        ref={fillRef}
-        className="spring-radio__dot"
-        style={{ width: innerSize, height: innerSize, transform: `scale(${clamp01(t.get())})` }}
-      />
+      <span ref={boxRef} className="spring-radio__box">
+        <span className="spring-radio__ring" aria-hidden="true" />
+        <span
+          ref={fillRef}
+          className="spring-radio__dot"
+          style={{ width: innerSize, height: innerSize, transform: `scale(${clamp01(t.get())})` }}
+        />
+      </span>
     </span>
   );
 }

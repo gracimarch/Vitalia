@@ -10,15 +10,13 @@ import {
   updateProfile,
 } from 'firebase/auth';
 import { useIconHover } from '@animateicons/react';
-import {
-  CircleAlertIcon,
-  HeartPulseIcon,
-  RefreshCwIcon,
-  ShieldCheckIcon,
-  SlidersHorizontalIcon,
-  SparklesIcon,
-  UserRoundIcon,
-} from '@animateicons/react/lucide';
+import { CircleAlertIcon } from '@animateicons/react/lucide/circle-alert-icon';
+import { HeartPulseIcon } from '@animateicons/react/lucide/heart-pulse-icon';
+import { RefreshCwIcon } from '@animateicons/react/lucide/refresh-cw-icon';
+import { ShieldCheckIcon } from '@animateicons/react/lucide/shield-check-icon';
+import { SlidersHorizontalIcon } from '@animateicons/react/lucide/sliders-horizontal-icon';
+import { SparklesIcon } from '@animateicons/react/lucide/sparkles-icon';
+import { UserRoundIcon } from '@animateicons/react/lucide/user-round-icon';
 import { auth } from '@/lib/firebase';
 import { DEV_USER, isLocalDev, useAuth } from '@/lib/auth-context';
 import {

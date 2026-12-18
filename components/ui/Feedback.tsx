@@ -2,13 +2,11 @@
 
 import type { ReactNode } from 'react';
 import { useIconHover } from '@animateicons/react';
-import {
-  CircleAlertIcon,
-  CircleCheckIcon,
-  InfoIcon,
-  XIcon,
-  ZapIcon,
-} from '@animateicons/react/lucide';
+import { CircleAlertIcon } from '@animateicons/react/lucide/circle-alert-icon';
+import { CircleCheckIcon } from '@animateicons/react/lucide/circle-check-icon';
+import { InfoIcon } from '@animateicons/react/lucide/info-icon';
+import { XIcon } from '@animateicons/react/lucide/x-icon';
+import { ZapIcon } from '@animateicons/react/lucide/zap-icon';
 import './Feedback.css';
 
 export type BannerTone = 'info' | 'success' | 'error' | 'warning';

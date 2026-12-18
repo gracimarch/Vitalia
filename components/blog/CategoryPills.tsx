@@ -6,16 +6,14 @@ import type { Ref } from 'react';
 import { AnimatePresence } from 'motion/react';
 import { LayoutHighlight } from '@/components/ui/motion-primitives';
 import { useIconHover, type IconHandle } from '@animateicons/react';
-import {
-  BookmarkIcon,
-  DumbbellIcon,
-  HeartIcon,
-  LeafIcon,
-  LightbulbIcon,
-  SparklesIcon,
-  SunIcon,
-  UtensilsIcon,
-} from '@animateicons/react/lucide';
+import { BookmarkIcon } from '@animateicons/react/lucide/bookmark-icon';
+import { DumbbellIcon } from '@animateicons/react/lucide/dumbbell-icon';
+import { HeartIcon } from '@animateicons/react/lucide/heart-icon';
+import { LeafIcon } from '@animateicons/react/lucide/leaf-icon';
+import { LightbulbIcon } from '@animateicons/react/lucide/lightbulb-icon';
+import { SparklesIcon } from '@animateicons/react/lucide/sparkles-icon';
+import { SunIcon } from '@animateicons/react/lucide/sun-icon';
+import { UtensilsIcon } from '@animateicons/react/lucide/utensils-icon';
 import {
   BlogCategoryConfig,
   DEFAULT_BLOG_CATEGORIES,

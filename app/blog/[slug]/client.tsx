@@ -6,12 +6,10 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import { getCategoryColor } from '@/lib/blog-categories';
 import { normalizeImg } from '@/lib/content-helpers';
 import { useAuth } from '@/lib/auth-context';
-import {
-  ClockIcon,
-  HeartIcon,
-  ChevronDownIcon,
-  ListIcon,
-} from '@animateicons/react/lucide';
+import { ClockIcon } from '@animateicons/react/lucide/clock-icon';
+import { HeartIcon } from '@animateicons/react/lucide/heart-icon';
+import { ChevronDownIcon } from '@animateicons/react/lucide/chevron-down-icon';
+import { ListIcon } from '@animateicons/react/lucide/list-icon';
 import './article.css';
 
 /* ── Types ──────────────────────────────────────────────────── */
@@ -215,22 +213,9 @@ export default function ArticleClient({ article }: { article: Article }) {
 
       <div className="article-page">
 
-        {/* ── Hero banner ────────────────────────────────── */}
+        {/* ── Editorial header ───────────────────────────── */}
         <header className="article-hero">
-          {!imgErr ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={normalizeImg(article.image)}
-              alt={article.title}
-              className="article-hero-img"
-              onError={() => setImgErr(true)}
-            />
-          ) : (
-            <div className="article-hero-img article-hero-fallback" style={{ background: `linear-gradient(135deg, ${color}22, ${color}08)` }} />
-          )}
-          <div className="article-hero-overlay" style={{ background: `linear-gradient(to top, rgba(10,6,20,0.9) 0%, rgba(10,6,20,0.52) 48%, rgba(10,6,20,0.08) 100%)` }} />
-          <div className="article-hero-content">
-            <h1 className="article-hero-title">{article.title}</h1>
+          <div className="article-hero-header">
             <div className="article-hero-meta">
               <span className="article-cat-badge">
                 {article.category}
@@ -240,7 +225,25 @@ export default function ArticleClient({ article }: { article: Article }) {
                 {article.readingTime}
               </span>
             </div>
+            <h1 className="article-hero-title">{article.title}</h1>
           </div>
+
+          <figure className="article-hero-media">
+            {!imgErr ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={normalizeImg(article.image)}
+                alt={article.title}
+                className="article-hero-img"
+                onError={() => setImgErr(true)}
+              />
+            ) : (
+              <div
+                className="article-hero-img article-hero-fallback"
+                style={{ background: `linear-gradient(135deg, ${color}18, ${color}06)` }}
+              />
+            )}
+          </figure>
         </header>
 
         {/* ── Body: content + TOC rail ────────────────────── */}

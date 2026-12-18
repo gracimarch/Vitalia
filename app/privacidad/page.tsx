@@ -1,9 +1,7 @@
 import React from 'react';
-import {
-  InfoIcon,
-  ListIcon,
-  ShieldCheckIcon,
-} from '@animateicons/react/lucide';
+import { InfoIcon } from '@animateicons/react/lucide/info-icon';
+import { ListIcon } from '@animateicons/react/lucide/list-icon';
+import { ShieldCheckIcon } from '@animateicons/react/lucide/shield-check-icon';
 import { LegalContactLink, LegalCrossLink } from '@/components/ui/LegalHoverLinks';
 import ManageCookiesButton from '@/components/consent/ManageCookiesButton';
 import '../legal.css';

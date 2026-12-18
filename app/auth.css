@@ -347,27 +347,70 @@
 }
 .auth-text-btn:hover { color: var(--purple); text-decoration: underline; }
 
-.ui-btn.auth-dev-btn {
+.auth-dev-float {
   position: fixed;
-  bottom: 24px;
   right: 24px;
+  bottom: 24px;
   z-index: 50;
-  width: auto;
-  max-width: calc(100vw - 48px);
-  margin: 0;
-  padding: 10px 18px;
-  font-size: 0.85rem;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
-  background: rgba(181, 113, 222, 0.12);
-  color: #B571DE;
-  border: 1px dashed #B571DE;
-  font-weight: 600;
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(181, 113, 222, 0.22);
+  box-shadow: 0 10px 30px rgba(28, 18, 40, 0.12);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
-.ui-btn.auth-dev-btn:hover:not(:disabled) {
-  background: rgba(181, 113, 222, 0.18);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+
+.ui-btn.auth-dev-btn {
+  width: auto;
+  margin: 0;
+  min-height: 40px;
+  padding: 0.65rem 1rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  box-shadow: none;
+}
+
+.ui-btn.auth-dev-btn--secondary {
+  background: transparent;
+  color: #7a4ba8;
+  border: 1px solid rgba(181, 113, 222, 0.28);
+}
+
+.ui-btn.auth-dev-btn--secondary:hover:not(:disabled) {
+  background: rgba(181, 113, 222, 0.08);
+  color: #693a97;
+  border-color: rgba(181, 113, 222, 0.42);
+}
+
+.ui-btn.auth-dev-btn--primary {
+  background: #7b46b8;
+  color: #fff;
+  border: 1px solid #7b46b8;
+}
+
+.ui-btn.auth-dev-btn--primary:hover:not(:disabled) {
+  background: #693a97;
+  border-color: #693a97;
+}
+
+@media (max-width: 640px) {
+  .auth-dev-float {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    justify-content: stretch;
+    border-radius: 20px;
+  }
+
+  .auth-dev-float .auth-dev-btn {
+    flex: 1;
+  }
 }
 
 .auth-form-error { margin: 0 0 12px; }
@@ -462,23 +505,22 @@
   position: relative;
   display: flex; align-items: flex-start; gap: 12px;
   padding: 12px 14px;
-  border: 1px solid transparent;
-  background: var(--surface);
+  border: none;
+  background: #f7f6fa;
   border-radius: 14px;
   corner-shape: squircle;
   cursor: pointer; font-size: 0.86rem; line-height: 1.45;
   color: var(--text-color);
-  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
   user-select: none;
 }
-.reg-choice:hover { border-color: var(--border-default); background: var(--surface-sunken); }
+.reg-choice:hover { background: #f1eff5; }
 .reg-choice:focus-within { outline: 2px solid rgba(123,70,184,0.28); outline-offset: 2px; }
 .reg-choice:has(input:checked) {
-  border-color: rgba(123,70,184,0.35);
-  background: rgba(123,70,184,0.06);
+  background: rgba(123,70,184,0.08);
   color: var(--purple);
   font-weight: 500;
-  box-shadow: 0 0 0 1px rgba(123,70,184,0.08);
+  box-shadow: inset 0 0 0 1px rgba(123,70,184,0.24);
 }
 .reg-choice input:not(.reg-choice-native-input) { accent-color: var(--purple); width: 16px; height: 16px; margin-top: 1px; cursor: pointer; flex-shrink: 0; }
 .reg-choice-native-input {
@@ -488,13 +530,27 @@
   height: 1px;
   pointer-events: none;
 }
-.reg-choice--checkbox .reg-choice-indicator {
+.reg-choice--checkbox .reg-choice-indicator,
+.reg-choice--radio .reg-choice-indicator {
   margin-top: 1px;
 }
 .reg-choice-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .reg-choice-label { font-weight: 600; }
 .reg-choice-desc { font-size: 0.76rem; font-weight: 400; line-height: 1.4; color: var(--text-muted); }
 .reg-choice:has(input:checked) .reg-choice-desc { color: color-mix(in srgb, var(--purple) 78%, var(--text-muted)); }
+
+[data-theme="dark"] .reg-choice {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+[data-theme="dark"] .reg-choice:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="dark"] .reg-choice:has(input:checked) {
+  background: rgba(var(--color-accent-rgb), 0.14);
+  box-shadow: inset 0 0 0 1px rgba(var(--color-accent-rgb), 0.3);
+}
 
 /* Terms checkbox */
 .reg-terms {
@@ -513,6 +569,8 @@
   flex-direction: column;
   gap: 10px;
   margin-top: 14px;
+  padding-top: 10px;
+  padding-bottom: 36px;
 }
 .reg-terms--check {
   margin-top: 0;

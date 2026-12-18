@@ -40,18 +40,20 @@ export default function ProfileHero({
         zoom={1.1}
         spread={0.6}
         waveAmp={0.45}
+        budgetGroup="page-hero"
       />
       <div className="profile-hero-main">
         <div className="profile-hero-identity">
           <div className="profile-hero-avatar">
             <VitaliaAvatar
               seed={seed}
-              size={92}
+              size={104}
               style={{ borderRadius: '50%' }}
             />
           </div>
 
           <div className="profile-hero-info">
+            <p className="profile-hero-eyebrow">Tu perfil</p>
             <h1 className="profile-hero-name" id="profile-hero-name">
               {name}
             </h1>
