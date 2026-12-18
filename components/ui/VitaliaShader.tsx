@@ -1,15 +1,26 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, HTMLAttributes } from 'react';
 import { Mesh, Program, Renderer, Triangle } from 'ogl';
 import { VERTEX_SHADER } from './vitalia-shaders/common.glsl';
 import {
   VITALIA_SHADER_PALETTES,
   VITALIA_SHADER_PRESETS,
+  buildPaletteFallbackGradient,
   type VitaliaShaderPaletteId,
   type VitaliaShaderVariant,
 } from './vitalia-shaders';
+import {
+  AdaptiveDprController,
+  SHADER_FRAME_INTERVAL_MS,
+  SHADER_GROUP_LIMITS,
+  detectShaderCapability,
+  getShaderBudget,
+  type ShaderBudgetSlot,
+  type ShaderGroup,
+  type ShaderPriority,
+} from '@/lib/shader-runtime';
 import './VitaliaShader.css';
 
 export type { VitaliaShaderPaletteId, VitaliaShaderVariant };
@@ -44,8 +55,14 @@ export interface VitaliaShaderProps
   depth?: number;
   /** Stipple/grain strength (0 = off, 1 = strong default). */
   grain?: number;
-  /** Maximum devicePixelRatio cap (defaults to 2). */
+  /** Maximum devicePixelRatio cap (clamped again by the device capability tier). */
   maxDpr?: number;
+  /** Priority used by the shared WebGL context budget. */
+  priority?: ShaderPriority;
+  /** Optional per-section group cap (pricing, resource cards, footer, ...). */
+  budgetGroup?: ShaderGroup;
+  /** Distance outside the viewport at which a surface may request a context. */
+  mountMargin?: number;
   className?: string;
   style?: CSSProperties;
 }
@@ -78,13 +95,18 @@ export function VitaliaShader({
   depth = 1.0,
   grain = 1.0,
   maxDpr = 2,
+  priority = 'content',
+  budgetGroup,
+  mountMargin = 240,
   className = '',
   style,
   ...rest
 }: VitaliaShaderProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const [live, setLive] = useState(false);
+  const [fallbackPalette, setFallbackPalette] = useState(palette);
 
-  // Live refs so prop updates apply smoothly without recreating the WebGL context
+  // Live refs so prop updates apply smoothly without recreating the context.
   const speedRef = useRef(speed);
   const intensityRef = useRef(intensity);
   const zoomRef = useRef(zoom);
@@ -98,6 +120,15 @@ export function VitaliaShader({
   const depthRef = useRef(depth);
   const grainRef = useRef(grain);
   const paletteRef = useRef(palette);
+
+  const liveRef = useRef(false);
+  const visibleRef = useRef(false);
+  const reducedMotionRef = useRef(false);
+  const failedRef = useRef(false);
+  const slotRef = useRef<ShaderBudgetSlot | null>(null);
+  const releaseSlotRef = useRef<() => void>(() => {});
+  const evaluateRef = useRef<() => void>(() => {});
+  const loopControlRef = useRef<(() => void) | null>(null);
   const renderFrameRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
@@ -115,13 +146,184 @@ export function VitaliaShader({
     grainRef.current = grain;
     paletteRef.current = palette;
     renderFrameRef.current?.();
-  }, [speed, intensity, zoom, offsetX, offsetY, colorShift, shape, spread, waveAmp, thickness, depth, grain, palette]);
+    loopControlRef.current?.();
+    evaluateRef.current?.();
+  }, [
+    speed,
+    intensity,
+    zoom,
+    offsetX,
+    offsetY,
+    colorShift,
+    shape,
+    spread,
+    waveAmp,
+    thickness,
+    depth,
+    grain,
+    palette,
+  ]);
 
-  const preset = VITALIA_SHADER_PRESETS[variant] ?? VITALIA_SHADER_PRESETS['organic-bloom'];
+  // Keep the static fallback in sync with the light/dark palette resolution.
+  useEffect(() => {
+    const update = () => setFallbackPalette(resolvePaletteId(palette));
+    update();
+    if (palette !== 'white') return;
+    const observer = new MutationObserver(update);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+    return () => observer.disconnect();
+  }, [palette]);
 
+  const preset =
+    VITALIA_SHADER_PRESETS[variant] ??
+    VITALIA_SHADER_PRESETS['organic-bloom'];
+
+  /**
+   * Lifecycle owner: decides whether this surface may own a live context.
+   * It reacts to viewport proximity, document visibility, reduced motion and
+   * budget preemption, and releases the slot as soon as the surface is idle.
+   */
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
+
+    const capability = detectShaderCapability();
+    const motionQuery =
+      typeof window.matchMedia === 'function'
+        ? window.matchMedia('(prefers-reduced-motion: reduce)')
+        : null;
+    reducedMotionRef.current = motionQuery?.matches ?? false;
+
+    let visible = false;
+    let documentVisible = !document.hidden;
+    let disposed = false;
+
+    const release = () => {
+      if (slotRef.current) {
+        getShaderBudget().release(slotRef.current);
+        slotRef.current = null;
+      }
+    };
+    releaseSlotRef.current = release;
+
+    const evaluate = () => {
+      if (disposed) return;
+
+      // Paused surfaces still get a single static frame when the budget has
+      // room (lowest priority), preserving their exact look without looping.
+      const canUseGpu =
+        capability.supported &&
+        !reducedMotionRef.current &&
+        !failedRef.current;
+      const shouldRequest = canUseGpu && visible && documentVisible;
+
+      if (shouldRequest) {
+        if (!slotRef.current) {
+          slotRef.current = getShaderBudget().acquire(
+            priority,
+            () => {
+              // A higher-priority surface needs the slot: stop rendering and
+              // keep the static fallback visible.
+              slotRef.current = null;
+              liveRef.current = false;
+              setLive(false);
+            },
+            budgetGroup,
+            budgetGroup ? SHADER_GROUP_LIMITS[budgetGroup] : undefined,
+          );
+        }
+        const nextLive = Boolean(slotRef.current);
+        if (nextLive !== liveRef.current) {
+          liveRef.current = nextLive;
+          setLive(nextLive);
+        }
+      } else {
+        release();
+        if (liveRef.current) {
+          liveRef.current = false;
+          setLive(false);
+        }
+      }
+
+      loopControlRef.current?.();
+    };
+
+    evaluateRef.current = evaluate;
+    const unsubscribeWaiter = getShaderBudget().subscribeWaiter(() => {
+      if (!disposed) evaluate();
+    });
+
+    // IntersectionObserver callbacks are async; prime the state synchronously
+    // so above-the-fold hero shaders do not flash their fallback first.
+    const rect = container.getBoundingClientRect();
+    const viewportHeight = window.innerHeight || 0;
+    visible =
+      rect.bottom > -mountMargin && rect.top < viewportHeight + mountMargin;
+    visibleRef.current = visible;
+    evaluate();
+
+    const intersectionObserver =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            (entries) => {
+              const entry = entries[0];
+              if (!entry) return;
+              visible = entry.isIntersecting;
+              visibleRef.current = visible;
+              evaluate();
+            },
+            { threshold: 0, rootMargin: `${mountMargin}px 0px` },
+          )
+        : null;
+    intersectionObserver?.observe(container);
+
+    const handleVisibilityChange = () => {
+      documentVisible = !document.hidden;
+      evaluate();
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    const handleMotionChange = (event: MediaQueryListEvent) => {
+      reducedMotionRef.current = event.matches;
+      evaluate();
+    };
+    motionQuery?.addEventListener('change', handleMotionChange);
+
+    return () => {
+      disposed = true;
+      unsubscribeWaiter();
+      evaluateRef.current = () => {};
+      releaseSlotRef.current = () => {};
+      intersectionObserver?.disconnect();
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      motionQuery?.removeEventListener('change', handleMotionChange);
+      release();
+      liveRef.current = false;
+    };
+  }, [priority, budgetGroup, mountMargin]);
+
+  /**
+   * GPU owner: only mounted while the lifecycle effect holds a budget slot.
+   * Every exit path (unmount, preemption, context loss, creation failure)
+   * disposes the program, buffers, observers, RAF and context.
+   */
+  useEffect(() => {
+    if (!live) return;
+
+    const container = containerRef.current;
+    if (!container) return;
+
+    const capability = detectShaderCapability();
+    const maxAllowedDpr = Math.max(1, Math.min(maxDpr, capability.maxDpr));
+    const initialDpr = Math.min(window.devicePixelRatio || 1, maxAllowedDpr);
+    const dprController = new AdaptiveDprController({
+      min: 1,
+      max: maxAllowedDpr,
+      initial: initialDpr,
+    });
 
     let renderer: Renderer | null = null;
     let gl: Renderer['gl'] | null = null;
@@ -129,61 +331,101 @@ export function VitaliaShader({
     let geometry: Triangle | null = null;
     let mesh: Mesh | null = null;
     let canvas: HTMLCanvasElement | null = null;
-
+    let resizeObserver: ResizeObserver | null = null;
+    let themeObserver: MutationObserver | null = null;
     let rafId: number | null = null;
-    let isDisposed = false;
-    let isInViewport = true;
-    let isDocumentVisible = typeof document !== 'undefined' ? !document.hidden : true;
-    let prefersReducedMotion = false;
-
-    let simTime = INITIAL_PHASE_SECONDS;
+    let disposed = false;
+    let currentDpr = initialDpr;
     let lastTimestamp = 0;
+    let lastDrawTime = 0;
+    let simTime = INITIAL_PHASE_SECONDS;
+    let lastWidth = 0;
+    let lastHeight = 0;
 
-    const motionQuery =
-      typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-        ? window.matchMedia('(prefers-reduced-motion: reduce)')
-        : null;
-    prefersReducedMotion = motionQuery?.matches ?? false;
-
-    const getDpr = () =>
-      typeof window !== 'undefined'
-        ? Math.min(window.devicePixelRatio || 1, Math.max(1, maxDpr))
-        : 1;
-
-    try {
-      renderer = new Renderer({
-        alpha: false,
-        antialias: true,
-        depth: false,
-        stencil: false,
-        powerPreference: 'high-performance',
-        dpr: getDpr(),
-      });
-      gl = renderer.gl;
-      canvas = gl.canvas as HTMLCanvasElement;
-    } catch {
-      return;
-    }
-
-    if (!gl || !canvas) {
-      return;
-    }
-
-    const handleContextLost = (e: Event) => {
-      e.preventDefault();
+    const dispose = () => {
+      if (disposed) return;
+      disposed = true;
+      loopControlRef.current = null;
+      renderFrameRef.current = null;
       if (rafId !== null) {
         cancelAnimationFrame(rafId);
         rafId = null;
       }
-      if (canvas && canvas.parentNode === container) {
-        container.removeChild(canvas);
+      resizeObserver?.disconnect();
+      themeObserver?.disconnect();
+      if (canvas) {
+        canvas.removeEventListener('webglcontextlost', handleContextLost);
+        if (canvas.parentNode === container) container.removeChild(canvas);
       }
+      if (program && gl) {
+        gl.deleteProgram(program.program);
+      }
+      if (geometry && gl) {
+        Object.values(geometry.attributes).forEach((attribute) => {
+          if (attribute.buffer) gl?.deleteBuffer(attribute.buffer);
+        });
+      }
+      if (gl) {
+        gl.getExtension('WEBGL_lose_context')?.loseContext();
+      }
+      renderer = null;
+      gl = null;
+      program = null;
+      geometry = null;
+      mesh = null;
+      canvas = null;
     };
+
+    const handleContextLost = (event: Event) => {
+      event.preventDefault();
+      failedRef.current = true;
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      releaseSlotRef.current();
+      setLive(false);
+      // Transient context loss can happen when the browser reclaims contexts.
+      // Allow a retry after cooldown so the shader comes back.
+      window.setTimeout(() => {
+        failedRef.current = false;
+        evaluateRef.current();
+      }, 1500);
+    };
+
+    try {
+      renderer = new Renderer({
+        alpha: false,
+        antialias: capability.tier !== 'low',
+        depth: false,
+        stencil: false,
+        powerPreference:
+          capability.tier === 'low' ? 'low-power' : 'high-performance',
+        dpr: currentDpr,
+      });
+      gl = renderer.gl;
+      canvas = gl.canvas as HTMLCanvasElement;
+    } catch {
+      failedRef.current = true;
+      releaseSlotRef.current();
+      evaluateRef.current?.();
+      return;
+    }
+
+    if (!gl || !canvas) {
+      dispose();
+      releaseSlotRef.current();
+      evaluateRef.current?.();
+      return;
+    }
+
     canvas.addEventListener('webglcontextlost', handleContextLost, false);
 
     try {
       geometry = new Triangle(gl);
-      const pal = VITALIA_SHADER_PALETTES[resolvePaletteId(paletteRef.current)] ?? VITALIA_SHADER_PALETTES['warm-cool-duo'];
+      const pal =
+        VITALIA_SHADER_PALETTES[resolvePaletteId(paletteRef.current)] ??
+        VITALIA_SHADER_PALETTES['warm-cool-duo'];
       program = new Program(gl, {
         vertex: VERTEX_SHADER,
         fragment: preset.fragment,
@@ -192,7 +434,9 @@ export function VitaliaShader({
           uResolution: { value: new Float32Array([1, 1]) },
           uIntensity: { value: intensityRef.current },
           uZoom: { value: zoomRef.current },
-          uOffset: { value: new Float32Array([offsetXRef.current, offsetYRef.current]) },
+          uOffset: {
+            value: new Float32Array([offsetXRef.current, offsetYRef.current]),
+          },
           uColorShift: { value: colorShiftRef.current },
           uShape: { value: shapeRef.current },
           uSpread: { value: spreadRef.current },
@@ -211,26 +455,24 @@ export function VitaliaShader({
       });
       mesh = new Mesh(gl, { geometry, program });
     } catch {
+      failedRef.current = true;
+      dispose();
+      releaseSlotRef.current();
+      evaluateRef.current?.();
       return;
     }
 
     container.appendChild(canvas);
 
-    let lastWidth = 0;
-    let lastHeight = 0;
-    let lastDpr = 0;
-
     const syncSize = () => {
-      if (!renderer || !program || !container || isDisposed) return;
+      if (!renderer || !program || disposed) return false;
       const rect = container.getBoundingClientRect();
       const width = Math.max(1, Math.round(rect.width));
       const height = Math.max(1, Math.round(rect.height));
-      const dpr = getDpr();
-      if (width === lastWidth && height === lastHeight && dpr === lastDpr) return false;
+      if (width === lastWidth && height === lastHeight) return false;
       lastWidth = width;
       lastHeight = height;
-      lastDpr = dpr;
-      renderer.dpr = dpr;
+      renderer.dpr = currentDpr;
       renderer.setSize(width, height);
       const res = program.uniforms.uResolution.value as Float32Array;
       res[0] = gl!.drawingBufferWidth;
@@ -238,8 +480,18 @@ export function VitaliaShader({
       return true;
     };
 
+    const applyDpr = (nextDpr: number) => {
+      if (!renderer || !program || disposed) return;
+      currentDpr = nextDpr;
+      renderer.dpr = nextDpr;
+      renderer.setSize(Math.max(1, lastWidth), Math.max(1, lastHeight));
+      const res = program.uniforms.uResolution.value as Float32Array;
+      res[0] = gl!.drawingBufferWidth;
+      res[1] = gl!.drawingBufferHeight;
+    };
+
     const renderFrame = () => {
-      if (!renderer || !mesh || !program || isDisposed) return;
+      if (!renderer || !mesh || !program || disposed) return;
       program.uniforms.uTime.value = simTime;
       program.uniforms.uIntensity.value = intensityRef.current;
       program.uniforms.uZoom.value = zoomRef.current;
@@ -247,39 +499,64 @@ export function VitaliaShader({
       offset[0] = offsetXRef.current;
       offset[1] = offsetYRef.current;
       program.uniforms.uColorShift.value = colorShiftRef.current;
-      if (program.uniforms.uShape) program.uniforms.uShape.value = shapeRef.current;
-      if (program.uniforms.uSpread) program.uniforms.uSpread.value = spreadRef.current;
-      if (program.uniforms.uWaveAmp) program.uniforms.uWaveAmp.value = waveAmpRef.current;
-      if (program.uniforms.uThickness) program.uniforms.uThickness.value = thicknessRef.current;
-      if (program.uniforms.uDepth) program.uniforms.uDepth.value = depthRef.current;
-      if (program.uniforms.uGrain) program.uniforms.uGrain.value = grainRef.current;
-      const pal = VITALIA_SHADER_PALETTES[resolvePaletteId(paletteRef.current)] ?? VITALIA_SHADER_PALETTES['warm-cool-duo'];
+      if (program.uniforms.uShape) {
+        program.uniforms.uShape.value = shapeRef.current;
+      }
+      if (program.uniforms.uSpread) {
+        program.uniforms.uSpread.value = spreadRef.current;
+      }
+      if (program.uniforms.uWaveAmp) {
+        program.uniforms.uWaveAmp.value = waveAmpRef.current;
+      }
+      if (program.uniforms.uThickness) {
+        program.uniforms.uThickness.value = thicknessRef.current;
+      }
+      if (program.uniforms.uDepth) {
+        program.uniforms.uDepth.value = depthRef.current;
+      }
+      if (program.uniforms.uGrain) {
+        program.uniforms.uGrain.value = grainRef.current;
+      }
+      const pal =
+        VITALIA_SHADER_PALETTES[resolvePaletteId(paletteRef.current)] ??
+        VITALIA_SHADER_PALETTES['warm-cool-duo'];
       const palKeys = ['uPal0', 'uPal1', 'uPal2', 'uPal3', 'uPal4'] as const;
       for (let i = 0; i < palKeys.length; i++) {
-        const u = program.uniforms[palKeys[i]];
-        if (u) u.value = toVec3(pal.colors[i] as [number, number, number]);
+        const uniform = program.uniforms[palKeys[i]];
+        if (uniform) {
+          uniform.value = toVec3(pal.colors[i] as [number, number, number]);
+        }
       }
       renderer.render({ scene: mesh });
     };
     renderFrameRef.current = renderFrame;
 
     const shouldAnimate = () =>
-      !isDisposed &&
-      isInViewport &&
-      isDocumentVisible &&
-      !prefersReducedMotion;
+      !disposed &&
+      visibleRef.current &&
+      !document.hidden &&
+      !reducedMotionRef.current &&
+      speedRef.current !== 0;
 
     const tick = (now: number) => {
       if (!shouldAnimate()) {
         rafId = null;
         return;
       }
-      if (lastTimestamp > 0) {
-        // Clamp dt to 100ms to avoid jumps after tab switches or throttling
-        const dt = Math.min((now - lastTimestamp) / 1000, 0.1);
-        simTime += dt * speedRef.current;
+      // Cap 120Hz/144Hz displays at 60fps; the shaders are slow ambient motion.
+      if (lastDrawTime > 0 && now - lastDrawTime < SHADER_FRAME_INTERVAL_MS) {
+        rafId = requestAnimationFrame(tick);
+        return;
       }
+      const frameMs = lastTimestamp > 0 ? now - lastTimestamp : 16.67;
+      const dt = Math.min(frameMs / 1000, 0.1);
+      simTime += dt * speedRef.current;
       lastTimestamp = now;
+      lastDrawTime = now;
+
+      const nextDpr = dprController.sample(frameMs);
+      if (nextDpr !== null) applyDpr(nextDpr);
+
       renderFrame();
       rafId = requestAnimationFrame(tick);
     };
@@ -288,6 +565,7 @@ export function VitaliaShader({
       if (shouldAnimate()) {
         if (rafId === null) {
           lastTimestamp = 0;
+          lastDrawTime = 0;
           rafId = requestAnimationFrame(tick);
         }
       } else {
@@ -295,104 +573,64 @@ export function VitaliaShader({
           cancelAnimationFrame(rafId);
           rafId = null;
         }
-        // Ensure a crisp static frame is rendered for reduced-motion or initial pause
+        // Static frame for reduced motion or paused content surfaces.
         renderFrame();
       }
     };
+    loopControlRef.current = updateLoopState;
 
     syncSize();
     renderFrame();
 
-    const resizeObserver =
-      typeof ResizeObserver !== 'undefined'
-        ? new ResizeObserver(() => {
-            syncSize();
-            renderFrame();
-          })
-        : null;
-    resizeObserver?.observe(container);
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(() => {
+        syncSize();
+        renderFrame();
+      });
+      resizeObserver.observe(container);
+    }
 
-    const intersectionObserver =
-      typeof IntersectionObserver !== 'undefined'
-        ? new IntersectionObserver(
-            (entries) => {
-              const entry = entries[0];
-              if (!entry) return;
-              isInViewport = entry.isIntersecting;
-              updateLoopState();
-            },
-            { threshold: 0.01 }
-          )
-        : null;
-    intersectionObserver?.observe(container);
-
-    const handleVisibilityChange = () => {
-      isDocumentVisible = !document.hidden;
-      updateLoopState();
-    };
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-
-    const handleMotionChange = (e: MediaQueryListEvent) => {
-      prefersReducedMotion = e.matches;
-      updateLoopState();
-    };
-    motionQuery?.addEventListener('change', handleMotionChange);
-
-    const themeObserver =
-      typeof MutationObserver !== 'undefined'
-        ? new MutationObserver(() => {
-            renderFrame();
-          })
-        : null;
-    themeObserver?.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['data-theme'],
-    });
+    if (typeof MutationObserver !== 'undefined') {
+      themeObserver = new MutationObserver(() => {
+        renderFrame();
+      });
+      themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-theme'],
+      });
+    }
 
     updateLoopState();
 
-    return () => {
-      isDisposed = true;
-      renderFrameRef.current = null;
-      if (rafId !== null) {
-        cancelAnimationFrame(rafId);
-        rafId = null;
-      }
-      resizeObserver?.disconnect();
-      intersectionObserver?.disconnect();
-      themeObserver?.disconnect();
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
-      motionQuery?.removeEventListener('change', handleMotionChange);
-      canvas?.removeEventListener('webglcontextlost', handleContextLost);
+    return dispose;
+  }, [live, preset.fragment, maxDpr]);
 
-      if (canvas && canvas.parentNode === container) {
-        container.removeChild(canvas);
-      }
-
-      // Dispose WebGL resources cleanly
-      if (program && gl) {
-        if (program.program) gl.deleteProgram(program.program);
-      }
-      if (geometry && gl) {
-        Object.values(geometry.attributes).forEach((attr) => {
-          if (attr.buffer) gl?.deleteBuffer(attr.buffer);
-        });
-      }
-      if (gl) {
-        gl.getExtension('WEBGL_lose_context')?.loseContext();
-      }
-    };
-  }, [preset.fragment, maxDpr]);
+  const fallbackGradient = buildPaletteFallbackGradient(
+    fallbackPalette,
+    variant,
+  );
+  const transparentBackground =
+    style?.background === 'transparent' ||
+    style?.backgroundColor === 'transparent';
 
   return (
     <div
       ref={containerRef}
-      className={`vitalia-shader ${className}`.trim()}
+      className={`vitalia-shader ${live ? 'vitalia-shader--live' : 'vitalia-shader--fallback'} ${className}`.trim()}
       style={{ background: preset.fallbackGradient, ...style }}
       role={rest.role ?? 'img'}
       aria-label={rest['aria-label'] ?? `${preset.name} ambient shader`}
       {...rest}
-    />
+      data-shader-state={live ? 'live' : 'fallback'}
+    >
+      {!transparentBackground && (
+        <div
+          className="vitalia-shader__fallback"
+          style={{ background: fallbackGradient }}
+          aria-hidden="true"
+        />
+      )}
+    </div>
   );
 }
 

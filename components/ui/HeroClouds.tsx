@@ -2,6 +2,11 @@
 
 import React, { useEffect, useRef } from "react";
 import { SKY_PALETTES, type SkyPeriod } from "@/lib/sky";
+import {
+  SHADER_GROUP_LIMITS,
+  detectShaderCapability,
+  getShaderBudget,
+} from "@/lib/shader-runtime";
 
 export interface HeroCloudsProps {
   /** Where the cloud clusters are anchored vertically (default 'top'). */
@@ -202,6 +207,7 @@ export default function HeroClouds({
 }: HeroCloudsProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const renderFrameRef = useRef<(() => void) | null>(null);
+  const [reloadKey, setReloadKey] = React.useState(0);
   const propsRef = useRef({
     anchor,
     wind,
@@ -231,6 +237,41 @@ export default function HeroClouds({
     const canvas = canvasRef.current;
     if (!canvas) return;
 
+    const capability = detectShaderCapability();
+    if (!capability.supported) return;
+
+    // The hero is the highest-priority surface: it always claims the first
+    // slot when a context is available. If the budget is exhausted or the
+    // context is lost, the CSS sky gradient underneath remains visible.
+    let released = false;
+    let stopLoop = () => {};
+    const budget = getShaderBudget();
+    const slot = budget.acquire(
+      "hero",
+      () => {
+        released = true;
+        stopLoop();
+        canvas.style.opacity = "0";
+      },
+      "hero",
+      SHADER_GROUP_LIMITS.hero,
+    );
+    if (!slot) {
+      // Budget can be momentarily full (e.g. hot reload / strict mode churn).
+      // Retry when a slot is released instead of staying on the fallback.
+      const unsubscribe = budget.subscribeWaiter(() => {
+        unsubscribe();
+        setReloadKey((k) => k + 1);
+      });
+      return () => unsubscribe();
+    }
+
+    const releaseSlot = () => {
+      if (released) return;
+      released = true;
+      getShaderBudget().release(slot);
+    };
+
     const contextOptions: WebGLContextAttributes = {
       alpha: false,
       antialias: false,
@@ -256,7 +297,10 @@ export default function HeroClouds({
         ) as WebGLRenderingContext | null);
     }
 
-    if (!gl) return;
+    if (!gl) {
+      releaseSlot();
+      return;
+    }
 
     const vertSrc = isWebGL2 ? VERT_SHADER_GL2 : VERT_SHADER_GL1;
     const fragSrc = buildFragmentShader(isWebGL2);
@@ -266,6 +310,7 @@ export default function HeroClouds({
     if (!vertShader || !fragShader) {
       if (vertShader) gl.deleteShader(vertShader);
       if (fragShader) gl.deleteShader(fragShader);
+      releaseSlot();
       return;
     }
 
@@ -273,6 +318,7 @@ export default function HeroClouds({
     if (!program) {
       gl.deleteShader(vertShader);
       gl.deleteShader(fragShader);
+      releaseSlot();
       return;
     }
 
@@ -288,6 +334,7 @@ export default function HeroClouds({
       gl.deleteProgram(program);
       gl.deleteShader(vertShader);
       gl.deleteShader(fragShader);
+      releaseSlot();
       return;
     }
 
@@ -322,7 +369,14 @@ export default function HeroClouds({
       const rect = canvas.getBoundingClientRect();
       cssW = Math.max(1, rect.width);
       cssH = Math.max(1, rect.height);
-      const scale = Math.min(1, Math.max(0.1, propsRef.current.resolution));
+      // Low-end GPUs get a slightly smaller internal buffer. The cloud field
+      // is low-frequency, so this is visually indistinguishable.
+      const tierCap =
+        capability.tier === "low" ? 0.12 : capability.tier === "medium" ? 0.16 : 0.18;
+      const scale = Math.min(
+        1,
+        Math.max(0.1, Math.min(propsRef.current.resolution, tierCap)),
+      );
       const targetW = Math.max(1, Math.round(cssW * scale));
       const targetH = Math.max(1, Math.round(cssH * scale));
       if (canvas.width !== targetW || canvas.height !== targetH) {
@@ -355,6 +409,25 @@ export default function HeroClouds({
     const reducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
+
+    stopLoop = () => {
+      cancelled = true;
+      if (rafId) window.cancelAnimationFrame(rafId);
+      rafId = 0;
+    };
+
+    const handleContextLost = (event: Event) => {
+      event.preventDefault();
+      stopLoop();
+      canvas.style.opacity = "0";
+      releaseSlot();
+      gl = null;
+      // Retry after transient context loss.
+      window.setTimeout(() => {
+        if (canvas.isConnected) setReloadKey((k) => k + 1);
+      }, 1500);
+    };
+    canvas.addEventListener("webglcontextlost", handleContextLost, false);
 
     const renderFrame = () => {
       if (cancelled || !gl) return;
@@ -463,6 +536,7 @@ export default function HeroClouds({
       intersectionObs.disconnect();
       resizeObs.disconnect();
       document.removeEventListener("visibilitychange", onVisibilityChange);
+      canvas.removeEventListener("webglcontextlost", handleContextLost);
       if (interactive) {
         window.removeEventListener("pointermove", onPointerMove);
       }
@@ -470,8 +544,11 @@ export default function HeroClouds({
       gl?.deleteProgram(program);
       gl?.deleteShader(vertShader);
       gl?.deleteShader(fragShader);
+      gl?.getExtension("WEBGL_lose_context")?.loseContext();
+      canvas.style.opacity = "";
+      releaseSlot();
     };
-  }, [interactive]);
+  }, [interactive, reloadKey]);
 
   const palette = SKY_PALETTES[skyPeriod];
 
