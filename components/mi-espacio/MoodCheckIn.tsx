@@ -125,9 +125,11 @@ export default function MoodCheckIn({ mood, onSelect }: MoodCheckInProps) {
                   } as CSSProperties
                 }
               >
-                {selected ? (
-                  <LayoutHighlight layoutId="mood-active-pill" className="category-pill-active" />
-                ) : null}
+                <LayoutHighlight
+                  active={selected}
+                  layoutId="mood-active-pill"
+                  className="category-pill-active"
+                />
                 <div className="pill-icon" aria-hidden="true">
                   <Icon size={15} />
                 </div>

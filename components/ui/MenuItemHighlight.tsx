@@ -1,6 +1,5 @@
 "use client";
 
-import { AnimatePresence } from "motion/react";
 import { LayoutHighlight } from "@/components/ui/motion-primitives";
 
 export interface MenuItemHighlightProps {
@@ -20,19 +19,16 @@ export function MenuItemHighlight({
   active = true,
 }: MenuItemHighlightProps) {
   return (
-    <AnimatePresence initial={false}>
-      {active ? (
-        <LayoutHighlight
-          layoutId={layoutId}
-          reduce={reduce}
-          instant={instant}
-          className={
-            tone === "destructive"
-              ? "vitalia-menu-highlight is-destructive"
-              : "vitalia-menu-highlight"
-          }
-        />
-      ) : null}
-    </AnimatePresence>
+    <LayoutHighlight
+      active={active}
+      layoutId={layoutId}
+      reduce={reduce}
+      instant={instant}
+      className={
+        tone === "destructive"
+          ? "vitalia-menu-highlight is-destructive"
+          : "vitalia-menu-highlight"
+      }
+    />
   );
 }

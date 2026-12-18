@@ -185,11 +185,11 @@ function PlanFilterPill({
       }
       {...(Icon ? pillHover.triggerProps : {})}
     >
-      <AnimatePresence initial={false}>
-        {isActive ? (
-          <LayoutHighlight layoutId="plan-filter-active" className="category-pill-active" />
-        ) : null}
-      </AnimatePresence>
+      <LayoutHighlight
+        active={isActive}
+        layoutId="plan-filter-active"
+        className="category-pill-active"
+      />
       {Icon && (
         <div className="pill-icon" aria-hidden="true">
           <Icon ref={pillHover.ref} size={15} />
