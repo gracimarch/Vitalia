@@ -346,7 +346,13 @@
   border: 1px solid rgba(255, 255, 255, 0.25);
   box-shadow: 0 14px 34px rgba(123, 70, 184, 0.24);
   color: #ffffff;
-  transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease;
+  transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease, background-color 0.35s ease;
+}
+
+/* When morphing overlays are present, let them own the gradient */
+.me-hero-card--routine,
+.me-hero-card--reading {
+  background: #6b47a8;
 }
 
 /* Shader background layer for bento cards */
@@ -362,17 +368,23 @@
   height: 100%;
 }
 
-.me-hero-card > :not(.me-card-shader),
+/* Morphing gradient background layer (crossfades between hero modes) */
+.me-hero-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.me-hero-card > :not(.me-card-shader):not(.me-hero-bg),
 .me-nutrition-card > :not(.me-card-shader) {
   position: relative;
   z-index: 1;
 }
 
 .me-hero-card--reading {
-  background:
-    radial-gradient(circle at 90% 12%, rgba(128, 202, 205, 0.44) 0%, transparent 54%),
-    radial-gradient(circle at 14% 86%, rgba(181, 113, 222, 0.32) 0%, transparent 56%),
-    linear-gradient(135deg, #7498ea 0%, #4b6cb7 55%, #345294 100%);
+  /* gradient handled by .me-hero-bg overlay for morph crossfade */
+  background: #4b6cb7;
   border-color: rgba(255, 255, 255, 0.24);
   box-shadow: 0 14px 34px rgba(75, 108, 183, 0.24);
 }
@@ -430,6 +442,16 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+
+.me-hero-morph-slot {
+  display: grid;
+  align-items: end;
+}
+
+.me-hero-morph-slot > * {
+  grid-area: 1 / 1;
+  min-width: 0;
 }
 
 .me-card-timer {
@@ -1131,6 +1153,11 @@
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 14px;
+}
+
+.me-resource-grid > *,
+.me-audio-grid > * {
+  min-width: 0;
 }
 
 /* Resource Card — Full Colored Mesh Gradient Cards */

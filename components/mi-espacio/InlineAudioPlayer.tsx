@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useIconHover } from '@animateicons/react';
-import { MicIcon, PauseIcon, PlayIcon } from '@animateicons/react/lucide';
+import { MicIcon } from '@animateicons/react/lucide/mic-icon';
+import { PauseIcon } from '@animateicons/react/lucide/pause-icon';
+import { PlayIcon } from '@animateicons/react/lucide/play-icon';
 import { logSession } from '@/lib/progress';
 import { useAuth } from '@/lib/auth-context';
 import { recordResourceCompletion } from '@/lib/progress-service';
@@ -123,6 +125,8 @@ export default function InlineAudioPlayer({
           zoom={shader.zoom}
           colorShift={shader.colorShift}
           shape={shader.shape}
+          priority={isPlaying ? "content" : "ambient"}
+          budgetGroup="audio"
         />
       )}
       <audio
