@@ -4,14 +4,12 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 import { useIconHover } from '@animateicons/react';
-import {
-  ArrowLeftIcon,
-  DumbbellIcon,
-  HeartIcon,
-  LeafIcon,
-  LightbulbIcon,
-  UtensilsIcon,
-} from '@animateicons/react/lucide';
+import { ArrowLeftIcon } from '@animateicons/react/lucide/arrow-left-icon';
+import { DumbbellIcon } from '@animateicons/react/lucide/dumbbell-icon';
+import { HeartIcon } from '@animateicons/react/lucide/heart-icon';
+import { LeafIcon } from '@animateicons/react/lucide/leaf-icon';
+import { LightbulbIcon } from '@animateicons/react/lucide/lightbulb-icon';
+import { UtensilsIcon } from '@animateicons/react/lucide/utensils-icon';
 
 const FLOATING_ICONS = [
   { position: 1, Icon: HeartIcon },

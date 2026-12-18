@@ -2,7 +2,7 @@
 
 import { useCallback } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { ArrowLeftIcon } from '@animateicons/react/lucide';
+import { ArrowLeftIcon } from '@animateicons/react/lucide/arrow-left-icon';
 import { getPreviousPath } from '@/lib/navigation-history';
 import './BackPill.css';
 

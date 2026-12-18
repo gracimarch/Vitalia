@@ -2,12 +2,10 @@
 
 import { useState, type InputHTMLAttributes, type ReactNode, type Ref } from 'react';
 import { useIconHover } from '@animateicons/react';
-import {
-  CheckIcon,
-  CircleAlertIcon,
-  EyeIcon,
-  EyeOffIcon,
-} from '@animateicons/react/lucide';
+import { CheckIcon } from '@animateicons/react/lucide/check-icon';
+import { CircleAlertIcon } from '@animateicons/react/lucide/circle-alert-icon';
+import { EyeIcon } from '@animateicons/react/lucide/eye-icon';
+import { EyeOffIcon } from '@animateicons/react/lucide/eye-off-icon';
 import { SpringCheckIndicator, SpringRadioIndicator } from './SpringCheck';
 import './FormControls.css';
 

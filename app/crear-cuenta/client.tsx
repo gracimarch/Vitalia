@@ -65,8 +65,7 @@ function RegisterForm({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [acceptedTerms, setAcceptedTerms] = useState(false);
-  const [acceptedPrivacy, setAcceptedPrivacy] = useState(false);
+  const [acceptedLegal, setAcceptedLegal] = useState(false);
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [errors, setErrors] = useState<RegisterErrors>({});
@@ -98,8 +97,8 @@ function RegisterForm({
     } else if (confirmPassword !== password) {
       nextErrors.confirmPassword = "Las contraseñas no coinciden.";
     }
-    if (!acceptedTerms || !acceptedPrivacy) {
-      nextErrors.terms = "Debes aceptar los Términos y la Política de Privacidad para continuar.";
+    if (!acceptedLegal) {
+      nextErrors.terms = "Debes aceptar los Términos y Condiciones y la Política de Privacidad para continuar.";
     }
 
     if (Object.keys(nextErrors).length > 0) {
@@ -151,9 +150,9 @@ function RegisterForm({
   };
 
   const handleGoogleSignup = async () => {
-    if (!acceptedTerms || !acceptedPrivacy) {
+    if (!acceptedLegal) {
       setErrors({
-        terms: "Debes aceptar los Términos y la Política de Privacidad para continuar.",
+        terms: "Debes aceptar los Términos y Condiciones y la Política de Privacidad para continuar.",
       });
       return;
     }
@@ -302,15 +301,24 @@ function RegisterForm({
                 <label className="reg-terms reg-terms--check">
                   <input
                     type="checkbox"
-                    checked={acceptedTerms}
+                    checked={acceptedLegal}
                     onChange={(e) => {
-                      setAcceptedTerms(e.target.checked);
-                      if (e.target.checked && acceptedPrivacy) clearError("terms");
+                      const scrollArea = e.currentTarget.closest(
+                        ".auth-right-scroll-area",
+                      ) as HTMLElement | null;
+                      const scrollTop = scrollArea?.scrollTop ?? null;
+                      setAcceptedLegal(e.target.checked);
+                      if (e.target.checked) clearError("terms");
+                      if (scrollArea && scrollTop !== null) {
+                        requestAnimationFrame(() => {
+                          scrollArea.scrollTop = scrollTop;
+                        });
+                      }
                     }}
                     className="reg-choice-native-input"
                   />
                   <SpringCheckIndicator
-                    checked={acceptedTerms}
+                    checked={acceptedLegal}
                     boxSize={20}
                     boxRadius={6}
                     className="reg-choice-indicator"
@@ -319,28 +327,8 @@ function RegisterForm({
                     Acepto los{" "}
                     <Link href="/terminos" target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
                       Términos y Condiciones
-                    </Link>
-                  </span>
-                </label>
-
-                <label className="reg-terms reg-terms--check">
-                  <input
-                    type="checkbox"
-                    checked={acceptedPrivacy}
-                    onChange={(e) => {
-                      setAcceptedPrivacy(e.target.checked);
-                      if (acceptedTerms && e.target.checked) clearError("terms");
-                    }}
-                    className="reg-choice-native-input"
-                  />
-                  <SpringCheckIndicator
-                    checked={acceptedPrivacy}
-                    boxSize={20}
-                    boxRadius={6}
-                    className="reg-choice-indicator"
-                  />
-                  <span className="reg-terms-text">
-                    Acepto la{" "}
+                    </Link>{" "}
+                    y la{" "}
                     <Link href="/privacidad" target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
                       Política de Privacidad
                     </Link>
@@ -377,18 +365,33 @@ function RegisterForm({
       </div>
 
       {isLocalDev() && (
-        <Button
-          type="button"
-          variant="primary"
-          shape="rounded"
-          onClick={() => {
-            loginAsDev();
-            router.push("/mi-espacio");
-          }}
-          className="auth-dev-btn"
-        >
-          ⚡ Omitir registro y entrar como Dev (Modo Local)
-        </Button>
+        <div className="auth-dev-float" aria-label="Accesos rápidos de desarrollo">
+          <Button
+            type="button"
+            variant="ghost"
+            shape="rounded"
+            onClick={() => {
+              onAuthFlowChange(true);
+              loginAsDev(undefined, { hasProfile: false });
+              router.replace("/completar-perfil");
+            }}
+            className="auth-dev-btn auth-dev-btn--secondary"
+          >
+            Saltar este paso
+          </Button>
+          <Button
+            type="button"
+            variant="primary"
+            shape="rounded"
+            onClick={() => {
+              loginAsDev();
+              router.push("/mi-espacio");
+            }}
+            className="auth-dev-btn auth-dev-btn--primary"
+          >
+            Omitir registro
+          </Button>
+        </div>
       )}
     </main>
   );

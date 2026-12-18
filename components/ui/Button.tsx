@@ -12,11 +12,21 @@ export type ButtonVariant =
   | 'ghost'
   | 'danger';
 
-export type ButtonSize = 'sm' | 'md' | 'lg';
+export type ButtonTone =
+  | 'violet'
+  | 'turquoise'
+  | 'orange'
+  | 'white'
+  | 'black'
+  | 'violet-orange'
+  | 'violet-turquoise';
+
+export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg';
 export type ButtonShape = 'pill' | 'rounded';
 
 interface BaseButtonProps {
   variant?: ButtonVariant;
+  tone?: ButtonTone;
   size?: ButtonSize;
   shape?: ButtonShape;
   fullWidth?: boolean;
@@ -38,14 +48,16 @@ export type ButtonProps = NativeButtonProps | LinkButtonProps;
 
 function buildClasses({
   variant = 'primary',
+  tone = 'violet',
   size = 'md',
   shape = 'pill',
   fullWidth = false,
   className,
-}: Pick<BaseButtonProps, 'variant' | 'size' | 'shape' | 'fullWidth' | 'className'>) {
+}: Pick<BaseButtonProps, 'variant' | 'tone' | 'size' | 'shape' | 'fullWidth' | 'className'>) {
   return [
     'ui-btn',
     `ui-btn--${variant}`,
+    variant === 'gradient' ? `ui-btn--tone-${tone}` : '',
     `ui-btn--${size}`,
     `ui-btn--${shape}`,
     fullWidth ? 'ui-btn--full' : '',
@@ -58,6 +70,7 @@ function buildClasses({
 export function Button(props: ButtonProps) {
   const {
     variant = 'primary',
+    tone = 'violet',
     size = 'md',
     shape = 'pill',
     fullWidth = false,
@@ -68,7 +81,7 @@ export function Button(props: ButtonProps) {
     ...rest
   } = props;
 
-  const classes = buildClasses({ variant, size, shape, fullWidth, className });
+  const classes = buildClasses({ variant, tone, size, shape, fullWidth, className });
 
   if (typeof props.href === 'string') {
     const { href, ...anchorProps } = rest as Omit<

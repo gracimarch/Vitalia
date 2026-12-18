@@ -3,7 +3,7 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useIconHover } from '@animateicons/react';
-import { ChevronRightIcon } from '@animateicons/react/lucide';
+import { ChevronRightIcon } from '@animateicons/react/lucide/chevron-right-icon';
 import { normalizeImg } from '@/lib/content-helpers';
 import './ContentHub.css';
 

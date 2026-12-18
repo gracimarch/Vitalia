@@ -465,37 +465,91 @@ export function buildPersonalizedChecklist(
   const morningPool = hasMobilityConsideration
     ? [
         "Tomar un vaso de agua al despertar",
-        "Hacer 3 minutos de movilidad suave sentado o de pie",
-        "Exponerte a luz natural durante 5 minutos",
+        "Hacer 3 minutos de movilidad suave sentado o de pie, si resulta cómodo",
+        "Exponerte a luz natural durante 5 minutos, si es posible",
+        "Tomar un minuto para reconocer tu nivel de energía y adaptar el ritmo del día",
+        "Acomodar tu espacio para tener a mano lo que necesitarás durante la mañana",
+        "Elegir una prioridad para hoy y definir su primer paso más pequeño",
+        "Hacer una pausa de 2 minutos para respirar a un ritmo natural y cómodo",
+        "Elegir una forma de movimiento adaptada a tus posibilidades o cambiar de postura si lo necesitas",
+        "Dejar preparado un objeto que facilite tu primera actividad del día",
+        "Comenzar con una tarea sencilla que puedas realizar en solo 5 minutos",
+        "Identificar un apoyo o ajuste que podría hacer tu día más cómodo y prepararlo",
+        "Iniciar la mañana con una canción o un audio que disfrutes",
       ]
     : [
         "Tomar un vaso de agua al despertar",
         "Realizar 5 minutos de estiramientos suaves",
         "Desayunar sin pantallas al menos unos minutos",
+        "Exponerte a luz natural durante 5 a 10 minutos",
+        "Anotar una prioridad para hoy y el primer paso para alcanzarla",
+        "Comenzar el día con una tarea pequeña que puedas terminar en 5 minutos",
+        "Planificar dos pausas breves para evitar acumular cansancio",
+        "Elegir una intención para el día que conecte con lo que valoras",
+        "Dedicar 2 minutos a ordenar únicamente tu espacio inmediato",
+        "Escuchar una canción que te ayude a empezar la mañana con buena energía",
+        "Silenciar las notificaciones durante los primeros 15 minutos de concentración",
+        "Hacer una pausa para reconocer cómo te sientes antes de organizar tus expectativas",
       ];
 
   const middayPool = wantsCalm
     ? [
-        "Hacer 3 respiraciones lentas antes de tu siguiente tarea",
+        "Hacer 3 respiraciones cómodas antes de comenzar tu siguiente tarea",
         "Tomar una pausa de 2 minutos lejos de la pantalla",
-        "Soltar hombros y mandíbula conscientemente",
+        "Soltar hombros y mandíbula conscientemente, sin forzar el movimiento",
+        "Hacer un ejercicio de grounding: identificar 5 cosas que ves, 4 que sientes y 3 que escuchas",
+        "Ponerle nombre a la emoción que estás sintiendo y reconocer qué necesitas",
+        "Anotar una preocupación y pensar en una pequeña acción que sí esté bajo tu control",
+        "Observar durante 30 segundos el contacto de tu cuerpo con el asiento, el suelo o algún apoyo",
+        "Preguntarte qué parte de la situación puedes gestionar y cuál necesitas soltar por ahora",
+        "Reemplazar una frase de autocrítica por otra más comprensiva y realista",
+        "Reducir los estímulos durante 3 minutos: bajar el volumen, alejarte del ruido o cerrar una pantalla",
+        "Enviar un mensaje breve a alguien con quien disfrutes conectar",
+        "Hacer una pausa para cambiar de postura o realizar un movimiento que te resulte cómodo",
       ]
     : [
-        "Dar una pausa activa de 5 a 10 minutos",
+        "Hacer una pausa activa de 5 a 10 minutos, adaptada a tus posibilidades",
         "Beber agua conscientemente a media tarde",
-        "Revisar tu postura corporal y relajar el cuello",
+        "Revisar tu postura corporal y relajar el cuello si notas tensión",
+        "Elegir una tarea importante y dedicarle 10 a 15 minutos de atención sin interrupciones",
+        "Silenciar las notificaciones durante 20 minutos para reducir las distracciones",
+        "Dividir una tarea pendiente en un primer paso que puedas completar hoy",
+        "Alternar una actividad frente a la pantalla con una pausa breve para descansar la atención",
+        "Abrir una ventana o acercarte a un espacio con luz natural durante unos minutos",
+        "Hacer una pausa de movimiento: caminar, desplazarte, mover los brazos o cambiar de postura según te resulte cómodo",
+        "Pedir ayuda o aclarar una duda antes de seguir dedicando tiempo a algo que te está bloqueando",
+        "Anotar una idea pendiente para retomarla después, en lugar de interrumpir lo que estás haciendo",
+        "Separar tus pendientes en dos grupos: lo que necesita atención hoy y lo que puede esperar",
       ];
 
   const eveningPool = wantsSleep
     ? [
-        "Bajar el brillo de pantallas 30 minutos antes de dormir",
-        "Tomar una infusión tibia sin cafeína",
-        "Cerrar el día con 1 minuto de respiración tranquila",
+        "Bajar el brillo de las pantallas 30 minutos antes de dormir",
+        "Preparar un ambiente de descanso lo más silencioso, oscuro y fresco posible",
+        "Mantener un horario de descanso parecido al habitual, dentro de lo posible",
+        "Elegir una bebida sin cafeína para acompañar tu rutina nocturna",
+        "Cerrar el día con 1 minuto de respiración tranquila, sin intentar controlar cómo te sientes",
+        "Reducir las luces del ambiente para comenzar a señalarle al cuerpo que se acerca el descanso",
+        "Dedicar 5 minutos a una lectura o un audio relajante",
+        "Anotar un pendiente de mañana y el primer paso para retomarlo, dejando el resto para después",
+        "Activar el modo no molestar para reducir interrupciones durante la noche",
+        "Darte una ducha tibia o realizar una pequeña rutina de cuidado personal que disfrutes",
+        "Evitar consumir más cafeína cerca de tu horario de descanso si notas que afecta tu sueño",
+        "Dejar preparado algo de tu mañana para reducir decisiones y preocupaciones al despertar",
       ]
     : [
         "Cerrar pendientes mentales anotando una idea para mañana",
         "Dedicar 5 minutos a una lectura o audio tranquilo",
-        "Agradecer un momento sencillo de tu día",
+        "Reconocer algo que hayas podido resolver o gestionar durante el día",
+        "Identificar un momento sencillo que hayas disfrutado, sin obligarte a encontrar algo positivo",
+        "Cerrar las pestañas y aplicaciones de trabajo para marcar el final de la jornada",
+        "Preparar una pequeña cosa que facilite tu mañana siguiente",
+        "Enviar un mensaje o dedicar unos minutos a conectar con alguien importante",
+        "Reservar 10 minutos para una actividad que disfrutes sin convertirla en una obligación",
+        "Ordenar un pequeño espacio para comenzar mañana con menos estímulos visuales",
+        "Preguntarte qué necesitaste hoy y qué podrías ofrecerte mañana",
+        "Elegir un pendiente que pueda esperar y anotar cómo retomarlo cuando sea oportuno",
+        "Dedicar 3 minutos a una pausa consciente para reconocer cómo termina tu día",
       ];
 
   return [

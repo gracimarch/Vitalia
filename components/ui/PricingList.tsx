@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRightIcon, CheckIcon } from "@animateicons/react/lucide";
+import { ArrowRightIcon } from "@animateicons/react/lucide/arrow-right-icon";
+import { CheckIcon } from "@animateicons/react/lucide/check-icon";
 import VitaliaShader, {
   type VitaliaShaderPaletteId,
   type VitaliaShaderVariant,
@@ -160,6 +161,8 @@ function PlanVisual({ plan }: { plan: PricingPlan }) {
         thickness={visual.thickness}
         depth={visual.depth}
         grain={visual.grain}
+        priority={plan.tone === "primary" ? "content" : "ambient"}
+        budgetGroup="pricing"
       />
     </div>
   );

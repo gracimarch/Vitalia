@@ -1,15 +1,13 @@
 'use client';
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import {
-  BellRingIcon,
-  ClockIcon,
-  CookieIcon,
-  MailIcon,
-  PaletteIcon,
-  SquareIcon,
-  Volume2Icon,
-} from '@animateicons/react/lucide';
+import { BellRingIcon } from '@animateicons/react/lucide/bell-ring-icon';
+import { ClockIcon } from '@animateicons/react/lucide/clock-icon';
+import { CookieIcon } from '@animateicons/react/lucide/cookie-icon';
+import { MailIcon } from '@animateicons/react/lucide/mail-icon';
+import { PaletteIcon } from '@animateicons/react/lucide/palette-icon';
+import { SquareIcon } from '@animateicons/react/lucide/square-icon';
+import { Volume2Icon } from '@animateicons/react/lucide/volume-2-icon';
 import {
   getConsentServerSnapshot,
   getConsentSnapshot,

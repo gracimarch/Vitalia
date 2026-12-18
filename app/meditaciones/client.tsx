@@ -7,7 +7,10 @@ import {
   ContentEmptyState,
   ContentHubShell,
 } from '@/components/ui/ContentHub';
-import { AnnoyedIcon, HeadphonesIcon, PauseIcon, PlayIcon } from '@animateicons/react/lucide';
+import { AnnoyedIcon } from '@animateicons/react/lucide/annoyed-icon';
+import { HeadphonesIcon } from '@animateicons/react/lucide/headphones-icon';
+import { PauseIcon } from '@animateicons/react/lucide/pause-icon';
+import { PlayIcon } from '@animateicons/react/lucide/play-icon';
 import { logSession } from '@/lib/progress';
 import './meditaciones.css';
 

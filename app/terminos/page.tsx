@@ -1,9 +1,7 @@
 import React from 'react';
-import {
-  FileTextIcon,
-  InfoIcon,
-  ListIcon,
-} from '@animateicons/react/lucide';
+import { FileTextIcon } from '@animateicons/react/lucide/file-text-icon';
+import { InfoIcon } from '@animateicons/react/lucide/info-icon';
+import { ListIcon } from '@animateicons/react/lucide/list-icon';
 import { LegalContactLink, LegalCrossLink } from '@/components/ui/LegalHoverLinks';
 import '../legal.css';
 

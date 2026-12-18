@@ -7,7 +7,8 @@ import {
   ContentHubShell,
 } from "@/components/ui/ContentHub";
 import { stripHtml } from "@/lib/content-helpers";
-import { AnnoyedIcon, ClockIcon } from "@animateicons/react/lucide";
+import { AnnoyedIcon } from "@animateicons/react/lucide/annoyed-icon";
+import { ClockIcon } from "@animateicons/react/lucide/clock-icon";
 
 interface Dieta {
   slug: string;
@@ -44,7 +45,7 @@ export default function DietasClient({ dietas }: Props) {
         sectionLabel="Planes de nutrición"
         toolbar={
           dietas.length > 0 ? (
-            <p className="hub-count">
+            <p className="hub-count" style={{ paddingLeft: 24, marginLeft: 8 }}>
               <strong>{dietas.length}</strong>{" "}
               {dietas.length === 1 ? " plan disponible" : " planes disponibles"}
             </p>

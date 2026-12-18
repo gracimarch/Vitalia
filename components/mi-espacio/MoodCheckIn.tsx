@@ -2,13 +2,11 @@
 
 import type { CSSProperties } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import {
-  CloudIcon,
-  HeartIcon,
-  LeafIcon,
-  SunIcon,
-  ZapIcon,
-} from '@animateicons/react/lucide';
+import { CloudIcon } from '@animateicons/react/lucide/cloud-icon';
+import { HeartIcon } from '@animateicons/react/lucide/heart-icon';
+import { LeafIcon } from '@animateicons/react/lucide/leaf-icon';
+import { SunIcon } from '@animateicons/react/lucide/sun-icon';
+import { ZapIcon } from '@animateicons/react/lucide/zap-icon';
 import '@/components/ui/FilterPills.css';
 import { LayoutHighlight } from '@/components/ui/motion-primitives';
 import { FADE_FAST } from '@/lib/ease';

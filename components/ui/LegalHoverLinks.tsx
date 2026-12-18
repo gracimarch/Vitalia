@@ -2,12 +2,10 @@
 
 import Link from 'next/link';
 import { useIconHover } from '@animateicons/react';
-import {
-  ArrowRightIcon,
-  FileTextIcon,
-  MailIcon,
-  ShieldCheckIcon,
-} from '@animateicons/react/lucide';
+import { ArrowRightIcon } from '@animateicons/react/lucide/arrow-right-icon';
+import { FileTextIcon } from '@animateicons/react/lucide/file-text-icon';
+import { MailIcon } from '@animateicons/react/lucide/mail-icon';
+import { ShieldCheckIcon } from '@animateicons/react/lucide/shield-check-icon';
 
 export function LegalContactLink({ subject }: { subject: string }) {
   const mailHover = useIconHover();

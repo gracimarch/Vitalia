@@ -1,13 +1,11 @@
 "use client";
 
 import { useMemo } from "react";
-import {
-  DumbbellIcon,
-  MoonIcon,
-  SproutIcon,
-  TargetIcon,
-  UtensilsIcon,
-} from "@animateicons/react/lucide";
+import { DumbbellIcon } from "@animateicons/react/lucide/dumbbell-icon";
+import { MoonIcon } from "@animateicons/react/lucide/moon-icon";
+import { SproutIcon } from "@animateicons/react/lucide/sprout-icon";
+import { TargetIcon } from "@animateicons/react/lucide/target-icon";
+import { UtensilsIcon } from "@animateicons/react/lucide/utensils-icon";
 import {
   CONTENT_INTEREST_OPTIONS,
   COOKING_TIME_OPTIONS,

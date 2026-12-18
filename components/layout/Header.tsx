@@ -10,17 +10,15 @@ import VitaliaAvatar from '@/components/ui/VitaliaAvatar';
 import { ToggleSelection } from '@/components/ui/ToggleSelection';
 import ThemeToggle from '@/components/ui/ThemeToggle';
 import { useIconHover } from '@animateicons/react';
-import {
-  HouseIcon,
-  PanelLeftIcon,
-  LayoutGridIcon,
-  LogOutIcon,
-  XIcon,
-  StarIcon,
-  HeartIcon,
-  UserIcon,
-  ChevronRightIcon,
-} from '@animateicons/react/lucide';
+import { HouseIcon } from '@animateicons/react/lucide/house-icon';
+import { PanelLeftIcon } from '@animateicons/react/lucide/panel-left-icon';
+import { LayoutGridIcon } from '@animateicons/react/lucide/layout-grid-icon';
+import { LogOutIcon } from '@animateicons/react/lucide/log-out-icon';
+import { XIcon } from '@animateicons/react/lucide/x-icon';
+import { StarIcon } from '@animateicons/react/lucide/star-icon';
+import { HeartIcon } from '@animateicons/react/lucide/heart-icon';
+import { UserIcon } from '@animateicons/react/lucide/user-icon';
+import { ChevronRightIcon } from '@animateicons/react/lucide/chevron-right-icon';
 
 /**
  * The solid header surface is born from the floating centre pill: it blooms

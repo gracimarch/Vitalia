@@ -130,6 +130,37 @@ export const VITALIA_SHADER_PALETTE_IDS = Object.keys(
   VITALIA_SHADER_PALETTES,
 ) as VitaliaShaderPaletteId[];
 
+const rgba = (color: [number, number, number], alpha: number) =>
+  `rgba(${color[0]}, ${color[1]}, ${color[2]}, ${alpha})`;
+
+/**
+ * Palette-aware static fallback used when a surface cannot own a live WebGL
+ * context (low-end devices, context budget exhausted, reduced motion, or
+ * offscreen static shaders). The composition mirrors each preset's focal
+ * point so the shader keeps its identity even without animation.
+ */
+export function buildPaletteFallbackGradient(
+  paletteId: VitaliaShaderPaletteId,
+  variant: VitaliaShaderVariant,
+): string {
+  const palette =
+    VITALIA_SHADER_PALETTES[paletteId] ??
+    VITALIA_SHADER_PALETTES['warm-cool-duo'];
+  const [deep, cool, accent, warm, light] = palette.colors;
+
+  switch (variant) {
+    case 'flowing-folds':
+      return `linear-gradient(130deg, ${rgba(light, 0.96)} 0%, ${rgba(cool, 0.62)} 24%, ${rgba(accent, 0.55)} 50%, ${rgba(warm, 0.62)} 74%, ${rgba(light, 0.94)} 100%)`;
+    case 'living-waves':
+      return `radial-gradient(ellipse 75% 65% at 50% 52%, ${rgba(light, 0.96)} 0%, ${rgba(warm, 0.72)} 26%, ${rgba(accent, 0.55)} 52%, ${rgba(cool, 0.7)} 78%, ${rgba(deep, 0.92)} 100%)`;
+    case 'liquid-ribbons':
+      return `linear-gradient(145deg, ${rgba(light, 0.96)} 0%, ${rgba(accent, 0.5)} 32%, ${rgba(cool, 0.45)} 58%, ${rgba(warm, 0.58)} 82%, ${rgba(light, 0.92)} 100%)`;
+    case 'organic-bloom':
+    default:
+      return `radial-gradient(circle at 50% 46%, ${rgba(light, 0.95)} 0%, ${rgba(warm, 0.68)} 22%, ${rgba(accent, 0.58)} 48%, ${rgba(cool, 0.56)} 72%, ${rgba(deep, 0.9)} 100%)`;
+  }
+}
+
 export interface VitaliaShaderPreset {
   id: VitaliaShaderVariant;
   name: string;

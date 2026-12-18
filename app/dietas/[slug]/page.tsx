@@ -1,12 +1,6 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import {
-  ClockIcon,
-  ListIcon,
-} from '@animateicons/react/lucide';
 import AuthGuard from '@/components/auth/AuthGuard';
-import BackPill from '@/components/ui/BackPill';
-import { normalizeImg } from '@/lib/content-helpers';
 import dietasData from '@/public/data/dietas.json';
 import recetasData from '@/public/data/recetas.json';
 import './dieta.css';
@@ -41,46 +35,9 @@ export default async function DietaPage({ params }: Props) {
     notFound();
   }
 
-  const imgUrl = normalizeImg(dieta.image);
-
-  const scheduleCount = dieta.schedule?.length || 0;
-  const isSinglePlanDiario =
-    scheduleCount === 1 && dieta.schedule[0]?.name?.toLowerCase() === 'plan diario';
-  const stageCountLabel = isSinglePlanDiario
-    ? `${dieta.schedule[0]?.meals?.length || 0} comidas`
-    : scheduleCount > 1 && ['lunes', 'sábado', 'sabado'].includes(dieta.schedule[0]?.name?.toLowerCase())
-      ? `${scheduleCount} días`
-      : `${scheduleCount} comidas`;
-
   return (
     <AuthGuard>
       <div className="diet-page">
-        <section className="diet-hero">
-          <img className="diet-hero__img" src={imgUrl} alt={dieta.title} />
-          <div className="diet-hero__overlay" />
-
-          <BackPill fallbackHref="/dietas" />
-
-          <div className="diet-hero__content">
-            {dieta.type && <p className="diet-hero__type">{dieta.type}</p>}
-            <h1 className="diet-hero__title">{dieta.title}</h1>
-            <div className="diet-hero__badges">
-              {dieta.duration && (
-                <span className="diet-badge">
-                  <ClockIcon size={15} aria-hidden />
-                  <span>{dieta.duration}</span>
-                </span>
-              )}
-              {scheduleCount > 0 && (
-                <span className="diet-badge">
-                  <ListIcon size={15} aria-hidden />
-                  <span>{stageCountLabel}</span>
-                </span>
-              )}
-            </div>
-          </div>
-        </section>
-
         <DietaViewer dieta={dieta} globalRecipes={recetasData.meals} />
       </div>
     </AuthGuard>

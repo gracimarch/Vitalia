@@ -2,7 +2,7 @@
 
 import { openCookieSettings } from '@/lib/consent';
 import { Button } from '@/components/ui/Button';
-import { CookieIcon } from '@animateicons/react/lucide';
+import { CookieIcon } from '@animateicons/react/lucide/cookie-icon';
 
 export default function ManageCookiesButton({
   className,

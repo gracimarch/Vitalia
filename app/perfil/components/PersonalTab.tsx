@@ -1,12 +1,10 @@
 'use client';
 
 import { useMemo } from 'react';
-import {
-  CalendarDaysIcon,
-  GlobeIcon,
-  MailIcon,
-  UserRoundIcon,
-} from '@animateicons/react/lucide';
+import { CalendarDaysIcon } from '@animateicons/react/lucide/calendar-days-icon';
+import { GlobeIcon } from '@animateicons/react/lucide/globe-icon';
+import { MailIcon } from '@animateicons/react/lucide/mail-icon';
+import { UserRoundIcon } from '@animateicons/react/lucide/user-round-icon';
 import {
   Select,
   SelectContent,

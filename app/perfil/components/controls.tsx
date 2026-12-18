@@ -2,7 +2,8 @@
 
 import type { ReactNode } from 'react';
 import { useIconHover } from '@animateicons/react';
-import { RotateCcwIcon, SaveIcon } from '@animateicons/react/lucide';
+import { RotateCcwIcon } from '@animateicons/react/lucide/rotate-ccw-icon';
+import { SaveIcon } from '@animateicons/react/lucide/save-icon';
 import { Button } from '@/components/ui/Button';
 import { Banner, Toast } from '@/components/ui/Feedback';
 import {

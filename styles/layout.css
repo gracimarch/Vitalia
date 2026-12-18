@@ -1052,16 +1052,21 @@ main {
 .footer {
   background:
     radial-gradient(
-      ellipse 70% 60% at 85% 10%,
-      rgba(88, 175, 189, 0.22) 0%,
-      transparent 70%
+      ellipse 75% 65% at 82% 8%,
+      color-mix(in srgb, var(--teal) 46%, transparent) 0%,
+      transparent 68%
     ),
     radial-gradient(
-      ellipse 60% 50% at 15% 0%,
-      rgba(174, 125, 215, 0.22) 0%,
+      ellipse 65% 55% at 12% 0%,
+      color-mix(in srgb, var(--purple-light) 62%, transparent) 0%,
       transparent 65%
     ),
-    linear-gradient(160deg, var(--purple) 0%, #3d316b 55%, var(--navy) 100%);
+    radial-gradient(
+      ellipse 45% 45% at 55% 100%,
+      color-mix(in srgb, var(--soft-orange) 22%, transparent) 0%,
+      transparent 72%
+    ),
+    linear-gradient(155deg, color-mix(in srgb, var(--purple) 72%, white) 0%, var(--purple) 44%, color-mix(in srgb, var(--indigo) 88%, black) 100%);
   color: var(--white);
   padding: 4rem 0 2rem;
   margin-top: auto;
@@ -1095,7 +1100,7 @@ main {
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  opacity: 0.38;
+  opacity: 0.52;
   mix-blend-mode: screen;
   border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
   overflow: hidden;
@@ -1618,15 +1623,20 @@ main {
 [data-theme="dark"] .footer {
   background:
     radial-gradient(
-      ellipse 70% 60% at 85% 10%,
-      rgba(94, 194, 201, 0.14) 0%,
-      transparent 70%
+      ellipse 75% 65% at 82% 8%,
+      color-mix(in srgb, var(--teal) 30%, transparent) 0%,
+      transparent 68%
     ),
     radial-gradient(
-      ellipse 60% 50% at 15% 0%,
-      rgba(164, 114, 224, 0.18) 0%,
+      ellipse 65% 55% at 12% 0%,
+      color-mix(in srgb, var(--purple-light) 34%, transparent) 0%,
       transparent 65%
     ),
-    linear-gradient(160deg, #251a3a 0%, #1a142d 55%, #101628 100%);
+    radial-gradient(
+      ellipse 45% 45% at 55% 100%,
+      color-mix(in srgb, var(--soft-orange) 16%, transparent) 0%,
+      transparent 72%
+    ),
+    linear-gradient(155deg, #3a2460 0%, #261a45 45%, #141c36 100%);
   border-top: 1px solid var(--border-subtle);
 }

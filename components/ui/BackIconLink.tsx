@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useIconHover } from '@animateicons/react';
-import { ArrowLeftIcon } from '@animateicons/react/lucide';
+import { ArrowLeftIcon } from '@animateicons/react/lucide/arrow-left-icon';
 
 export default function BackIconLink({
   href,

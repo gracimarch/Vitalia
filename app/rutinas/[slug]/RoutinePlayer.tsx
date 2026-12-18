@@ -5,16 +5,14 @@ import Link from 'next/link';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useIconHover } from '@animateicons/react';
 import { EASE_OUT } from '@/lib/ease';
-import {
-  SkipBackIcon,
-  SkipForwardIcon,
-  XIcon,
-  ChevronsRightIcon,
-  StarIcon,
-  ArrowLeftIcon,
-  PlayIcon,
-  PauseIcon,
-} from '@animateicons/react/lucide';
+import { SkipBackIcon } from '@animateicons/react/lucide/skip-back-icon';
+import { SkipForwardIcon } from '@animateicons/react/lucide/skip-forward-icon';
+import { XIcon } from '@animateicons/react/lucide/x-icon';
+import { ChevronsRightIcon } from '@animateicons/react/lucide/chevrons-right-icon';
+import { ArrowLeftIcon } from '@animateicons/react/lucide/arrow-left-icon';
+import { PlayIcon } from '@animateicons/react/lucide/play-icon';
+import { PauseIcon } from '@animateicons/react/lucide/pause-icon';
+import { PartyPopperIcon } from '@animateicons/react/lucide/party-popper-icon';
 import { VoiceService } from '@/lib/voice';
 import {
   COMPLETION_SPEECH,
@@ -26,6 +24,7 @@ import {
   warmupSpeech,
 } from '@/lib/routine-speech';
 import { logSession } from '@/lib/progress';
+import { Button } from '@/components/ui/Button';
 import SquareBreathing from './SquareBreathing';
 
 interface ExerciseDetail {
@@ -94,6 +93,7 @@ export default function RoutinePlayer({
   const restSkipHover = useIconHover();
   const finishCloseHover = useIconHover();
   const finishBackHover = useIconHover();
+  const partyIconRef = useRef<{ startAnimation: () => void; stopAnimation: () => void } | null>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [remainingMs, setRemainingMs] = useState(0);
   const [totalMs, setTotalMs] = useState(0);
@@ -113,13 +113,24 @@ export default function RoutinePlayer({
   const sessionLoggedRef = useRef(false);
 
   const flatExercises = useMemo<FlatExercise[]>(() => {
+    const FALLBACK_VIDEO = 'https://www.pexels.com/es-es/download/video/33987363/';
+    const EXERCISE_VIDEO_OVERRIDES: Record<string, string> = {
+      worlds_greatest_stretch: 'https://www.pexels.com/es-es/download/video/9001923/',
+      downward_dog: 'https://www.pexels.com/es-es/download/video/8534323/',
+      dead_bug: 'https://www.pexels.com/es-es/download/video/2376809/',
+      superman: 'https://www.pexels.com/es-es/download/video/6326662/',
+    };
     const expanded: FlatExercise[] = [];
     routine.exercises.forEach((ex) => {
       const details = exerciseDetails.find((e) => e.id === ex.exerciseId);
       const sets = ex.sets || 1;
       const baseTitle = ex.title || details?.name || 'Ejercicio';
       const baseDesc = ex.description || details?.desc || '';
-      const videoSrc = details?.media?.url || '';
+      const isBreathing = ex.exerciseId === 'square_breathing';
+      const videoSrc =
+        EXERCISE_VIDEO_OVERRIDES[ex.exerciseId] ||
+        details?.media?.url ||
+        (isBreathing ? '' : FALLBACK_VIDEO);
 
       for (let i = 0; i < sets; i++) {
         expanded.push({
@@ -380,12 +391,29 @@ export default function RoutinePlayer({
     };
   }, [screen]);
 
+  useEffect(() => {
+    if (screen !== 'finished' || reduce) return;
+    partyIconRef.current?.startAnimation();
+    const id = window.setInterval(() => {
+      partyIconRef.current?.startAnimation();
+    }, 1800);
+    return () => window.clearInterval(id);
+  }, [screen, reduce]);
+
   if (screen === 'idle') {
     return (
-      <button type="button" className="overview-start-btn" onClick={startWarmup} {...startBtnHover.triggerProps}>
+      <Button
+        type="button"
+        variant="gradient"
+        tone="violet"
+        size="lg"
+        className="overview-start-btn"
+        onClick={startWarmup}
+        {...startBtnHover.triggerProps}
+      >
         <PlayIcon ref={startBtnHover.ref} size={18} aria-hidden />
         <span>Comenzar rutina</span>
-      </button>
+      </Button>
     );
   }
 
@@ -410,16 +438,24 @@ export default function RoutinePlayer({
           </button>
 
           <div className="warmup-content">
-            <p className="warmup-question">¿PREPARADO?</p>
+            <h1 className="warmup-question">¿Preparado?</h1>
             <div className="hourglass-timer">
               <div className="hourglass-fill" style={{ height: `${progressPct}%` }} />
               <span className="hourglass-number">{formatMs(remainingMs)}</span>
             </div>
             <p className="warmup-detail">{getWarmupDetail(routine)}</p>
-            <button type="button" className="warmup-skip-btn" onClick={handleNext} {...warmupSkipHover.triggerProps}>
+            <Button
+              type="button"
+              variant="gradient"
+              tone="white"
+              size="md"
+              className="warmup-skip-btn"
+              onClick={handleNext}
+              {...warmupSkipHover.triggerProps}
+            >
               <span>Saltar calentamiento</span>
               <ChevronsRightIcon ref={warmupSkipHover.ref} size={16} aria-hidden />
-            </button>
+            </Button>
           </div>
         </section>
       )}
@@ -464,78 +500,80 @@ export default function RoutinePlayer({
 
           <SquareBreathing active={isBreathing} isPaused={isPaused} />
 
-          <div className="exercise-controls">
-            <button
-              type="button"
-              className="control-btn"
-              onClick={handlePrev}
-              aria-label="Ejercicio anterior"
-              {...prevBtnHover.triggerProps}
-            >
-              <SkipBackIcon ref={prevBtnHover.ref} size={20} aria-hidden />
-            </button>
-            <button
-              type="button"
-              className="control-btn control-btn--main"
-              onClick={togglePause}
-              aria-label={isPaused ? 'Reanudar' : 'Pausar'}
-              {...playPauseHover.triggerProps}
-            >
-              {isPaused ? (
-                <PlayIcon ref={playPauseHover.ref} size={26} aria-hidden />
-              ) : (
-                <PauseIcon ref={playPauseHover.ref} size={26} aria-hidden />
-              )}
-            </button>
-            <button
-              type="button"
-              className="control-btn"
-              onClick={handleNext}
-              aria-label="Siguiente ejercicio"
-              {...nextBtnHover.triggerProps}
-            >
-              <SkipForwardIcon ref={nextBtnHover.ref} size={20} aria-hidden />
-            </button>
-          </div>
-
-          <div className="exercise-timer-area">
-            <div className="exercise-timer-row">
-              <h2 className={`exercise-title ${isSpeaking ? 'tts-speaking' : ''}`}>
-                {currentEx.title}
-              </h2>
-              <span className="exercise-timer">{formatMs(remainingMs)}</span>
+          <div className="exercise-hud">
+            <div className="exercise-timer-area">
+              <div className="exercise-timer-row">
+                <h2 className={`exercise-title ${isSpeaking ? 'tts-speaking' : ''}`}>
+                  {currentEx.title}
+                </h2>
+                <span className="exercise-timer">{formatMs(remainingMs)}</span>
+              </div>
+              <div className="exercise-progress-track">
+                <div className="exercise-progress-bar" style={{ width: `${progressPct}%` }} />
+              </div>
             </div>
-            <div className="exercise-progress-track">
-              <div className="exercise-progress-bar" style={{ width: `${progressPct}%` }} />
-            </div>
-          </div>
 
-          <AnimatePresence>
-            {nextEx && (
-              <motion.div
-                key={nextEx.title}
-                className="next-up-card"
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 8 }}
-                transition={{ duration: reduce ? 0 : 0.2, ease: EASE_OUT }}
+            <div className="exercise-controls">
+              <button
+                type="button"
+                className="control-btn"
+                onClick={handlePrev}
+                aria-label="Ejercicio anterior"
+                {...prevBtnHover.triggerProps}
               >
-                <div className="next-up-info">
-                  <span className="next-up-label">Siguiente</span>
-                  <span className="next-up-title">{nextEx.title}</span>
-                </div>
-                <button
-                  type="button"
-                  className="next-up-skip"
-                  onClick={handleNext}
-                  aria-label="Saltar al siguiente"
-                  {...nextUpSkipHover.triggerProps}
+                <SkipBackIcon ref={prevBtnHover.ref} size={20} aria-hidden />
+              </button>
+              <button
+                type="button"
+                className="control-btn control-btn--main"
+                onClick={togglePause}
+                aria-label={isPaused ? 'Reanudar' : 'Pausar'}
+                {...playPauseHover.triggerProps}
+              >
+                {isPaused ? (
+                  <PlayIcon ref={playPauseHover.ref} size={26} aria-hidden />
+                ) : (
+                  <PauseIcon ref={playPauseHover.ref} size={26} aria-hidden />
+                )}
+              </button>
+              <button
+                type="button"
+                className="control-btn"
+                onClick={handleNext}
+                aria-label="Siguiente ejercicio"
+                {...nextBtnHover.triggerProps}
+              >
+                <SkipForwardIcon ref={nextBtnHover.ref} size={20} aria-hidden />
+              </button>
+            </div>
+
+            <AnimatePresence>
+              {nextEx && (
+                <motion.div
+                  key={nextEx.title}
+                  className="next-up-card"
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 8 }}
+                  transition={{ duration: reduce ? 0 : 0.2, ease: EASE_OUT }}
                 >
-                  <ChevronsRightIcon ref={nextUpSkipHover.ref} size={16} aria-hidden />
-                </button>
-              </motion.div>
-            )}
-          </AnimatePresence>
+                  <div className="next-up-info">
+                    <span className="next-up-label">Siguiente</span>
+                    <span className="next-up-title">{nextEx.title}</span>
+                  </div>
+                  <button
+                    type="button"
+                    className="next-up-skip"
+                    onClick={handleNext}
+                    aria-label="Saltar al siguiente"
+                    {...nextUpSkipHover.triggerProps}
+                  >
+                    <ChevronsRightIcon ref={nextUpSkipHover.ref} size={16} aria-hidden />
+                  </button>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
         </section>
       )}
 
@@ -553,7 +591,7 @@ export default function RoutinePlayer({
           </button>
 
           <div className="rest-content">
-            <p className="rest-label">Descanso</p>
+            <h1 className="rest-label">Descanso</h1>
             <div className="hourglass-timer">
               <div className="hourglass-fill" style={{ height: `${progressPct}%` }} />
               <span className="hourglass-number">{formatMs(remainingMs)}</span>
@@ -598,9 +636,18 @@ export default function RoutinePlayer({
           </button>
 
           <div className="finish-content">
-            <div className="finish-icon">
-              <StarIcon size={72} aria-hidden />
+            <div className={`finish-celebration${reduce ? ' is-reduced' : ''}`} aria-hidden>
+              <span className="finish-confetti finish-confetti--a" />
+              <span className="finish-confetti finish-confetti--b" />
+              <span className="finish-confetti finish-confetti--c" />
+              <span className="finish-confetti finish-confetti--d" />
+              <span className="finish-confetti finish-confetti--e" />
+              <span className="finish-confetti finish-confetti--f" />
+              <span className="finish-confetti finish-confetti--g" />
+              <span className="finish-confetti finish-confetti--h" />
+              <PartyPopperIcon ref={partyIconRef} size={72} className="finish-party-icon" aria-hidden />
             </div>
+
             <h1 className="finish-title">¡Rutina completada!</h1>
             <p className="finish-subtitle">
               Excelente trabajo. Has dado lo mejor de ti hoy.

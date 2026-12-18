@@ -8,38 +8,23 @@ import {
 } from '@/lib/routine-speech';
 
 const PHASE_MS = 4000;
-const SIDE_LEN = 148;
+const CYCLE_MS = PHASE_MS * 4;
+
+// Rounded square path starting at top-left after corner, clockwise:
+// Center (100,100), box from 14..186 (size 172), corner radius 28.
+const SQ_PATH =
+  'M 42 14 L 158 14 A 28 28 0 0 1 186 42 L 186 158 A 28 28 0 0 1 158 186 L 42 186 A 28 28 0 0 1 14 158 L 14 42 A 28 28 0 0 1 42 14 Z';
 
 const PHASES = [
-  {
-    text: 'INHALA',
-    voice: SQUARE_BREATHING_PHASES[0],
-    pathId: 'sq-side-0',
-    labelId: 'sq-label-0',
-    getDotPos: (pct: number) => ({ x: 26 + 148 * pct, y: 10 }),
-  },
-  {
-    text: 'SOSTIENE',
-    voice: SQUARE_BREATHING_PHASES[1],
-    pathId: 'sq-side-1',
-    labelId: 'sq-label-1',
-    getDotPos: (pct: number) => ({ x: 190, y: 26 + 148 * pct }),
-  },
-  {
-    text: 'EXHALA',
-    voice: SQUARE_BREATHING_PHASES[2],
-    pathId: 'sq-side-2',
-    labelId: 'sq-label-2',
-    getDotPos: (pct: number) => ({ x: 174 - 148 * pct, y: 190 }),
-  },
-  {
-    text: 'SOSTIENE',
-    voice: SQUARE_BREATHING_PHASES[3],
-    pathId: 'sq-side-3',
-    labelId: 'sq-label-3',
-    getDotPos: (pct: number) => ({ x: 10, y: 174 - 148 * pct }),
-  },
+  { text: 'Inhala', voice: SQUARE_BREATHING_PHASES[0] },
+  { text: 'Sostiene', voice: SQUARE_BREATHING_PHASES[1] },
+  { text: 'Exhala', voice: SQUARE_BREATHING_PHASES[2] },
+  { text: 'Sostiene', voice: SQUARE_BREATHING_PHASES[3] },
 ];
+
+function easeSine(t: number): number {
+  return 0.5 - 0.5 * Math.cos(Math.PI * t);
+}
 
 interface SquareBreathingProps {
   active: boolean;
@@ -51,9 +36,14 @@ export default function SquareBreathing({ active, isPaused }: SquareBreathingPro
   const cycleStartRef = useRef<number>(0);
   const pausedAtRef = useRef<number>(0);
   const phaseIdxRef = useRef<number>(-1);
+  const pathLengthRef = useRef<number>(0);
+
+  const tracePathRef = useRef<SVGPathElement>(null);
+  const dotRef = useRef<SVGCircleElement>(null);
+  const auraRef = useRef<HTMLDivElement>(null);
   const phaseTextRef = useRef<HTMLDivElement>(null);
   const countRef = useRef<HTMLDivElement>(null);
-  const dotRef = useRef<SVGCircleElement>(null);
+  const stepDotsRef = useRef<(HTMLSpanElement | null)[]>([]);
 
   useEffect(() => {
     if (!active) {
@@ -63,18 +53,18 @@ export default function SquareBreathing({ active, isPaused }: SquareBreathingPro
       return;
     }
 
-    // Reset UI
-    PHASES.forEach((p) => {
-      const pathEl = document.getElementById(p.pathId);
-      const labelEl = document.getElementById(p.labelId);
-      if (pathEl) {
-        pathEl.style.transition = 'none';
-        pathEl.setAttribute('stroke-dashoffset', String(SIDE_LEN));
-        pathEl.classList.remove('glow');
-      }
-      labelEl?.classList.remove('active');
-    });
+    const pathEl = tracePathRef.current;
+    if (pathEl) {
+      const totalLen = pathEl.getTotalLength();
+      pathLengthRef.current = totalLen;
+      pathEl.setAttribute('stroke-dasharray', String(totalLen));
+      pathEl.setAttribute('stroke-dashoffset', String(totalLen));
+    }
+
     dotRef.current?.setAttribute('opacity', '0');
+    if (auraRef.current) {
+      auraRef.current.style.transform = 'scale(0.62)';
+    }
 
     cycleStartRef.current = performance.now();
     phaseIdxRef.current = -1;
@@ -106,8 +96,10 @@ export default function SquareBreathing({ active, isPaused }: SquareBreathingPro
 
     const loop = (now: number) => {
       const elapsed = now - cycleStartRef.current;
-      const phaseIdx = Math.floor(elapsed / PHASE_MS) % 4;
-      const phaseElapsed = elapsed % PHASE_MS;
+      const cycleElapsed = elapsed % CYCLE_MS;
+      const cyclePct = cycleElapsed / CYCLE_MS;
+      const phaseIdx = Math.floor(cycleElapsed / PHASE_MS);
+      const phaseElapsed = cycleElapsed % PHASE_MS;
       const phasePct = phaseElapsed / PHASE_MS;
 
       if (phaseIdx !== phaseIdxRef.current) {
@@ -115,50 +107,40 @@ export default function SquareBreathing({ active, isPaused }: SquareBreathingPro
         if (phaseTextRef.current) {
           phaseTextRef.current.textContent = PHASES[phaseIdx].text;
         }
-
-        PHASES.forEach((p, i) => {
-          const pathEl = document.getElementById(p.pathId);
-          const labelEl = document.getElementById(p.labelId);
-          if (!pathEl || !labelEl) return;
-
-          if (i < phaseIdx) {
-            pathEl.style.transition = 'none';
-            pathEl.setAttribute('stroke-dashoffset', '0');
-            pathEl.classList.remove('glow');
-            labelEl.classList.remove('active');
-          } else if (i === phaseIdx) {
-            pathEl.style.transition = 'stroke-dashoffset 0.1s linear';
-            pathEl.classList.add('glow');
-            labelEl.classList.add('active');
-            dotRef.current?.setAttribute('opacity', '1');
-          } else {
-            pathEl.style.transition = 'none';
-            pathEl.setAttribute('stroke-dashoffset', String(SIDE_LEN));
-            pathEl.classList.remove('glow');
-            labelEl.classList.remove('active');
-          }
+        stepDotsRef.current.forEach((dot, i) => {
+          if (dot) dot.classList.toggle('is-active', i === phaseIdx);
         });
-
-        if (phaseIdx === 0 && elapsed > PHASE_MS) {
-          PHASES.forEach((p) => {
-            const el = document.getElementById(p.pathId);
-            if (el) el.setAttribute('stroke-dashoffset', String(SIDE_LEN));
-          });
-        }
-
+        dotRef.current?.setAttribute('opacity', '1');
         VoiceService.speak(PHASES[phaseIdx].voice, true);
       }
 
-      const currentPath = document.getElementById(PHASES[phaseIdx].pathId);
-      if (currentPath) {
-        const offset = SIDE_LEN * (1 - phasePct);
-        currentPath.setAttribute('stroke-dashoffset', offset.toFixed(2));
+      // Smooth perimeter trace along rounded square
+      const pathEl = tracePathRef.current;
+      const totalLen = pathLengthRef.current;
+      if (pathEl && totalLen > 0) {
+        const currentLen = totalLen * cyclePct;
+        pathEl.setAttribute('stroke-dashoffset', (totalLen - currentLen).toFixed(2));
+
+        if (dotRef.current) {
+          const pt = pathEl.getPointAtLength(currentLen);
+          dotRef.current.setAttribute('cx', pt.x.toFixed(1));
+          dotRef.current.setAttribute('cy', pt.y.toFixed(1));
+        }
       }
 
-      if (dotRef.current) {
-        const pos = PHASES[phaseIdx].getDotPos(phasePct);
-        dotRef.current.setAttribute('cx', pos.x.toFixed(1));
-        dotRef.current.setAttribute('cy', pos.y.toFixed(1));
+      // Gentle breathing aura scale (expand on inhale, hold, contract on exhale, hold)
+      if (auraRef.current) {
+        let scale = 0.62;
+        if (phaseIdx === 0) {
+          scale = 0.62 + 0.38 * easeSine(phasePct);
+        } else if (phaseIdx === 1) {
+          scale = 1;
+        } else if (phaseIdx === 2) {
+          scale = 1 - 0.38 * easeSine(phasePct);
+        } else {
+          scale = 0.62;
+        }
+        auraRef.current.style.transform = `scale(${scale.toFixed(4)})`;
       }
 
       if (countRef.current) {
@@ -179,90 +161,61 @@ export default function SquareBreathing({ active, isPaused }: SquareBreathingPro
   return (
     <div className="sq-breath-overlay active" aria-hidden="true">
       <div className="sq-breath-container">
-        <div className="sq-breath-label sq-breath-label--top" id="sq-label-0">
-          INHALA 4s
-        </div>
-        <div className="sq-breath-label sq-breath-label--right" id="sq-label-1">
-          SOSTIENE 4s
-        </div>
-        <div className="sq-breath-label sq-breath-label--bottom" id="sq-label-2">
-          EXHALA 4s
-        </div>
-        <div className="sq-breath-label sq-breath-label--left" id="sq-label-3">
-          SOSTIENE 4s
-        </div>
+        <div ref={auraRef} className="sq-breath-aura" />
 
-        <div className="sq-breath-svg-wrapper">
-          <svg className="sq-breath-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-            <rect
-              x="10"
-              y="10"
-              width="180"
-              height="180"
-              rx="16"
-              ry="16"
-              fill="none"
-              stroke="rgba(255,255,255,0.08)"
-              strokeWidth="4"
-            />
-            <path
-              id="sq-side-0"
-              d="M 26 10 L 174 10"
-              stroke="#80CACD"
-              strokeWidth="6"
-              strokeLinecap="round"
-              fill="none"
-              strokeDasharray="148"
-              strokeDashoffset="148"
-              className="sq-side-path"
-            />
-            <path
-              id="sq-side-1"
-              d="M 190 26 L 190 174"
-              stroke="#E1947F"
-              strokeWidth="6"
-              strokeLinecap="round"
-              fill="none"
-              strokeDasharray="148"
-              strokeDashoffset="148"
-              className="sq-side-path"
-            />
-            <path
-              id="sq-side-2"
-              d="M 174 190 L 26 190"
-              stroke="#a0d8b8"
-              strokeWidth="6"
-              strokeLinecap="round"
-              fill="none"
-              strokeDasharray="148"
-              strokeDashoffset="148"
-              className="sq-side-path"
-            />
-            <path
-              id="sq-side-3"
-              d="M 10 174 L 10 26"
-              stroke="#c4a3e0"
-              strokeWidth="6"
-              strokeLinecap="round"
-              fill="none"
-              strokeDasharray="148"
-              strokeDashoffset="148"
-              className="sq-side-path"
-            />
-            <circle cx="10" cy="10" r="4" fill="rgba(255,255,255,0.2)" />
-            <circle cx="190" cy="10" r="4" fill="rgba(255,255,255,0.2)" />
-            <circle cx="190" cy="190" r="4" fill="rgba(255,255,255,0.2)" />
-            <circle cx="10" cy="190" r="4" fill="rgba(255,255,255,0.2)" />
-            <circle ref={dotRef} id="sq-breath-dot" cx="10" cy="10" r="6" fill="#fff" opacity="0" />
-          </svg>
+        <svg className="sq-breath-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="sqVitaliaGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#ae7dd7" />
+              <stop offset="100%" stopColor="#58afbd" />
+            </linearGradient>
+          </defs>
 
-          <div className="sq-breath-center">
-            <div ref={phaseTextRef} className="sq-breath-phase-text">
-              INHALA
-            </div>
-            <div ref={countRef} className="sq-breath-count">
-              4
-            </div>
+          <path
+            d={SQ_PATH}
+            fill="rgba(16, 12, 24, 0.34)"
+            stroke="rgba(255, 255, 255, 0.16)"
+            strokeWidth="3"
+          />
+
+          <path
+            ref={tracePathRef}
+            d={SQ_PATH}
+            fill="none"
+            stroke="url(#sqVitaliaGrad)"
+            strokeWidth="5"
+            strokeLinecap="round"
+          />
+
+          <circle
+            ref={dotRef}
+            cx="42"
+            cy="14"
+            r="6.5"
+            fill="#ffffff"
+            stroke="#ae7dd7"
+            strokeWidth="2.5"
+            opacity="0"
+          />
+        </svg>
+
+        <div className="sq-breath-center">
+          <div ref={phaseTextRef} className="sq-breath-phase-text">
+            Inhala
+          </div>
+          <div ref={countRef} className="sq-breath-count">
+            4
+          </div>
+          <div className="sq-breath-dots">
+            {PHASES.map((p, i) => (
+              <span
+                key={`${p.text}-${i}`}
+                ref={(el) => {
+                  stepDotsRef.current[i] = el;
+                }}
+                className={`sq-breath-dot${i === 0 ? ' is-active' : ''}`}
+              />
+            ))}
           </div>
         </div>
       </div>

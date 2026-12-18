@@ -39,10 +39,13 @@ import {
 } from "@/lib/user-profile";
 import { Button } from "@/components/ui/Button";
 import { FieldError, TextInput } from "@/components/ui/FormControls";
-import { SpringCheckIndicator } from "@/components/ui/SpringCheck";
+import { SpringCheckIndicator, SpringRadioIndicator } from "@/components/ui/SpringCheck";
 import HeroBotanicalLandscape from "@/components/ui/HeroBotanicalLandscape";
 import { useIconHover } from "@animateicons/react";
-import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, ChevronDownIcon } from "@animateicons/react/lucide";
+import { ArrowLeftIcon } from "@animateicons/react/lucide/arrow-left-icon";
+import { ArrowRightIcon } from "@animateicons/react/lucide/arrow-right-icon";
+import { CheckIcon } from "@animateicons/react/lucide/check-icon";
+import { ChevronDownIcon } from "@animateicons/react/lucide/chevron-down-icon";
 import "../auth.css";
 
 interface FormData {
@@ -142,7 +145,7 @@ function Choice({
 }) {
   const isCheckbox = type === "checkbox";
   return (
-    <label className={`reg-choice${isCheckbox ? " reg-choice--checkbox" : ""}`} htmlFor={id}>
+    <label className={`reg-choice${isCheckbox ? " reg-choice--checkbox" : " reg-choice--radio"}`} htmlFor={id}>
       <input
         type={type}
         id={id}
@@ -150,7 +153,7 @@ function Choice({
         value={value}
         checked={checked}
         onChange={onChange}
-        className={isCheckbox ? "reg-choice-native-input" : undefined}
+        className="reg-choice-native-input"
       />
       {isCheckbox ? (
         <SpringCheckIndicator
@@ -159,7 +162,13 @@ function Choice({
           boxRadius={5}
           className="reg-choice-indicator"
         />
-      ) : null}
+      ) : (
+        <SpringRadioIndicator
+          checked={checked}
+          boxSize={18}
+          className="reg-choice-indicator"
+        />
+      )}
       <span className="reg-choice-body">
         <span className={description ? "reg-choice-label" : undefined}>
           {label}

@@ -2,18 +2,16 @@
 
 import { Button } from '@/components/ui/Button';
 import { useIconHover } from '@animateicons/react';
-import {
-  CalendarDaysIcon,
-  CircleAlertIcon,
-  CircleCheckIcon,
-  KeyRoundIcon,
-  LogOutIcon,
-  MailIcon,
-  SendIcon,
-  ShieldCheckIcon,
-  SparklesIcon,
-  StarIcon,
-} from '@animateicons/react/lucide';
+import { CalendarDaysIcon } from '@animateicons/react/lucide/calendar-days-icon';
+import { CircleAlertIcon } from '@animateicons/react/lucide/circle-alert-icon';
+import { CircleCheckIcon } from '@animateicons/react/lucide/circle-check-icon';
+import { KeyRoundIcon } from '@animateicons/react/lucide/key-round-icon';
+import { LogOutIcon } from '@animateicons/react/lucide/log-out-icon';
+import { MailIcon } from '@animateicons/react/lucide/mail-icon';
+import { SendIcon } from '@animateicons/react/lucide/send-icon';
+import { ShieldCheckIcon } from '@animateicons/react/lucide/shield-check-icon';
+import { SparklesIcon } from '@animateicons/react/lucide/sparkles-icon';
+import { StarIcon } from '@animateicons/react/lucide/star-icon';
 import {
   ProfileBanner,
   ProfileSection,
