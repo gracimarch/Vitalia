@@ -356,7 +356,6 @@ export function SelectTrigger({
         borderTopRightRadius: ctx.reduce || !isTop ? TRIGGER_RADIUS : nearRadius,
         borderBottomLeftRadius: ctx.reduce || isTop ? TRIGGER_RADIUS : nearRadius,
         borderBottomRightRadius: ctx.reduce || isTop ? TRIGGER_RADIUS : nearRadius,
-        cornerShape: "squircle",
       }}
       className={cx(
         "vitalia-select-trigger",
@@ -566,7 +565,6 @@ export function SelectContent({ className, children }: SelectContentProps) {
         y,
         clipPath,
         borderRadius,
-        cornerShape: "squircle",
         opacity,
         pointerEvents: open ? "auto" : "none",
         marginTop: isTop ? 0 : GAP,
