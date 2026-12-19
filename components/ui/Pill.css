@@ -50,6 +50,50 @@
   font-size: 0;
 }
 
+/* Article / routine metadata pill style */
+.ui-atom-pill--article {
+  gap: 7px;
+  padding: 5px 13px;
+  border-radius: var(--radius-full, 50px);
+  corner-shape: squircle;
+  background: rgba(24, 19, 38, 0.05);
+  border: 1px solid rgba(24, 19, 38, 0.12);
+  box-shadow: none;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text-primary, #181326);
+}
+
+/* Design-token color variants (violet, blue, turquoise, orange) */
+.ui-atom-pill--violet {
+  border-color: transparent;
+  background: linear-gradient(135deg, var(--purple) 0%, var(--purple-dark) 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 16px -6px rgba(105, 58, 135, 0.45);
+}
+
+.ui-atom-pill--blue {
+  border-color: transparent;
+  background: linear-gradient(135deg, var(--indigo-light) 0%, var(--indigo) 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 16px -6px var(--indigo-shadow);
+}
+
+.ui-atom-pill--turquoise {
+  border-color: transparent;
+  background: linear-gradient(135deg, var(--turquoise) 0%, var(--accent-calm) 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 16px -6px rgba(39, 133, 140, 0.45);
+}
+
+.ui-atom-pill--orange {
+  border-color: transparent;
+  background: linear-gradient(135deg, var(--orange) 0%, var(--accent-nutrition) 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 16px -6px rgba(184, 76, 50, 0.45);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ui-atom-pill-icon {
     transition: none;
