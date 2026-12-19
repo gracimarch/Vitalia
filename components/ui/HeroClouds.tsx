@@ -7,6 +7,7 @@ import {
   detectShaderCapability,
   getShaderBudget,
 } from "@/lib/shader-runtime";
+import { useReducedVisualEffects } from "@/lib/visual-effects";
 
 export interface HeroCloudsProps {
   /** Where the cloud clusters are anchored vertically (default 'top'). */
@@ -109,67 +110,63 @@ float fbm(vec2 p) {
 }
 
 void main() {
-  float aspect = uResolution.x / max(uResolution.y, 1.0);
-  vec2 p = vec2(vUv.x * aspect, vUv.y);
+  // Time-of-day sky gradient (richer at top for crisp white text contrast)
+  vec3 skyColor = mix(uSkyBottom, uSkyMid, smoothstep(0.0, 0.55, vUv.y));
+  skyColor = mix(skyColor, uSkyTop, smoothstep(0.55, 1.0, vUv.y));
 
-  // Subtle optional pointer offset (0 when interactive=false)
-  p += uPointer * 0.04;
-
-  // Slow horizontal wind drift and gentle organic billowing
-  float windShift = uTime * uWind * 0.085;
-  float billowPhase = uTime * uBillow * 0.06;
-
-  // Macro cluster noise (creates separated cloud islands with open sky gaps)
-  vec2 macroUv = p * vec2(1.18, 1.68) - vec2(windShift * 0.75, billowPhase * 0.15);
-  float macro = fbm(macroUv + vec2(3.1, 7.6));
-
-  // Domain-warped detail FBM for rounded cumulus puffs
-  vec2 warp = vec2(
-    fbm(p * 1.40 - vec2(windShift * 0.45, -billowPhase * 0.30)),
-    fbm(p * 1.40 + vec2(4.7 - windShift * 0.35, billowPhase * 0.25))
-  );
-  vec2 detailUv = p * vec2(3.20, 3.80) - vec2(windShift, billowPhase * 0.20) + (warp - 0.5) * 0.95;
-  float detail = fbm(detailUv);
-
-  // Combine macro clustering with higher-frequency wispy detail for shredded ("desmenuzadas") clouds
-  float density = mix(macro, detail, 0.68);
-
-  // Vertical anchor mask & gentle edge feathering into open sky
+  // Vertical anchor mask evaluated before FBM so clear-sky pixels skip noise completely
   float anchorMask = 1.0;
   float verticalBias = 0.0;
   float topHeaderFade = 1.0;
   if (uAnchorMode < 0.5) {
-    // Top-anchored: vUv.y = 1.0 is top edge
     float distFromTop = 1.0 - vUv.y;
     verticalBias = smoothstep(0.18, 0.64, distFromTop) * 0.22;
     anchorMask = smoothstep(0.72, 0.08, distFromTop);
     // Softly tone down clouds in the top header band so white nav links stay crisp
     topHeaderFade = mix(0.32, 1.0, smoothstep(0.0, 0.16, distFromTop));
   } else if (uAnchorMode < 1.5) {
-    // Bottom-anchored
     float distFromBottom = vUv.y;
     verticalBias = smoothstep(0.18, 0.64, distFromBottom) * 0.22;
     anchorMask = smoothstep(0.72, 0.08, distFromBottom);
   }
 
-  float field = density - verticalBias;
+  vec3 finalColor = skyColor;
 
-  // Higher threshold -> broken-up, wispy cloud fragments with open sky gaps
-  float cloudAlpha = smoothstep(0.50, 0.68, field) * anchorMask;
-  cloudAlpha = smoothstep(0.0, 1.0, cloudAlpha);
+  if (anchorMask > 0.002) {
+    float aspect = uResolution.x / max(uResolution.y, 1.0);
+    vec2 p = vec2(vUv.x * aspect, vUv.y) + uPointer * 0.04;
 
-  // Time-of-day sky gradient (richer at top for crisp white text contrast)
-  vec3 skyColor = mix(uSkyBottom, uSkyMid, smoothstep(0.0, 0.55, vUv.y));
-  skyColor = mix(skyColor, uSkyTop, smoothstep(0.55, 1.0, vUv.y));
+    // Slow horizontal wind drift and gentle organic billowing
+    float windShift = uTime * uWind * 0.085;
+    float billowPhase = uTime * uBillow * 0.06;
 
-  // Crisp pure-white clouds with subtle cool-white volume shading, toned down at the very top edge
-  vec3 cloudWhite = vec3(1.000, 1.000, 1.000);    // #ffffff
-  vec3 cloudLavender = vec3(0.961, 0.84, 0.8); // #e5e5e5ff
-  float shadeSample = fbm(detailUv + vec2(0.08, 0.15));
-  float litTop = clamp(0.54 + (detail - shadeSample) * 2.6 + (vUv.y - 0.55) * 0.42, 0.0, 1.0);
-  vec3 cloudColor = mix(cloudLavender, cloudWhite, smoothstep(0.24, 0.82, litTop) * topHeaderFade);
+    // Macro cluster noise (creates separated cloud islands with open sky gaps)
+    vec2 macroUv = p * vec2(1.18, 1.68) - vec2(windShift * 0.75, billowPhase * 0.15);
+    float macro = fbm(macroUv + vec2(3.1, 7.6));
 
-  vec3 finalColor = mix(skyColor, cloudColor, cloudAlpha * 0.62 * topHeaderFade);
+    // Domain-warped detail FBM for rounded cumulus puffs
+    vec2 warp = vec2(
+      fbm(p * 1.40 - vec2(windShift * 0.45, -billowPhase * 0.30)),
+      fbm(p * 1.40 + vec2(4.7 - windShift * 0.35, billowPhase * 0.25))
+    );
+    vec2 detailUv = p * vec2(3.20, 3.80) - vec2(windShift, billowPhase * 0.20) + (warp - 0.5) * 0.95;
+    float detail = fbm(detailUv);
+
+    float density = mix(macro, detail, 0.68);
+    float field = density - verticalBias;
+    float cloudAlpha = smoothstep(0.50, 0.68, field) * anchorMask;
+    cloudAlpha = smoothstep(0.0, 1.0, cloudAlpha);
+
+    if (cloudAlpha > 0.002) {
+      vec3 cloudWhite = vec3(1.000, 1.000, 1.000);
+      vec3 cloudLavender = vec3(0.961, 0.84, 0.8);
+      float shadeSample = fbm(detailUv + vec2(0.08, 0.15));
+      float litTop = clamp(0.54 + (detail - shadeSample) * 2.6 + (vUv.y - 0.55) * 0.42, 0.0, 1.0);
+      vec3 cloudColor = mix(cloudLavender, cloudWhite, smoothstep(0.24, 0.82, litTop) * topHeaderFade);
+      finalColor = mix(skyColor, cloudColor, cloudAlpha * 0.62 * topHeaderFade);
+    }
+  }
+
   ${outAssign} = vec4(finalColor, 1.0);
 }
 `;
@@ -205,9 +202,10 @@ export default function HeroClouds({
   className = "",
   style,
 }: HeroCloudsProps) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
   const renderFrameRef = useRef<(() => void) | null>(null);
   const [reloadKey, setReloadKey] = React.useState(0);
+  const reducedEffects = useReducedVisualEffects();
   const propsRef = useRef({
     anchor,
     wind,
@@ -234,31 +232,34 @@ export default function HeroClouds({
   }, [skyPeriod]);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
+    const container = containerRef.current;
+    if (!container || reducedEffects) return;
 
     const capability = detectShaderCapability();
     if (!capability.supported) return;
 
     // The hero is the highest-priority surface: it always claims the first
     // slot when a context is available. If the budget is exhausted or the
-    // context is lost, the CSS sky gradient underneath remains visible.
+    // context is lost, the CSS sky gradient on the wrapper remains visible.
     let released = false;
     let stopLoop = () => {};
+    let canvas: HTMLCanvasElement | null = null;
     const budget = getShaderBudget();
     const slot = budget.acquire(
       "hero",
       () => {
         released = true;
         stopLoop();
-        canvas.style.opacity = "0";
+        if (canvas && canvas.parentNode === container) {
+          container.removeChild(canvas);
+        }
       },
       "hero",
       SHADER_GROUP_LIMITS.hero,
     );
     if (!slot) {
-      // Budget can be momentarily full (e.g. hot reload / strict mode churn).
-      // Retry when a slot is released instead of staying on the fallback.
+      // Budget can be momentarily full during route transitions.
+      // Retry when a slot is released while keeping the CSS gradient visible.
       const unsubscribe = budget.subscribeWaiter(() => {
         unsubscribe();
         setReloadKey((k) => k + 1);
@@ -271,6 +272,13 @@ export default function HeroClouds({
       released = true;
       getShaderBudget().release(slot);
     };
+
+    // Create a fresh canvas per lifecycle so React StrictMode remounts or
+    // context retries never inherit a previously lost WebGL canvas bitmap.
+    canvas = document.createElement("canvas");
+    canvas.setAttribute("aria-hidden", "true");
+    canvas.style.cssText =
+      "position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;";
 
     const contextOptions: WebGLContextAttributes = {
       alpha: false,
@@ -297,7 +305,7 @@ export default function HeroClouds({
         ) as WebGLRenderingContext | null);
     }
 
-    if (!gl) {
+    if (!gl || gl.isContextLost()) {
       releaseSlot();
       return;
     }
@@ -365,12 +373,15 @@ export default function HeroClouds({
 
     let cssW = 1;
     let cssH = 1;
-    const syncSize = () => {
-      const rect = canvas.getBoundingClientRect();
+    let docLeft = 0;
+    let docTop = 0;
+    const syncSize = (): boolean => {
+      if (!canvas || !gl) return false;
+      const rect = container.getBoundingClientRect();
+      docLeft = rect.left + window.scrollX;
+      docTop = rect.top + window.scrollY;
       cssW = Math.max(1, rect.width);
       cssH = Math.max(1, rect.height);
-      // Low-end GPUs get a slightly smaller internal buffer. The cloud field
-      // is low-frequency, so this is visually indistinguishable.
       const tierCap =
         capability.tier === "low" ? 0.12 : capability.tier === "medium" ? 0.16 : 0.18;
       const scale = Math.min(
@@ -379,22 +390,25 @@ export default function HeroClouds({
       );
       const targetW = Math.max(1, Math.round(cssW * scale));
       const targetH = Math.max(1, Math.round(cssH * scale));
-      if (canvas.width !== targetW || canvas.height !== targetH) {
+      const resized = canvas.width !== targetW || canvas.height !== targetH;
+      if (resized) {
         canvas.width = targetW;
         canvas.height = targetH;
       }
-      gl!.viewport(0, 0, canvas.width, canvas.height);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      return resized;
     };
     syncSize();
 
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
     const onPointerMove = (e: PointerEvent) => {
       if (!propsRef.current.interactive) return;
-      const rect = canvas.getBoundingClientRect();
+      const viewLeft = docLeft - window.scrollX;
+      const viewTop = docTop - window.scrollY;
       pointer.tx =
-        ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
+        ((e.clientX - viewLeft) / Math.max(1, cssW) - 0.5) * 2;
       pointer.ty =
-        ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * -2;
+        ((e.clientY - viewTop) / Math.max(1, cssH) - 0.5) * -2;
     };
     if (interactive) {
       window.addEventListener("pointermove", onPointerMove, { passive: true });
@@ -419,18 +433,21 @@ export default function HeroClouds({
     const handleContextLost = (event: Event) => {
       event.preventDefault();
       stopLoop();
-      canvas.style.opacity = "0";
+      // Remove the lost canvas immediately so Chromium never shows its
+      // white sad-canvas overlay; the CSS sky gradient underneath stays crisp.
+      if (canvas && canvas.parentNode === container) {
+        container.removeChild(canvas);
+      }
       releaseSlot();
       gl = null;
-      // Retry after transient context loss.
       window.setTimeout(() => {
-        if (canvas.isConnected) setReloadKey((k) => k + 1);
+        if (container.isConnected) setReloadKey((k) => k + 1);
       }, 1500);
     };
     canvas.addEventListener("webglcontextlost", handleContextLost, false);
 
     const renderFrame = () => {
-      if (cancelled || !gl) return;
+      if (cancelled || !gl || gl.isContextLost()) return;
       const {
         anchor: a,
         wind: w,
@@ -468,6 +485,15 @@ export default function HeroClouds({
     };
     renderFrameRef.current = renderFrame;
 
+    // Draw the initial frame before attaching the canvas to the DOM so an
+    // unrendered WebGL buffer is never presented to the compositor.
+    renderFrame();
+    if (!gl || gl.isContextLost()) {
+      releaseSlot();
+      return;
+    }
+    container.appendChild(canvas);
+
     const tick = (now: number) => {
       if (cancelled || !isVisible || document.hidden) {
         rafId = 0;
@@ -500,12 +526,12 @@ export default function HeroClouds({
     };
 
     const resizeObs = new ResizeObserver(() => {
-      syncSize();
-      if (reducedMotion || !rafId) {
+      const resized = syncSize();
+      if (resized || reducedMotion || !rafId) {
         renderFrame();
       }
     });
-    resizeObs.observe(canvas);
+    resizeObs.observe(container);
 
     const onVisibilityChange = () => {
       if (!document.hidden) {
@@ -523,10 +549,8 @@ export default function HeroClouds({
       },
       { threshold: 0.01 },
     );
-    intersectionObs.observe(canvas);
+    intersectionObs.observe(container);
 
-    // Draw initial frame immediately and kick off animation if motion is allowed
-    renderFrame();
     startLoop();
 
     return () => {
@@ -536,25 +560,25 @@ export default function HeroClouds({
       intersectionObs.disconnect();
       resizeObs.disconnect();
       document.removeEventListener("visibilitychange", onVisibilityChange);
-      canvas.removeEventListener("webglcontextlost", handleContextLost);
-      if (interactive) {
-        window.removeEventListener("pointermove", onPointerMove);
+      if (canvas) {
+        canvas.removeEventListener("webglcontextlost", handleContextLost);
+        if (canvas.parentNode === container) container.removeChild(canvas);
       }
-      gl?.deleteBuffer(buffer);
-      gl?.deleteProgram(program);
-      gl?.deleteShader(vertShader);
-      gl?.deleteShader(fragShader);
-      gl?.getExtension("WEBGL_lose_context")?.loseContext();
-      canvas.style.opacity = "";
+      if (gl && !gl.isContextLost()) {
+        gl.deleteBuffer(buffer);
+        gl.deleteProgram(program);
+        gl.deleteShader(vertShader);
+        gl.deleteShader(fragShader);
+      }
       releaseSlot();
     };
-  }, [interactive, reloadKey]);
+  }, [interactive, reloadKey, reducedEffects]);
 
   const palette = SKY_PALETTES[skyPeriod];
 
   return (
-    <canvas
-      ref={canvasRef}
+    <div
+      ref={containerRef}
       aria-hidden="true"
       className={className}
       style={{
@@ -562,7 +586,6 @@ export default function HeroClouds({
         inset: 0,
         width: "100%",
         height: "100%",
-        display: "block",
         pointerEvents: "none",
         zIndex: 0,
         backgroundColor: palette.cssMid,

@@ -2,12 +2,12 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, HTMLAttributes } from 'react';
-import { Mesh, Program, Renderer, Triangle } from 'ogl';
-import { VERTEX_SHADER } from './vitalia-shaders/common.glsl';
+import type { Mesh, Program, Renderer, Triangle } from 'ogl';
 import {
   VITALIA_SHADER_PALETTES,
   VITALIA_SHADER_PRESETS,
   buildPaletteFallbackGradient,
+  loadVitaliaShaderSources,
   type VitaliaShaderPaletteId,
   type VitaliaShaderVariant,
 } from './vitalia-shaders';
@@ -21,6 +21,7 @@ import {
   type ShaderGroup,
   type ShaderPriority,
 } from '@/lib/shader-runtime';
+import { useReducedVisualEffects } from '@/lib/visual-effects';
 import './VitaliaShader.css';
 
 export type { VitaliaShaderPaletteId, VitaliaShaderVariant };
@@ -63,12 +64,52 @@ export interface VitaliaShaderProps
   budgetGroup?: ShaderGroup;
   /** Distance outside the viewport at which a surface may request a context. */
   mountMargin?: number;
+  /** Whether this surface may acquire a WebGL context (false keeps static fallback). */
+  enabled?: boolean;
   className?: string;
   style?: CSSProperties;
 }
 
 const toVec3 = (rgb: [number, number, number]) =>
   new Float32Array([rgb[0] / 255, rgb[1] / 255, rgb[2] / 255]);
+
+const writeVec3 = (out: Float32Array, rgb: [number, number, number]) => {
+  out[0] = rgb[0] / 255;
+  out[1] = rgb[1] / 255;
+  out[2] = rgb[2] / 255;
+};
+
+let oglPromise: Promise<typeof import('ogl')> | null = null;
+function loadOgl() {
+  if (!oglPromise) oglPromise = import('ogl');
+  return oglPromise;
+}
+
+const themeListeners = new Set<() => void>();
+let sharedThemeObserver: MutationObserver | null = null;
+function subscribeThemeChange(listener: () => void): () => void {
+  themeListeners.add(listener);
+  if (
+    !sharedThemeObserver &&
+    typeof MutationObserver !== 'undefined' &&
+    typeof document !== 'undefined'
+  ) {
+    sharedThemeObserver = new MutationObserver(() => {
+      for (const fn of themeListeners) fn();
+    });
+    sharedThemeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+  }
+  return () => {
+    themeListeners.delete(listener);
+    if (themeListeners.size === 0 && sharedThemeObserver) {
+      sharedThemeObserver.disconnect();
+      sharedThemeObserver = null;
+    }
+  };
+}
 
 const INITIAL_PHASE_SECONDS = 3.2;
 
@@ -98,6 +139,7 @@ export function VitaliaShader({
   priority = 'content',
   budgetGroup,
   mountMargin = 240,
+  enabled = true,
   className = '',
   style,
   ...rest
@@ -105,6 +147,9 @@ export function VitaliaShader({
   const containerRef = useRef<HTMLDivElement>(null);
   const [live, setLive] = useState(false);
   const [fallbackPalette, setFallbackPalette] = useState(palette);
+  const reducedVisualEffects = useReducedVisualEffects();
+  const enabledRef = useRef(enabled);
+  const reducedVisualEffectsRef = useRef(reducedVisualEffects);
 
   // Live refs so prop updates apply smoothly without recreating the context.
   const speedRef = useRef(speed);
@@ -145,6 +190,8 @@ export function VitaliaShader({
     depthRef.current = depth;
     grainRef.current = grain;
     paletteRef.current = palette;
+    enabledRef.current = enabled;
+    reducedVisualEffectsRef.current = reducedVisualEffects;
     renderFrameRef.current?.();
     loopControlRef.current?.();
     evaluateRef.current?.();
@@ -162,6 +209,8 @@ export function VitaliaShader({
     depth,
     grain,
     palette,
+    enabled,
+    reducedVisualEffects,
   ]);
 
   // Keep the static fallback in sync with the light/dark palette resolution.
@@ -169,12 +218,7 @@ export function VitaliaShader({
     const update = () => setFallbackPalette(resolvePaletteId(palette));
     update();
     if (palette !== 'white') return;
-    const observer = new MutationObserver(update);
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['data-theme'],
-    });
-    return () => observer.disconnect();
+    return subscribeThemeChange(update);
   }, [palette]);
 
   const preset =
@@ -215,6 +259,8 @@ export function VitaliaShader({
       // Paused surfaces still get a single static frame when the budget has
       // room (lowest priority), preserving their exact look without looping.
       const canUseGpu =
+        enabledRef.current &&
+        !reducedVisualEffectsRef.current &&
         capability.supported &&
         !reducedMotionRef.current &&
         !failedRef.current;
@@ -332,7 +378,7 @@ export function VitaliaShader({
     let mesh: Mesh | null = null;
     let canvas: HTMLCanvasElement | null = null;
     let resizeObserver: ResizeObserver | null = null;
-    let themeObserver: MutationObserver | null = null;
+    let unsubscribeTheme: (() => void) | null = null;
     let rafId: number | null = null;
     let disposed = false;
     let currentDpr = initialDpr;
@@ -352,7 +398,8 @@ export function VitaliaShader({
         rafId = null;
       }
       resizeObserver?.disconnect();
-      themeObserver?.disconnect();
+      unsubscribeTheme?.();
+      unsubscribeTheme = null;
       if (canvas) {
         canvas.removeEventListener('webglcontextlost', handleContextLost);
         if (canvas.parentNode === container) container.removeChild(canvas);
@@ -364,9 +411,6 @@ export function VitaliaShader({
         Object.values(geometry.attributes).forEach((attribute) => {
           if (attribute.buffer) gl?.deleteBuffer(attribute.buffer);
         });
-      }
-      if (gl) {
-        gl.getExtension('WEBGL_lose_context')?.loseContext();
       }
       renderer = null;
       gl = null;
@@ -393,217 +437,231 @@ export function VitaliaShader({
       }, 1500);
     };
 
-    try {
-      renderer = new Renderer({
-        alpha: false,
-        antialias: capability.tier !== 'low',
-        depth: false,
-        stencil: false,
-        powerPreference:
-          capability.tier === 'low' ? 'low-power' : 'high-performance',
-        dpr: currentDpr,
-      });
-      gl = renderer.gl;
-      canvas = gl.canvas as HTMLCanvasElement;
-    } catch {
-      failedRef.current = true;
-      releaseSlotRef.current();
-      evaluateRef.current?.();
-      return;
-    }
+    void (async () => {
+      let oglModule: typeof import('ogl');
+      let sources: Awaited<ReturnType<typeof loadVitaliaShaderSources>>;
+      try {
+        [oglModule, sources] = await Promise.all([
+          loadOgl(),
+          loadVitaliaShaderSources(variant),
+        ]);
+      } catch {
+        if (!disposed) {
+          failedRef.current = true;
+          releaseSlotRef.current();
+          evaluateRef.current?.();
+        }
+        return;
+      }
 
-    if (!gl || !canvas) {
-      dispose();
-      releaseSlotRef.current();
-      evaluateRef.current?.();
-      return;
-    }
+      if (disposed) return;
 
-    canvas.addEventListener('webglcontextlost', handleContextLost, false);
+      const { Mesh, Program, Renderer, Triangle } = oglModule;
 
-    try {
-      geometry = new Triangle(gl);
+      try {
+        renderer = new Renderer({
+          alpha: false,
+          antialias: false,
+          depth: false,
+          stencil: false,
+          powerPreference:
+            capability.tier === 'low' ? 'low-power' : 'high-performance',
+          dpr: currentDpr,
+        });
+        gl = renderer.gl;
+        canvas = gl.canvas as HTMLCanvasElement;
+      } catch {
+        failedRef.current = true;
+        releaseSlotRef.current();
+        evaluateRef.current?.();
+        return;
+      }
+
+      if (!gl || !canvas) {
+        dispose();
+        releaseSlotRef.current();
+        evaluateRef.current?.();
+        return;
+      }
+
+      canvas.addEventListener('webglcontextlost', handleContextLost, false);
+
       const pal =
         VITALIA_SHADER_PALETTES[resolvePaletteId(paletteRef.current)] ??
         VITALIA_SHADER_PALETTES['warm-cool-duo'];
-      program = new Program(gl, {
-        vertex: VERTEX_SHADER,
-        fragment: preset.fragment,
-        uniforms: {
-          uTime: { value: simTime },
-          uResolution: { value: new Float32Array([1, 1]) },
-          uIntensity: { value: intensityRef.current },
-          uZoom: { value: zoomRef.current },
-          uOffset: {
-            value: new Float32Array([offsetXRef.current, offsetYRef.current]),
+      const palVectors = pal.colors.map((c) => toVec3(c));
+
+      try {
+        geometry = new Triangle(gl);
+        program = new Program(gl, {
+          vertex: sources.vertex,
+          fragment: sources.fragment,
+          uniforms: {
+            uTime: { value: simTime },
+            uResolution: { value: new Float32Array([1, 1]) },
+            uIntensity: { value: intensityRef.current },
+            uZoom: { value: zoomRef.current },
+            uOffset: {
+              value: new Float32Array([offsetXRef.current, offsetYRef.current]),
+            },
+            uColorShift: { value: colorShiftRef.current },
+            uShape: { value: shapeRef.current },
+            uSpread: { value: spreadRef.current },
+            uWaveAmp: { value: waveAmpRef.current },
+            uThickness: { value: thicknessRef.current },
+            uDepth: { value: depthRef.current },
+            uGrain: { value: grainRef.current },
+            uPal0: { value: palVectors[0] },
+            uPal1: { value: palVectors[1] },
+            uPal2: { value: palVectors[2] },
+            uPal3: { value: palVectors[3] },
+            uPal4: { value: palVectors[4] },
           },
-          uColorShift: { value: colorShiftRef.current },
-          uShape: { value: shapeRef.current },
-          uSpread: { value: spreadRef.current },
-          uWaveAmp: { value: waveAmpRef.current },
-          uThickness: { value: thicknessRef.current },
-          uDepth: { value: depthRef.current },
-          uGrain: { value: grainRef.current },
-          uPal0: { value: toVec3(pal.colors[0]) },
-          uPal1: { value: toVec3(pal.colors[1]) },
-          uPal2: { value: toVec3(pal.colors[2]) },
-          uPal3: { value: toVec3(pal.colors[3]) },
-          uPal4: { value: toVec3(pal.colors[4]) },
-        },
-        depthTest: false,
-        depthWrite: false,
-      });
-      mesh = new Mesh(gl, { geometry, program });
-    } catch {
-      failedRef.current = true;
-      dispose();
-      releaseSlotRef.current();
-      evaluateRef.current?.();
-      return;
-    }
-
-    container.appendChild(canvas);
-
-    const syncSize = () => {
-      if (!renderer || !program || disposed) return false;
-      const rect = container.getBoundingClientRect();
-      const width = Math.max(1, Math.round(rect.width));
-      const height = Math.max(1, Math.round(rect.height));
-      if (width === lastWidth && height === lastHeight) return false;
-      lastWidth = width;
-      lastHeight = height;
-      renderer.dpr = currentDpr;
-      renderer.setSize(width, height);
-      const res = program.uniforms.uResolution.value as Float32Array;
-      res[0] = gl!.drawingBufferWidth;
-      res[1] = gl!.drawingBufferHeight;
-      return true;
-    };
-
-    const applyDpr = (nextDpr: number) => {
-      if (!renderer || !program || disposed) return;
-      currentDpr = nextDpr;
-      renderer.dpr = nextDpr;
-      renderer.setSize(Math.max(1, lastWidth), Math.max(1, lastHeight));
-      const res = program.uniforms.uResolution.value as Float32Array;
-      res[0] = gl!.drawingBufferWidth;
-      res[1] = gl!.drawingBufferHeight;
-    };
-
-    const renderFrame = () => {
-      if (!renderer || !mesh || !program || disposed) return;
-      program.uniforms.uTime.value = simTime;
-      program.uniforms.uIntensity.value = intensityRef.current;
-      program.uniforms.uZoom.value = zoomRef.current;
-      const offset = program.uniforms.uOffset.value as Float32Array;
-      offset[0] = offsetXRef.current;
-      offset[1] = offsetYRef.current;
-      program.uniforms.uColorShift.value = colorShiftRef.current;
-      if (program.uniforms.uShape) {
-        program.uniforms.uShape.value = shapeRef.current;
-      }
-      if (program.uniforms.uSpread) {
-        program.uniforms.uSpread.value = spreadRef.current;
-      }
-      if (program.uniforms.uWaveAmp) {
-        program.uniforms.uWaveAmp.value = waveAmpRef.current;
-      }
-      if (program.uniforms.uThickness) {
-        program.uniforms.uThickness.value = thicknessRef.current;
-      }
-      if (program.uniforms.uDepth) {
-        program.uniforms.uDepth.value = depthRef.current;
-      }
-      if (program.uniforms.uGrain) {
-        program.uniforms.uGrain.value = grainRef.current;
-      }
-      const pal =
-        VITALIA_SHADER_PALETTES[resolvePaletteId(paletteRef.current)] ??
-        VITALIA_SHADER_PALETTES['warm-cool-duo'];
-      const palKeys = ['uPal0', 'uPal1', 'uPal2', 'uPal3', 'uPal4'] as const;
-      for (let i = 0; i < palKeys.length; i++) {
-        const uniform = program.uniforms[palKeys[i]];
-        if (uniform) {
-          uniform.value = toVec3(pal.colors[i] as [number, number, number]);
-        }
-      }
-      renderer.render({ scene: mesh });
-    };
-    renderFrameRef.current = renderFrame;
-
-    const shouldAnimate = () =>
-      !disposed &&
-      visibleRef.current &&
-      !document.hidden &&
-      !reducedMotionRef.current &&
-      speedRef.current !== 0;
-
-    const tick = (now: number) => {
-      if (!shouldAnimate()) {
-        rafId = null;
+          depthTest: false,
+          depthWrite: false,
+        });
+        mesh = new Mesh(gl, { geometry, program });
+      } catch {
+        failedRef.current = true;
+        dispose();
+        releaseSlotRef.current();
+        evaluateRef.current?.();
         return;
       }
-      // Cap 120Hz/144Hz displays at 60fps; the shaders are slow ambient motion.
-      if (lastDrawTime > 0 && now - lastDrawTime < SHADER_FRAME_INTERVAL_MS) {
-        rafId = requestAnimationFrame(tick);
-        return;
-      }
-      const frameMs = lastTimestamp > 0 ? now - lastTimestamp : 16.67;
-      const dt = Math.min(frameMs / 1000, 0.1);
-      simTime += dt * speedRef.current;
-      lastTimestamp = now;
-      lastDrawTime = now;
 
-      const nextDpr = dprController.sample(frameMs);
-      if (nextDpr !== null) applyDpr(nextDpr);
+      container.appendChild(canvas);
 
-      renderFrame();
-      rafId = requestAnimationFrame(tick);
-    };
+      const syncSize = () => {
+        if (!renderer || !program || disposed) return false;
+        const rect = container.getBoundingClientRect();
+        const width = Math.max(1, Math.round(rect.width));
+        const height = Math.max(1, Math.round(rect.height));
+        if (width === lastWidth && height === lastHeight) return false;
+        lastWidth = width;
+        lastHeight = height;
+        renderer.dpr = currentDpr;
+        renderer.setSize(width, height);
+        const res = program.uniforms.uResolution.value as Float32Array;
+        res[0] = gl!.drawingBufferWidth;
+        res[1] = gl!.drawingBufferHeight;
+        return true;
+      };
 
-    const updateLoopState = () => {
-      if (shouldAnimate()) {
-        if (rafId === null) {
-          lastTimestamp = 0;
-          lastDrawTime = 0;
-          rafId = requestAnimationFrame(tick);
+      const applyDpr = (nextDpr: number) => {
+        if (!renderer || !program || disposed) return;
+        currentDpr = nextDpr;
+        renderer.dpr = nextDpr;
+        renderer.setSize(Math.max(1, lastWidth), Math.max(1, lastHeight));
+        const res = program.uniforms.uResolution.value as Float32Array;
+        res[0] = gl!.drawingBufferWidth;
+        res[1] = gl!.drawingBufferHeight;
+      };
+
+      const renderFrame = () => {
+        if (!renderer || !mesh || !program || disposed) return;
+        program.uniforms.uTime.value = simTime;
+        program.uniforms.uIntensity.value = intensityRef.current;
+        program.uniforms.uZoom.value = zoomRef.current;
+        const offset = program.uniforms.uOffset.value as Float32Array;
+        offset[0] = offsetXRef.current;
+        offset[1] = offsetYRef.current;
+        program.uniforms.uColorShift.value = colorShiftRef.current;
+        if (program.uniforms.uShape) {
+          program.uniforms.uShape.value = shapeRef.current;
         }
-      } else {
-        if (rafId !== null) {
-          cancelAnimationFrame(rafId);
+        if (program.uniforms.uSpread) {
+          program.uniforms.uSpread.value = spreadRef.current;
+        }
+        if (program.uniforms.uWaveAmp) {
+          program.uniforms.uWaveAmp.value = waveAmpRef.current;
+        }
+        if (program.uniforms.uThickness) {
+          program.uniforms.uThickness.value = thicknessRef.current;
+        }
+        if (program.uniforms.uDepth) {
+          program.uniforms.uDepth.value = depthRef.current;
+        }
+        if (program.uniforms.uGrain) {
+          program.uniforms.uGrain.value = grainRef.current;
+        }
+        const activePal =
+          VITALIA_SHADER_PALETTES[resolvePaletteId(paletteRef.current)] ??
+          VITALIA_SHADER_PALETTES['warm-cool-duo'];
+        for (let i = 0; i < palVectors.length; i++) {
+          writeVec3(palVectors[i], activePal.colors[i] as [number, number, number]);
+        }
+        renderer.render({ scene: mesh });
+      };
+      renderFrameRef.current = renderFrame;
+
+      const shouldAnimate = () =>
+        !disposed &&
+        visibleRef.current &&
+        !document.hidden &&
+        !reducedMotionRef.current &&
+        speedRef.current !== 0;
+
+      const tick = (now: number) => {
+        if (!shouldAnimate()) {
           rafId = null;
+          return;
         }
-        // Static frame for reduced motion or paused content surfaces.
+        // Cap 120Hz/144Hz displays at 60fps; the shaders are slow ambient motion.
+        if (lastDrawTime > 0 && now - lastDrawTime < SHADER_FRAME_INTERVAL_MS) {
+          rafId = requestAnimationFrame(tick);
+          return;
+        }
+        const frameMs = lastTimestamp > 0 ? now - lastTimestamp : 16.67;
+        const dt = Math.min(frameMs / 1000, 0.1);
+        simTime += dt * speedRef.current;
+        lastTimestamp = now;
+        lastDrawTime = now;
+
+        const nextDpr = dprController.sample(frameMs);
+        if (nextDpr !== null) applyDpr(nextDpr);
+
         renderFrame();
+        rafId = requestAnimationFrame(tick);
+      };
+
+      const updateLoopState = () => {
+        if (shouldAnimate()) {
+          if (rafId === null) {
+            lastTimestamp = 0;
+            lastDrawTime = 0;
+            rafId = requestAnimationFrame(tick);
+          }
+        } else {
+          if (rafId !== null) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
+          }
+          // Static frame for reduced motion or paused content surfaces.
+          renderFrame();
+        }
+      };
+      loopControlRef.current = updateLoopState;
+
+      syncSize();
+      renderFrame();
+
+      if (typeof ResizeObserver !== 'undefined') {
+        resizeObserver = new ResizeObserver(() => {
+          syncSize();
+          renderFrame();
+        });
+        resizeObserver.observe(container);
       }
-    };
-    loopControlRef.current = updateLoopState;
 
-    syncSize();
-    renderFrame();
-
-    if (typeof ResizeObserver !== 'undefined') {
-      resizeObserver = new ResizeObserver(() => {
-        syncSize();
+      unsubscribeTheme = subscribeThemeChange(() => {
         renderFrame();
       });
-      resizeObserver.observe(container);
-    }
 
-    if (typeof MutationObserver !== 'undefined') {
-      themeObserver = new MutationObserver(() => {
-        renderFrame();
-      });
-      themeObserver.observe(document.documentElement, {
-        attributes: true,
-        attributeFilter: ['data-theme'],
-      });
-    }
-
-    updateLoopState();
+      updateLoopState();
+    })();
 
     return dispose;
-  }, [live, preset.fragment, maxDpr]);
+  }, [live, variant, maxDpr]);
 
   const fallbackGradient = buildPaletteFallbackGradient(
     fallbackPalette,

@@ -7,6 +7,7 @@ import {
   useSpring,
   useTransform,
 } from "motion/react";
+import { useReducedVisualEffects } from "@/lib/visual-effects";
 
 type HeroScrollFrameProps = {
   children: React.ReactNode;
@@ -18,6 +19,7 @@ type HeroScrollFrameProps = {
  */
 export default function HeroScrollFrame({ children }: HeroScrollFrameProps) {
   const reduceMotion = useReducedMotion();
+  const reducedEffects = useReducedVisualEffects();
   const { scrollY } = useScroll();
 
   // Finish the pull-back over roughly the first 40% of the viewport, so the
@@ -40,7 +42,7 @@ export default function HeroScrollFrame({ children }: HeroScrollFrameProps) {
   const scale = useTransform(progress, [0, 1], [1, 0.92]);
   const borderRadius = useTransform(progress, [0, 1], [0, 40]);
 
-  if (reduceMotion) {
+  if (reduceMotion || reducedEffects) {
     return <div className="hero-scroll-stage">{children}</div>;
   }
 

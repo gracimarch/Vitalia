@@ -127,11 +127,12 @@ export default function InlineAudioPlayer({
           shape={shader.shape}
           priority={isPlaying ? "content" : "ambient"}
           budgetGroup="audio"
+          enabled={isPlaying}
         />
       )}
       <audio
         ref={audioRef}
-        preload="metadata"
+        preload="none"
         src={meditation.src}
         onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || 0)}
         onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime || 0)}
@@ -185,9 +186,9 @@ export default function InlineAudioPlayer({
           <motion.h3
             key={meditation.id + '-title'}
             className="me-audio-title"
-            initial={reduce ? { opacity: 0 } : { opacity: 0, y: 6, filter: 'blur(5px)' }}
-            animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, filter: 'blur(0px)' }}
-            exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6, filter: 'blur(5px)' }}
+            initial={reduce ? { opacity: 0 } : { opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
             transition={{ duration: 0.24, ease: 'easeOut' }}
           >
             {meditation.title}
@@ -198,9 +199,9 @@ export default function InlineAudioPlayer({
             <motion.p
               key={meditation.id + '-desc'}
               className="me-audio-desc"
-              initial={reduce ? { opacity: 0 } : { opacity: 0, y: 6, filter: 'blur(5px)' }}
-              animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, filter: 'blur(0px)' }}
-              exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6, filter: 'blur(5px)' }}
+              initial={reduce ? { opacity: 0 } : { opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
               transition={{ duration: 0.24, ease: 'easeOut' }}
             >
               {meditation.description}

@@ -67,31 +67,6 @@ export function markActiveDay() {
 }
 
 /**
- * Counts consecutive active days ending today. If the user has not logged
- * activity yet today, yesterday is used as the reference so a streak is not
- * lost until the current day has passed.
- */
-export function getActiveStreak(diasActivos: string[]): number {
-  if (!diasActivos.length) return 0;
-
-  const active = new Set(diasActivos);
-  const cursor = new Date();
-
-  if (!active.has(getLocalDateKey(cursor))) {
-    cursor.setDate(cursor.getDate() - 1);
-    if (!active.has(getLocalDateKey(cursor))) return 0;
-  }
-
-  let streak = 0;
-  while (active.has(getLocalDateKey(cursor))) {
-    streak += 1;
-    cursor.setDate(cursor.getDate() - 1);
-  }
-
-  return streak;
-}
-
-/**
  * Checks how many days have passed since the user's last recorded visit or active day,
  * then updates the stored last-visit date to today.
  */

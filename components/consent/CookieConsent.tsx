@@ -183,7 +183,7 @@ export default function CookieConsent() {
             <div className="cookie-card-head-top">
               <div className="cookie-card-title-row">
                 <span className="cookie-card-icon" aria-hidden>
-                  <CookieIcon size={20} />
+                  <CookieIcon size={16} />
                 </span>
                 <h2 className="cookie-card-title">Tu privacidad en Vitalia</h2>
               </div>
@@ -277,7 +277,7 @@ export default function CookieConsent() {
                 <Button
                   type="button"
                   variant="ghost"
-                  size="lg"
+                  size="sm"
                   shape="pill"
                   onClick={handleSaveCustom}
                 >
@@ -287,7 +287,7 @@ export default function CookieConsent() {
                 <Button
                   type="button"
                   variant="ghost"
-                  size="lg"
+                  size="sm"
                   shape="pill"
                   onClick={handleRejectOptional}
                 >
@@ -297,7 +297,7 @@ export default function CookieConsent() {
               <Button
                 type="button"
                 variant="primary"
-                size="lg"
+                size="sm"
                 shape="pill"
                 onClick={handleAcceptAll}
               >

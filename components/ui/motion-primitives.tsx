@@ -1,12 +1,11 @@
 'use client';
 
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import type { ReactNode } from 'react';
 import {
   EASE_OUT,
   FADE_BASE,
   FADE_EXIT,
-  FADE_FAST,
   SPRING_COLLAPSE,
 } from '@/lib/ease';
 
@@ -66,42 +65,6 @@ export function Collapse({
     >
       <div className={contentClassName}>{children}</div>
     </motion.div>
-  );
-}
-
-export interface RevealProps {
-  show: boolean;
-  children: ReactNode;
-  className?: string;
-  /** Vertical offset for the entrance (default: 6px). */
-  y?: number;
-  /** Optional stable key to cross-fade swapping content. */
-  contentKey?: string | number;
-}
-
-/**
- * Small enter/exit wrapper for content that appears conditionally (status
- * messages, banners, secondary panels). Uses AnimatePresence so exits are
- * animated instead of snapping.
- */
-export function Reveal({ show, children, className, y = 6, contentKey }: RevealProps) {
-  const reduce = useReducedMotion() ?? false;
-
-  return (
-    <AnimatePresence initial={false}>
-      {show ? (
-        <motion.div
-          key={contentKey ?? 'content'}
-          initial={reduce ? { opacity: 0 } : { opacity: 0, y }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={reduce ? { opacity: 0 } : { opacity: 0, y: -y / 2 }}
-          transition={reduce ? { duration: 0 } : FADE_FAST}
-          className={className}
-        >
-          {children}
-        </motion.div>
-      ) : null}
-    </AnimatePresence>
   );
 }
 
@@ -168,20 +131,6 @@ export function LayoutHighlight({
 }
 
 /** Fade + scale used for floating menu/popover surfaces. */
-export const POPOVER_MOTION = {
-  initial: { opacity: 0, y: -6, scale: 0.97 },
-  animate: { opacity: 1, y: 0, scale: 1 },
-  exit: { opacity: 0, y: -4, scale: 0.98, transition: FADE_EXIT },
-} as const;
-
-/** Simple fade used for backdrops and overlays. */
-export const BACKDROP_MOTION = {
-  initial: { opacity: 0 },
-  animate: { opacity: 1 },
-  exit: { opacity: 0 },
-} as const;
-
-/** Fade + slide used when swapping whole panels/tabs. */
 export const PANEL_MOTION = {
   initial: { opacity: 0, y: 10 },
   animate: { opacity: 1, y: 0 },

@@ -32,7 +32,7 @@ const inter = Inter({
 
 const zillaSlab = Zilla_Slab({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700"],
   style: ["normal", "italic"],
   variable: "--font-zilla-slab",
   display: "swap",
@@ -81,7 +81,8 @@ export default function RootLayout({
   const themeInitScript = `
     (function() {
       try {
-        var pref = 'system';
+        var pref = 'light';
+        var fx = 'full';
         var match = document.cookie.match(/(?:^|; )vitalia_consent=([^;]*)/);
         if (match && match[1]) {
           var consent = JSON.parse(decodeURIComponent(match[1]));
@@ -89,6 +90,10 @@ export default function RootLayout({
             var stored = window.localStorage.getItem('vitalia-theme');
             if (stored === 'light' || stored === 'dark' || stored === 'system') {
               pref = stored;
+            }
+            var storedFx = window.localStorage.getItem('vitalia-visual-effects');
+            if (storedFx === 'full' || storedFx === 'reduced') {
+              fx = storedFx;
             }
           }
         }
@@ -98,6 +103,7 @@ export default function RootLayout({
         var root = document.documentElement;
         root.dataset.theme = resolved;
         root.dataset.themePreference = pref;
+        root.dataset.visualEffects = fx;
         var meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.setAttribute('content', resolved === 'dark' ? '#131215' : '#B571DE');
       } catch (e) {}

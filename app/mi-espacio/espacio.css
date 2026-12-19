@@ -673,7 +673,8 @@
   color: #ffffff;
 }
 
-.me-nutrition-card .me-card-timer {
+.me-nutrition-card .me-card-timer,
+[data-theme="dark"] .me-nutrition-card .me-card-timer {
   color: #8a3a26;
   background: rgba(255, 255, 255, 0.9);
   border-color: rgba(255, 255, 255, 0.6);

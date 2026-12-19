@@ -107,7 +107,17 @@ export default async function RutinaPage({ params }: Props) {
                 <RoutinePlayer
                   routine={rutina as unknown as Parameters<typeof RoutinePlayer>[0]['routine']}
                   exerciseDetails={
-                    ejerciciosData.exercises as unknown as Parameters<typeof RoutinePlayer>[0]['exerciseDetails']
+                    (() => {
+                      const usedIds = new Set(rutina.exercises.map((e) => e.exerciseId));
+                      return ejerciciosData.exercises
+                        .filter((e) => usedIds.has(e.id))
+                        .map((e) => ({
+                          id: e.id,
+                          name: e.name,
+                          desc: e.desc,
+                          media: e.media,
+                        })) as unknown as Parameters<typeof RoutinePlayer>[0]['exerciseDetails'];
+                    })()
                   }
                 />
               </div>

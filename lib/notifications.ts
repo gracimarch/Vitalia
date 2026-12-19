@@ -152,8 +152,8 @@ export function scheduleDailyReminder(timeHHMM: string): void {
     await showLocalNotification('Tu momento de bienestar', {
       body: 'Tómate unos minutos para cuidar de ti hoy con Vitalia.',
       tag: DAILY_REMINDER_TAG,
-      icon: '/assets/logo-icon.png',
-      badge: '/assets/logo-icon.png',
+      icon: '/assets/favicons/vitalia-favicon.png',
+      badge: '/assets/favicons/vitalia-favicon.png',
       lang: 'es',
     });
     // Reschedule for the next day.
@@ -177,8 +177,8 @@ export function scheduleWeeklySummary(): void {
     await showLocalNotification('Tu resumen semanal de Vitalia', {
       body: 'Revisa tus avances y celebra los pequeños pasos de esta semana.',
       tag: WEEKLY_SUMMARY_TAG,
-      icon: '/assets/logo-icon.png',
-      badge: '/assets/logo-icon.png',
+      icon: '/assets/favicons/vitalia-favicon.png',
+      badge: '/assets/favicons/vitalia-favicon.png',
       lang: 'es',
     });
     // Reschedule for next week.

@@ -7,7 +7,7 @@ import {
   PLAN_ITEMS_PER_CATEGORY,
   type GeneratedPlanResult,
   type PlanEngagementSignals,
-} from './plan-engine';
+} from './plan-shared';
 import { getLocalEngagementSnapshot, syncUserEngagement } from './progress-service';
 import { isDevUserId } from './local-dev';
 import type { UserProfile } from './user-profile';

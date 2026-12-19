@@ -104,7 +104,7 @@ main {
     inset 0 -1px 0 rgba(91, 64, 140, 0.08),
     var(--shadow-sm);
   transform-origin: 50% 50%;
-  will-change: transform, opacity, border-radius;
+  will-change: transform, opacity;
   transition:
     background var(--transition-slow),
     box-shadow var(--transition-slow);
@@ -1639,4 +1639,28 @@ main {
     ),
     linear-gradient(155deg, #3a2460 0%, #261a45 45%, #141c36 100%);
   border-top: 1px solid var(--border-subtle);
+}
+
+/* ── Reduced visual-effects mode (lightweight GPU/compositor profile) ── */
+[data-visual-effects="reduced"] .header-morph {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: var(--bg-main, #fcfbfd);
+}
+
+[data-visual-effects="reduced"] .header--transparent .header-nav {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: rgba(255, 255, 255, 0.24);
+}
+
+[data-visual-effects="reduced"] .nav-mobile-panel,
+[data-visual-effects="reduced"] .me-card-shader,
+[data-visual-effects="reduced"] .blog-hero-shader {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+[data-visual-effects="reduced"] .footer::before {
+  display: none;
 }

@@ -6,7 +6,11 @@
  */
 
 export const GLSL_COMMON = /* glsl */ `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
+#else
+precision mediump float;
+#endif
 
 #define PI 3.14159265359
 #define TAU 6.28318530718
@@ -50,6 +54,19 @@ float gnoise(vec2 p) {
   return 0.5 + 0.5 * mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
 }
 
+// 3-octave fBm (sufficient for smooth low-frequency domain warping)
+float fbm3(vec2 p) {
+  float v = 0.0;
+  float a = 0.5;
+  mat2 rot = mat2(0.80, -0.60, 0.60, 0.80);
+  for (int i = 0; i < 3; i++) {
+    v += a * gnoise(p);
+    p = rot * p * 2.02 + vec2(17.1, 31.7);
+    a *= 0.5;
+  }
+  return v;
+}
+
 // 4-octave fBm
 float fbm4(vec2 p) {
   float v = 0.0;
@@ -63,31 +80,31 @@ float fbm4(vec2 p) {
   return v;
 }
 
-// 5-octave fBm
-float fbm5(vec2 p) {
-  float v = 0.0;
-  float a = 0.5;
-  mat2 rot = mat2(0.80, -0.60, 0.60, 0.80);
-  for (int i = 0; i < 5; i++) {
-    v += a * gnoise(p);
-    p = rot * p * 2.03 + vec2(13.7, 29.3);
-    a *= 0.5;
-  }
-  return v;
+// Compute smooth domain-warp vector without an extra fBm field pass
+void warpField(vec2 p, float t, out vec2 warpVec) {
+  vec2 q = vec2(
+    fbm3(p + vec2(0.0, 0.0) + vec2(t * 0.05, -t * 0.03)),
+    fbm3(p + vec2(5.2, 1.3) + vec2(-t * 0.04, t * 0.05))
+  );
+  vec2 r = vec2(
+    fbm3(p + 1.8 * q + vec2(1.7, 9.2) + vec2(t * 0.03, t * 0.02)),
+    fbm3(p + 1.8 * q + vec2(8.3, 2.8) + vec2(-t * 0.02, -t * 0.04))
+  );
+  warpVec = (q - 0.5) * 0.6 + (r - 0.5) * 0.4;
 }
 
 // Subtle domain-warped fBm preserving smooth botanical silhouettes
 float warpedFbm(vec2 p, float t, out vec2 warpVec) {
   vec2 q = vec2(
-    fbm4(p + vec2(0.0, 0.0) + vec2(t * 0.05, -t * 0.03)),
-    fbm4(p + vec2(5.2, 1.3) + vec2(-t * 0.04, t * 0.05))
+    fbm3(p + vec2(0.0, 0.0) + vec2(t * 0.05, -t * 0.03)),
+    fbm3(p + vec2(5.2, 1.3) + vec2(-t * 0.04, t * 0.05))
   );
   vec2 r = vec2(
-    fbm4(p + 1.8 * q + vec2(1.7, 9.2) + vec2(t * 0.03, t * 0.02)),
-    fbm4(p + 1.8 * q + vec2(8.3, 2.8) + vec2(-t * 0.02, -t * 0.04))
+    fbm3(p + 1.8 * q + vec2(1.7, 9.2) + vec2(t * 0.03, t * 0.02)),
+    fbm3(p + 1.8 * q + vec2(8.3, 2.8) + vec2(-t * 0.02, -t * 0.04))
   );
   warpVec = (q - 0.5) * 0.6 + (r - 0.5) * 0.4;
-  return fbm5(p + 1.5 * r);
+  return fbm4(p + 1.5 * r);
 }
 
 float radialMask(vec2 uv, vec2 center, float radius, float softness) {
@@ -155,19 +172,23 @@ vec3 blueNoiseStippleLayer(vec3 col, vec2 fragCoord, float scale, float clusterF
   // Spatially correlated cell noise -> natural spacing/size variation
   float cellField = gnoise(i * 0.35 + vec2(hueKey * 2.0, density * 1.5));
 
-  for (int y = -1; y <= 1; y++) {
-    for (int x = -1; x <= 1; x++) {
-      vec2 neighbor = vec2(float(x), float(y));
+  // Nearest 2x2 neighborhood around f (guarantees coverage for radius <= 0.42
+  // when cell offsets are bounded to [0.18, 0.82]) — cuts 9 lookups down to 4.
+  vec2 anchorOffset = step(0.5, f) - 1.0;
+
+  for (int y = 0; y <= 1; y++) {
+    for (int x = 0; x <= 1; x++) {
+      vec2 neighbor = anchorOffset + vec2(float(x), float(y));
       vec2 cell = i + neighbor;
       vec3 rnd = hash32(cell);
 
       // Jittered center with minimum separation (blue-noise-like)
-      vec2 offset = 0.14 + 0.72 * rnd.xy;
+      vec2 offset = 0.18 + 0.64 * rnd.xy;
       vec2 diff = neighbor + offset - f;
       float d = length(diff);
 
       // Adaptive dot size: varies by local field, but smoothly
-      float radius = mix(0.16, 0.42, rnd.z) * mix(0.88, 1.16, cellField);
+      float radius = mix(0.16, 0.40, rnd.z) * mix(0.88, 1.12, cellField);
       // Hue-aware clustering: group similar colors into cohesive patches
       float field = clusterField * 0.70 + density * 0.35 + cellField * 0.20;
       float presence = smoothstep(0.18, 0.70, field + (rnd.z - 0.5) * 0.38);
@@ -192,6 +213,7 @@ vec3 blueNoiseStippleLayer(vec3 col, vec2 fragCoord, float scale, float clusterF
 // Highly visible, lightweight pointillist stippling:
 // hue-aware clusters, spatially correlated noise, adaptive density.
 vec3 coloredBlueNoiseStipple(vec3 col, vec2 fragCoord, float intensity, float t, float grain) {
+  if (grain <= 0.01) return col;
   float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
   float maxC = max(col.r, max(col.g, col.b));
   float minC = min(col.r, min(col.g, col.b));
@@ -202,16 +224,15 @@ vec3 coloredBlueNoiseStipple(vec3 col, vec2 fragCoord, float intensity, float t,
 
   // Spatially correlated noise in color-field space (smooth boundaries, cohesive patches)
   float fieldA = gnoise(fragCoord * 0.024 + vec2(hueKey * 2.4, luma * 1.6));
-  float fieldB = gnoise(fragCoord * 0.062 + vec2(warmth * 2.0, sat * 1.8) + vec2(4.2, 1.7));
-  float fieldC = gnoise(fragCoord * 0.120 + vec2(aqua * 1.8, luma * 1.2) + vec2(9.1, 3.4));
-  float colorField = fieldA * 0.55 + fieldB * 0.30 + fieldC * 0.15;
+  float fieldB = gnoise(fragCoord * 0.068 + vec2(warmth * 2.0, sat * 1.8) + vec2(4.2, 1.7));
+  float colorField = fieldA * 0.62 + fieldB * 0.38;
 
   // Adaptive particle density by local hue/sat/luma (smoothly varying)
   float density = mix(0.62, 1.08, smoothstep(0.06, 0.55, sat));
   density *= mix(0.92, 1.06, smoothstep(0.10, 0.85, luma));
   density *= mix(0.95, 1.08, smoothstep(0.25, 0.75, colorField));
 
-  float cluster = colorField * 0.72 + fieldB * 0.18 + 0.10 * gnoise(fragCoord * 0.018 + vec2(t * 0.01, -t * 0.008));
+  float cluster = colorField * 0.80 + fieldB * 0.20;
 
   float toneWeight = mix(0.90, 0.64, smoothstep(0.58, 0.98, luma));
   float amount = clamp(grain, 0.0, 2.0);

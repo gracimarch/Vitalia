@@ -123,15 +123,6 @@ async function lookupUserProfile(uid: string): Promise<ProfileLookup> {
 }
 
 /**
- * Backwards-compatible boolean helper. Unknown lookups default to `true` so a
- * transient Firestore failure never sends an existing user to onboarding.
- */
-export async function checkUserProfileExists(uid: string): Promise<boolean> {
-  const result = await lookupUserProfile(uid);
-  return result !== 'missing';
-}
-
-/**
  * Resolves whether the user has completed onboarding, refreshing the ID token
  * once when the first read is rejected/missing. This is what makes the email
  * verification -> onboarding redirect reliable: the refreshed token includes

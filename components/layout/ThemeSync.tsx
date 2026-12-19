@@ -7,11 +7,17 @@ import {
   getThemeServerSnapshot,
   subscribeThemePreference,
 } from '@/lib/theme';
+import {
+  applyVisualEffectsToDocument,
+  getVisualEffectsPreference,
+  getVisualEffectsServerSnapshot,
+  subscribeVisualEffectsPreference,
+} from '@/lib/visual-effects';
 
 /**
- * Keeps `document.documentElement.dataset.theme` and `meta[name="theme-color"]`
- * synchronized with user preference, consent changes, other tabs, and OS
- * `prefers-color-scheme` changes.
+ * Keeps `document.documentElement.dataset.theme`, `dataset.visualEffects`,
+ * and `meta[name="theme-color"]` synchronized with user preferences,
+ * consent changes, other tabs, and OS `prefers-color-scheme` changes.
  */
 export default function ThemeSync() {
   const theme = useSyncExternalStore(
@@ -19,10 +25,19 @@ export default function ThemeSync() {
     getThemePreference,
     getThemeServerSnapshot,
   );
+  const visualEffects = useSyncExternalStore(
+    subscribeVisualEffectsPreference,
+    getVisualEffectsPreference,
+    getVisualEffectsServerSnapshot,
+  );
 
   useEffect(() => {
     applyThemeToDocument(theme);
   }, [theme]);
+
+  useEffect(() => {
+    applyVisualEffectsToDocument(visualEffects);
+  }, [visualEffects]);
 
   return null;
 }

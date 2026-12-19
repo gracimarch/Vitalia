@@ -52,14 +52,27 @@ function MeditationCard({
   const [duration, setDuration] = useState(0);
 
   useEffect(() => {
+    const handleOtherPlay = (e: Event) => {
+      const custom = e as CustomEvent<string>;
+      if (custom.detail !== meditation.id && audioRef.current && !audioRef.current.paused) {
+        audioRef.current.pause();
+        setIsPlaying(false);
+      }
+    };
+    window.addEventListener('vitalia:audio-play', handleOtherPlay);
+    return () => window.removeEventListener('vitalia:audio-play', handleOtherPlay);
+  }, [meditation.id]);
+
+  useEffect(() => {
     if (isActive && cardRef.current && audioRef.current) {
       const timer = setTimeout(() => {
         cardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        window.dispatchEvent(new CustomEvent('vitalia:audio-play', { detail: meditation.id }));
         audioRef.current?.play().catch((e) => console.log('Autoplay prevented:', e));
       }, 300);
       return () => clearTimeout(timer);
     }
-  }, [isActive]);
+  }, [isActive, meditation.id]);
 
   const togglePlay = async () => {
     const audio = audioRef.current;
@@ -127,13 +140,10 @@ function MeditationCard({
         <div className="meditation-player" aria-label={`Reproductor de ${meditation.title}`}>
           <audio
             ref={audioRef}
-            preload="metadata"
+            preload="none"
             className="meditation-audio-native"
-            onPlay={(e) => {
-              const audios = document.querySelectorAll('audio');
-              audios.forEach((a) => {
-                if (a !== e.currentTarget) a.pause();
-              });
+            onPlay={() => {
+              window.dispatchEvent(new CustomEvent('vitalia:audio-play', { detail: meditation.id }));
               setIsPlaying(true);
               onPlay();
             }}

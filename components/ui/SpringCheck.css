@@ -208,11 +208,17 @@
   transform-origin: center;
 }
 
+.spring-radio__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
 .spring-radio__ring {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 var(--sr-ring) var(--sr-ink);
+  fill: none;
+  stroke: var(--sr-ink);
+  stroke-width: var(--sr-ring);
   opacity: 0.4;
   transition: opacity 120ms ease;
 }
@@ -222,8 +228,5 @@
 }
 
 .spring-radio__dot {
-  display: block;
-  border-radius: 50%;
-  background: var(--sr-fill);
-  transform-origin: center;
+  fill: var(--sr-fill);
 }

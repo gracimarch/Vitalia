@@ -42,31 +42,14 @@ function findAnimatedIcons(root: Element): HTMLElement[] {
   return [...wrappers];
 }
 
-function isFlexContainer(element: Element): boolean {
-  const { display } = getComputedStyle(element);
-  return display === 'flex' || display === 'inline-flex';
-}
-
 /**
  * Finds the smallest element that groups the hovered node with its icon.
- * Interactive elements win as soon as they are reached; text + icon spans are
- * detected when they are a flex/inline-flex container with a single icon.
+ * Interactive elements and explicit `[data-icon-hover-group]` containers match
+ * natively via `Element.closest()` without triggering `getComputedStyle()`.
  */
 function findHoverGroup(target: Element): Element | null {
-  for (let element: Element | null = target; element; element = element.parentElement) {
-    if (element === document.body) break;
-    if (element.matches(GROUP_SELECTOR)) return element;
-
-    // The icon wrapper is not the group we want: continue upwards so an icon
-    // nested in a text + icon span keeps using that span as its group.
-    if (isAnimatedIconWrapper(element)) continue;
-
-    if (isFlexContainer(element) && findAnimatedIcons(element).length === 1) {
-      return element;
-    }
-  }
-
-  return null;
+  if (target === document.body) return null;
+  return target.closest(GROUP_SELECTOR);
 }
 
 function dispatchHoverEvent(

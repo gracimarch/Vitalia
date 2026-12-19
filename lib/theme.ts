@@ -35,7 +35,7 @@ export const THEME_OPTIONS: ThemeOption[] = [
   },
 ];
 
-export const DEFAULT_THEME: ThemePreference = 'system';
+export const DEFAULT_THEME: ThemePreference = 'light';
 export const THEME_STORAGE_KEY = 'vitalia-theme';
 export const THEME_CHANGED_EVENT = 'vitalia-theme-changed';
 

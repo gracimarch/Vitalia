@@ -1,12 +1,9 @@
-import { GLSL_COMMON } from './common.glsl';
-
 /**
  * Preset 3: Living Waves
  * Layered lotus-chalice waves: a warm glowing heart, scalloped petal crowns,
  * and rolling velvet hills with playful slow motion.
  */
-export const LIVING_WAVES_FRAGMENT = /* glsl */ `
-${GLSL_COMMON}
+export const LIVING_WAVES_BODY = /* glsl */ `
 
 uniform float uTime;
 uniform vec2 uResolution;
@@ -69,7 +66,7 @@ void main() {
   float motion = mix(0.90, 1.85, waveCtl);
 
   vec2 warpVec;
-  warpedFbm(p * 1.10 + vec2(-0.2, -0.8) + vec2(t * 0.16, -t * 0.10), t * 0.9, warpVec);
+  warpField(p * 1.10 + vec2(-0.2, -0.8) + vec2(t * 0.16, -t * 0.10), t * 0.9, warpVec);
   vec2 wp = p + warpVec * (0.065 * uIntensity);
 
   // Gentle playful sway of the whole composition

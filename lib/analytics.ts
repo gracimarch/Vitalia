@@ -12,36 +12,6 @@ export const GA_MEASUREMENT_ID = /^G-[A-Z0-9]+$/i.test(RAW_GA_ID) ? RAW_GA_ID : 
 
 const GA_SCRIPT_ID = 'vitalia-ga4-script';
 
-/**
- * Keys that must never leave the client to third-party analytics services
- * (PII, credentials, health/wellness questionnaire answers, daily logs).
- */
-const BLOCKED_ANALYTICS_KEYS = new Set([
-  'email',
-  'name',
-  'firstname',
-  'lastname',
-  'uid',
-  'userid',
-  'phone',
-  'age',
-  'gender',
-  'mood',
-  'gratitude',
-  'mobilityneeds',
-  'dietaryrestrictions',
-  'otherrestriction',
-  'stresslevel',
-  'energylevel',
-  'sleepchallenges',
-  'emotionalneeds',
-  'obstaculos',
-  'objetivos',
-  'password',
-  'token',
-  'idtoken',
-]);
-
 declare global {
   interface Window {
     dataLayer?: unknown[];
@@ -118,19 +88,6 @@ export function ensureGoogleAnalyticsInitialized(): boolean {
   return true;
 }
 
-function sanitizeEventParams(
-  params?: Record<string, string | number | boolean>,
-): Record<string, string | number | boolean> {
-  if (!params) return {};
-  const clean: Record<string, string | number | boolean> = {};
-  for (const [key, value] of Object.entries(params)) {
-    if (BLOCKED_ANALYTICS_KEYS.has(key.toLowerCase())) continue;
-    if (typeof value === 'string' && value.includes('@')) continue;
-    clean[key] = value;
-  }
-  return clean;
-}
-
 /**
  * Records an anonymous page view using only the pathname (never query strings or hashes).
  */
@@ -143,18 +100,4 @@ export function trackPageView(pathname: string): void {
   window.gtag?.('event', 'page_view', {
     page_path: cleanPath,
   });
-}
-
-/**
- * Records an anonymous, non-PII usage event only when analytics consent is active.
- */
-export function trackAnalyticsEvent(
-  eventName: string,
-  params?: Record<string, string | number | boolean>,
-): void {
-  if (typeof window === 'undefined') return;
-  if (!hasCategoryConsent('analytics')) return;
-  if (!ensureGoogleAnalyticsInitialized()) return;
-
-  window.gtag?.('event', eventName, sanitizeEventParams(params));
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 type RoutineImageProps = {
   src: string;
@@ -30,14 +30,35 @@ type RoutineVideoPreviewProps = {
 
 export function RoutineVideoPreview({ src, className }: RoutineVideoPreviewProps) {
   const [loaded, setLoaded] = useState(false);
+  const [inView, setInView] = useState(
+    () => typeof IntersectionObserver === 'undefined',
+  );
   const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    if (inView) return;
+    const el = videoRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setInView(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '200px 0px' },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [inView]);
 
   return (
     <video
       ref={videoRef}
       className={`${className ?? ''}${loaded ? ' is-loaded' : ''}`}
-      src={`${src}#t=0.1`}
-      preload="metadata"
+      src={inView ? `${src}#t=0.1` : undefined}
+      preload={inView ? 'metadata' : 'none'}
       muted
       playsInline
       tabIndex={-1}

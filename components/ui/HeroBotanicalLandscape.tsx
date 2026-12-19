@@ -17,6 +17,7 @@ import {
 import { HERO_BAKED_ATLASES } from '@/lib/botanical/spriteAtlas';
 import { clamp, SpringState, stepSpring } from '@/lib/botanical/springPhysics';
 import { useSkyPeriod } from '@/lib/hooks/use-sky-period';
+import { useReducedVisualEffects } from '@/lib/visual-effects';
 import HeroClouds from '@/components/ui/HeroClouds';
 
 export type HeroBotanicalVariant = 'hero' | 'auth';
@@ -72,6 +73,7 @@ export default function HeroBotanicalLandscape({
   const [ready, setReady] = useState(false);
   // Follow the visitor's local time in both the landing Hero and auth panels.
   const skyPeriod = useSkyPeriod();
+  const reducedEffects = useReducedVisualEffects();
 
   const pointerRef = useRef<PointerFieldState>({
     active: false,
@@ -161,8 +163,11 @@ export default function HeroBotanicalLandscape({
       }
     };
 
+    const docOffset = { x: 0, y: 0 };
     const syncSizeAndLayout = () => {
       const cr = container.getBoundingClientRect();
+      docOffset.x = cr.left + window.scrollX;
+      docOffset.y = cr.top + window.scrollY;
       viewportOffset.x = cr.left;
       viewportOffset.y = cr.top;
 
@@ -184,9 +189,8 @@ export default function HeroBotanicalLandscape({
 
     const syncViewportOffsetOnly = () => {
       if (!isVisible) return;
-      const cr = container.getBoundingClientRect();
-      viewportOffset.x = cr.left;
-      viewportOffset.y = cr.top;
+      viewportOffset.x = docOffset.x - window.scrollX;
+      viewportOffset.y = docOffset.y - window.scrollY;
     };
 
     let lastPtrTime = 0;
@@ -231,11 +235,16 @@ export default function HeroBotanicalLandscape({
       pointerRef.current.vy = 0;
     };
 
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
-    window.addEventListener('pointerdown', onPointerDown, { passive: true });
-    window.addEventListener('pointerup', onPointerReset, { passive: true });
-    window.addEventListener('pointercancel', onPointerReset, { passive: true });
-    document.addEventListener('mouseleave', onPointerReset, { passive: true });
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isStaticMode = reducedMotion || reducedEffects;
+
+    if (!isStaticMode) {
+      window.addEventListener('pointermove', onPointerMove, { passive: true });
+      window.addEventListener('pointerdown', onPointerDown, { passive: true });
+      window.addEventListener('pointerup', onPointerReset, { passive: true });
+      window.addEventListener('pointercancel', onPointerReset, { passive: true });
+      document.addEventListener('mouseleave', onPointerReset, { passive: true });
+    }
 
     const drawScene = () => {
       if (!texturesReady || cssW <= 0 || cssH <= 0) return;
@@ -287,7 +296,6 @@ export default function HeroBotanicalLandscape({
       }
     };
 
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let lastFrameTime = performance.now();
     let lastDrawTime = 0;
     let simTime = 0;
@@ -338,7 +346,7 @@ export default function HeroBotanicalLandscape({
     };
 
     const startLoop = () => {
-      if (!reducedMotion && !rafId && isVisible && !document.hidden && texturesReady && !cancelled) {
+      if (!isStaticMode && !rafId && isVisible && !document.hidden && texturesReady && !cancelled) {
         lastFrameTime = performance.now();
         rafId = window.requestAnimationFrame(tick);
       }
@@ -346,10 +354,12 @@ export default function HeroBotanicalLandscape({
 
     const resizeObs = new ResizeObserver(() => {
       syncSizeAndLayout();
-      if (reducedMotion) drawScene();
+      if (isStaticMode) drawScene();
     });
     resizeObs.observe(container);
-    window.addEventListener('scroll', syncViewportOffsetOnly, { passive: true });
+    if (!isStaticMode) {
+      window.addEventListener('scroll', syncViewportOffsetOnly, { passive: true });
+    }
 
     const onVisChange = () => {
       if (!document.hidden) startLoop();
@@ -405,7 +415,7 @@ export default function HeroBotanicalLandscape({
       window.removeEventListener('pointercancel', onPointerReset);
       document.removeEventListener('mouseleave', onPointerReset);
     };
-  }, [variant, windStrength]);
+  }, [variant, windStrength, reducedEffects]);
 
   return (
     <div
