@@ -35,10 +35,18 @@ export default async function DietaPage({ params }: Props) {
     notFound();
   }
 
+  const usedRecipeIds = new Set<string>();
+  dieta.schedule?.forEach((stage) => {
+    stage.meals?.forEach((meal) => {
+      meal.recipeIds?.forEach((id) => usedRecipeIds.add(id));
+    });
+  });
+  const scopedRecipes = recetasData.meals.filter((m) => usedRecipeIds.has(m.id));
+
   return (
     <AuthGuard>
       <div className="diet-page">
-        <DietaViewer dieta={dieta} globalRecipes={recetasData.meals} />
+        <DietaViewer dieta={dieta} globalRecipes={scopedRecipes} />
       </div>
     </AuthGuard>
   );

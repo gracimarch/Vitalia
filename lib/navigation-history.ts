@@ -42,13 +42,3 @@ export function getPreviousPath(): string | null {
     return null;
   }
 }
-
-export function clearPreviousPath() {
-  if (!canUseStorage()) return;
-
-  try {
-    sessionStorage.removeItem(PREVIOUS_KEY);
-  } catch {
-    /* no-op */
-  }
-}

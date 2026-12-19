@@ -1,5 +1,3 @@
-import { GLSL_COMMON } from './common.glsl';
-
 /**
  * Preset 1: Organic Bloom
  * Sculptural four-leaf pinwheel bloom with plump, softly rounded botanical lobes,
@@ -11,8 +9,7 @@ import { GLSL_COMMON } from './common.glsl';
  * - uSpread:  radial reach & outer-edge softness (0 = compact, 1 = expansive/misty)
  * - uWaveAmp: organic breathing & gentle petal-sway amplitude
  */
-export const ORGANIC_BLOOM_FRAGMENT = /* glsl */ `
-${GLSL_COMMON}
+export const ORGANIC_BLOOM_BODY = /* glsl */ `
 
 uniform float uTime;
 uniform vec2 uResolution;

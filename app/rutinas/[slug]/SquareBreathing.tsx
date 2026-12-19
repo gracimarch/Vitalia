@@ -22,6 +22,33 @@ const PHASES = [
   { text: 'Sostiene', voice: SQUARE_BREATHING_PHASES[3] },
 ];
 
+const SQ_STRAIGHT = 116; // 158 - 42
+const SQ_RADIUS = 28;
+const SQ_ARC = (Math.PI / 2) * SQ_RADIUS;
+const SQ_SEG = SQ_STRAIGHT + SQ_ARC;
+const SQ_TOTAL = SQ_SEG * 4;
+
+/** Analytical point along SQ_PATH so the 60fps loop never calls getPointAtLength(). */
+function getRoundedSquarePoint(dist: number): { x: number; y: number } {
+  const seg = Math.min(3, Math.floor(dist / SQ_SEG));
+  const local = dist - seg * SQ_SEG;
+  if (local <= SQ_STRAIGHT) {
+    if (seg === 0) return { x: 42 + local, y: 14 };
+    if (seg === 1) return { x: 186, y: 42 + local };
+    if (seg === 2) return { x: 158 - local, y: 186 };
+    return { x: 14, y: 158 - local };
+  }
+  const theta = (local - SQ_STRAIGHT) / SQ_RADIUS;
+  const cx = seg === 0 || seg === 1 ? 158 : 42;
+  const cy = seg === 1 || seg === 2 ? 158 : 42;
+  const startAngle = -Math.PI / 2 + seg * (Math.PI / 2);
+  const angle = startAngle + theta;
+  return {
+    x: cx + Math.cos(angle) * SQ_RADIUS,
+    y: cy + Math.sin(angle) * SQ_RADIUS,
+  };
+}
+
 function easeSine(t: number): number {
   return 0.5 - 0.5 * Math.cos(Math.PI * t);
 }
@@ -122,7 +149,7 @@ export default function SquareBreathing({ active, isPaused }: SquareBreathingPro
         pathEl.setAttribute('stroke-dashoffset', (totalLen - currentLen).toFixed(2));
 
         if (dotRef.current) {
-          const pt = pathEl.getPointAtLength(currentLen);
+          const pt = getRoundedSquarePoint(cyclePct * SQ_TOTAL);
           dotRef.current.setAttribute('cx', pt.x.toFixed(1));
           dotRef.current.setAttribute('cy', pt.y.toFixed(1));
         }

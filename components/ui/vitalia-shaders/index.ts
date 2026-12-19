@@ -1,8 +1,3 @@
-import { ORGANIC_BLOOM_FRAGMENT } from "./organic-bloom.glsl";
-import { FLOWING_FOLDS_FRAGMENT } from "./flowing-folds.glsl";
-import { LIVING_WAVES_FRAGMENT } from "./living-waves.glsl";
-import { LIQUID_RIBBONS_FRAGMENT } from "./liquid-ribbons.glsl";
-
 export type VitaliaShaderVariant =
   | "organic-bloom"
   | "flowing-folds"
@@ -165,7 +160,6 @@ export interface VitaliaShaderPreset {
   id: VitaliaShaderVariant;
   name: string;
   subtitle: string;
-  fragment: string;
   fallbackGradient: string;
 }
 
@@ -177,7 +171,6 @@ export const VITALIA_SHADER_PRESETS: Record<
     id: "organic-bloom",
     name: "Organic Bloom",
     subtitle: "Oversized radial petals with luminous subsurface glow",
-    fragment: ORGANIC_BLOOM_FRAGMENT,
     fallbackGradient:
       "radial-gradient(circle at 50% 46%, rgba(255, 245, 232, 0.9) 0%, rgba(245, 107, 112, 0.65) 28%, rgba(194, 61, 179, 0.55) 52%, rgba(56, 209, 201, 0.5) 76%, rgba(107, 112, 230, 0.85) 100%)",
   },
@@ -186,7 +179,6 @@ export const VITALIA_SHADER_PRESETS: Record<
     name: "Flowing Folds",
     subtitle:
       "Thick sculptural silk folds with progressive depth and luminous highlights",
-    fragment: FLOWING_FOLDS_FRAGMENT,
     fallbackGradient:
       "linear-gradient(130deg, rgba(252, 246, 244, 0.96) 0%, rgba(170, 205, 220, 0.55) 22%, rgba(130, 95, 185, 0.52) 48%, rgba(220, 150, 140, 0.58) 72%, rgba(252, 236, 220, 0.94) 100%)",
   },
@@ -194,7 +186,6 @@ export const VITALIA_SHADER_PRESETS: Record<
     id: "living-waves",
     name: "Living Waves",
     subtitle: "Meditative lotus chalice cradling a warm central glow",
-    fragment: LIVING_WAVES_FRAGMENT,
     fallbackGradient:
       "radial-gradient(ellipse 75% 65% at 50% 52%, rgba(255, 245, 232, 0.95) 0%, rgba(250, 153, 87, 0.7) 26%, rgba(56, 209, 201, 0.55) 52%, rgba(107, 112, 230, 0.75) 78%, rgba(117, 41, 184, 0.9) 100%)",
   },
@@ -202,11 +193,58 @@ export const VITALIA_SHADER_PRESETS: Record<
     id: "liquid-ribbons",
     name: "Liquid Ribbons",
     subtitle: "Curving diagonal silk grooves dissolving into mist",
-    fragment: LIQUID_RIBBONS_FRAGMENT,
     fallbackGradient:
       "linear-gradient(145deg, rgba(252, 251, 253, 0.96) 0%, rgba(88, 175, 189, 0.42) 32%, rgba(123, 70, 184, 0.40) 58%, rgba(244, 162, 97, 0.52) 82%, rgba(252, 251, 253, 0.92) 100%)",
   },
 };
+
+export interface VitaliaShaderSources {
+  vertex: string;
+  fragment: string;
+}
+
+const sourceCache = new Map<VitaliaShaderVariant, Promise<VitaliaShaderSources>>();
+
+/**
+ * Loads GLSL common utilities once and only the requested shader preset body on demand.
+ */
+export function loadVitaliaShaderSources(
+  variant: VitaliaShaderVariant,
+): Promise<VitaliaShaderSources> {
+  const cached = sourceCache.get(variant);
+  if (cached) return cached;
+
+  const promise = (async () => {
+    const commonPromise = import("./common.glsl");
+    let bodyPromise: Promise<string>;
+    switch (variant) {
+      case "flowing-folds":
+        bodyPromise = import("./flowing-folds.glsl").then((m) => m.FLOWING_FOLDS_BODY);
+        break;
+      case "living-waves":
+        bodyPromise = import("./living-waves.glsl").then((m) => m.LIVING_WAVES_BODY);
+        break;
+      case "liquid-ribbons":
+        bodyPromise = import("./liquid-ribbons.glsl").then((m) => m.LIQUID_RIBBONS_BODY);
+        break;
+      case "organic-bloom":
+      default:
+        bodyPromise = import("./organic-bloom.glsl").then((m) => m.ORGANIC_BLOOM_BODY);
+        break;
+    }
+    const [{ GLSL_COMMON, VERTEX_SHADER }, body] = await Promise.all([
+      commonPromise,
+      bodyPromise,
+    ]);
+    return {
+      vertex: VERTEX_SHADER,
+      fragment: `${GLSL_COMMON}\n${body}`,
+    };
+  })();
+
+  sourceCache.set(variant, promise);
+  return promise;
+}
 
 export const VITALIA_SHADER_VARIANTS = Object.keys(
   VITALIA_SHADER_PRESETS,

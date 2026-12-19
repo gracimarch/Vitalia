@@ -1,5 +1,3 @@
-import { GLSL_COMMON } from './common.glsl';
-
 /**
  * Preset 2: Flowing Folds
  * Thick, sculptural draped folds sweeping across the frame like layered silk.
@@ -13,8 +11,7 @@ import { GLSL_COMMON } from './common.glsl';
  * - uThickness: overall fold thickness multiplier
  * - uDepth:     shadow/occlusion strength
  */
-export const FLOWING_FOLDS_FRAGMENT = /* glsl */ `
-${GLSL_COMMON}
+export const FLOWING_FOLDS_BODY = /* glsl */ `
 
 uniform float uTime;
 uniform vec2 uResolution;
@@ -114,7 +111,7 @@ void main() {
 
   // Domain warp for organic silk-like distortion (kept subtle so folds read clearly)
   vec2 warpVec;
-  warpedFbm(sp * 0.95 + vec2(0.8, -0.6) + vec2(t * 0.16, -t * 0.12), t * 0.70, warpVec);
+  warpField(sp * 0.95 + vec2(0.8, -0.6) + vec2(t * 0.16, -t * 0.12), t * 0.70, warpVec);
   vec2 wp = sp + warpVec * (0.065 * uIntensity);
 
   // Palette mapping with safe fallback

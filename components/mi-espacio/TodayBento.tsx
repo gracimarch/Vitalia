@@ -229,51 +229,25 @@ export default function TodayBento({
               )}
             </AnimatePresence>
 
-            {/* Shader backgrounds crossfade for a soft morph */}
-            <AnimatePresence initial={false}>
-              {showReadingAsHero && heroReading ? (
-                <motion.div
-                  key="shader-reading"
-                  className="me-card-shader"
-                  aria-hidden="true"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 0.42 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.45, ease: 'easeOut' }}
-                >
-                  <VitaliaShader
-                    variant="organic-bloom"
-                    palette="intense-blue"
-                    speed={0.45}
-                    intensity={0.8}
-                    grain={1.1}
-                    zoom={1.05}
-                    offsetY={0.05}
-                    budgetGroup="page-hero"
-                  />
-                </motion.div>
-              ) : (
-                <motion.div
-                  key="shader-routine"
-                  className="me-card-shader"
-                  aria-hidden="true"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 0.35 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.45, ease: 'easeOut' }}
-                >
-                  <VitaliaShader
-                    variant="organic-bloom"
-                    palette="monochrome-violet"
-                    speed={0.5}
-                    intensity={0.75}
-                    grain={1.2}
-                    zoom={1.05}
-                    budgetGroup="page-hero"
-                  />
-                </motion.div>
-              )}
-            </AnimatePresence>
+            {/* Single persistent shader background crossfades smoothly via props/opacity */}
+            <motion.div
+              className="me-card-shader"
+              aria-hidden="true"
+              initial={false}
+              animate={{ opacity: showReadingAsHero && heroReading ? 0.42 : 0.35 }}
+              transition={{ duration: 0.45, ease: 'easeOut' }}
+            >
+              <VitaliaShader
+                variant="organic-bloom"
+                palette={showReadingAsHero && heroReading ? 'intense-blue' : 'monochrome-violet'}
+                speed={showReadingAsHero && heroReading ? 0.45 : 0.5}
+                intensity={showReadingAsHero && heroReading ? 0.8 : 0.75}
+                grain={showReadingAsHero && heroReading ? 1.1 : 1.2}
+                zoom={1.05}
+                offsetY={showReadingAsHero && heroReading ? 0.05 : 0}
+                budgetGroup="page-hero"
+              />
+            </motion.div>
 
             <div className="me-hero-head">
               <div style={{ display: 'grid', flex: 1, minWidth: 0 }}>
@@ -282,9 +256,9 @@ export default function TodayBento({
                     key={showReadingAsHero && heroReading ? 'head-reading' : 'head-routine'}
                     className="me-card-title"
                     style={{ gridArea: '1 / 1' }}
-                    initial={reduce ? { opacity: 0 } : { opacity: 0, filter: 'blur(5px)' }}
-                    animate={reduce ? { opacity: 1 } : { opacity: 1, filter: 'blur(0px)' }}
-                    exit={reduce ? { opacity: 0 } : { opacity: 0, filter: 'blur(5px)' }}
+                    initial={reduce ? { opacity: 0 } : { opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4 }}
                     transition={{ duration: 0.28, ease: 'easeOut' }}
                   >
                     {showReadingAsHero && heroReading ? 'Lectura del día' : 'Rutina recomendada'}
@@ -321,10 +295,10 @@ export default function TodayBento({
                       key={`reading-title-${heroReading.slug}`}
                       className="me-hero-title"
                       style={{ gridArea: '1 / 1' }}
-                      initial={reduce ? { opacity: 0 } : { opacity: 0, filter: 'blur(8px)' }}
-                      animate={reduce ? { opacity: 1 } : { opacity: 1, filter: 'blur(0px)' }}
-                      exit={reduce ? { opacity: 0 } : { opacity: 0, filter: 'blur(8px)' }}
-                      transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                      initial={reduce ? { opacity: 0 } : { opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
                     >
                       {heroReading.title}
                     </motion.h3>
@@ -333,9 +307,9 @@ export default function TodayBento({
                       key={`routine-title-${heroRoutine?.slug ?? 'none'}`}
                       className="me-hero-title"
                       style={{ gridArea: '1 / 1' }}
-                      initial={reduce ? { opacity: 0 } : { opacity: 0, filter: 'blur(8px)' }}
-                      animate={reduce ? { opacity: 1 } : { opacity: 1, filter: 'blur(0px)' }}
-                      exit={reduce ? { opacity: 0 } : { opacity: 0, filter: 'blur(8px)' }}
+                      initial={reduce ? { opacity: 0 } : { opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4 }}
                       transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
                     >
                       {heroRoutine?.title}
@@ -351,10 +325,10 @@ export default function TodayBento({
                       key="actions-reading"
                       className="me-hero-actions"
                       style={{ gridArea: '1 / 1', alignSelf: 'end' }}
-                      initial={reduce ? { opacity: 0 } : { opacity: 0, filter: 'blur(4px)' }}
-                      animate={reduce ? { opacity: 1 } : { opacity: 1, filter: 'blur(0px)' }}
-                      exit={reduce ? { opacity: 0 } : { opacity: 0, filter: 'blur(4px)' }}
-                      transition={{ duration: 0.26, ease: 'easeOut' }}
+                      initial={reduce ? { opacity: 0 } : { opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                      transition={{ duration: 0.24, ease: 'easeOut' }}
                     >
                       <Link href={`/blog/${heroReading.slug}`} className="me-primary-btn" {...readNowHover.triggerProps}>
                         Leer ahora
@@ -372,9 +346,9 @@ export default function TodayBento({
                       key="actions-routine"
                       className="me-hero-actions"
                       style={{ gridArea: '1 / 1', alignSelf: 'end' }}
-                      initial={reduce ? { opacity: 0 } : { opacity: 0, filter: 'blur(4px)' }}
-                      animate={reduce ? { opacity: 1 } : { opacity: 1, filter: 'blur(0px)' }}
-                      exit={reduce ? { opacity: 0 } : { opacity: 0, filter: 'blur(4px)' }}
+                      initial={reduce ? { opacity: 0 } : { opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4 }}
                       transition={{ duration: 0.26, ease: 'easeOut' }}
                     >
                       <Link href={`/rutinas/${heroRoutine?.slug ?? ''}`} className="me-primary-btn" {...startRoutineHover.triggerProps}>
@@ -461,9 +435,9 @@ export default function TodayBento({
                   <AnimatePresence mode="wait" initial={false}>
                     <motion.span
                       key={contextualMeditation.duration}
-                      initial={reduce ? { opacity: 0 } : { opacity: 0, y: 4, filter: 'blur(4px)' }}
-                      animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, filter: 'blur(0px)' }}
-                      exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4, filter: 'blur(4px)' }}
+                      initial={reduce ? { opacity: 0 } : { opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4 }}
                       transition={{ duration: 0.22, ease: 'easeOut' }}
                       style={{ display: 'inline-block' }}
                     >
@@ -501,7 +475,7 @@ export default function TodayBento({
             <h2 className="me-card-title">Alimentación</h2>
             <div className="me-card-head-aside">
               {mealOfMoment?.recipeTime && (
-                <span className="me-card-timer">
+                <span className="me-card-timer me-card-timer--on-gradient">
                   <ClockIcon size={13} aria-hidden />
                   {getMinutesFromDuration(mealOfMoment.recipeTime)} min
                 </span>

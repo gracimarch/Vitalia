@@ -11,22 +11,20 @@ import {
   SPRING_POPOVER,
   SPRING_SHEET,
 } from '@/lib/ease';
-import {
-  BookmarkIcon,
-  CalendarIcon,
-  CheckIcon,
-  ChevronDownIcon,
-  ChevronRightIcon,
-  ClockIcon,
-  CoffeeIcon,
-  HeartIcon,
-  InfoIcon,
-  MoonIcon,
-  SlidersHorizontalIcon,
-  SunIcon,
-  UtensilsIcon,
-  XIcon,
-} from '@animateicons/react/lucide';
+import { BookmarkIcon } from '@animateicons/react/lucide/bookmark-icon';
+import { CalendarIcon } from '@animateicons/react/lucide/calendar-icon';
+import { CheckIcon } from '@animateicons/react/lucide/check-icon';
+import { ChevronDownIcon } from '@animateicons/react/lucide/chevron-down-icon';
+import { ChevronRightIcon } from '@animateicons/react/lucide/chevron-right-icon';
+import { ClockIcon } from '@animateicons/react/lucide/clock-icon';
+import { CoffeeIcon } from '@animateicons/react/lucide/coffee-icon';
+import { HeartIcon } from '@animateicons/react/lucide/heart-icon';
+import { InfoIcon } from '@animateicons/react/lucide/info-icon';
+import { MoonIcon } from '@animateicons/react/lucide/moon-icon';
+import { SlidersHorizontalIcon } from '@animateicons/react/lucide/sliders-horizontal-icon';
+import { SunIcon } from '@animateicons/react/lucide/sun-icon';
+import { UtensilsIcon } from '@animateicons/react/lucide/utensils-icon';
+import { XIcon } from '@animateicons/react/lucide/x-icon';
 import BackPill from '@/components/ui/BackPill';
 import DietCalendar, { SavedSchedule } from './DietCalendar';
 import { normalizeImg } from '@/lib/content-helpers';

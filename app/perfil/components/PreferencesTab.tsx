@@ -8,6 +8,7 @@ import { MailIcon } from '@animateicons/react/lucide/mail-icon';
 import { PaletteIcon } from '@animateicons/react/lucide/palette-icon';
 import { SquareIcon } from '@animateicons/react/lucide/square-icon';
 import { Volume2Icon } from '@animateicons/react/lucide/volume-2-icon';
+import { ZapIcon } from '@animateicons/react/lucide/zap-icon';
 import {
   getConsentServerSnapshot,
   getConsentSnapshot,
@@ -37,6 +38,14 @@ import {
   setThemePreference,
   subscribeThemePreference,
 } from '@/lib/theme';
+import {
+  DEFAULT_VISUAL_EFFECTS,
+  VISUAL_EFFECTS_OPTIONS,
+  getVisualEffectsPreference,
+  isVisualEffectsMode,
+  setVisualEffectsPreference,
+  subscribeVisualEffectsPreference,
+} from '@/lib/visual-effects';
 import { Button } from '@/components/ui/Button';
 import { ProfileSection, TextInput, Toggle } from './controls';
 import { ChoiceCards } from '@/components/ui/FormControls';
@@ -63,6 +72,11 @@ export default function PreferencesTab({
     subscribeThemePreference,
     getThemePreference,
     () => DEFAULT_THEME,
+  );
+  const visualEffects = useSyncExternalStore(
+    subscribeVisualEffectsPreference,
+    getVisualEffectsPreference,
+    () => DEFAULT_VISUAL_EFFECTS,
   );
   const consent = useSyncExternalStore(
     subscribeConsent,
@@ -93,6 +107,11 @@ export default function PreferencesTab({
   const changeTheme = (value: string) => {
     if (!isThemePreference(value)) return;
     setThemePreference(value);
+  };
+
+  const changeVisualEffects = (value: string) => {
+    if (!isVisualEffectsMode(value)) return;
+    setVisualEffectsPreference(value);
   };
 
   const handleToggleVoicePreview = () => {
@@ -230,6 +249,30 @@ export default function PreferencesTab({
           value={theme}
           onChange={changeTheme}
           ariaLabel="Tema de apariencia"
+        />
+        <p className="profile-inline-note" style={{ marginTop: '0.65rem' }}>
+          {canPersistDevicePreferences
+            ? 'Se guarda en este dispositivo y se aplica al instante.'
+            : 'Se aplica durante esta sesión. Activa la categoría Preferencias en cookies para recordarla en este dispositivo.'}
+        </p>
+      </ProfileSection>
+
+      <ProfileSection
+        icon={<ZapIcon size={17} />}
+        title="Efectos visuales y rendimiento"
+        description="Desactiva shaders WebGL y animaciones pesadas para mejorar la fluidez en dispositivos de menor potencia."
+        tone="orange"
+      >
+        <ChoiceCards
+          name="visual-effects"
+          options={VISUAL_EFFECTS_OPTIONS.map((option) => ({
+            value: option.id,
+            label: option.label,
+            description: option.description,
+          }))}
+          value={visualEffects}
+          onChange={changeVisualEffects}
+          ariaLabel="Efectos visuales y rendimiento"
         />
         <p className="profile-inline-note" style={{ marginTop: '0.65rem' }}>
           {canPersistDevicePreferences

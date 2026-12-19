@@ -7,7 +7,6 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import CategoryPills from "@/components/blog/CategoryPills";
 import { Button } from "@/components/ui/Button";
-import { Pill } from "@/components/ui/Pill";
 import { ContentEmptyState, ContentHubShell } from "@/components/ui/ContentHub";
 import { VitaliaShader } from "@/components/ui/VitaliaShader";
 import { normalizeImg, stripHtml } from "@/lib/content-helpers";

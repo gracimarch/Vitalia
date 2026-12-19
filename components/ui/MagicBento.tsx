@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useRef, useEffect, useCallback, useState, ReactNode } from 'react';
+import { useReducedVisualEffects } from '@/lib/visual-effects';
 import './MagicBento.css';
 
 const DEFAULT_PARTICLE_COUNT = 12;
@@ -164,6 +165,8 @@ export const ParticleCard = ({
   const gsapRef = useRef<GsapInstance | null>(null);
   const onMouseMoveRef = useRef(onMouseMove);
   const onMouseLeaveRef = useRef(onMouseLeave);
+  const reducedEffects = useReducedVisualEffects();
+  const effectiveDisableAnimations = disableAnimations || reducedEffects;
 
   useEffect(() => {
     onMouseMoveRef.current = onMouseMove;
@@ -244,16 +247,12 @@ export const ParticleCard = ({
   }, [initializeParticles]);
 
   useEffect(() => {
-    if (disableAnimations || !cardRef.current) return;
+    if (effectiveDisableAnimations || !cardRef.current) return;
     const element = cardRef.current;
     let cancelled = false;
     let cachedRect: DOMRect | null = null;
     let moveRaf = 0;
     let lastEvent: MouseEvent | null = null;
-
-    loadGsap().then((g) => {
-      if (!cancelled) gsapRef.current = g;
-    });
 
     const invalidateRect = () => {
       cachedRect = null;
@@ -263,13 +262,23 @@ export const ParticleCard = ({
       isHoveredRef.current = true;
       cachedRect = element.getBoundingClientRect();
       animateParticles();
-      if (enableTilt && gsapRef.current) {
-        gsapRef.current.to(element, {
+      const applyTilt = (gsap: GsapInstance) => {
+        if (cancelled || !isHoveredRef.current || !enableTilt) return;
+        gsap.to(element, {
           rotateX: tiltMaxAngle / 2,
           rotateY: tiltMaxAngle / 2,
           duration: 0.3,
           ease: 'power2.out',
           transformPerspective: 1000,
+        });
+      };
+      if (gsapRef.current) {
+        applyTilt(gsapRef.current);
+      } else {
+        loadGsap().then((g) => {
+          if (cancelled) return;
+          gsapRef.current = g;
+          applyTilt(g);
         });
       }
     };
@@ -407,7 +416,7 @@ export const ParticleCard = ({
   }, [
     animateParticles,
     clearAllParticles,
-    disableAnimations,
+    effectiveDisableAnimations,
     enableTilt,
     enableMagnetism,
     clickEffect,
@@ -664,7 +673,8 @@ export default function MagicBento({
 }: MagicBentoProps) {
   const gridRef = useRef<HTMLDivElement>(null);
   const isMobile = useMobileDetection();
-  const shouldDisableAnimations = disableAnimations || isMobile;
+  const reducedEffects = useReducedVisualEffects();
+  const shouldDisableAnimations = disableAnimations || isMobile || reducedEffects;
 
   return (
     <React.Fragment>

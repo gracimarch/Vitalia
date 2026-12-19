@@ -19,14 +19,6 @@ export const SPRING_LAYOUT = {
   mass: 0.6,
 } as const;
 
-/** Playful morph for moving active pills/highlights. */
-export const SPRING_MORPH = {
-  type: 'spring',
-  stiffness: 520,
-  damping: 26,
-  mass: 0.7,
-} as const;
-
 /** Menus, popovers and small floating surfaces. */
 export const SPRING_POPOVER = {
   type: 'spring',
@@ -57,14 +49,6 @@ export const SPRING_COLLAPSE = {
   stiffness: 300,
   damping: 30,
   mass: 0.8,
-} as const;
-
-/** Gentle content swap that should not attract attention. */
-export const SPRING_SOFT = {
-  type: 'spring',
-  stiffness: 240,
-  damping: 30,
-  mass: 0.9,
 } as const;
 
 /** Fast fade for labels, badges and dynamic status copy. */

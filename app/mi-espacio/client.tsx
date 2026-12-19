@@ -835,9 +835,9 @@ function Dashboard({
                 key="rutinas"
                 layout
                 transition={reduce ? { duration: 0 } : { duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
-                initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.985, filter: 'blur(6px)' }}
-                animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
-                exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.985, filter: 'blur(6px)' }}
+                initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.985 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.985 }}
                 className="me-plan-section"
                 aria-label="Rutinas recomendadas"
               >
@@ -888,9 +888,9 @@ function Dashboard({
                 key="meditacion"
                 layout
                 transition={reduce ? { duration: 0 } : { duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
-                initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.985, filter: 'blur(6px)' }}
-                animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
-                exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.985, filter: 'blur(6px)' }}
+                initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.985 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.985 }}
                 className="me-plan-section"
                 aria-label="Meditaciones guiadas"
               >
@@ -933,9 +933,9 @@ function Dashboard({
                 key="dietas"
                 layout
                 transition={reduce ? { duration: 0 } : { duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
-                initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.985, filter: 'blur(6px)' }}
-                animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
-                exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.985, filter: 'blur(6px)' }}
+                initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.985 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.985 }}
                 className="me-plan-section"
                 aria-label="Planes de alimentación"
               >
@@ -990,9 +990,9 @@ function Dashboard({
                 key="lecturas"
                 layout
                 transition={reduce ? { duration: 0 } : { duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
-                initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.985, filter: 'blur(6px)' }}
-                animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
-                exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.985, filter: 'blur(6px)' }}
+                initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.985 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.985 }}
                 className="me-plan-section"
                 aria-label="Lecturas recomendadas"
               >

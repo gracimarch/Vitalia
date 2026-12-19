@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import BlogClient from './client';
 import lecturas from '@/public/data/lecturas.json';
+import { stripHtml } from '@/lib/content-helpers';
 
 export const metadata: Metadata = {
   title: 'Vitalia | Blog de Bienestar y Salud',
@@ -19,9 +20,19 @@ export const metadata: Metadata = {
 };
 
 export default function BlogPage() {
+  const articles = lecturas.lecturas.map((a) => ({
+    slug: a.slug,
+    title: a.title,
+    category: a.category,
+    readingTime: a.readingTime,
+    description: a.description,
+    image: a.image,
+    introduction: stripHtml(a.introduction, 260),
+  }));
+
   return (
     <Suspense fallback={null}>
-      <BlogClient articles={lecturas.lecturas} />
+      <BlogClient articles={articles} />
     </Suspense>
   );
 }

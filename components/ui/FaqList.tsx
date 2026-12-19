@@ -5,6 +5,7 @@ import { motion } from 'motion/react';
 import { SPRING_LAYOUT } from '@/lib/ease';
 import { Collapse } from './motion-primitives';
 import { ParticleCard } from './MagicBento';
+import { useReducedVisualEffects } from '@/lib/visual-effects';
 
 const faqData = [
   {
@@ -39,8 +40,10 @@ const FAQItem = React.memo(function FAQItem({
   onToggle: (idx: number) => void;
 }) {
   const glowColor = GLOW_COLORS[Math.abs(item.question.length) % 3];
+  const reducedEffects = useReducedVisualEffects();
 
   const handleMouseMove = useCallback((e: MouseEvent, rect?: DOMRect, targetEl?: HTMLElement) => {
+    if (reducedEffects) return;
     const target = targetEl ?? (e.currentTarget as HTMLElement | null);
     if (!target) return;
     const r = rect ?? target.getBoundingClientRect();
@@ -49,22 +52,27 @@ const FAQItem = React.memo(function FAQItem({
     target.style.setProperty('--glow-x', `${x}%`);
     target.style.setProperty('--glow-y', `${y}%`);
     target.style.setProperty('--glow-intensity', '1');
-  }, []);
+  }, [reducedEffects]);
 
   const handleMouseLeave = useCallback((e: MouseEvent, targetEl?: HTMLElement) => {
     (targetEl ?? (e.currentTarget as HTMLElement | null))?.style.setProperty('--glow-intensity', '0');
   }, []);
 
   return (
-    <motion.div layout transition={SPRING_LAYOUT} style={{ marginBottom: '15px' }}>
+    <motion.div
+      layout={!reducedEffects}
+      transition={reducedEffects ? undefined : SPRING_LAYOUT}
+      style={{ marginBottom: '15px' }}
+    >
       <ParticleCard
-        enableStars={true}
+        enableStars={!reducedEffects}
         enableSpotlight={false}
-        enableBorderGlow={true}
+        enableBorderGlow={!reducedEffects}
+        disableAnimations={reducedEffects}
         particleCount={8}
         glowColor={glowColor}
-        clickEffect={true}
-        className="magic-bento-card magic-bento-card--border-glow"
+        clickEffect={!reducedEffects}
+        className={`magic-bento-card${reducedEffects ? '' : ' magic-bento-card--border-glow'}`}
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
         tiltMaxAngle={3}

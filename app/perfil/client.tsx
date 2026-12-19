@@ -17,7 +17,7 @@ import { ShieldCheckIcon } from '@animateicons/react/lucide/shield-check-icon';
 import { SlidersHorizontalIcon } from '@animateicons/react/lucide/sliders-horizontal-icon';
 import { SparklesIcon } from '@animateicons/react/lucide/sparkles-icon';
 import { UserRoundIcon } from '@animateicons/react/lucide/user-round-icon';
-import { auth } from '@/lib/firebase';
+import { auth } from '@/lib/firebase-auth';
 import { DEV_USER, isLocalDev, useAuth } from '@/lib/auth-context';
 import {
   createDevProfile,

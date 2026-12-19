@@ -19,7 +19,11 @@ const CONSENT_MAX_AGE_SECONDS = 60 * 60 * 24 * 180; // 180 days
 export const CONSENT_CHANGED_EVENT = 'vitalia:consent-changed';
 export const CONSENT_OPEN_EVENT = 'vitalia:open-cookie-settings';
 
-const OPTIONAL_PREFERENCE_STORAGE_KEYS = ['vitalia-voice', 'vitalia-theme'] as const;
+const OPTIONAL_PREFERENCE_STORAGE_KEYS = [
+  'vitalia-voice',
+  'vitalia-theme',
+  'vitalia-visual-effects',
+] as const;
 
 let cachedRawCookie: string | null | undefined;
 let cachedParsedConsent: ConsentPreferences | null = null;

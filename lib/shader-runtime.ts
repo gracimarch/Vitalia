@@ -51,9 +51,9 @@ export const SHADER_PRIORITY_WEIGHT: Record<ShaderPriority, number> = {
 export const SHADER_GROUP_LIMITS: Record<ShaderGroup, number> = {
   hero: 1,
   pricing: 3,
-  'resource-cards': 6,
+  'resource-cards': 4,
   'page-hero': 1,
-  audio: 4,
+  audio: 2,
   footer: 1,
 };
 
@@ -198,27 +198,17 @@ export class ShaderBudget {
 let capabilityCache: ShaderCapability | null = null;
 let sharedBudget: ShaderBudget | null = null;
 
-function detectWebGL(): boolean {
-  if (typeof document === 'undefined') return false;
-  try {
-    const canvas = document.createElement('canvas');
-    const gl =
-      canvas.getContext('webgl2') ||
-      canvas.getContext('webgl') ||
-      canvas.getContext('experimental-webgl');
-    if (!gl) return false;
-    (gl as WebGLRenderingContext)
-      .getExtension('WEBGL_lose_context')
-      ?.loseContext();
-    return true;
-  } catch {
-    return false;
-  }
+function hasWebGLInterface(): boolean {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return false;
+  return (
+    typeof window.WebGL2RenderingContext !== 'undefined' ||
+    typeof window.WebGLRenderingContext !== 'undefined'
+  );
 }
 
 /**
- * Detects a conservative shader budget. The result is cached for the lifetime
- * of the page because GPU/context limits do not change while it is open.
+ * Detects a conservative shader budget without allocating a throwaway WebGL
+ * context on startup.
  */
 export function detectShaderCapability(): ShaderCapability {
   if (capabilityCache) return capabilityCache;
@@ -248,7 +238,7 @@ export function detectShaderCapability(): ShaderCapability {
       : window.innerWidth <= 768;
   const cores = nav.hardwareConcurrency ?? 8;
   const memory = nav.deviceMemory ?? 8;
-  const supported = detectWebGL();
+  const supported = hasWebGLInterface();
 
   let tier: ShaderTier = 'high';
   if (!supported) {
@@ -259,8 +249,10 @@ export function detectShaderCapability(): ShaderCapability {
     tier = 'medium';
   }
 
+  // Keep per-tab WebGL contexts conservative so multiple open tabs + navigation
+  // transitions stay well below Chromium's process-wide context cap (~16).
   const maxContexts =
-    tier === 'none' ? 0 : tier === 'low' ? 3 : tier === 'medium' ? 6 : 8;
+    tier === 'none' ? 0 : tier === 'low' ? 2 : tier === 'medium' ? 4 : 5;
   const maxDpr = tier === 'low' ? 1 : tier === 'medium' ? 1.5 : 2;
 
   capabilityCache = { supported, tier, maxContexts, maxDpr, mobile };

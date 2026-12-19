@@ -1,5 +1,3 @@
-import { GLSL_COMMON } from './common.glsl';
-
 /**
  * Preset 4: Liquid Ribbons
  * Sculptural fanning bundle of 6 palm-like curved ribs arching from
@@ -13,8 +11,7 @@ import { GLSL_COMMON } from './common.glsl';
  * - Soft orange (brand):    #F4A261
  * - Deep plum (shadow):     #693A87
  */
-export const LIQUID_RIBBONS_FRAGMENT = /* glsl */ `
-${GLSL_COMMON}
+export const LIQUID_RIBBONS_BODY = /* glsl */ `
 
 uniform float uTime;
 uniform vec2 uResolution;
@@ -98,7 +95,7 @@ void main() {
 
   vec2 warpVec;
   // Slow-moving domain warp so the mist/ribbons breathe organically
-  warpedFbm(sp * 1.0 + vec2(-0.8, 0.45) + vec2(t * 0.28, -t * 0.20), t * 0.9, warpVec);
+  warpField(sp * 1.0 + vec2(-0.8, 0.45) + vec2(t * 0.28, -t * 0.20), t * 0.9, warpVec);
   vec2 wp = sp + warpVec * (0.095 * uIntensity);
 
   // Palette mapping (reduced, 5 colors) with safe fallback to Vitalia token defaults.

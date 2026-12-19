@@ -1,7 +1,7 @@
 'use client';
 
 import { GoogleAuthProvider, signInWithPopup, type User } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
+import { auth } from '@/lib/firebase-auth';
 import { resolveUserProfileExists } from '@/lib/auth-context';
 import { Button } from '@/components/ui/Button';
 

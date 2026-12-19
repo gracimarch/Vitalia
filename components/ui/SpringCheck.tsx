@@ -184,7 +184,11 @@ export function SpringRadioIndicator({
   const reduce = useReducedMotion();
   const t = useMotionValue(checked ? 1 : 0);
   const boxRef = useRef<HTMLSpanElement>(null);
-  const fillRef = useRef<HTMLSpanElement>(null);
+  const ring = boxSize >= 24 ? 2 : 1.5;
+  const half = boxSize / 2;
+  const ringRadius = half - ring / 2;
+  const dotRadius = Number((boxSize * 0.24).toFixed(2));
+  const fillRef = useRef<SVGCircleElement>(null);
 
   const write = (value: number) => {
     const v = clamp01(value);
@@ -209,9 +213,6 @@ export function SpringRadioIndicator({
     return () => controls.stop();
   }, [checked, reduce, bounce, t]);
 
-  const ring = boxSize >= 24 ? 2 : 1.5;
-  const innerSize = Math.round(boxSize * 0.44);
-
   return (
     <span
       className={`spring-radio-indicator${className ? ` ${className}` : ''}`}
@@ -224,12 +225,31 @@ export function SpringRadioIndicator({
       } as React.CSSProperties}
     >
       <span ref={boxRef} className="spring-radio__box">
-        <span className="spring-radio__ring" aria-hidden="true" />
-        <span
-          ref={fillRef}
-          className="spring-radio__dot"
-          style={{ width: innerSize, height: innerSize, transform: `scale(${clamp01(t.get())})` }}
-        />
+        <svg
+          className="spring-radio__svg"
+          width={boxSize}
+          height={boxSize}
+          viewBox={`0 0 ${boxSize} ${boxSize}`}
+          aria-hidden="true"
+        >
+          <circle
+            className="spring-radio__ring"
+            cx={half}
+            cy={half}
+            r={ringRadius}
+          />
+          <circle
+            ref={fillRef}
+            className="spring-radio__dot"
+            cx={half}
+            cy={half}
+            r={dotRadius}
+            style={{
+              transformOrigin: `${half}px ${half}px`,
+              transform: `scale(${clamp01(t.get())})`,
+            }}
+          />
+        </svg>
       </span>
     </span>
   );
