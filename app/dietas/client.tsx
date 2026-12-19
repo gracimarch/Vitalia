@@ -25,7 +25,7 @@ interface Props {
 
 const NUTRITION_ACCENT = "#B84C32"; // --accent-nutrition (deep, AA on white)
 const FALLBACK_IMG =
-  "https://images.unsplash.com/photo-1490645935967-10de6ba17061?q=80&w=600&auto=format&fit=crop";
+  "https://d3p3fw3rutb1if.cloudfront.net/photos/21959b22-63f4-4557-add8-55eb1586a369";
 
 function formatDietType(type: string): string {
   const raw = type.includes(":")

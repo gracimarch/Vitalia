@@ -26,6 +26,7 @@ import { SunIcon } from '@animateicons/react/lucide/sun-icon';
 import { UtensilsIcon } from '@animateicons/react/lucide/utensils-icon';
 import { XIcon } from '@animateicons/react/lucide/x-icon';
 import BackPill from '@/components/ui/BackPill';
+import Pill, { type PillVariant } from '@/components/ui/Pill';
 import DietCalendar, { SavedSchedule } from './DietCalendar';
 import { normalizeImg } from '@/lib/content-helpers';
 
@@ -105,6 +106,14 @@ function getMealMomentKey(mealName: string) {
   if (l.includes('snack') || l.includes('merienda')) return 'snack';
   if (l.includes('cena')) return 'cena';
   return 'default';
+}
+
+function getMealMomentVariant(mealName: string): PillVariant {
+  const key = getMealMomentKey(mealName);
+  if (key === 'desayuno') return 'orange';
+  if (key === 'almuerzo') return 'turquoise';
+  if (key === 'snack') return 'blue';
+  return 'violet';
 }
 
 function getMealTimeLabel(label: string) {
@@ -293,6 +302,11 @@ export default function DietaViewer({ dieta, globalRecipes }: DietaViewerProps) 
     return stage.name;
   };
 
+  const checkedCount = useMemo(
+    () => Object.values(checkedIngredients).filter(Boolean).length,
+    [checkedIngredients]
+  );
+
   const toggleIngredient = (idx: number) => {
     setCheckedIngredients((prev) => ({ ...prev, [idx]: !prev[idx] }));
   };
@@ -355,139 +369,131 @@ export default function DietaViewer({ dieta, globalRecipes }: DietaViewerProps) 
 
   return (
     <div className="diet-shell">
-      {/* TOP BAR */}
-      <header className="diet-topbar">
-        <BackPill fallbackHref="/dietas" inline label="Planes" ariaLabel="Volver a planes de nutrición" />
+      <BackPill fallbackHref="/dietas" />
 
-        <div className="diet-topbar__actions">
-          {hasVariations && (
-            <div className="diet-popover-anchor" ref={filterWrapRef}>
+      {/* HERO SECTION (structured like routine's first screen) */}
+      <header className="diet-hero">
+        <div className="diet-hero__header">
+          <div className="diet-hero__meta">
+            {dieta.type && (
+              <Pill variant="article">{formatDietType(dieta.type)}</Pill>
+            )}
+            {dieta.duration && (
+              <Pill variant="article" icon={<ClockIcon size={14} aria-hidden />}>
+                {dieta.duration}
+              </Pill>
+            )}
+            {stageCountLabel && (
+              <Pill variant="article" icon={<UtensilsIcon size={14} aria-hidden />}>
+                {stageCountLabel}
+              </Pill>
+            )}
+          </div>
+
+          <h1 className="diet-hero__title">{dieta.title}</h1>
+
+          <div className="diet-hero__actions">
+            <div className="diet-popover-anchor" ref={calendarWrapRef}>
               <button
                 type="button"
-                className={`diet-action-pill ${filterOpen ? 'is-open' : ''}`}
-                aria-expanded={filterOpen}
+                className={`diet-action-pill diet-action-pill--primary ${scheduledBadge ? 'is-scheduled' : ''} ${calendarOpen ? 'is-open' : ''}`}
+                aria-expanded={calendarOpen}
                 onClick={() => {
-                  setCalendarOpen(false);
-                  setFilterOpen((o) => !o);
+                  setFilterOpen(false);
+                  setCalendarOpen((o) => !o);
                 }}
               >
-                <SlidersHorizontalIcon size={15} aria-hidden />
-                <span>Adaptar</span>
+                <CalendarIcon size={15} aria-hidden />
+                <span>{scheduledBadge ? `Programado · ${scheduledBadge}` : 'Programar plan'}</span>
               </button>
 
               <AnimatePresence>
-                {filterOpen && (
+                {calendarOpen && (
                   <motion.div
-                    className="diet-popover diet-popover--adapt"
+                    className="diet-popover diet-popover--calendar"
                     initial={reduce ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.98 }}
                     animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
                     exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.98, transition: FADE_EXIT }}
                     transition={reduce ? { duration: 0 } : SPRING_POPOVER}
                   >
-                    <div className="diet-popover__head">
-                      <span>Opciones para adaptar este plan</span>
-                      <button
-                        type="button"
-                        className="diet-popover__close"
-                        onClick={() => setFilterOpen(false)}
-                        aria-label="Cerrar opciones"
-                      >
-                        <XIcon size={15} aria-hidden />
-                      </button>
-                    </div>
-                    <div className="diet-variations-list">
-                      {dieta.variations!.map((v, i) => (
-                        <div key={i} className="diet-variation-item">
-                          <strong>{v.type}</strong>
-                          <p>{v.description}</p>
-                        </div>
-                      ))}
-                    </div>
+                    <DietCalendar
+                      slug={dieta.slug}
+                      mode={calendarMode}
+                      onScheduleChange={setSavedSchedule}
+                    />
                   </motion.div>
                 )}
               </AnimatePresence>
             </div>
-          )}
 
-          <div className="diet-popover-anchor" ref={calendarWrapRef}>
-            <button
-              type="button"
-              className={`diet-action-pill diet-action-pill--primary ${scheduledBadge ? 'is-scheduled' : ''} ${calendarOpen ? 'is-open' : ''}`}
-              aria-expanded={calendarOpen}
-              onClick={() => {
-                setFilterOpen(false);
-                setCalendarOpen((o) => !o);
-              }}
-            >
-              <CalendarIcon size={15} aria-hidden />
-              <span>{scheduledBadge ? `Programado · ${scheduledBadge}` : 'Programar'}</span>
-            </button>
-
-            <AnimatePresence>
-              {calendarOpen && (
-                <motion.div
-                  className="diet-popover diet-popover--calendar"
-                  initial={reduce ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.98 }}
-                  animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
-                  exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.98, transition: FADE_EXIT }}
-                  transition={reduce ? { duration: 0 } : SPRING_POPOVER}
+            {hasVariations && (
+              <div className="diet-popover-anchor" ref={filterWrapRef}>
+                <button
+                  type="button"
+                  className={`diet-action-pill ${filterOpen ? 'is-open' : ''}`}
+                  aria-expanded={filterOpen}
+                  onClick={() => {
+                    setCalendarOpen(false);
+                    setFilterOpen((o) => !o);
+                  }}
                 >
-                  <DietCalendar
-                    slug={dieta.slug}
-                    mode={calendarMode}
-                    onScheduleChange={setSavedSchedule}
-                  />
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-        </div>
-      </header>
+                  <SlidersHorizontalIcon size={15} aria-hidden />
+                  <span>Adaptar plan</span>
+                </button>
 
-      {/* PLAN HEADER CARD */}
-      <section className="diet-header-card">
-        <div className="diet-header-card__main">
-          <div className="diet-header-card__thumb">
-            <img src={heroThumbUrl} alt={dieta.title} />
-          </div>
-          <div className="diet-header-card__info">
-            <h1 className="diet-header-card__title">{dieta.title}</h1>
-            <div className="diet-header-card__meta">
-              {dieta.duration && (
-                <span className="diet-meta-pill diet-meta-pill--accent">
-                  <ClockIcon size={13} aria-hidden />
-                  <span>{dieta.duration}</span>
-                </span>
-              )}
-              {stageCountLabel && (
-                <span className="diet-meta-pill">
-                  <UtensilsIcon size={13} aria-hidden />
-                  <span>{stageCountLabel}</span>
-                </span>
-              )}
-              {dieta.type && (
-                <span className="diet-meta-text">{formatDietType(dieta.type)}</span>
-              )}
-            </div>
-          </div>
-        </div>
+                <AnimatePresence>
+                  {filterOpen && (
+                    <motion.div
+                      className="diet-popover diet-popover--adapt"
+                      initial={reduce ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.98 }}
+                      animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+                      exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.98, transition: FADE_EXIT }}
+                      transition={reduce ? { duration: 0 } : SPRING_POPOVER}
+                    >
+                      <div className="diet-popover__head">
+                        <span>Opciones para adaptar este plan</span>
+                        <button
+                          type="button"
+                          className="diet-popover__close"
+                          onClick={() => setFilterOpen(false)}
+                          aria-label="Cerrar opciones"
+                        >
+                          <XIcon size={15} aria-hidden />
+                        </button>
+                      </div>
+                      <div className="diet-variations-list">
+                        {dieta.variations!.map((v, i) => (
+                          <div key={i} className="diet-variation-item">
+                            <strong>{v.type}</strong>
+                            <p>{v.description}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            )}
 
-        {dieta.introduction && (
-          <div className="diet-header-card__intro-wrap">
-            <button
-              type="button"
-              className="diet-intro-toggle"
-              aria-expanded={introOpen}
-              onClick={() => setIntroOpen((o) => !o)}
-            >
-              <InfoIcon size={14} aria-hidden />
-              <span>{introOpen ? 'Ocultar descripción' : 'Sobre este plan'}</span>
-              <ChevronDownIcon
-                size={14}
-                aria-hidden
-                className={`diet-intro-toggle__chev ${introOpen ? 'is-open' : ''}`}
-              />
-            </button>
+            {dieta.introduction && (
+              <button
+                type="button"
+                className={`diet-intro-toggle ${introOpen ? 'is-open' : ''}`}
+                aria-expanded={introOpen}
+                onClick={() => setIntroOpen((o) => !o)}
+              >
+                <InfoIcon size={14} aria-hidden />
+                <span>{introOpen ? 'Ocultar guía' : 'Sobre este plan'}</span>
+                <ChevronDownIcon
+                  size={14}
+                  aria-hidden
+                  className={`diet-intro-toggle__chev ${introOpen ? 'is-open' : ''}`}
+                />
+              </button>
+            )}
+          </div>
+
+          {dieta.introduction && (
             <AnimatePresence initial={false}>
               {introOpen && (
                 <motion.div
@@ -504,9 +510,23 @@ export default function DietaViewer({ dieta, globalRecipes }: DietaViewerProps) 
                 </motion.div>
               )}
             </AnimatePresence>
-          </div>
-        )}
-      </section>
+          )}
+        </div>
+
+        <figure className="diet-hero__media">
+          <img
+            src={heroThumbUrl}
+            alt={dieta.title}
+            className="diet-hero__img"
+            onError={(e) => {
+              const img = e.currentTarget;
+              if (img.src !== FOOD_FALLBACK_IMG) {
+                img.src = FOOD_FALLBACK_IMG;
+              }
+            }}
+          />
+        </figure>
+      </header>
 
       {/* SEGMENTED TABS */}
       <nav className="diet-segmented" role="tablist" aria-label="Secciones del plan">
@@ -585,16 +605,18 @@ export default function DietaViewer({ dieta, globalRecipes }: DietaViewerProps) 
                   {renderMealsAsSections ? (
                     activeStage.meals?.map((meal, mealIdx) => {
                       const label = meal.type || meal.name || `Comida ${mealIdx + 1}`;
-                      const momentKey = getMealMomentKey(label);
                       const timeHint = getMealTimeLabel(label);
 
                       return (
                         <div key={mealIdx} className="diet-moment">
                           <div className="diet-moment__head">
-                            <span className={`diet-moment__badge diet-moment__badge--${momentKey}`}>
-                              <MealMomentIcon mealName={label} />
-                              <span>{label}</span>
-                            </span>
+                            <Pill
+                              variant={getMealMomentVariant(label)}
+                              size="sm"
+                              icon={<MealMomentIcon mealName={label} />}
+                            >
+                              {label}
+                            </Pill>
                             {timeHint && <span className="diet-moment__time">{timeHint}</span>}
                           </div>
                           <div className="diet-moment__list">
@@ -608,12 +630,13 @@ export default function DietaViewer({ dieta, globalRecipes }: DietaViewerProps) 
                   ) : (
                     <div className="diet-moment">
                       <div className="diet-moment__head">
-                        <span
-                          className={`diet-moment__badge diet-moment__badge--${getMealMomentKey(activeStage.name)}`}
+                        <Pill
+                          variant={getMealMomentVariant(activeStage.name)}
+                          size="sm"
+                          icon={<MealMomentIcon mealName={activeStage.name} />}
                         >
-                          <MealMomentIcon mealName={activeStage.name} />
-                          <span>{activeStage.name}</span>
-                        </span>
+                          {activeStage.name}
+                        </Pill>
                         {getMealTimeLabel(activeStage.name) && (
                           <span className="diet-moment__time">
                             {getMealTimeLabel(activeStage.name)}
@@ -746,22 +769,50 @@ export default function DietaViewer({ dieta, globalRecipes }: DietaViewerProps) 
                 </div>
 
                 <div className="diet-sheet__content">
-                  <h2 className="diet-sheet__title">
-                    {selectedRecipe.name || selectedRecipe.title}
-                  </h2>
+                  <div className="diet-sheet__header">
+                    <h2 className="diet-sheet__title">
+                      {selectedRecipe.name || selectedRecipe.title}
+                    </h2>
 
-                  {getRecipeTime(selectedRecipe) && (
-                    <div className="diet-sheet__time">
-                      <ClockIcon size={14} aria-hidden />
-                      <span>{getRecipeTime(selectedRecipe)}</span>
+                    <div className="diet-sheet__badges">
+                      {getRecipeTime(selectedRecipe) && (
+                        <Pill variant="article" icon={<ClockIcon size={14} aria-hidden />}>
+                          {getRecipeTime(selectedRecipe)}
+                        </Pill>
+                      )}
+                      {selectedRecipe.ingredients && selectedRecipe.ingredients.length > 0 && (
+                        <Pill variant="article" icon={<UtensilsIcon size={14} aria-hidden />}>
+                          {selectedRecipe.ingredients.length} ingredientes
+                        </Pill>
+                      )}
+                      {selectedRecipe.recipe && selectedRecipe.recipe.length > 0 && (
+                        <Pill variant="article">
+                          {selectedRecipe.recipe.length} pasos
+                        </Pill>
+                      )}
                     </div>
-                  )}
+                  </div>
 
                   {selectedRecipe.ingredients && selectedRecipe.ingredients.length > 0 && (
                     <div className="diet-sheet__block">
                       <div className="diet-sheet__block-head">
                         <h3>Ingredientes</h3>
-                        <span className="diet-sheet__hint">Toca para marcar</span>
+                        <div className="diet-sheet__block-actions">
+                          <span className="diet-sheet__progress">
+                            {checkedCount > 0
+                              ? `${checkedCount} de ${selectedRecipe.ingredients.length} listos`
+                              : 'Toca para marcar'}
+                          </span>
+                          {checkedCount > 0 && (
+                            <button
+                              type="button"
+                              className="diet-sheet__reset"
+                              onClick={() => setCheckedIngredients({})}
+                            >
+                              Reiniciar
+                            </button>
+                          )}
+                        </div>
                       </div>
                       <ul className="diet-ingredients">
                         {selectedRecipe.ingredients.map((ing, i) => {
@@ -792,13 +843,16 @@ export default function DietaViewer({ dieta, globalRecipes }: DietaViewerProps) 
                     </div>
                     <div className="diet-instructions">
                       {selectedRecipe.recipe ? (
-                        <ol>
+                        <ol className="diet-steps">
                           {selectedRecipe.recipe.map((step, i) => (
-                            <li key={i}>{step}</li>
+                            <li key={i} className="diet-step">
+                              <span className="diet-step__num" aria-hidden>{i + 1}</span>
+                              <span className="diet-step__text">{step}</span>
+                            </li>
                           ))}
                         </ol>
                       ) : selectedRecipe.instructions ? (
-                        <div dangerouslySetInnerHTML={{ __html: selectedRecipe.instructions }} />
+                        <div className="diet-instructions__prose" dangerouslySetInnerHTML={{ __html: selectedRecipe.instructions }} />
                       ) : (
                         <p>Instrucciones no disponibles.</p>
                       )}

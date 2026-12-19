@@ -950,7 +950,7 @@
                 }
             },
             "variants": [],
-            "url": "https://d3p3fw3rutb1if.cloudfront.net/photos/21959b22-63f4-4557-add8-55eb1586a369"
+            "url": "https://d3p3fw3rutb1if.cloudfront.net/photos/89816515-1b41-41b7-88fa-37758e29a41c"
         },
         {
             "id": "pasta_salsa_vegetales",
@@ -1078,7 +1078,7 @@
             "adaptable": false,
             "adaptations": {},
             "variants": [],
-            "url": "https://d3p3fw3rutb1if.cloudfront.net/photos/21959b22-63f4-4557-add8-55eb1586a369"
+            "url": "https://d3p3fw3rutb1if.cloudfront.net/photos/548d78bc-ddf2-4307-96e8-bac13e177829"
         },
         {
             "id": "wrap_pollo_verduras",
@@ -1128,7 +1128,7 @@
                 }
             },
             "variants": [],
-            "url": "https://d3p3fw3rutb1if.cloudfront.net/photos/21959b22-63f4-4557-add8-55eb1586a369"
+            "url": "https://d3p3fw3rutb1if.cloudfront.net/photos/1ff8a92a-4dfd-4feb-ac3f-cd622cef4eb2"
         },
         {
             "id": "sopa_verduras_proteina",
@@ -1292,7 +1292,7 @@
             "adaptable": false,
             "adaptations": {},
             "variants": [],
-            "url": "https://d3p3fw3rutb1if.cloudfront.net/photos/21959b22-63f4-4557-add8-55eb1586a369"
+            "url": "https://d3p3fw3rutb1if.cloudfront.net/photos/cca0de4f-4353-491a-90f9-244cb0366e94"
         },
         {
             "id": "milanesas_horno",
@@ -1371,8 +1371,8 @@
             "url": "https://d3p3fw3rutb1if.cloudfront.net/photos/58f25690-ea06-4020-b0e1-8f034ea51904"
         },
         {
-            "id": "yogur_con_semillas",
-            "name": "Yogur con semillas",
+            "id": "yogur_semillas_banana",
+            "name": "Yogur con semillas y banana",
             "type": "simple",
             "meal_time": [
                 "snack",
@@ -1390,10 +1390,11 @@
             },
             "ingredients": [
                 "yogur",
-                "semillas mezcladas"
+                "semillas mezcladas",
+                "1 banana en rodajas"
             ],
             "recipe": [
-                "Servir 1 pote de yogur natural (200 g) en un bowl y espolvorear 1 cucharada de semillas mixtas (chía, lino, girasol). Mezclar y consumir."
+                "Servir 1 pote de yogur natural (200 g) en un bowl y espolvorear 1 cucharada de semillas mixtas (chía, lino, girasol). Agregar la banana en rodajas, mezclar y consumir."
             ],
             "adaptable": true,
             "adaptations": {
@@ -1404,7 +1405,7 @@
                 }
             },
             "variants": [],
-            "url": "https://d3p3fw3rutb1if.cloudfront.net/photos/21959b22-63f4-4557-add8-55eb1586a369"
+            "url": "https://d3p3fw3rutb1if.cloudfront.net/photos/eb17650d-928d-425c-9344-60eb6e5b95e9"
         },
         {
             "id": "punado_frutos_secos",
@@ -1507,7 +1508,7 @@
                 }
             },
             "variants": [],
-            "url": "https://d3p3fw3rutb1if.cloudfront.net/photos/21959b22-63f4-4557-add8-55eb1586a369"
+            "url": "https://d3p3fw3rutb1if.cloudfront.net/photos/993edb47-96d2-46f1-b48e-f73d825f32d9"
         },
         {
             "id": "barrita_avena_casera",
@@ -1697,7 +1698,7 @@
             "adaptable": false,
             "adaptations": {},
             "variants": [],
-            "url": "https://d3p3fw3rutb1if.cloudfront.net/photos/21959b22-63f4-4557-add8-55eb1586a369"
+            "url": "https://d3p3fw3rutb1if.cloudfront.net/photos/1f69d799-003c-4c1b-9efd-3e917b278bcd"
         },
         {
             "id": "ensalada_liviana_proteina",
@@ -1780,7 +1781,7 @@
             "adaptable": false,
             "adaptations": {},
             "variants": [],
-            "url": "https://d3p3fw3rutb1if.cloudfront.net/photos/21959b22-63f4-4557-add8-55eb1586a369"
+            "url": "https://d3p3fw3rutb1if.cloudfront.net/photos/89fcd0c0-dabd-4dc2-8652-d7ddc5d33487"
         },
         {
             "id": "tortilla_papa_verduras",
@@ -2053,7 +2054,7 @@
             "adaptable": false,
             "adaptations": {},
             "variants": [],
-            "url": "https://d3p3fw3rutb1if.cloudfront.net/photos/21959b22-63f4-4557-add8-55eb1586a369"
+            "url": "https://d3p3fw3rutb1if.cloudfront.net/photos/7c15e0b7-0fee-4120-ba1b-ec4b3941e56d"
         },
         {
             "id": "smoothie_frutas_mixtas",
@@ -2125,7 +2126,7 @@
             "adaptable": false,
             "adaptations": {},
             "variants": [],
-            "url": "https://d3p3fw3rutb1if.cloudfront.net/photos/21959b22-63f4-4557-add8-55eb1586a369"
+            "url": "https://d3p3fw3rutb1if.cloudfront.net/photos/76ee7482-7351-4fbb-89b7-2d17c8be252c"
         },
         {
             "id": "cafe_solo",
@@ -2155,7 +2156,7 @@
             "adaptable": false,
             "adaptations": {},
             "variants": [],
-            "url": "https://d3p3fw3rutb1if.cloudfront.net/photos/21959b22-63f4-4557-add8-55eb1586a369"
+            "url": "https://d3p3fw3rutb1if.cloudfront.net/photos/2d76c795-6493-4ee7-9333-a501b5a990eb"
         }
     ]
 }

@@ -5,6 +5,13 @@ import './Pill.css';
 
 export type PillSize = 'sm' | 'md';
 export type PillIconPosition = 'left' | 'right';
+export type PillVariant =
+  | 'default'
+  | 'article'
+  | 'violet'
+  | 'blue'
+  | 'turquoise'
+  | 'orange';
 
 export interface PillProps {
   /** Pill label / content. */
@@ -15,28 +22,29 @@ export interface PillProps {
   iconPosition?: PillIconPosition;
   /** Padding / font-size scale (default: `'md'`). */
   size?: PillSize;
+  /** Visual variant using Vitalia design tokens (default: `'default'`). */
+  variant?: PillVariant;
   /** Extra CSS classes (e.g. for absolute positioning). */
   className?: string;
 }
 
 /**
- * Small rounded "statement" pill atom — solid dark teal background, white
- * text/icon, subtle light border and shadow.
- *
- * - Text-only: omit `icon`.
- * - Left icon: `iconPosition="left"` (default).
- * - Right icon: `iconPosition="right"`.
+ * Reusable pill atom supporting the default statement pill, the subtle
+ * article/routine badge style (`article`), and design-token color variants
+ * (`violet`, `blue`, `turquoise`, `orange`).
  */
 export function Pill({
   children,
   icon,
   iconPosition = 'left',
   size = 'md',
+  variant = 'default',
   className,
 }: PillProps) {
   const classes = [
     'ui-atom-pill',
     `ui-atom-pill--${size}`,
+    variant !== 'default' ? `ui-atom-pill--${variant}` : '',
     icon ? `ui-atom-pill--icon-${iconPosition}` : '',
     className ?? '',
   ]

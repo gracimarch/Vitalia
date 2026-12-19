@@ -10,6 +10,7 @@ const meta: Meta<typeof Button> = {
   args: {
     children: 'Guardar cambios',
     variant: 'primary',
+    tone: 'violet',
     size: 'md',
     shape: 'pill',
     fullWidth: false,
@@ -23,9 +24,22 @@ const meta: Meta<typeof Button> = {
       options: ['primary', 'gradient', 'secondary', 'soft', 'ghost', 'danger'],
       description: 'Visual hierarchy variant',
     },
+    tone: {
+      control: 'select',
+      options: [
+        'violet',
+        'turquoise',
+        'orange',
+        'white',
+        'black',
+        'violet-orange',
+        'violet-turquoise',
+      ],
+      description: 'Gradient color tone (used when variant="gradient")',
+    },
     size: {
       control: 'inline-radio',
-      options: ['sm', 'md', 'lg'],
+      options: ['xs', 'sm', 'md', 'lg'],
     },
     shape: {
       control: 'inline-radio',
@@ -115,6 +129,48 @@ export const AsLink: Story = {
       </>
     ),
   },
+};
+
+export const GradientTones: Story = {
+  render: () => (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.85rem', alignItems: 'center' }}>
+        <Button variant="gradient" tone="violet" size="lg">
+          Violet
+          <ArrowRightIcon size={16} aria-hidden />
+        </Button>
+        <Button variant="gradient" tone="turquoise" size="lg">
+          Turquoise
+          <ArrowRightIcon size={16} aria-hidden />
+        </Button>
+        <Button variant="gradient" tone="orange" size="lg">
+          Orange
+          <ArrowRightIcon size={16} aria-hidden />
+        </Button>
+        <Button variant="gradient" tone="white" size="lg">
+          White
+          <ArrowRightIcon size={16} aria-hidden />
+        </Button>
+        <Button variant="gradient" tone="black" size="lg">
+          Black
+          <ArrowRightIcon size={16} aria-hidden />
+        </Button>
+      </div>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.85rem', alignItems: 'center' }}>
+        <Button variant="gradient" tone="violet-orange" size="lg">
+          Violet + Orange
+          <SparklesIcon size={16} aria-hidden />
+        </Button>
+        <Button variant="gradient" tone="violet-turquoise" size="lg">
+          Violet + Turquoise
+          <SparklesIcon size={16} aria-hidden />
+        </Button>
+        <Button variant="gradient" tone="violet-turquoise" size="lg" loading loadingText="Cargando…">
+          Loading
+        </Button>
+      </div>
+    </div>
+  ),
 };
 
 export const AllVariantsMatrix: Story = {
