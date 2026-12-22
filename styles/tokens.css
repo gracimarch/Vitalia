@@ -111,6 +111,16 @@
   --glass-chip-bg: rgba(255, 255, 255, 0.82);
   --glass-bar-bg: rgba(255, 255, 255, 0.86);
 
+  /* ── Layout & Container Geometry (shared with global Header) ── */
+  --header-height: 72px;
+  --main-offset: 64px;
+  --page-max-width: 1200px;
+  --page-gutter: clamp(1.5rem, 5vw, 2.5rem);
+  --back-pill-top: calc(var(--header-height) + 12px);
+  --back-pill-height: 42px;
+  --resource-header-gap: calc(12px + var(--back-pill-height) + 16px);
+  --resource-section-gap: clamp(24px, 3vw, 36px);
+
   /* ── Spacing scale ── */
   --space-1: 4px;
   --space-2: 8px;

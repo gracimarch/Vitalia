@@ -10,6 +10,8 @@ import { ClockIcon } from '@animateicons/react/lucide/clock-icon';
 import { HeartIcon } from '@animateicons/react/lucide/heart-icon';
 import { ChevronDownIcon } from '@animateicons/react/lucide/chevron-down-icon';
 import { ListIcon } from '@animateicons/react/lucide/list-icon';
+import ResourceHero from '@/components/ui/ResourceHero';
+import Pill from '@/components/ui/Pill';
 import './article.css';
 
 /* ── Types ──────────────────────────────────────────────────── */
@@ -213,38 +215,34 @@ export default function ArticleClient({ article }: { article: Article }) {
 
       <div className="article-page">
 
-        {/* ── Editorial header ───────────────────────────── */}
-        <header className="article-hero">
-          <div className="article-hero-header">
-            <div className="article-hero-meta">
-              <span className="article-cat-badge">
-                {article.category}
-              </span>
-              <span className="article-cat-badge">
-                <ClockIcon size={14} aria-hidden />
+        {/* ── Standardized Resource Hero ─────────────────── */}
+        <ResourceHero
+          layout="stacked"
+          backFallbackHref="/mi-espacio"
+          badges={
+            <>
+              <Pill variant="article">{article.category}</Pill>
+              <Pill variant="article" icon={<ClockIcon size={14} aria-hidden />}>
                 {article.readingTime}
-              </span>
-            </div>
-            <h1 className="article-hero-title">{article.title}</h1>
-          </div>
-
-          <figure className="article-hero-media">
-            {!imgErr ? (
+              </Pill>
+            </>
+          }
+          title={article.title}
+          media={
+            !imgErr ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={normalizeImg(article.image)}
                 alt={article.title}
-                className="article-hero-img"
                 onError={() => setImgErr(true)}
               />
             ) : (
               <div
-                className="article-hero-img article-hero-fallback"
                 style={{ background: `linear-gradient(135deg, ${color}18, ${color}06)` }}
               />
-            )}
-          </figure>
-        </header>
+            )
+          }
+        />
 
         {/* ── Body: content + TOC rail ────────────────────── */}
         <div className="article-body">

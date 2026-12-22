@@ -6,82 +6,16 @@
 
 .diet-page {
   min-height: 100vh;
-  background: var(--wash-organic, var(--bg-main));
+  background: var(--bg-main);
   color: var(--text-primary, #333);
   font-family: var(--font-primary);
-  padding: clamp(92px, 11vw, 128px) clamp(16px, 4vw, 32px) 88px;
 }
 
 .diet-shell {
   width: 100%;
-  max-width: 1060px;
+  max-width: var(--page-max-width, 1200px);
   margin: 0 auto;
-}
-
-/* =====================================================
-   HERO (structured like routine's first screen)
-   ===================================================== */
-.diet-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-  gap: clamp(24px, 4vw, 48px);
-  align-items: center;
-  margin-bottom: clamp(36px, 5vw, 52px);
-}
-
-.diet-hero__header {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  min-width: 0;
-}
-
-.diet-hero__meta {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 16px;
-}
-
-.diet-meta-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 13px;
-  border-radius: var(--radius-pill, 999px);
-  background: var(--surface);
-  border: 1px solid var(--border-subtle);
-  color: var(--purple-ink);
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  box-shadow: 0 1px 2px rgba(26, 18, 38, 0.04);
-}
-
-.diet-meta-pill--vibrant {
-  border-color: transparent;
-  background: linear-gradient(135deg, #c44a2d 0%, #9c2f4b 100%);
-  color: #ffffff;
-  box-shadow: 0 6px 16px -6px rgba(156, 47, 75, 0.45);
-}
-
-.diet-hero__title {
-  font-family: var(--font-secondary);
-  font-size: clamp(2rem, 4.4vw, 3.1rem);
-  font-weight: 700;
-  line-height: 1.08;
-  letter-spacing: -0.028em;
-  color: var(--purple-ink);
-  margin: 0 0 20px;
-  text-wrap: balance;
-}
-
-.diet-hero__actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
+  padding: var(--resource-section-gap, clamp(24px, 3vw, 36px)) var(--page-gutter, clamp(1.5rem, 5vw, 2.5rem)) 64px;
 }
 
 .diet-popover-anchor {
@@ -141,92 +75,6 @@
 
 .diet-action-pill--primary.is-scheduled:hover {
   background: linear-gradient(135deg, #1a8e64 0%, #177882 100%);
-}
-
-.diet-intro-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 42px;
-  padding: 0 14px;
-  border-radius: var(--radius-pill, 999px);
-  background: transparent;
-  border: 1px solid transparent;
-  font-family: var(--font-primary);
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--purple);
-  cursor: pointer;
-  transition: background 0.18s, color 0.18s;
-}
-
-.diet-intro-toggle:hover,
-.diet-intro-toggle.is-open {
-  background: var(--surface-tint);
-  color: var(--purple-dark);
-}
-
-.diet-intro-toggle:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-.diet-intro-toggle__chev {
-  transition: transform 0.2s var(--ease-spring);
-}
-
-.diet-intro-toggle__chev.is-open {
-  transform: rotate(180deg);
-}
-
-.diet-intro-body {
-  overflow: hidden;
-}
-
-.diet-intro-html {
-  margin-top: 16px;
-  padding: 16px 20px;
-  border-radius: var(--radius-lg, 20px);
-  corner-shape: squircle;
-  background: var(--surface);
-  border: 1px solid var(--border-subtle);
-  box-shadow: var(--elevation-1);
-  font-size: 0.94rem;
-  line-height: 1.68;
-  color: var(--text-primary);
-  max-width: 65ch;
-}
-
-.diet-intro-html p {
-  margin: 0;
-}
-
-.diet-intro-html strong {
-  color: var(--purple-ink);
-  font-weight: 600;
-}
-
-.diet-hero__media {
-  margin: 0;
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  max-height: 380px;
-  border-radius: 24px;
-  corner-shape: squircle;
-  overflow: hidden;
-  background: var(--surface-sunken);
-  box-shadow:
-    0 2px 6px rgba(26, 18, 38, 0.05),
-    0 18px 40px -16px rgba(26, 18, 38, 0.16);
-  border: 1px solid var(--border-subtle);
-}
-
-.diet-hero__img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
 
 /* =====================================================
@@ -324,7 +172,7 @@
   border-radius: var(--radius-pill, 999px);
   background: var(--surface-sunken);
   border: 1px solid var(--border-subtle);
-  margin-bottom: 28px;
+  margin-bottom: 18px;
 }
 
 .diet-segmented__btn {
@@ -373,10 +221,10 @@
 .diet-days {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   overflow-x: auto;
-  padding: 2px 2px 8px;
-  margin-bottom: 28px;
+  padding: 2px 2px 4px;
+  margin-bottom: 18px;
   scrollbar-width: none;
 }
 
@@ -427,7 +275,7 @@
 .diet-moments {
   display: flex;
   flex-direction: column;
-  gap: 36px;
+  gap: 24px;
 }
 
 .diet-moment__head {
@@ -435,7 +283,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 14px;
+  margin-bottom: 10px;
 }
 
 .diet-moment__badge {
@@ -482,21 +330,21 @@
 .diet-moment__list {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding-left: 18px;
+  gap: 10px;
+  padding-left: 16px;
   border-left: 2px solid var(--border-subtle);
 }
 
 .meal-row {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 14px;
   width: 100%;
   text-align: left;
-  padding: 16px 20px;
+  padding: 12px 16px;
   background: var(--surface);
   border: 1px solid var(--border-subtle);
-  border-radius: 22px;
+  border-radius: 20px;
   corner-shape: squircle;
   box-shadow: var(--elevation-1);
   cursor: pointer;
@@ -519,10 +367,10 @@
 }
 
 .meal-row__thumb {
-  width: 68px;
-  height: 68px;
+  width: 60px;
+  height: 60px;
   flex-shrink: 0;
-  border-radius: 18px;
+  border-radius: 16px;
   corner-shape: squircle;
   overflow: hidden;
   background: var(--surface-sunken);
@@ -541,7 +389,7 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
 }
 
 .meal-row__title {
@@ -619,7 +467,7 @@
 .diet-recipes-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
+  gap: 14px;
 }
 
 .recipe-tile {
@@ -667,10 +515,10 @@
 }
 
 .recipe-tile__body {
-  padding: 16px 18px 18px;
+  padding: 12px 16px 14px;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 5px;
 }
 
 .recipe-tile__title {
@@ -1139,20 +987,13 @@
 /* =====================================================
    RESPONSIVE & REDUCED MOTION
    ===================================================== */
-@media (max-width: 860px) {
-  .diet-hero {
-    grid-template-columns: 1fr;
-    gap: 24px;
-  }
-}
-
 @media (max-width: 640px) {
-  .diet-page {
-    padding: 84px 14px 64px;
+  .diet-shell {
+    padding-bottom: 48px;
   }
 
-  .diet-hero__media {
-    border-radius: 20px;
+  .diet-moments {
+    gap: 20px;
   }
 
   .diet-moment__list {
@@ -1161,13 +1002,13 @@
   }
 
   .meal-row {
-    padding: 14px 16px;
-    gap: 14px;
+    padding: 11px 13px;
+    gap: 12px;
   }
 
   .meal-row__thumb {
-    width: 60px;
-    height: 60px;
+    width: 56px;
+    height: 56px;
   }
 
   .diet-recipes-grid {
@@ -1205,7 +1046,6 @@
   .meal-row,
   .meal-row__go,
   .recipe-tile,
-  .diet-intro-toggle__chev,
   .diet-sheet__close {
     transition: none;
   }

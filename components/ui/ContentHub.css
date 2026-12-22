@@ -628,3 +628,8 @@
 [data-theme="dark"] .hub-grid--photo .hub-card-badge {
   border-color: var(--border-default);
 }
+
+[data-theme="dark"] .hub-card--routine .hub-card-link:hover {
+  background: var(--purple-dark);
+  color: #ffffff;
+}

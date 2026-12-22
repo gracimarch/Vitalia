@@ -1,0 +1,177 @@
+/* ═══════════════════════════════════════════════════════════════
+   COMPONENT: ResourceHero
+   Standardized hero for all Vitalia resource detail pages
+   (readings, exercise routines, meal plans).
+   Aligns horizontally with .header-inner via --page-max-width &
+   --page-gutter from styles/tokens.css.
+   ═══════════════════════════════════════════════════════════════ */
+
+.resource-hero {
+  position: relative;
+  width: 100%;
+  margin-top: calc(-1 * var(--main-offset, 64px));
+  padding-top: var(--header-height, 72px);
+}
+
+.resource-hero__grid {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Mobile (< 860px): full-bleed image directly below header ── */
+.resource-hero__media {
+  order: -1;
+  margin: 0;
+  width: 100%;
+  min-width: 0;
+}
+
+.resource-hero__media-frame {
+  position: relative;
+  width: 100%;
+  height: clamp(180px, 28vh, 280px);
+  height: clamp(180px, 28svh, 280px);
+  overflow: hidden;
+  border-radius: 0 0 28px 28px;
+  corner-shape: var(--corner-squircle, squircle);
+  background: var(--surface-sunken, #f4f2f8);
+  box-shadow: 0 8px 24px -16px rgba(26, 18, 38, 0.18);
+}
+
+.resource-hero__media-frame > img,
+.resource-hero__media-frame > div {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* Content always sits below the image on mobile */
+.resource-hero__content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 20px var(--page-gutter, clamp(1.5rem, 5vw, 2.5rem)) 0;
+}
+
+.resource-hero__badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.resource-hero__title {
+  margin: 0;
+  font-family: var(--font-secondary);
+  font-size: clamp(1.75rem, 4.8vw, 2.65rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.024em;
+  color: var(--purple-ink, #3a2654);
+  text-wrap: balance;
+}
+
+.resource-hero__description {
+  margin: 12px 0 0;
+  max-width: 56ch;
+  font-size: 0.95rem;
+  font-weight: 400;
+  line-height: 1.62;
+  color: var(--text-muted, #707070);
+}
+
+.resource-hero__description p {
+  margin: 0 0 8px;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+
+.resource-hero__description p:last-child {
+  margin-bottom: 0;
+}
+
+.resource-hero__description strong {
+  color: var(--purple-ink, #3a2654);
+  font-weight: 600;
+}
+
+.resource-hero__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  width: 100%;
+  margin-top: 20px;
+}
+
+/* ── Desktop (>= 860px): balanced two-column hero (split mode) ── */
+@media (min-width: 860px) {
+  .resource-hero:not(.resource-hero--stacked) {
+    max-width: var(--page-max-width, 1200px);
+    margin-inline: auto;
+    padding: calc(var(--header-height, 72px) + var(--resource-header-gap, 70px))
+      var(--page-gutter, clamp(1.5rem, 5vw, 2.5rem))
+      0;
+  }
+
+  .resource-hero:not(.resource-hero--stacked) .resource-hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    column-gap: clamp(32px, 4.5vw, 60px);
+    align-items: center;
+  }
+
+  .resource-hero:not(.resource-hero--stacked) .resource-hero__content {
+    padding: 0;
+  }
+
+  .resource-hero:not(.resource-hero--stacked) .resource-hero__media {
+    order: 0;
+  }
+
+  .resource-hero:not(.resource-hero--stacked) .resource-hero__media-frame {
+    height: auto;
+    aspect-ratio: 4 / 3;
+    max-height: 400px;
+    border-radius: var(--radius-xl, 28px);
+    corner-shape: var(--corner-squircle, squircle);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--elevation-2);
+  }
+
+  .resource-hero--stacked .resource-hero__media-frame {
+    height: clamp(220px, 28vh, 300px);
+    height: clamp(220px, 28svh, 300px);
+    border-radius: 0 0 44px 44px;
+  }
+
+  .resource-hero--stacked .resource-hero__content {
+    width: 100%;
+    max-width: var(--page-max-width, 1200px);
+    margin-inline: auto;
+    padding: var(--resource-section-gap, clamp(24px, 3vw, 36px))
+      var(--page-gutter, clamp(1.5rem, 5vw, 2.5rem))
+      0;
+  }
+
+  .resource-hero--stacked .resource-hero__title {
+    max-width: 24ch;
+  }
+
+  .resource-hero__badges {
+    margin-bottom: 14px;
+  }
+
+  .resource-hero__description {
+    margin-top: 14px;
+  }
+
+  .resource-hero__actions {
+    margin-top: 22px;
+  }
+}

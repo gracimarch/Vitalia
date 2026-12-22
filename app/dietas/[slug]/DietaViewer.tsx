@@ -14,19 +14,17 @@ import {
 import { BookmarkIcon } from '@animateicons/react/lucide/bookmark-icon';
 import { CalendarIcon } from '@animateicons/react/lucide/calendar-icon';
 import { CheckIcon } from '@animateicons/react/lucide/check-icon';
-import { ChevronDownIcon } from '@animateicons/react/lucide/chevron-down-icon';
 import { ChevronRightIcon } from '@animateicons/react/lucide/chevron-right-icon';
 import { ClockIcon } from '@animateicons/react/lucide/clock-icon';
 import { CoffeeIcon } from '@animateicons/react/lucide/coffee-icon';
 import { HeartIcon } from '@animateicons/react/lucide/heart-icon';
-import { InfoIcon } from '@animateicons/react/lucide/info-icon';
 import { MoonIcon } from '@animateicons/react/lucide/moon-icon';
 import { SlidersHorizontalIcon } from '@animateicons/react/lucide/sliders-horizontal-icon';
 import { SunIcon } from '@animateicons/react/lucide/sun-icon';
 import { UtensilsIcon } from '@animateicons/react/lucide/utensils-icon';
 import { XIcon } from '@animateicons/react/lucide/x-icon';
-import BackPill from '@/components/ui/BackPill';
 import Pill, { type PillVariant } from '@/components/ui/Pill';
+import ResourceHero from '@/components/ui/ResourceHero';
 import DietCalendar, { SavedSchedule } from './DietCalendar';
 import { normalizeImg } from '@/lib/content-helpers';
 
@@ -141,7 +139,6 @@ export default function DietaViewer({ dieta, globalRecipes }: DietaViewerProps) 
   const [activeDayIndex, setActiveDayIndex] = useState<number>(0);
   const [selectedRecipe, setSelectedRecipe] = useState<Recipe | null>(null);
   const [checkedIngredients, setCheckedIngredients] = useState<Record<number, boolean>>({});
-  const [introOpen, setIntroOpen] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [savedSchedule, setSavedSchedule] = useState<SavedSchedule | null>(null);
@@ -368,13 +365,12 @@ export default function DietaViewer({ dieta, globalRecipes }: DietaViewerProps) 
   };
 
   return (
-    <div className="diet-shell">
-      <BackPill fallbackHref="/dietas" />
-
-      {/* HERO SECTION (structured like routine's first screen) */}
-      <header className="diet-hero">
-        <div className="diet-hero__header">
-          <div className="diet-hero__meta">
+    <>
+      {/* HERO SECTION (standardized ResourceHero) */}
+      <ResourceHero
+        backFallbackHref="/mi-espacio"
+        badges={
+          <>
             {dieta.type && (
               <Pill variant="article">{formatDietType(dieta.type)}</Pill>
             )}
@@ -388,11 +384,16 @@ export default function DietaViewer({ dieta, globalRecipes }: DietaViewerProps) 
                 {stageCountLabel}
               </Pill>
             )}
-          </div>
-
-          <h1 className="diet-hero__title">{dieta.title}</h1>
-
-          <div className="diet-hero__actions">
+          </>
+        }
+        title={dieta.title}
+        description={
+          dieta.introduction ? (
+            <div dangerouslySetInnerHTML={{ __html: dieta.introduction }} />
+          ) : undefined
+        }
+        actions={
+          <>
             <div className="diet-popover-anchor" ref={calendarWrapRef}>
               <button
                 type="button"
@@ -474,50 +475,12 @@ export default function DietaViewer({ dieta, globalRecipes }: DietaViewerProps) 
                 </AnimatePresence>
               </div>
             )}
-
-            {dieta.introduction && (
-              <button
-                type="button"
-                className={`diet-intro-toggle ${introOpen ? 'is-open' : ''}`}
-                aria-expanded={introOpen}
-                onClick={() => setIntroOpen((o) => !o)}
-              >
-                <InfoIcon size={14} aria-hidden />
-                <span>{introOpen ? 'Ocultar guía' : 'Sobre este plan'}</span>
-                <ChevronDownIcon
-                  size={14}
-                  aria-hidden
-                  className={`diet-intro-toggle__chev ${introOpen ? 'is-open' : ''}`}
-                />
-              </button>
-            )}
-          </div>
-
-          {dieta.introduction && (
-            <AnimatePresence initial={false}>
-              {introOpen && (
-                <motion.div
-                  className="diet-intro-body"
-                  initial={reduce ? { opacity: 0 } : { opacity: 0, height: 0 }}
-                  animate={reduce ? { opacity: 1 } : { opacity: 1, height: 'auto' }}
-                  exit={reduce ? { opacity: 0 } : { opacity: 0, height: 0 }}
-                  transition={reduce ? { duration: 0 } : FADE_FAST}
-                >
-                  <div
-                    className="diet-intro-html"
-                    dangerouslySetInnerHTML={{ __html: dieta.introduction }}
-                  />
-                </motion.div>
-              )}
-            </AnimatePresence>
-          )}
-        </div>
-
-        <figure className="diet-hero__media">
+          </>
+        }
+        media={
           <img
             src={heroThumbUrl}
             alt={dieta.title}
-            className="diet-hero__img"
             onError={(e) => {
               const img = e.currentTarget;
               if (img.src !== FOOD_FALLBACK_IMG) {
@@ -525,9 +488,10 @@ export default function DietaViewer({ dieta, globalRecipes }: DietaViewerProps) 
               }
             }}
           />
-        </figure>
-      </header>
+        }
+      />
 
+      <div className="diet-shell">
       {/* SEGMENTED TABS */}
       <nav className="diet-segmented" role="tablist" aria-label="Secciones del plan">
         <button
@@ -572,7 +536,7 @@ export default function DietaViewer({ dieta, globalRecipes }: DietaViewerProps) 
       </nav>
 
       {/* MAIN CONTENT */}
-      <main className="diet-main">
+      <div className="diet-main">
         <AnimatePresence mode="wait" initial={false}>
           {activeTab === 'plan' ? (
             <motion.section
@@ -720,7 +684,8 @@ export default function DietaViewer({ dieta, globalRecipes }: DietaViewerProps) 
             </motion.section>
           )}
         </AnimatePresence>
-      </main>
+      </div>
+      </div>
 
       {/* RECIPE DETAIL SHEET */}
       <AnimatePresence>
@@ -864,6 +829,6 @@ export default function DietaViewer({ dieta, globalRecipes }: DietaViewerProps) 
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
+    </>
   );
 }

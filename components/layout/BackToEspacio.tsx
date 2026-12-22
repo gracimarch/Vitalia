@@ -3,17 +3,13 @@
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import BackPill from '@/components/ui/BackPill';
-import { getPreviousPath } from '@/lib/navigation-history';
+import { getPreviousPath, isMiEspacioPath } from '@/lib/navigation-history';
 
 const HIDDEN_ON = ['/', '/blog', '/mi-espacio', '/iniciar-sesion', '/crear-cuenta'];
 
-/** Detail routes that already render their own BackPill. */
+/** Detail routes that already render their own BackPill via ResourceHero. */
 function hasLocalBackButton(pathname: string) {
   return /^\/(rutinas|dietas|blog)\/[^/]+\/?$/.test(pathname);
-}
-
-function isMiEspacioPath(path: string) {
-  return path.split('?')[0].replace(/\/$/, '') === '/mi-espacio';
 }
 
 /**

@@ -5,7 +5,8 @@ import { ClockIcon } from '@animateicons/react/lucide/clock-icon';
 import { SignalIcon } from '@animateicons/react/lucide/signal-icon';
 import { TimerIcon } from '@animateicons/react/lucide/timer-icon';
 import AuthGuard from '@/components/auth/AuthGuard';
-import BackPill from '@/components/ui/BackPill';
+import Pill from '@/components/ui/Pill';
+import ResourceHero from '@/components/ui/ResourceHero';
 import rutinaData from '@/public/data/rutina.json';
 import ejerciciosData from '@/public/data/ejercicios.json';
 import { formatRoutineLevel, normalizeImg } from '@/lib/content-helpers';
@@ -73,63 +74,49 @@ export default async function RutinaPage({ params }: Props) {
   return (
     <AuthGuard>
       <div className="routine-page">
+        <ResourceHero
+          backFallbackHref="/mi-espacio"
+          badges={
+            <>
+              <Pill variant="article" icon={<ClockIcon size={14} aria-hidden />}>
+                {totalMin} min
+              </Pill>
+              <Pill variant="article" icon={<SignalIcon size={14} aria-hidden />}>
+                {formatRoutineLevel(rutina.level)}
+              </Pill>
+              <Pill variant="article" icon={<TimerIcon size={14} aria-hidden />}>
+                {totalExercisesCount} ejercicios
+              </Pill>
+            </>
+          }
+          title={displayTitle}
+          description={
+            rutina.introduction ? (
+              <div dangerouslySetInnerHTML={{ __html: rutina.introduction }} />
+            ) : undefined
+          }
+          actions={
+            <RoutinePlayer
+              routine={rutina as unknown as Parameters<typeof RoutinePlayer>[0]['routine']}
+              exerciseDetails={
+                (() => {
+                  const usedIds = new Set(rutina.exercises.map((e) => e.exerciseId));
+                  return ejerciciosData.exercises
+                    .filter((e) => usedIds.has(e.id))
+                    .map((e) => ({
+                      id: e.id,
+                      name: e.name,
+                      desc: e.desc,
+                      media: e.media,
+                    })) as unknown as Parameters<typeof RoutinePlayer>[0]['exerciseDetails'];
+                })()
+              }
+            />
+          }
+          media={<RoutineImage src={imgUrl} alt={displayTitle} className="overview-photo" />}
+        />
+
         <div className="overview-shell">
-          <BackPill fallbackHref="/rutinas" />
-
-          {/* Top Hero Bento */}
-          <header className="overview-hero-grid">
-            <div className="overview-hero-main">
-              <div className="overview-badges">
-                <span className="overview-badge">
-                  <ClockIcon size={15} aria-hidden />
-                  <span>{totalMin} min</span>
-                </span>
-                <span className="overview-badge">
-                  <SignalIcon size={15} aria-hidden />
-                  <span>{formatRoutineLevel(rutina.level)}</span>
-                </span>
-                <span className="overview-badge">
-                  <TimerIcon size={15} aria-hidden />
-                  <span>{totalExercisesCount} ejercicios</span>
-                </span>
-              </div>
-
-              <h1 className="overview-title">{displayTitle}</h1>
-
-              {rutina.introduction && (
-                <div
-                  className="overview-description"
-                  dangerouslySetInnerHTML={{ __html: rutina.introduction }}
-                />
-              )}
-
-              <div className="overview-cta-row">
-                <RoutinePlayer
-                  routine={rutina as unknown as Parameters<typeof RoutinePlayer>[0]['routine']}
-                  exerciseDetails={
-                    (() => {
-                      const usedIds = new Set(rutina.exercises.map((e) => e.exerciseId));
-                      return ejerciciosData.exercises
-                        .filter((e) => usedIds.has(e.id))
-                        .map((e) => ({
-                          id: e.id,
-                          name: e.name,
-                          desc: e.desc,
-                          media: e.media,
-                        })) as unknown as Parameters<typeof RoutinePlayer>[0]['exerciseDetails'];
-                    })()
-                  }
-                />
-              </div>
-            </div>
-
-            <div className="overview-hero-media">
-              <div className="overview-photo-frame">
-                <RoutineImage src={imgUrl} alt={displayTitle} className="overview-photo" />
-              </div>
-            </div>
-          </header>
-
           {/* Exercise Grid for quick scan */}
           <section className="overview-exercises" aria-labelledby="overview-exercises-heading">
             <div className="overview-section-head">

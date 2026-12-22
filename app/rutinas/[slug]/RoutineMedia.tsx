@@ -30,15 +30,17 @@ type RoutineVideoPreviewProps = {
 
 export function RoutineVideoPreview({ src, className }: RoutineVideoPreviewProps) {
   const [loaded, setLoaded] = useState(false);
-  const [inView, setInView] = useState(
-    () => typeof IntersectionObserver === 'undefined',
-  );
+  const [inView, setInView] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     if (inView) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      queueMicrotask(() => setInView(true));
+      return;
+    }
     const el = videoRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') return;
+    if (!el) return;
 
     const observer = new IntersectionObserver(
       (entries) => {

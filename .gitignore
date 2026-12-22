@@ -20,12 +20,17 @@ pnpm-debug.log*
 # ── Editores & Herramientas ─────────────────────────
 .vscode/
 .idea/
+.cursor/
+.agent/
+.agents/
+.impeccable/
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
 AGENTS.md
+PRODUCT.md
 
 # ── Misc & Logs ─────────────────────────────────────
 *.tmp

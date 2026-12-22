@@ -42,3 +42,8 @@ export function getPreviousPath(): string | null {
     return null;
   }
 }
+
+export function isMiEspacioPath(path: string | null): boolean {
+  if (!path) return false;
+  return path.split('?')[0].replace(/\/$/, '') === '/mi-espacio';
+}

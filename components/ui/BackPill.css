@@ -5,14 +5,14 @@
 
 .back-pill {
   position: fixed;
-  top: 84px;
+  top: var(--back-pill-top, calc(var(--header-height, 72px) + 12px));
   left: clamp(16px, 3vw, 28px);
   z-index: 60;
 
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  min-height: 42px;
+  min-height: var(--back-pill-height, 42px);
   padding: 0.5rem 1.05rem 0.5rem 0.85rem;
 
   border: 1px solid transparent;
@@ -80,7 +80,8 @@
 
 @media (max-width: 640px) {
   .back-pill {
-    top: 76px;
+    top: calc(var(--header-height, 72px) + 12px);
+    left: 16px;
     min-height: 38px;
     padding: 0.42rem 0.9rem 0.42rem 0.72rem;
     font-size: 0.78rem;

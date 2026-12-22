@@ -11,12 +11,12 @@
 }
 
 main {
-  padding-top: 64px;
+  padding-top: var(--main-offset, 64px);
 }
 
 /* Landing page: hero starts at 0 (behind transparent header) */
 .page-landing {
-  margin-top: -64px;
+  margin-top: calc(-1 * var(--main-offset, 64px));
 }
 
 /* ── Loader ── */
@@ -307,10 +307,10 @@ main {
   justify-content: space-between;
   position: relative;
   z-index: 1;
-  max-width: 1200px;
-  min-height: 72px;
+  max-width: var(--page-max-width, 1200px);
+  min-height: var(--header-height, 72px);
   margin-inline: auto;
-  padding: 0.875rem clamp(1.5rem, 5vw, 2.5rem);
+  padding: 0.875rem var(--page-gutter, clamp(1.5rem, 5vw, 2.5rem));
   gap: 1rem;
 }
 

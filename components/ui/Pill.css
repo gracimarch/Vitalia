@@ -35,12 +35,20 @@
   align-items: center;
   justify-content: center;
   flex: none;
+  line-height: 0;
   transition: transform 0.25s var(--ease-spring);
+}
+
+.ui-atom-pill-icon svg {
+  width: 14px;
+  height: 14px;
+  display: block;
 }
 
 .ui-atom-pill-label {
   display: inline-flex;
   align-items: center;
+  line-height: 1;
 }
 
 /* Sliding RubberSegment thumb: visuals come from the atom, spacing does not. */
@@ -50,19 +58,30 @@
   font-size: 0;
 }
 
-/* Article / routine metadata pill style */
+/* Normalized metadata pill used across all resource heroes & sheets */
 .ui-atom-pill--article {
-  gap: 7px;
-  padding: 5px 13px;
-  border-radius: var(--radius-full, 50px);
-  corner-shape: squircle;
+  height: 28px;
+  min-height: 28px;
+  gap: 6px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill, 9999px);
+  corner-shape: var(--corner-squircle, squircle);
   background: rgba(24, 19, 38, 0.05);
   border: 1px solid rgba(24, 19, 38, 0.12);
   box-shadow: none;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
+  line-height: 1;
+  letter-spacing: 0.02em;
   color: var(--text-primary, #181326);
+  box-sizing: border-box;
+  vertical-align: middle;
+}
+
+[data-theme="dark"] .ui-atom-pill--article {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: var(--text-primary, #f1ecf8);
 }
 
 /* Design-token color variants (violet, blue, turquoise, orange) */
