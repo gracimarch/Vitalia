@@ -168,6 +168,48 @@ export default function PreferencesTab({
       </ProfileSection>
 
       <ProfileSection
+        icon={<ClockIcon size={17} />}
+        title="Horarios de comida"
+        description="Personaliza la hora habitual de cada comida para verla reflejada en tus planes de dieta."
+        tone="teal"
+      >
+        <div className="profile-grid">
+          <TextInput
+            id="pref-breakfast-time"
+            label="Desayuno"
+            type="time"
+            value={preferences.breakfastTime}
+            onChange={(value) => onChange('breakfastTime', value)}
+            error={errors.breakfastTime}
+          />
+          <TextInput
+            id="pref-lunch-time"
+            label="Almuerzo"
+            type="time"
+            value={preferences.lunchTime}
+            onChange={(value) => onChange('lunchTime', value)}
+            error={errors.lunchTime}
+          />
+          <TextInput
+            id="pref-snack-time"
+            label="Snack"
+            type="time"
+            value={preferences.snackTime}
+            onChange={(value) => onChange('snackTime', value)}
+            error={errors.snackTime}
+          />
+          <TextInput
+            id="pref-dinner-time"
+            label="Cena"
+            type="time"
+            value={preferences.dinnerTime}
+            onChange={(value) => onChange('dinnerTime', value)}
+            error={errors.dinnerTime}
+          />
+        </div>
+      </ProfileSection>
+
+      <ProfileSection
         icon={<MailIcon size={17} />}
         title="Contenido y comunicaciones"
         description="Decide qué tipo de mensajes y sugerencias quieres recibir."
@@ -250,11 +292,11 @@ export default function PreferencesTab({
           onChange={changeTheme}
           ariaLabel="Tema de apariencia"
         />
-        <p className="profile-inline-note" style={{ marginTop: '0.65rem' }}>
-          {canPersistDevicePreferences
-            ? 'Se guarda en este dispositivo y se aplica al instante.'
-            : 'Se aplica durante esta sesión. Activa la categoría Preferencias en cookies para recordarla en este dispositivo.'}
-        </p>
+        {!canPersistDevicePreferences && (
+          <p className="profile-inline-note" style={{ marginTop: '0.65rem' }}>
+            Se aplica durante esta sesión. Activa la categoría Preferencias en cookies para recordarla en este dispositivo.
+          </p>
+        )}
       </ProfileSection>
 
       <ProfileSection
@@ -274,11 +316,11 @@ export default function PreferencesTab({
           onChange={changeVisualEffects}
           ariaLabel="Efectos visuales y rendimiento"
         />
-        <p className="profile-inline-note" style={{ marginTop: '0.65rem' }}>
-          {canPersistDevicePreferences
-            ? 'Se guarda en este dispositivo y se aplica al instante.'
-            : 'Se aplica durante esta sesión. Activa la categoría Preferencias en cookies para recordarla en este dispositivo.'}
-        </p>
+        {!canPersistDevicePreferences && (
+          <p className="profile-inline-note" style={{ marginTop: '0.65rem' }}>
+            Se aplica durante esta sesión. Activa la categoría Preferencias en cookies para recordarla en este dispositivo.
+          </p>
+        )}
       </ProfileSection>
 
       <ProfileSection

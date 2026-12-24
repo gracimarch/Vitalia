@@ -36,6 +36,10 @@ export const DEV_PROFILE_STORAGE_KEY = 'vitalia-dev-profile-v1';
 export const DEV_DEFAULT_PREFERENCES: ProfilePreferences = {
   dailyReminder: true,
   reminderTime: '09:00',
+  breakfastTime: '08:00',
+  lunchTime: '13:00',
+  snackTime: '16:30',
+  dinnerTime: '20:00',
   weeklySummary: true,
   personalizedTips: true,
   newsletter: false,

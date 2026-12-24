@@ -16,6 +16,10 @@ export interface ProfileOption {
 export interface ProfilePreferences {
   dailyReminder: boolean;
   reminderTime: string;
+  breakfastTime: string;
+  lunchTime: string;
+  snackTime: string;
+  dinnerTime: string;
   weeklySummary: boolean;
   personalizedTips: boolean;
   newsletter: boolean;
@@ -131,6 +135,10 @@ const LEGACY_OTHER_RESTRICTION = "Otros";
 export const DEFAULT_PREFERENCES: ProfilePreferences = {
   dailyReminder: false,
   reminderTime: "08:00",
+  breakfastTime: "08:00",
+  lunchTime: "13:00",
+  snackTime: "16:30",
+  dinnerTime: "20:00",
   weeklySummary: true,
   personalizedTips: true,
   newsletter: false,
@@ -573,6 +581,18 @@ function normalizePreferences(
     reminderTime: isValidTime(raw?.reminderTime)
       ? (raw!.reminderTime as string)
       : DEFAULT_PREFERENCES.reminderTime,
+    breakfastTime: isValidTime(raw?.breakfastTime)
+      ? (raw!.breakfastTime as string)
+      : DEFAULT_PREFERENCES.breakfastTime,
+    lunchTime: isValidTime(raw?.lunchTime)
+      ? (raw!.lunchTime as string)
+      : DEFAULT_PREFERENCES.lunchTime,
+    snackTime: isValidTime(raw?.snackTime)
+      ? (raw!.snackTime as string)
+      : DEFAULT_PREFERENCES.snackTime,
+    dinnerTime: isValidTime(raw?.dinnerTime)
+      ? (raw!.dinnerTime as string)
+      : DEFAULT_PREFERENCES.dinnerTime,
     weeklySummary: asBoolean(raw?.weeklySummary, true),
     personalizedTips: asBoolean(raw?.personalizedTips, true),
     newsletter: asBoolean(raw?.newsletter, false),
@@ -956,6 +976,14 @@ export function validateWellness(draft: ProfileDraft): FieldErrors {
   return errors;
 }
 
+function timeToMinutes(value: string): number | null {
+  if (!isValidTime(value)) return null;
+  const [h, m] = value.split(":").map(Number);
+  return h * 60 + m;
+}
+
+const MIN_MEAL_GAP_MINUTES = 60;
+
 export function validatePreferences(draft: ProfileDraft): FieldErrors {
   const errors: FieldErrors = {};
 
@@ -964,6 +992,49 @@ export function validatePreferences(draft: ProfileDraft): FieldErrors {
     !isValidTime(draft.preferences.reminderTime)
   ) {
     errors.reminderTime = "Elige una hora válida para tu recordatorio.";
+  }
+
+  const breakfast = timeToMinutes(draft.preferences.breakfastTime);
+  const lunch = timeToMinutes(draft.preferences.lunchTime);
+  const snack = timeToMinutes(draft.preferences.snackTime);
+  const dinner = timeToMinutes(draft.preferences.dinnerTime);
+
+  if (breakfast === null) {
+    errors.breakfastTime = "Elige una hora válida para el desayuno.";
+  }
+  if (lunch === null) {
+    errors.lunchTime = "Elige una hora válida para el almuerzo.";
+  }
+  if (snack === null) {
+    errors.snackTime = "Elige una hora válida para el snack.";
+  }
+  if (dinner === null) {
+    errors.dinnerTime = "Elige una hora válida para la cena.";
+  }
+
+  if (breakfast !== null && lunch !== null) {
+    if (lunch <= breakfast) {
+      errors.lunchTime = "El almuerzo debe ser posterior al desayuno.";
+    } else if (lunch - breakfast < MIN_MEAL_GAP_MINUTES) {
+      errors.lunchTime =
+        "Deja al menos 1 hora entre el desayuno y el almuerzo.";
+    }
+  }
+
+  if (lunch !== null && snack !== null) {
+    if (snack <= lunch) {
+      errors.snackTime = "El snack debe ser posterior al almuerzo.";
+    } else if (snack - lunch < MIN_MEAL_GAP_MINUTES) {
+      errors.snackTime = "Deja al menos 1 hora entre el almuerzo y el snack.";
+    }
+  }
+
+  if (snack !== null && dinner !== null) {
+    if (dinner <= snack) {
+      errors.dinnerTime = "La cena debe ser posterior al snack.";
+    } else if (dinner - snack < MIN_MEAL_GAP_MINUTES) {
+      errors.dinnerTime = "Deja al menos 1 hora entre el snack y la cena.";
+    }
   }
 
   return errors;
