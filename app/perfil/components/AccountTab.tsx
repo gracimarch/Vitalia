@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { useIconHover } from '@animateicons/react';
 import { CalendarDaysIcon } from '@animateicons/react/lucide/calendar-days-icon';
@@ -12,6 +13,7 @@ import { SendIcon } from '@animateicons/react/lucide/send-icon';
 import { ShieldCheckIcon } from '@animateicons/react/lucide/shield-check-icon';
 import { SparklesIcon } from '@animateicons/react/lucide/sparkles-icon';
 import { StarIcon } from '@animateicons/react/lucide/star-icon';
+import { Trash2Icon } from '@animateicons/react/lucide/trash-2-icon';
 import {
   ProfileBanner,
   ProfileSection,
@@ -32,10 +34,13 @@ export default function AccountTab({
   googleLinkState,
   googleLinkError,
   loggingOut,
+  deletingAccount = false,
+  deleteAccountError = null,
   onResetPassword,
   onSendVerification,
   onLinkGoogle,
   onLogout,
+  onDeleteAccount,
 }: {
   email: string;
   emailVerified: boolean;
@@ -49,11 +54,15 @@ export default function AccountTab({
   googleLinkState: AsyncActionState;
   googleLinkError: string | null;
   loggingOut: boolean;
+  deletingAccount?: boolean;
+  deleteAccountError?: string | null;
   onResetPassword: () => void;
   onSendVerification: () => void;
   onLinkGoogle: () => void;
   onLogout: () => void;
+  onDeleteAccount?: () => void;
 }) {
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
   const isFreePlan = planLabel.toLowerCase().includes('gratuito');
   const upgradeHover = useIconHover();
   const resetPwHover = useIconHover();
@@ -299,6 +308,56 @@ export default function AccountTab({
             <LogOutIcon ref={logoutHover.ref} size={15} aria-hidden />
             Cerrar sesión
           </Button>
+        </div>
+
+        <div className="profile-setting-row">
+          <div className="profile-setting-copy">
+            <strong>Borrar cuenta</strong>
+            <p>
+              {confirmingDelete
+                ? '¿Estás seguro? Se eliminarán tu cuenta y todos tus datos de forma permanente.'
+                : 'Elimina permanentemente tu cuenta y tus datos asociados. Esta acción no se puede deshacer.'}
+            </p>
+            {deleteAccountError ? (
+              <span className="profile-inline-status profile-inline-status--error">
+                <CircleAlertIcon size={13} aria-hidden />
+                {deleteAccountError}
+              </span>
+            ) : null}
+          </div>
+          {confirmingDelete ? (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexShrink: 0 }}>
+              <Button
+                type="button"
+                variant="ghost"
+                disabled={deletingAccount}
+                onClick={() => setConfirmingDelete(false)}
+              >
+                Cancelar
+              </Button>
+              <Button
+                type="button"
+                variant="danger"
+                disabled={isDemoUser}
+                loading={deletingAccount}
+                loadingText="Borrando…"
+                onClick={onDeleteAccount}
+              >
+                <Trash2Icon size={15} aria-hidden />
+                Confirmar
+              </Button>
+            </div>
+          ) : (
+            <Button
+              type="button"
+              variant="danger"
+              disabled={isDemoUser}
+              onClick={() => setConfirmingDelete(true)}
+            >
+              <Trash2Icon size={15} aria-hidden />
+              Borrar cuenta
+            </Button>
+          )}
         </div>
       </ProfileSection>
     </>

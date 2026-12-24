@@ -4,11 +4,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   GoogleAuthProvider,
+  deleteUser,
   linkWithPopup,
   sendEmailVerification,
   sendPasswordResetEmail,
   updateProfile,
 } from 'firebase/auth';
+import { deleteDoc, doc } from 'firebase/firestore';
 import { useIconHover } from '@animateicons/react';
 import { CircleAlertIcon } from '@animateicons/react/lucide/circle-alert-icon';
 import { HeartPulseIcon } from '@animateicons/react/lucide/heart-pulse-icon';
@@ -18,6 +20,7 @@ import { SlidersHorizontalIcon } from '@animateicons/react/lucide/sliders-horizo
 import { SparklesIcon } from '@animateicons/react/lucide/sparkles-icon';
 import { UserRoundIcon } from '@animateicons/react/lucide/user-round-icon';
 import { auth } from '@/lib/firebase-auth';
+import { db } from '@/lib/firebase';
 import { DEV_USER, isLocalDev, useAuth } from '@/lib/auth-context';
 import {
   createDevProfile,
@@ -201,6 +204,8 @@ function ProfileContent() {
     useState<AsyncActionState>('idle');
   const [googleLinkError, setGoogleLinkError] = useState<string | null>(null);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [deletingAccount, setDeletingAccount] = useState(false);
+  const [deleteAccountError, setDeleteAccountError] = useState<string | null>(null);
 
   const providerIds = useMemo(
     () => (user?.providerData ?? []).map((p) => p?.providerId).filter(Boolean),
@@ -765,6 +770,48 @@ function ProfileContent() {
     }
   };
 
+  const handleDeleteAccount = async () => {
+    if (isDemoUser || !auth.currentUser) return;
+    setDeletingAccount(true);
+    setDeleteAccountError(null);
+
+    const currentUser = auth.currentUser;
+    const lastSignInMs = currentUser.metadata?.lastSignInTime
+      ? Date.parse(currentUser.metadata.lastSignInTime)
+      : NaN;
+    const fiveMinutesMs = 5 * 60 * 1000;
+
+    if (!Number.isNaN(lastSignInMs) && Date.now() - lastSignInMs > fiveMinutesMs) {
+      const msg =
+        'Por seguridad, cierra sesión y vuelve a iniciar sesión antes de borrar tu cuenta.';
+      setDeleteAccountError(msg);
+      setDeletingAccount(false);
+      showToast('error', msg);
+      return;
+    }
+
+    try {
+      const uid = currentUser.uid;
+      await Promise.allSettled([
+        deleteDoc(doc(db, 'users', uid)),
+        deleteDoc(doc(db, 'scores', uid)),
+        deleteDoc(doc(db, 'userProgress', uid)),
+      ]);
+      await deleteUser(currentUser);
+      router.replace('/');
+    } catch (error) {
+      const code = (error as { code?: string })?.code ?? '';
+      const msg =
+        code === 'auth/requires-recent-login'
+          ? 'Por seguridad, cierra sesión y vuelve a iniciar sesión antes de borrar tu cuenta.'
+          : 'No pudimos borrar tu cuenta. Inténtalo de nuevo.';
+      console.error('[Perfil] Error deleting account:', error);
+      setDeleteAccountError(msg);
+      setDeletingAccount(false);
+      showToast('error', msg);
+    }
+  };
+
 
   if (!user) return null;
   if (loading) return <ProfileSkeleton />;
@@ -959,10 +1006,13 @@ function ProfileContent() {
               googleLinkState={googleLinkState}
               googleLinkError={googleLinkError}
               loggingOut={loggingOut}
+              deletingAccount={deletingAccount}
+              deleteAccountError={deleteAccountError}
               onResetPassword={handleResetPassword}
               onSendVerification={handleSendVerification}
               onLinkGoogle={handleLinkGoogle}
               onLogout={handleLogout}
+              onDeleteAccount={handleDeleteAccount}
             />
           </div>
 
