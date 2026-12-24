@@ -27,6 +27,12 @@ import Pill, { type PillVariant } from '@/components/ui/Pill';
 import ResourceHero from '@/components/ui/ResourceHero';
 import DietCalendar, { SavedSchedule } from './DietCalendar';
 import { normalizeImg } from '@/lib/content-helpers';
+import {
+  DEFAULT_PREFERENCES,
+  type ProfilePreferences,
+} from '@/lib/user-profile';
+import { subscribeToUserProfile } from '@/lib/user-profile-service';
+import { useAuth } from '@/lib/auth-context';
 
 interface Recipe {
   id: string;
@@ -114,12 +120,30 @@ function getMealMomentVariant(mealName: string): PillVariant {
   return 'violet';
 }
 
-function getMealTimeLabel(label: string) {
+function formatMealTime(hhmm: string): string {
+  const [hStr, mStr] = hhmm.split(':');
+  const h = Number(hStr);
+  const m = Number(mStr);
+  if (Number.isNaN(h) || Number.isNaN(m)) return hhmm;
+  const period = h >= 12 ? 'PM' : 'AM';
+  const hour12 = h % 12 === 0 ? 12 : h % 12;
+  return `${hour12}:${String(m).padStart(2, '0')} ${period}`;
+}
+
+function getMealTimeLabel(label: string, prefs?: ProfilePreferences) {
   const l = label.toLowerCase();
-  if (l.includes('desayuno')) return '7–10 AM';
-  if (l.includes('almuerzo') || l.includes('comida')) return '12–2 PM';
-  if (l.includes('snack') || l.includes('merienda')) return '3–5 PM';
-  if (l.includes('cena')) return '7–9 PM';
+  if (l.includes('desayuno')) {
+    return prefs?.breakfastTime ? formatMealTime(prefs.breakfastTime) : '7–10 AM';
+  }
+  if (l.includes('almuerzo') || l.includes('comida')) {
+    return prefs?.lunchTime ? formatMealTime(prefs.lunchTime) : '12–2 PM';
+  }
+  if (l.includes('snack') || l.includes('merienda')) {
+    return prefs?.snackTime ? formatMealTime(prefs.snackTime) : '3–5 PM';
+  }
+  if (l.includes('cena')) {
+    return prefs?.dinnerTime ? formatMealTime(prefs.dinnerTime) : '7–9 PM';
+  }
   return '';
 }
 
@@ -142,6 +166,23 @@ export default function DietaViewer({ dieta, globalRecipes }: DietaViewerProps) 
   const [filterOpen, setFilterOpen] = useState(false);
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [savedSchedule, setSavedSchedule] = useState<SavedSchedule | null>(null);
+  const { user } = useAuth();
+  const [mealPrefs, setMealPrefs] = useState<ProfilePreferences>(DEFAULT_PREFERENCES);
+
+  useEffect(() => {
+    if (!user?.uid) return;
+    return subscribeToUserProfile(
+      user.uid,
+      (profile) => {
+        if (profile?.preferences) {
+          setMealPrefs({ ...DEFAULT_PREFERENCES, ...profile.preferences });
+        }
+      },
+      () => {
+        // Keep default meal times on error
+      }
+    );
+  }, [user?.uid]);
 
   const filterWrapRef = useRef<HTMLDivElement>(null);
   const calendarWrapRef = useRef<HTMLDivElement>(null);
@@ -569,18 +610,15 @@ export default function DietaViewer({ dieta, globalRecipes }: DietaViewerProps) 
                   {renderMealsAsSections ? (
                     activeStage.meals?.map((meal, mealIdx) => {
                       const label = meal.type || meal.name || `Comida ${mealIdx + 1}`;
-                      const timeHint = getMealTimeLabel(label);
+                      const timeHint = getMealTimeLabel(label, mealPrefs);
 
                       return (
                         <div key={mealIdx} className="diet-moment">
                           <div className="diet-moment__head">
-                            <Pill
-                              variant={getMealMomentVariant(label)}
-                              size="sm"
-                              icon={<MealMomentIcon mealName={label} />}
-                            >
-                              {label}
-                            </Pill>
+                            <span className="diet-moment__title">
+                              <MealMomentIcon mealName={label} />
+                              <span>{label}</span>
+                            </span>
                             {timeHint && <span className="diet-moment__time">{timeHint}</span>}
                           </div>
                           <div className="diet-moment__list">
@@ -593,20 +631,13 @@ export default function DietaViewer({ dieta, globalRecipes }: DietaViewerProps) 
                     })
                   ) : (
                     <div className="diet-moment">
-                      <div className="diet-moment__head">
-                        <Pill
-                          variant={getMealMomentVariant(activeStage.name)}
-                          size="sm"
-                          icon={<MealMomentIcon mealName={activeStage.name} />}
-                        >
-                          {activeStage.name}
-                        </Pill>
-                        {getMealTimeLabel(activeStage.name) && (
+                      {getMealTimeLabel(activeStage.name, mealPrefs) && (
+                        <div className="diet-moment__head diet-moment__head--time-only">
                           <span className="diet-moment__time">
-                            {getMealTimeLabel(activeStage.name)}
+                            {getMealTimeLabel(activeStage.name, mealPrefs)}
                           </span>
-                        )}
-                      </div>
+                        </div>
+                      )}
 
                       <div className="diet-moment__list">
                         {activeStage.meals?.map((option, optIdx) => (

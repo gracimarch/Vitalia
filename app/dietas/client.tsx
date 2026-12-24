@@ -45,9 +45,9 @@ export default function DietasClient({ dietas }: Props) {
         sectionLabel="Planes de nutrición"
         toolbar={
           dietas.length > 0 ? (
-            <p className="hub-count" style={{ paddingLeft: 24, marginLeft: 8 }}>
-              <strong>{dietas.length}</strong>{" "}
-              {dietas.length === 1 ? " plan disponible" : " planes disponibles"}
+            <p className="hub-count">
+              <strong>{dietas.length}</strong>
+              {dietas.length === 1 ? 'plan disponible' : 'planes disponibles'}
             </p>
           ) : undefined
         }
