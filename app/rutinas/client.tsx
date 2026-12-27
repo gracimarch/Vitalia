@@ -37,8 +37,8 @@ export default function RutinasClient({ rutinas }: Props) {
         sectionLabel="Rutinas de ejercicio"
         toolbar={
           rutinas.length > 0 ? (
-            <p className="hub-count" style={{ paddingLeft: 24, marginLeft: 8 }}>
-              <strong>{rutinas.length}</strong>{' '}
+            <p className="hub-count">
+              <strong>{rutinas.length}</strong>
               {rutinas.length === 1 ? 'rutina disponible' : 'rutinas disponibles'}
             </p>
           ) : undefined

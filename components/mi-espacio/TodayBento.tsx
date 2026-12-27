@@ -20,6 +20,7 @@ import {
   getMealOfMoment,
   getMinutesFromDuration,
   pickGentlestRoutine,
+  type MealTimesConfig,
 } from './helpers';
 import type {
   ChecklistItem,
@@ -51,6 +52,7 @@ interface TodayBentoProps {
   recRutinas: RutinaItem[];
   recDietas: DietaItem[];
   recetas?: GlobalRecipe[];
+  mealTimes?: MealTimesConfig;
   recLecturas: LecturaItem[];
   meditaciones: MeditacionItem[];
   dailyRutina: RutinaItem | null;
@@ -74,6 +76,7 @@ export default function TodayBento({
   recRutinas,
   recDietas,
   recetas = [],
+  mealTimes,
   recLecturas,
   meditaciones,
   dailyRutina,
@@ -96,7 +99,7 @@ export default function TodayBento({
 
   const isLowEnergy = mood === 'baja_energia' || mood === 'dificil';
   const contextualMeditation = getContextualMeditation(meditaciones, mood);
-  const mealOfMoment = getMealOfMoment(recDietas, recetas);
+  const mealOfMoment = getMealOfMoment(recDietas, recetas, mealTimes);
   const reflection = getDailyReflection();
   const gentleRoutine = pickGentlestRoutine(recRutinas) ?? dailyRutina;
   const activeRoutine = isLowEnergy ? gentleRoutine : dailyRutina;
@@ -458,6 +461,9 @@ export default function TodayBento({
         </section>
 
         {/* 2. Practical Meal / Nutrition of the Moment */}
+        {scoreState === 'loading' ? (
+          <div className="me-skeleton-card" style={{ minHeight: '220px' }} aria-hidden />
+        ) : (
         <section className="me-nutrition-card" aria-label="Alimentación">
           <div className="me-card-shader" aria-hidden="true" style={{ opacity: 0.35 }}>
             <VitaliaShader
@@ -472,7 +478,9 @@ export default function TodayBento({
             />
           </div>
           <div className="me-card-head">
-            <h2 className="me-card-title">Alimentación</h2>
+            <h2 className="me-card-title">
+              {mealOfMoment?.mealLabel ? mealOfMoment.mealLabel : 'Alimentación'}
+            </h2>
             <div className="me-card-head-aside">
               {mealOfMoment?.recipeTime && (
                 <span className="me-card-timer me-card-timer--on-gradient">
@@ -483,9 +491,7 @@ export default function TodayBento({
             </div>
           </div>
 
-          {scoreState === 'loading' ? (
-            <div className="me-skeleton-card" style={{ minHeight: '140px' }} aria-hidden />
-          ) : mealOfMoment ? (
+          {mealOfMoment ? (
             <Link
               href={
                 mealOfMoment.recipeId
@@ -516,6 +522,7 @@ export default function TodayBento({
             </div>
           )}
         </section>
+        )}
 
         {/* 3. Daily Reflection + Gratitude */}
         <section className="me-reflection-card" aria-label="Reflexión del día">

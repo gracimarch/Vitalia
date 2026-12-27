@@ -168,10 +168,8 @@
 .diet-segmented {
   display: inline-flex;
   align-items: center;
-  padding: 5px;
-  border-radius: var(--radius-pill, 999px);
-  background: var(--surface-sunken);
-  border: 1px solid var(--border-subtle);
+  gap: 24px;
+  border-bottom: 1px solid var(--border-subtle);
   margin-bottom: 18px;
 }
 
@@ -179,14 +177,17 @@
   position: relative;
   border: none;
   background: transparent;
-  padding: 9px 20px;
-  border-radius: var(--radius-pill, 999px);
+  padding: 10px 2px;
   font-family: var(--font-primary);
-  font-size: 0.88rem;
+  font-size: 0.9rem;
   font-weight: 600;
   color: var(--text-secondary);
   cursor: pointer;
   transition: color 0.18s;
+}
+
+.diet-segmented__btn:hover {
+  color: var(--text-primary);
 }
 
 .diet-segmented__btn.is-active {
@@ -196,15 +197,18 @@
 .diet-segmented__btn:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
+  border-radius: 4px;
 }
 
 .diet-segmented__pill {
   position: absolute;
-  inset: 0;
-  border-radius: var(--radius-pill, 999px);
-  background: var(--surface);
-  box-shadow: var(--elevation-1);
-  z-index: 0;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--purple-ink);
+  z-index: 1;
 }
 
 .diet-segmented__label {
@@ -234,10 +238,10 @@
 
 .diet-day-pill {
   flex-shrink: 0;
-  padding: 9px 19px;
-  border-radius: var(--radius-pill, 999px);
-  border: 1px solid var(--border-default);
-  background: var(--surface);
+  padding: 8px 14px;
+  border-radius: var(--radius-md, 10px);
+  border: 1px solid transparent;
+  background: transparent;
   color: var(--text-secondary);
   font-family: var(--font-primary);
   font-size: 0.86rem;
@@ -246,22 +250,18 @@
   transition:
     background 0.18s,
     color 0.18s,
-    border-color 0.18s,
-    transform 0.18s var(--ease-spring),
-    box-shadow 0.18s;
+    border-color 0.18s;
 }
 
 .diet-day-pill:hover {
-  border-color: var(--border-strong);
-  color: var(--purple-ink);
-  transform: translateY(-1px);
+  background: var(--surface-sunken);
+  color: var(--text-primary);
 }
 
 .diet-day-pill.is-active {
-  border-color: transparent;
-  background: linear-gradient(135deg, #7b46b8 0%, #5b3296 100%);
-  color: #ffffff;
-  box-shadow: 0 6px 16px -6px rgba(91, 50, 150, 0.45);
+  background: color-mix(in srgb, var(--purple-ink) 10%, transparent);
+  color: var(--purple-ink);
+  font-weight: 700;
 }
 
 .diet-day-pill:focus-visible {
@@ -284,6 +284,19 @@
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 10px;
+}
+
+.diet-moment__head--time-only {
+  justify-content: flex-end;
+}
+
+.diet-moment__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
 }
 
 .diet-moment__badge {
@@ -456,9 +469,7 @@
   font-size: 0.76rem;
   font-weight: 600;
   color: var(--text-secondary);
-  background: var(--surface-sunken);
-  padding: 4px 12px;
-  border-radius: var(--radius-pill, 999px);
+  padding: 0 4px;
 }
 
 /* =====================================================

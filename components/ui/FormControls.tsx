@@ -75,10 +75,10 @@ export function Field({
       )}
       {children}
       {error ? (
-        <p className="ui-error" role="alert">
+        <div className="ui-error" role="alert">
           <CircleAlertIcon size={12} aria-hidden />
           {error}
-        </p>
+        </div>
       ) : hint ? (
         <p className="ui-hint">{hint}</p>
       ) : null}

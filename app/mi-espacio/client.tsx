@@ -757,6 +757,7 @@ function Dashboard({
               recRutinas={recRutinas}
               recDietas={recDietas}
               recetas={recetas}
+              mealTimes={profile?.preferences}
               recLecturas={recLecturas}
               meditaciones={recMeditaciones.length > 0 ? recMeditaciones : meditaciones}
               dailyRutina={dailyRutina}

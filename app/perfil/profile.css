@@ -804,7 +804,7 @@
 
 .profile-setting-row {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 1.5rem;
   padding: 1rem 1.05rem;

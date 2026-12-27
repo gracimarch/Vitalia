@@ -108,6 +108,12 @@ export interface UserProfileData {
   contentInterests?: string[];
   lifestyleTags?: string[];
   cookingTimePref?: string;
+  preferences?: {
+    breakfastTime?: string;
+    lunchTime?: string;
+    snackTime?: string;
+    dinnerTime?: string;
+  };
   /** Legacy fields kept for backward compatibility. */
   disability?: string;
   sleepQuality?: string;

@@ -603,9 +603,44 @@ interface MealRecipeSource {
   time?: string;
 }
 
+export interface MealTimesConfig {
+  breakfastTime?: string;
+  lunchTime?: string;
+  snackTime?: string;
+  dinnerTime?: string;
+}
+
+function parseTimeToMinutes(value: string | undefined, fallback: number): number {
+  if (!value || !/^\d{2}:\d{2}$/.test(value)) return fallback;
+  const [h, m] = value.split(":").map(Number);
+  if (Number.isNaN(h) || Number.isNaN(m) || h > 23 || m > 59) return fallback;
+  return h * 60 + m;
+}
+
+const WEEKDAYS_ES = [
+  "domingo",
+  "lunes",
+  "martes",
+  "miércoles",
+  "jueves",
+  "viernes",
+  "sábado",
+];
+
+function mealMatchesSlot(label: string | undefined, slot: string): boolean {
+  if (!label) return false;
+  const l = label.toLowerCase();
+  if (slot === "desayuno") return l.includes("desayuno");
+  if (slot === "almuerzo") return l.includes("almuerzo") || l.includes("comida");
+  if (slot === "snack") return l.includes("snack") || l.includes("merienda");
+  if (slot === "cena") return l.includes("cena");
+  return false;
+}
+
 export function getMealOfMoment(
   dietas: DietaItem[],
   globalRecipes: MealRecipeSource[] = [],
+  mealTimes?: MealTimesConfig,
 ): {
   mealLabel: string;
   recipeTitle: string;
@@ -617,21 +652,56 @@ export function getMealOfMoment(
   const dailyDiet = getDailyPick(dietas);
   if (!dailyDiet) return null;
 
-  const h = new Date().getHours();
+  const now = new Date();
+  const nowMinutes = now.getHours() * 60 + now.getMinutes();
+  const lunchMin = parseTimeToMinutes(mealTimes?.lunchTime, 13 * 60);
+  const snackMin = parseTimeToMinutes(mealTimes?.snackTime, 16 * 60 + 30);
+  const dinnerMin = parseTimeToMinutes(mealTimes?.dinnerTime, 20 * 60);
+
   const targetSlot =
-    h < 11 ? "desayuno" : h < 16 ? "almuerzo" : h < 19 ? "snack" : "cena";
+    nowMinutes < lunchMin
+      ? "desayuno"
+      : nowMinutes < snackMin
+        ? "almuerzo"
+        : nowMinutes < dinnerMin
+          ? "snack"
+          : "cena";
+
+  const slotDisplayName: Record<string, string> = {
+    desayuno: "Desayuno",
+    almuerzo: "Almuerzo",
+    snack: "Snack",
+    cena: "Cena",
+  };
 
   const schedule = dailyDiet.schedule ?? [];
-  const matchingDay =
-    schedule.find((s) => s.name.toLowerCase().includes(targetSlot)) ??
-    schedule[0];
+  const todayName = WEEKDAYS_ES[now.getDay()];
+
+  // Case 1: Single-day diet where schedule stages are named after meal slots (Desayuno, Almuerzo, Snack, Cena)
+  const slotStage = schedule.find((s) => mealMatchesSlot(s.name, targetSlot));
+
+  let candidateMeals: typeof schedule[number]["meals"] = [];
+  if (slotStage) {
+    candidateMeals = slotStage.meals ?? [];
+  } else {
+    // Case 2: Multi-day diet where schedule stages are weekdays (Lunes, Martes, ...)
+    const dayStage =
+      schedule.find((s) => s.name.toLowerCase() === todayName) ?? schedule[0];
+    const dayMeals = dayStage?.meals ?? [];
+    const matchingMeal = dayMeals.find(
+      (m) =>
+        mealMatchesSlot(m.type, targetSlot) ||
+        mealMatchesSlot(m.name, targetSlot),
+    );
+    candidateMeals = matchingMeal ? [matchingMeal] : dayMeals;
+  }
 
   const resolveRecipe = (id: string): MealRecipeSource | undefined =>
     dailyDiet.recipes?.find((r) => r.id === id) ??
     globalRecipes.find((r) => r.id === id);
 
   // Try to find an actual recipe from the matching meal slot first.
-  const mealOptions = matchingDay?.meals ?? [];
+  const mealOptions = candidateMeals ?? [];
   let resolvedRecipeId: string | undefined;
   let resolvedRecipe: MealRecipeSource | undefined;
   for (const option of mealOptions) {
@@ -679,7 +749,7 @@ export function getMealOfMoment(
   if (!recipeTitle) return null;
 
   return {
-    mealLabel: matchingDay?.name ?? "Receta",
+    mealLabel: slotDisplayName[targetSlot] ?? "Alimentación",
     recipeTitle,
     recipeId: resolvedRecipeId,
     recipeTime: resolvedRecipe.time ?? dailyDiet.duration,
